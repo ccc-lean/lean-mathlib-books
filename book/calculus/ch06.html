@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 6 章　極值與拐點 — 微積分</title>
+<meta name="description" content="Fermat 引理、二階導數的意義、最佳化與牛頓法。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">微積分</a></h1>
+  <span class="sub">第 6 章　極值與拐點</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch06.html">第 6 章</a>
+  <a class="btn" href="ch05.html">← 上章</a>
+  <a class="btn" href="ch07.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>6.1 極值 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">極值問題是「微分能做什麼」的第一個大應用。</p>
+
+    <div class="box def">
+      <div class="hd">定義</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>局部極大</strong>：存在鄰域使 $f(x)\le f(c)$；</li>
+        <li><strong>全域極大</strong>：對所有 $x$ 都有 $f(x)\le f(c)$。</li>
+      </ul>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Fermat 引理）</div>
+      <p>若 $f$ 在 $c$ 可導且取得局部極值，則 $f'(c)=0$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">距離的語言</div>
+      <p>「局部極值」的嚴格說法需要「距離」：存在 $\delta>0$ 使
+      $|x-c|<\delta \Rightarrow f(x)\le f(c)$。
+      mathlib 用 <code>dist</code> 表達距離，並以它為基礎定義球、鄰域。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：距離與範數的關係<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Normed/Group/AddTorsor.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Normed/Group/AddTorsor.lean</a></summary>
+<pre class="lean"><code>  <span class="bi">dist_eq_norm'</span> : ∀ x y : <span class="bi">P</span>, dist x y = ‖(x -ᵥ y : <span class="bi">V</span>)‖</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">反之不成立</div>
+      <p>$f'(c)=0$ 只是極值的<strong>必要</strong>條件。
+      $f(x)=x^3$ 在 $0$ 導數為零但不是極值（是拐點）。</p>
+      <p>所以求極值的完整程序是：找臨界點（$f'=0$ 或不存在），
+      比較它們的函數值與端點值。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$f(x)=x^3-3x$ 在 $[-2,2]$</div>
+      <p>$f'=3x^2-3=0 \Rightarrow x=\pm1$。
+      $f(-2)=-2$、$f(2)=2$、$f(-1)=2$、$f(1)=-2$。</p>
+      <p>所以最大值 $2$（在 $x=-1$ 與 $x=2$），最小值 $-2$（在 $x=-2$ 與 $x=1$）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>6.2 拐點與二階導數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（拐點）</div>
+      <p>$c$ 是拐點，若 $f$ 在 $c$ 附近的凸性改變。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$f'$ 在 $c$ 遞增 $\Rightarrow$ $f$ 在 $c$ 前凹後凸（下凹點）；</li>
+        <li>$f'$ 在 $c$ 遞減 $\Rightarrow$ 上凹點；</li>
+        <li>$f''(c)=0$ 不一定是拐點（$x^4$ 在 $0$ 不是）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">二階導數的物理意義</div>
+      <p>$f'$ 是速度，$f''$ 是加速度。
+      加速度為正表示「速度在增加」，曲線向上彎；
+      為負表示「速度在減少」，曲線向下彎。</p>
+      <p>這就是「凹向上 / 凹向下」的由來：
+      圖形像碗（$f''>0$，能盛水）像蓋子（$f''<0$）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$f(x)=x^3-3x$</div>
+      <p>$f''=6x$：在 $x=0$ 處由負變正，所以 $0$ 是拐點。
+      圖形是 S 形，$x=\pm1$ 是局部極值。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>6.3 最佳化 <span class="tag">應用</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">求最大利潤的套路</div>
+      <ol style="margin:.2rem 0 0">
+        <li>寫出目標函數與約束；</li>
+        <li>用拉格朗日乘數把約束併入目標（第 12 章）；</li>
+        <li>求臨界點；</li>
+        <li>比較候選點（並檢查邊界）。</li>
+      </ol>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：最小面積的矩形</div>
+      <p>周長固定為 $P$ 的矩形，面積 $A = xy$，
+      約束 $2x+2y=P$。用 $y=P/2-x$：
+      $A(x)=x(P/2-x)$，$A'=P/2-2x=0 \Rightarrow x=P/4$，$y=P/4$。
+      正方形最省材料——這是「等周不等式」的四邊形版本。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>6.4 收縮與牛頓法 <span class="tag">應用</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">牛頓法</div>
+      <p>要解 $f(x)=0$，迭代：</p>
+      <div class="math-block">$$x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)}$$</div>
+      <p>每一步用切線與 $x$ 軸的交點作為下一個猜測。</p>
+      <p>收斂速度是<strong>二次</strong>的：正確位數每步加倍。
+      這是牛頓法在數值計算中如此重要的原因。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$\sqrt2$</div>
+      <p>$x_{n+1} = \frac{x_n + 2/x_n}{2}$，從 $x_0=1$ 開始：
+      $1,\ 1.5,\ 1.4167,\ 1.4142,\dots$</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>6.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>局部極值 $\Rightarrow$ 導數為零（必要非充分）。</li>
+      <li>拐點 = 凸性改變處；$f''$ 的符號給出凹向上下。</li>
+      <li>最佳化的標準流程：臨界點 + 端點比較。</li>
+      <li>牛頓法用切線迭代，二次收斂。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch05.html"><span class="lbl">← 第 5 章</span>中值定理</a>
+<a class="next" href="ch07.html"><span class="lbl">第 7 章 →</span>超越函數</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>導數的直覺</a>
+<a href="ch02.html"><span class="n">02</span>極限的語言</a>
+<a href="ch03.html"><span class="n">03</span>連續</a>
+<a href="ch04.html"><span class="n">04</span>導數</a>
+<a href="ch05.html"><span class="n">05</span>中值定理</a>
+<a href="ch06.html" class="active"><span class="n">06</span>極值與拐點</a>
+<a href="ch07.html"><span class="n">07</span>超越函數</a>
+<a href="ch08.html"><span class="n">08</span>無窮級數</a>
+<a href="ch09.html"><span class="n">09</span>黎曼積分</a>
+<a href="ch10.html"><span class="n">10</span>反常積分與 Gamma</a>
+<a href="ch11.html"><span class="n">11</span>微積分基本定理</a>
+<a href="ch12.html"><span class="n">12</span>多元微積</a>
+<a href="ch13.html"><span class="n">13</span>多重積分與換元</a>
+<a href="ch14.html"><span class="n">14</span>附錄：格林與 Stokes</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

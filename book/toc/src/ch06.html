@@ -1,0 +1,83 @@
+<section class="sec" id="s1">
+  <h2>6.1 右商 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">讀完一段字串後，「還剩什麼樣的未來」？</p>
+
+    <div class="box def">
+      <div class="hd">定義（左商）</div>
+      <p>$x^{-1}L=\{y : xy\in L\}$。</p>
+    </div>
+
+    {{lean:left_quotient|對照：左商的定義}}
+
+    <div class="box note">
+      <div class="hd">直覺</div>
+      <p>讀完 $x$ 之後，機器剩下的判斷任務就是「哪些 $y$ 還能讓 $xy$ 被接受」。
+      這就是「未來的集合」。</p>
+      <p>若兩個 $x$ 給出相同的 $x^{-1}L$，則它們對未來的意義完全相同——
+      可以合併成一個狀態。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>6.2 Myhill–Nerode 定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Myhill–Nerode）</div>
+      <p>$L$ 正則 $\iff$ 左商 $\{x^{-1}L : x\in\Sigma^*\}$ 有限。</p>
+    </div>
+
+    {{lean:mn_toDFA|對照：以左商集合為狀態，直接造出 DFA}}
+
+    <div class="box note">
+      <div class="hd">證明的兩半</div>
+      <ul style="margin:.2rem 0 0">
+        <li>（$\Leftarrow$）左商有限 $\Rightarrow$ 用左商當狀態造 DFA；</li>
+        <li>（$\Rightarrow$）$L$ 正則 $\Rightarrow$ DFA 的狀態數有限，
+          每個 $x$ 的左商等於「從某個狀態出發能接受的集合」，
+          故左商數不超過狀態數。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$\{a^nb^n : n\ge0\}$</div>
+      <p>讀完 $a^n$ 後的左商是 $\{b^n y : y\in L\}$，
+      讀完 $a^m$（$m\neq n$）的左商不同——
+      因為若兩者相同，取 $y=b^n$ 即可得 $m=n$。</p>
+      <p>所以左商有無窮多個 $\Rightarrow$ 不正則。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>6.3 最小自動機 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">最小 DFA</div>
+      <p>兩狀態可合併，若其左商相同。
+      用細分法（partition refinement）逐步合併等價狀態，
+      最後得到狀態數最少的 DFA。</p>
+      <p>最小 DFA 的狀態數，就是 Myhill–Nerode 等價類的數目——
+      這是「語言的內在複雜度」。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">注意</div>
+      <p>Myhill–Nerode 定理需要「左商集合有限」這個條件是可判定的
+      （可以構造 DFA 再最小化）；但對任意語言，
+      「左商是否有限」在數學上是有意義的，只是計算上未必好做。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>6.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>左商 = 讀完一段後的「未來集合」。</li>
+      <li>Myhill–Nerode：正則 $\iff$ 左商有限；等價類數 = 最小 DFA 狀態數。</li>
+      <li>這是判斷正則性的完整判準（不只泵引理的必要條件）。</li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,90 @@
+<section class="sec" id="s1">
+  <h2>5.1 非確定性自動機 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">每一步可以同時嘗試多條路。</p>
+
+    <div class="box def">
+      <div class="hd">定義（NFA）</div>
+      <p>轉移函數變成 $\delta:Q\times\Sigma\to\mathcal{P}(Q)$：
+      讀一個字後可能到達<strong>一組</strong>狀態。</p>
+    </div>
+
+    {{lean:nfa|對照：NFA 的結構定義}}
+
+    <div class="box note">
+      <div class="hd">運行方式</div>
+      <p>維持「當前可能狀態的集合」；
+      每讀一個字，把集合按轉移函數「展開」；
+      最後集合與 $F$ 有交集就接受。</p>
+      <p>集合版本的做法，就是把 NFA 變成 DFA 的子集構造。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>5.2 子集構造與克林定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:nfa_toDFA|對照：子集構造——把狀態集合當成新 DFA 的狀態}}
+
+    {{lean:nfa_toDFA_correct|對照：子集構造保持語言不變}}
+
+    <div class="box thm">
+      <div class="hd">定理（克林定理）</div>
+      <p>DFA 與 NFA 接受的語言集合相同。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">兩種證明方向</div>
+      <ul style="margin:.2rem 0 0">
+        <li>NFA → DFA：子集構造（上圖）；</li>
+        <li>DFA → NFA：把每個 DFA 轉移視為 NFA 的單元素集合。</li>
+      </ul>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">代價</div>
+      <p>子集構造的狀態數可能達到 $2^{|Q|}$——
+      所以「NFA 更強」是描述上的方便，不是能力上的差別。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>5.3 $\varepsilon$-轉移 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:epsnfa|對照：$\varepsilon$-NFA 的結構}}
+
+    <div class="box note">
+      <div class="hd">多了一種「不讀字」的轉移</div>
+      <p>$\varepsilon$-NFA 允許在沒有消耗輸入的情況下跳狀態，
+      這使得表達式到機器的構造更直接
+      （例如 $P^{*}$：不需要拆開表達式就能加回邊）。</p>
+      <p>代價是要做 $\varepsilon$-閉包：把所有能靠 $\varepsilon$ 到達的狀態一併納入。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">三種自動機的關係</div>
+      <p>DFA $\equiv$ NFA $\equiv$ $\varepsilon$-NFA $\equiv$ 正則表達式，
+      接受完全相同的語言集合。</p>
+      <p>這是「正則表達式 = 正則語言 = 有限自動機」三者的等價定理。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">反轉方向</div>
+      <p>每個正則語言都有 DFA。但正則語言<strong>不能</strong>表達
+      $\{a^nb^n\}$ 這類需要「無界記憶」的性質——
+      這是下一章 Myhill–Nerode 定理要精確刻畫的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>5.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>NFA 每步可同時在多個狀態；用集合描述。</li>
+      <li>子集構造把 NFA 變成等價 DFA（克林定理）。</li>
+      <li>$\varepsilon$-轉移讓構造更方便，能力不變。</li>
+    </ul>
+  </div>
+</section>

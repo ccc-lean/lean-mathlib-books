@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>非歐幾何</title>
+<meta name="description" content="平行公理、雙曲平面與獨立性">
+<link rel="stylesheet" href="../common.css">
+<style>
+.hero{text-align:center;padding:2.6rem 1.2rem 1.8rem;border:1px solid var(--line);
+  border-radius:14px;background:var(--panel);margin-bottom:1.6rem}
+.hero h2{margin:0 0 .45rem;font-size:1.9rem;letter-spacing:.01em}
+.hero .tagline{color:var(--muted);font-size:1.02rem;margin:0 0 1.1rem}
+.hero .math{font-size:1.05rem;color:var(--accent);margin:.6rem 0 1.1rem}
+.hero .row{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:.4rem}
+
+.lead-in{max-width:44em;margin:0 auto 1.6rem;font-size:1.04rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:1rem;
+  max-width:1180px;margin:0 auto}
+a.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;
+  background:var(--bg);overflow:hidden;transition:border-color .15s,box-shadow .15s;
+  text-decoration:none;color:inherit}
+a.card:hover{border-color:var(--accent);box-shadow:var(--shadow)}
+.card-head{display:flex;align-items:baseline;gap:.55rem;padding:.65rem .9rem;
+  background:var(--panel);border-bottom:1px solid var(--line)}
+.card-head .n{font-family:"JetBrains Mono",Menlo,monospace;font-size:.72rem;color:var(--muted)}
+.card-head .t{font-weight:700;font-size:.98rem;font-family:"Noto Sans TC","PingFang TC",sans-serif}
+.card-body{padding:.75rem .9rem;flex:1;font-size:.88rem;
+  font-family:"Noto Sans TC","PingFang TC",sans-serif;line-height:1.7}
+.card-foot{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;
+  padding:.5rem .9rem;border-top:1px solid var(--line);background:var(--panel);
+  font-family:"Noto Sans TC","PingFang TC",sans-serif;font-size:.76rem;color:var(--muted)}
+.card-foot .go{margin-left:auto;color:var(--accent)}
+a.card:hover .card-foot .go{text-decoration:underline}
+
+.howto{max-width:52em;margin:2rem auto 0;border:1px solid var(--line);border-radius:12px;
+  background:var(--panel);padding:1.1rem 1.3rem}
+.howto h3{margin:.1rem 0 .6rem;font-size:1rem;font-family:"Noto Sans TC","PingFang TC",sans-serif}
+.howto ul{margin:.3rem 0;padding-left:1.3rem}
+.howto li{margin:.3rem 0;font-size:.93rem}
+@media(max-width:640px){.hero h2{font-size:1.35rem}}
+</style>
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1>非歐幾何</h1>
+  <span class="sub">平行公理、雙曲平面與獨立性</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn current" href="index.html">目錄</a>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="intro">
+  <div class="hero">
+    <h2>非歐幾何</h2>
+    <p class="tagline">把歐幾里得五公設的第五條拿掉，世界不會塌掉——它會變成另一個世界。</p>
+    <div class="math">$$\underbrace{\text{中性幾何}}_{\text{去掉平行公理}} \;\subsetneq\; \underbrace{\text{歐氏幾何}}_{\text{平行公理}} \qquad \underbrace{\text{雙曲幾何}}_{\text{否定平行公理}} \qquad \underbrace{\text{球面幾何}}_{\text{否定平行線存在}}$$</div>
+    <div class="row">
+      <a class="btn current" href="ch01.html">從第 1 章開始</a>
+      <a class="btn" href="#chapters">直接看章節</a>
+    </div>
+  </div>
+
+  <p class="lead-in">這是一本<strong>只講一件事</strong>的書：非歐幾何。
+  它的主線只有兩條：
+  <strong>(1)</strong> 把歐幾里得的直覺拆成公理，證明其中哪一條其實是<strong>可選的</strong>；
+  <strong>(2)</strong> 造出模型，證明「另一個世界」真的存在。
+  從中性幾何的外錯角定理開始，一路到龐加萊圓盤模型、雙曲三角形的內角和公式、
+  球面幾何，以及「獨立性」在模型論中的意思。
+  旁邊附上 <strong>同一件事在 mathlib 裡的樣子</strong>——
+  mathlib 有歐氏角與全等定理、球面幾何、以及上半平面的<strong>雙曲度量</strong>，
+  但「中性幾何的公理系統」尚未形式化；附錄 A 把這條界線畫清楚。</p>
+
+  <div class="box note">
+    <div class="hd">這本書的三個特點</div>
+    <ol style="margin:.2rem 0 0">
+      <li><strong>先給公理，再給定理。</strong>每一條中性幾何定理都標明它用到了哪一條公理，因而讀者能自己判斷「哪裡用到了平行公理」。</li>
+      <li><strong>模型給出直覺，度量給出內容。</strong>龐加萊圓盤模型不是比喻：我們寫出距離公式、圓與角的定義，並用它解釋「內角和怎麼變」。</li>
+      <li><strong>誠實面對 mathlib 的進度。</strong>mathlib 已有歐氏角與全等、球面幾何、以及上半平面的雙曲距離公式；但把「中性幾何」形式化是一件值得做、尚未做的事。</li>
+    </ol>
+  </div>
+
+  <div class="howto">
+    <h3>怎麼用這份文件</h3>
+    <ul>
+      <li>每章開頭都有<strong>「本章要點」</strong>，讀完可以自己問自己：這些我會了嗎？</li>
+      <li>正文中的<strong>藍色框</strong>是重點提醒，<strong>綠色框</strong>是定義，
+      <strong>紫色框</strong>是定理，<strong>黃色框</strong>是例子，<strong>粉紅框</strong>是警告。</li>
+      <li>每個「▸ 對照：…」區塊都是<strong>收合</strong>的。
+      用右上角的「展開本章 Lean 程式碼」可以一次全開。</li>
+      <li>右側欄是本章目錄；捲動時會自動標示目前位置。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="chapters">
+  <h2>章節 <span class="tag">13 章</span></h2>
+  <div class="body">
+    <p>建議從第 1 章一路讀下來；如果只想快速看過全貌，第 3 章（中性幾何定理）、第 6 章（龐加萊模型）、第 9 章（獨立性與模型）是三個關鍵點。</p>
+    <div class="cards">
+  <a class="card" href="ch01.html">
+    <div class="card-head"><span class="n">01</span><span class="t">問題的歷史</span></div>
+    <p>非歐幾何的故事從一份兩千兩百年前的教科書開始，而它的轉折點是其中「最不歐氏」的一條。</p>
+    <div class="card-foot"><span class="d">歐幾里得的《原本》、平行公理的兩千年疑問，以及「能不能畫出來」。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch02.html">
+    <div class="card-head"><span class="n">02</span><span class="t">公理化幾何</span></div>
+    <p>公理化的目的不是「列出規則」，而是把每一句直覺拆成可以獨立檢查的零件。</p>
+    <div class="card-foot"><span class="d">Hilbert 的公理系統：關聯、順序、度量、平行——以及什麼叫「模型」。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch03.html">
+    <div class="card-head"><span class="n">03</span><span class="t">中性幾何</span></div>
+    <p>中性幾何的第一件武器：一個角的外角比它的任一「不相鄰內角」都大。</p>
+    <div class="card-foot"><span class="d">去掉平行公理後仍然成立的定理：外錯角定理、歐拉定理、Saccheri–Legendre。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch04.html">
+    <div class="card-head"><span class="n">04</span><span class="t">平行公理的等價形式</span></div>
+    <p>平行公理有許多等價說法；把它們寫出來，是為了讓「否定它」也有精確的意義。</p>
+    <div class="card-foot"><span class="d">Playfair、雙側內錯角、外錯角可定、Steiner 形式之間的等價。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch05.html">
+    <div class="card-head"><span class="n">05</span><span class="t">歐氏幾何與唯一性</span></div>
+    <p>要證明「歐氏幾何存在」，最可靠的方式是給出一個具體的模型並逐一驗證公理。</p>
+    <div class="card-foot"><span class="d">實數平面模型、歐拉定理的證明、希爾伯特唯一性定理。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch06.html">
+    <div class="card-head"><span class="n">06</span><span class="t">龐加萊圓盤模型</span></div>
+    <p>龐加萊圓盤模型是「把雙曲平面裝進一個圓盤」：點是圓盤內的點，直線是特殊的圓弧。</p>
+    <div class="card-foot"><span class="d">雙曲平面的座標：圓、線、距離公式與面積元素。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch07.html">
+    <div class="card-head"><span class="n">07</span><span class="t">雙曲三角形</span></div>
+    <p></p>
+    <div class="card-foot"><span class="d">內角和 < π、兩類平行線、超理想三角形與面積公式。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch08.html">
+    <div class="card-head"><span class="n">08</span><span class="t">球面幾何</span></div>
+    <p>球面是「最簡單」的非歐幾何：它只是把歐氏平面彎折成一個球。</p>
+    <div class="card-foot"><span class="d">大圓、內角和 > π、圓周角定理：另一種非歐幾何。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch09.html">
+    <div class="card-head"><span class="n">09</span><span class="t">模型與獨立性</span></div>
+    <p>除了龐加萊圓盤，還有一個更「歐氏」的模型：直線真的是直線，角真的是歐氏角。</p>
+    <div class="card-foot"><span class="d">Beltrami–Klein 模型、Möbius 變換，以及「獨立性」在模型論中的意思。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch10.html">
+    <div class="card-head"><span class="n">10</span><span class="t">雙曲幾何的度量理論</span></div>
+    <p>把雙曲平面看成一個黎曼曲面，曲率是 $-1$；本節把公理化的內容與黎曼幾何對起來。</p>
+    <div class="card-foot"><span class="d">Busemann 函數、理想邊界、體積比較與曲率 −1。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch11.html">
+    <div class="card-head"><span class="n">11</span><span class="t">非歐幾何與物理</span></div>
+    <p>非歐幾何在物理裡的第一個角色，不是「反對歐氏幾何」，而是描述引力。</p>
+    <div class="card-foot"><span class="d">廣義相對論、史瓦西度規，以及「我們的空間到底彎不彎」。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="appA.html">
+    <div class="card-head"><span class="n">A</span><span class="t">mathlib 非歐幾何 API 導覽</span></div>
+    <p>mathlib 沒有「非歐幾何」的公理系統，但有兩塊與本書直接相關的磚。</p>
+    <div class="card-foot"><span class="d">歐氏角與全等、球面幾何、上半平面雙曲度量——以及缺什麼。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="appB.html">
+    <div class="card-head"><span class="n">B</span><span class="t">進階主題與文獻</span></div>
+    <p>雙曲幾何的自同構群是 $\mathrm{PSL}(2,\mathbb{R})$；它的表現揭示了雙曲平面的「組合結構」。</p>
+    <div class="card-foot"><span class="d">Klein 群、γ 函數、索菲亞正交圓、模型論方法與歷史。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="stack">
+  <h2>這本書站在什麼基礎上 <span class="tag">形式化</span></h2>
+  <div class="body">
+<p>本書假設你已知：歐氏幾何的基本概念（點、線、角、三角形全等）、
+ 以及一點點分析（連續性、極限）——後者用於「連續性公理」與獨立性討論。</p><p>不需要預先知道雙曲幾何；第 6 章會從零開始建立模型。</p><p>若你讀過本系列的《代數學》第 1–2 章，理解「公理系統與模型」會更順手；
+第 9 章的模型論視角也只需一點集合論。</p>
+  </div>
+</section>
+
+</div>
+</main>
+
+<aside class="side">
+  <h3>目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>問題的歷史</a>
+<a href="ch02.html"><span class="n">02</span>公理化幾何</a>
+<a href="ch03.html"><span class="n">03</span>中性幾何</a>
+<a href="ch04.html"><span class="n">04</span>平行公理的等價形式</a>
+<a href="ch05.html"><span class="n">05</span>歐氏幾何與唯一性</a>
+<a href="ch06.html"><span class="n">06</span>龐加萊圓盤模型</a>
+<a href="ch07.html"><span class="n">07</span>雙曲三角形</a>
+<a href="ch08.html"><span class="n">08</span>球面幾何</a>
+<a href="ch09.html"><span class="n">09</span>模型與獨立性</a>
+<a href="ch10.html"><span class="n">10</span>雙曲幾何的度量理論</a>
+<a href="ch11.html"><span class="n">11</span>非歐幾何與物理</a>
+<a href="appA.html"><span class="n">A</span>mathlib 非歐幾何 API 導覽</a>
+<a href="appB.html"><span class="n">B</span>進階主題與文獻</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

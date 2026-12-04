@@ -1,0 +1,32 @@
+{
+  "title": "泛函分析與傅立葉",
+  "subtitle": "從測度到頻譜",
+  "tagline": "一旦把函數當成向量，無限維的幾何就開始說話。",
+  "math": "$$\\|f\\|_2^2=\\sum_{n\\in\\mathbb{Z}}\\bigl|\\hat f(n)\\bigr|^2$$",
+  "desc": "$L^p$ 空間、範數空間與 Banach 空間、三大定理、Hahn–Banach、對偶與弱收斂、Hilbert 空間、傅立葉分析、譜論與緊算子。",
+  "leadin": "這是一本<strong>以數學為主體</strong>的泛函分析教科書。每一章先講清楚\n  「這個概念是什麼、為什麼這樣定義、定理怎麼來的」，然後在旁邊附上\n  <strong>同一件事的 Lean 形式化版本</strong>——那個版本是給想確認「這話到底對不對」的人看的，\n  <strong>預設收合起來，點一下才會出現</strong>。",
+  "keypoints": "第 3 章、第 7 章、第 9 章",
+  "features": [
+    "<strong>先直覺，後公理。</strong>每一個新概念都先給「為什麼會需要它」的動機，再給形式定義，然後才是例子與陷阱。",
+    "<strong>兩條主線。</strong>Baire 定理撐起三大定理；正交分解撐起 Hilbert 空間與傅立葉分析。",
+    "<strong>可驗證。</strong>所有 Lean 片段逐字取自 mathlib（<code>Mathlib/Analysis/Normed/</code>、<code>Mathlib/Analysis/InnerProductSpace/</code>、<code>Mathlib/Analysis/Fourier/</code>）與 Lean 核心，並連回 GitHub 原始碼。"
+  ],
+  "foundation": "<p>本書需要第 8 冊《測度論》的 $L^p$ 空間與 Radon–Nikodym 定理。</p><p>第 11 冊《拓撲學》的 Baire 定理與緊緻性是第 3、4 章的技術前提。</p>",
+  "chapters": [
+    ["ch01", "從 $L^p$ 出發", "測度空間上的 $L^p$、Hölder、Minkowski 與完备性。"],
+    ["ch02", "範數空間", "范數、收斂、連續、Banach 空間與等價范數。"],
+    ["ch03", "三大定理", "一致有界原理、逆映射定理、閉圖定理與 Baire 的角色。"],
+    ["ch04", "弱收斂", "弱拓撲、弱收斂與 Alaoglu 定理。"],
+    ["ch05", "Hahn–Banach 定理", "延拓定理、分離超平面與凸集的分離。"],
+    ["ch06", "對偶空間", "連續線性泛函、雙對偶與弱* 拓撲。"],
+    ["ch07", "Hilbert 空間", "內積空間、射影定理與 Riesz 表示定理。"],
+    ["ch08", "正交基與 Parseval", "標準正交系、Bessel 不等式與能量守恆。"],
+    ["ch09", "傅立葉級數", "$L^2$ 上的三角基、收斂定理與 Fejér 核。"],
+    ["ch10", "傅立葉變換", "卷積定理、反演公式與 Plancherel 定理。"],
+    ["ch11", "譜論導論", "譜、自伴算子與譜定理。"],
+    ["ch12", "緊算子與 Fredholm 理論", "緊算子、譜的特徵值與 Schauder 逼近。"],
+    ["ch13", "附錄 A：分布理論", "測試函數、Schwartz 分布與 Dirac delta。"],
+    ["ch14", "附錄 B：無界算子", "稠密定義、閉算子與共軛算子。"],
+    ["ch15", "附錄 C：Banach–Alaoglu 與弱* 緊性", "對偶的緊化與變分方法的應用。"]
+  ]
+}

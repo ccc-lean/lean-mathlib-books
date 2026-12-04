@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 5 章　環與理想 — 代數學</title>
+<meta name="description" content="把加法與乘法放在一起：整環、零因子、理想與商環。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">代數學</a></h1>
+  <span class="sub">第 5 章　環與理想</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch05.html">第 5 章</a>
+  <a class="btn" href="ch04.html">← 上章</a>
+  <a class="btn" href="ch06.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>5.1 環 <span class="tag">定義</span></h2>
+  <div class="body">
+    <p class="lead">把「加法」和「乘法」放在一起，而且要相容。</p>
+
+    <div class="box def">
+      <div class="hd">定義（環）</div>
+      <p>集合 $R$ 帶兩個運算 $+, \times$，若：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$(R, +, 0)$ 是交換群；</li>
+      <li>$(R, \times)$ 是半群（結合律）；</li>
+        <li><strong>分配律</strong>：$a \cdot (b + c) = a \cdot b + a \cdot c$，
+          $(a+b)\cdot c = a \cdot c + b \cdot c$；</li>
+        <li>若還有乘法單位元 $1$，則稱為<strong>幺環</strong>。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：環的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Ring/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Ring/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Ring</span> (<span class="bi">R</span> : Type u) extends <span class="bi">Semiring</span> <span class="bi">R</span>, <span class="bi">AddCommGroup</span> <span class="bi">R</span>, <span class="bi">AddGroupWithOne</span> <span class="bi">R</span>
+
+<span class="cm">-- Add some short-cut instances to avoid going through the less used ring type classes.</span></code></pre>
+</details>
+
+    <p>注意一個微妙的點：環裡的加法群一定是<strong>交換</strong>的
+    （$a + b = b + a$），但乘法<strong>不</strong>一定交換。</p>
+
+    <details class="lean">
+<summary>對照：交換環<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Ring/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Ring/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">CommRing</span> (α : Type u) extends <span class="bi">Ring</span> α, <span class="bi">CommMonoid</span> α</code></pre>
+</details>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\mathbb{Z}$、$\mathbb{Q}$、$\mathbb{R}$、$\mathbb{C}$：交換幺環；</li>
+        <li>$\mathbb{Z}/n\mathbb{Z}$：交換幺環；</li>
+        <li>$\mathrm{Mat}_n(R)$：環（$n \ge 2$ 時乘法不交換）；</li>
+        <li>$R[x]$：多項式環（第 6 章）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼環的定義長這樣</div>
+      <p>關鍵是<strong>分配律</strong>：它把加法與乘法連結起來，
+      讓我們能展開 $(a+b)^2 = a^2 + ab + ba + b^2$ 這種表達式。
+      沒有分配律，加法與乘法就是兩個互不相干的世界。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>5.2 整環與零因子 <span class="tag">定義</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（零因子、整環）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>非零的 $a$ 若存在非零的 $b$ 使 $ab = 0$，則 $a$ 是<strong>零因子</strong>；</li>
+        <li>交換幺環若<strong>沒有</strong>零因子，則稱為<strong>整環</strong>
+          （integral domain）。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：整環的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Ring/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Ring/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">IsDomain</span> (α : Type u) [<span class="bi">Semiring</span> α] : Prop extends <span class="bi">IsCancelMulZero</span> α, <span class="bi">Nontrivial</span> α</code></pre>
+</details>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\mathbb{Z}$ 是整環；</li>
+        <li>$\mathbb{Z}/6\mathbb{Z}$ <strong>不是</strong>整環（因為 $[2]\cdot[3] = [0]$）；</li>
+        <li>$\mathbb{Z}/p\mathbb{Z}$（$p$ 質數）是整環（第 10 冊《數論》）；</li>
+        <li>多項式環 $k[x]$ 是整環（$k$ 是域時）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">整環裡的消去律</div>
+      <p>在整環中，$ab = ac$ 且 $a \ne 0$ 可推出 $b = c$——
+      因為可以乘上 $a$ 的逆元（或直接用整環的公理）。
+      這個「消去律」是整環最重要的性質之一，也是第 7 章的 UFD 理論的基礎。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>5.3 理想 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">環裡的「子環」不夠用；我們需要「理想」來做商。</p>
+
+    <div class="box def">
+      <div class="hd">定義（理想）</div>
+      <p>$I \subseteq R$ 是<strong>理想</strong>（ideal），若：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$I$ 是 $R$ 的<strong>加法子群</strong>；</li>
+        <li>對 $r \in R$ 與 $i \in I$，有 $r \cdot i \in I$（對乘法吸收）。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：理想的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/RingTheory/Ideal/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/RingTheory/Ideal/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">abbrev</span> <span class="bi">Ideal</span> (<span class="bi">R</span> : Type u) [<span class="bi">Semiring</span> <span class="bi">R</span>] :=
+  <span class="bi">Submodule</span> <span class="bi">R</span> <span class="bi">R</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">理想扮演「正規子群」的角色</div>
+      <p>第 3 章說：只有<strong>正規</strong>子群才能做商群。
+      在環裡，類似的角色由理想扮演。</p>
+      <p>但要注意：理想的定義只要求「對乘法吸收」，
+      沒有像群那樣的「正規」條件——因為乘法不交換時，
+      理想的左、右吸收都會自動成立（否則兩個方向的差集就給出問題）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$(n) = n\mathbb{Z}$：$\mathbb{Z}$ 的理想；</li>
+        <li>$(0)$ 與 $\mathbb{Z}$ 本身：兩個「平凡」理想；</li>
+        <li>若 $I, J$ 是理想，則 $I + J$ 與 $IJ$ 也是理想；</li>
+        <li>$(x) \subset (f)$ 在 $k[x]$ 中當且僅當 $f \mid x$。</li>
+      </ul>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（商環）</div>
+      <p>若 $I$ 是環 $R$ 的理想，則 $R/I$ 是環，其運算由
+      $(r + I) + (s + I) = (r+s) + I$、$(r+I)(s+I) = (rs) + I$ 定義。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$\mathbb{Z}/n\mathbb{Z}$</div>
+      <p>取 $I = n\mathbb{Z}$，商環 $\mathbb{Z}/n\mathbb{Z}$ 就有了。
+      這是「同餘」的代數化：$a \equiv b \pmod n$ 就是 $a + n\mathbb{Z} = b + n\mathbb{Z}$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>5.4 環同態 <span class="tag">定義</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（環同態）</div>
+      <p>映射 $\varphi : R \to S$ 若對加法與乘法都成立、且
+      $\varphi(1) = 1$，則是環同態。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：環同態的結構<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Ring/Hom/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Ring/Hom/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">RingHom</span> (α : Type*) (β : Type*) [<span class="bi">NonAssocSemiring</span> α] [<span class="bi">NonAssocSemiring</span> β] extends
+  α →* β, α →+ β, α →ₙ+* β, α →*₀ β
+
+<span class="cm">/-- `α →+* β` denotes the type of ring homomorphisms from `α` to `β`. -/</span>
+infixr:<span class="num">25</span> <span class="str">" →+* "</span> =&gt; <span class="bi">RingHom</span>
+
+<span class="cm">/-- Reinterpret a ring homomorphism `f : α →+* β` as a monoid with zero homomorphism `α →*₀ β`.</span>
+<span class="bi">The</span> `<span class="kw">simp</span>`-normal form is `(f : α →*₀ β)`. -/
+add_decl_doc <span class="bi">RingHom</span>.toMonoidWithZeroHom
+
+<span class="cm">/-- Reinterpret a ring homomorphism `f : α →+* β` as a monoid homomorphism `α →* β`.</span>
+<span class="bi">The</span> `<span class="kw">simp</span>`-normal form is `(f : α →* β)`. -/
+add_decl_doc <span class="bi">RingHom</span>.toMonoidHom
+
+<span class="cm">/-- Reinterpret a ring homomorphism `f : α →+* β` as an additive monoid homomorphism `α →+ β`.</span>
+<span class="bi">The</span> `<span class="kw">simp</span>`-normal form is `(f : α →+ β)`. -/
+add_decl_doc <span class="bi">RingHom</span>.toAddMonoidHom
+
+<span class="cm">/-- Reinterpret a ring homomorphism `f : α →+* β` as a non-unital ring homomorphism `α →ₙ+* β`. The</span>
+`<span class="kw">simp</span>`-normal form is `(f : α →ₙ+* β)`. -/
+add_decl_doc <span class="bi">RingHom</span>.toNonUnitalRingHom</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">「$0$ 與 $1$ 必須對應」是刻意的</div>
+      <p>有些定義允許 $\varphi(1) \ne 1$（那叫「非單位的同態」）。
+      mathlib 把兩者分開：<code>RingHom</code> 保留 $1$，
+      而 <code>NonUnitalRingHom</code> 不要求。</p>
+      <p>這個區分在處理「零環」與「特化」時會用到：
+      例如 $\mathbb{Z} \to \mathbb{Z}/n\mathbb{Z}$ 把 $1$ 送到 $[1]$，
+      這是一個幺同態；但 $\mathbb{Z} \to \mathbb{Z}/n\mathbb{Z}$ 對 $n = 1$ 就不是。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>5.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li><strong>環</strong>：加法交換群 + 乘法半群 + 分配律；幺環再多一個 $1$。</li>
+      <li><strong>整環</strong>：無零因子，因而有消去律。</li>
+      <li><strong>理想</strong>扮演「正規子群」的角色，是做商的工具。</li>
+      <li>$\mathbb{Z}/n\mathbb{Z}$ 正是 $\mathbb{Z}$ 對理想 $(n)$ 的商。</li>
+      <li>環同態必須把 $1$ 送到 $1$（<code>RingHom</code> vs <code>NonUnitalRingHom</code>）。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch04.html"><span class="lbl">← 第 4 章</span>群的作用</a>
+<a class="next" href="ch06.html"><span class="lbl">第 6 章 →</span>多項式環</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>半群與幺半群</a>
+<a href="ch02.html"><span class="n">02</span>群</a>
+<a href="ch03.html"><span class="n">03</span>同態、子群與商群</a>
+<a href="ch04.html"><span class="n">04</span>群的作用</a>
+<a href="ch05.html" class="active"><span class="n">05</span>環與理想</a>
+<a href="ch06.html"><span class="n">06</span>多項式環</a>
+<a href="ch07.html"><span class="n">07</span>唯一分解</a>
+<a href="ch08.html"><span class="n">08</span>域與域擴張</a>
+<a href="ch09.html"><span class="n">09</span>伽瑪瓦理論</a>
+<a href="ch10.html"><span class="n">10</span>有限群</a>
+<a href="ch11.html"><span class="n">11</span>對稱群與多面體</a>
+<a href="ch12.html"><span class="n">12</span>範疇論導論</a>
+<a href="ch13.html"><span class="n">13</span>結構的階層</a>
+<a href="ch14.html"><span class="n">14</span>有限域</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

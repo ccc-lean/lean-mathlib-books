@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 9 章　仿射幾何 — 幾何學</title>
+<meta name="description" content="仿射變換保持什麼；重心與質心。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">幾何學</a></h1>
+  <span class="sub">第 9 章　仿射幾何</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch09.html">第 9 章</a>
+  <a class="btn" href="ch08.html">← 上章</a>
+  <a class="btn" href="ch10.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>9.1 仿射變換 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">保持共線性與平行性的變換。</p>
+
+    <div class="box def">
+      <div class="hd">定義（仿射映射）</div>
+      <p>$T(x) = Ax + b$，其中 $A$ 為可逆線性映射。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：仿射同胚（可逆的仿射映射）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/LinearAlgebra/AffineSpace/AffineEquiv.lean" target="_blank" rel="noopener">mathlib/Mathlib/LinearAlgebra/AffineSpace/AffineEquiv.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">AffineEquiv</span> (k <span class="bi">P</span>₁ <span class="bi">P</span>₂ : Type*) {<span class="bi">V</span>₁ <span class="bi">V</span>₂ : Type*} [<span class="bi">Ring</span> k] [<span class="bi">AddCommGroup</span> <span class="bi">V</span>₁] [<span class="bi">AddCommGroup</span> <span class="bi">V</span>₂]
+  [<span class="bi">Module</span> k <span class="bi">V</span>₁] [<span class="bi">Module</span> k <span class="bi">V</span>₂] [<span class="bi">AddTorsor</span> <span class="bi">V</span>₁ <span class="bi">P</span>₁] [<span class="bi">AddTorsor</span> <span class="bi">V</span>₂ <span class="bi">P</span>₂] extends <span class="bi">P</span>₁ ≃ <span class="bi">P</span>₂ <span class="kw">where</span>
+  <span class="cm">/-- The underlying linear equiv of modules. -/</span>
+  <span class="bi">linear</span> : <span class="bi">V</span>₁ ≃ₗ[k] <span class="bi">V</span>₂
+  <span class="bi">map_vadd'</span> : ∀ (p : <span class="bi">P</span>₁) (v : <span class="bi">V</span>₁), <span class="bi">toEquiv</span> (v +ᵥ p) = <span class="bi">linear</span> v +ᵥ <span class="bi">toEquiv</span> p
+
+@[inherit_doc]</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">連續的仿射插值</div>
+      <p>兩點之間的「直線段」在仿射幾何裡有明確意義：
+      $x\mapsto (1-t)x + ty$ 是一條仿射路徑。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：連續的仿射插值<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/Homotopy/Affine.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/Homotopy/Affine.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">affine</span> (f g : <span class="bi">C</span>(<span class="bi">X</span>, <span class="bi">E</span>)) : f.<span class="bi">Homotopy</span> g <span class="kw">where</span>
+  toFun x := <span class="bi">Path</span>.segment (f x.<span class="num">2</span>) (g x.<span class="num">2</span>) x.<span class="num">1</span>
+  <span class="bi">continuous_toFun</span> := <span class="kw">by</span> dsimp [<span class="bi">AffineMap</span>.lineMap_apply]; fun_prop
+  <span class="bi">map_zero_left</span> := <span class="kw">by</span> <span class="kw">simp</span>
+  <span class="bi">map_one_left</span> := <span class="kw">by</span> <span class="kw">simp</span>
+
+@[<span class="kw">simp</span>]</code></pre>
+</details>
+
+    <div class="box thm">
+      <div class="hd">定理（仿射映射保持什麼）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>共線性、共面性、平行性；</li>
+        <li>中點：$T\left(\frac{x+y}{2}\right) = \frac{T(x)+T(y)}{2}$；</li>
+        <li>比值（沿同一直線）：$T(x + t(y-x)) = T(x) + t(T(y)-T(x))$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">仿射 vs 相似</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>相似變換</strong>保持角度與長度比（$A^TA = \lambda I$）；</li>
+        <li><strong>仿射變換</strong>只保持共線、平行與比值（$A$ 任意可逆）。</li>
+      </ul>
+      <p>所以仿射幾何是「忘掉角度與長度，只留結構」的幾何。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>9.2 質心與重心的線性性 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>重心是仿射不變的：$T\left(\frac{\sum\lambda_iP_i}{\sum\lambda_i}\right)
+      = \frac{\sum\lambda_i T(P_i)}{\sum\lambda_i}$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：三角形的中線</div>
+      <p>仿射變換把三角形送到三角形，把中線送到中線——
+      所以「中線交於一點並按 2:1 分」這個定理是仿射的，
+      不需要任何角度資訊。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">質心與平均的關係</div>
+      <p>物理上，多個質點的<strong>質心</strong>（質量加權位置）
+      在任何仿射座標系中都用同樣的公式計算：
+      $G = \frac{\sum m_i P_i}{\sum m_i}$。</p>
+      <p>這就是「質心與座標系無關」的原因——因為它是一個仿射不變量。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>9.3 仿射幾何中的定理 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Menelaus 定理）</div>
+      <p>在三角形 $ABC$ 中，直線分別交 $BC,CA,AB$ 於 $P,Q,R$，
+      則 $\frac{BP}{PC}\cdot\frac{CQ}{QA}\cdot\frac{AR}{RB} = -1$（有向長度）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼用「有向長度」</div>
+      <p>因為點可能在線段的延長線上，比例會是負的。
+      這提醒我們：幾何中的「比」必須考慮方向，
+      否則公式在配置改變時就會失效。</p>
+      <p>有向比的想法在第 6 冊《微積分》的定積分與第 8 冊《測度論》的
+      符號測度中再次出現。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">在 Lean 裡</div>
+      <p>mathlib 的 <code>AffineSpace</code>、<code>AffineMap</code>、
+      <code>AffineEquiv</code> 提供了仿射幾何的基礎；
+      重心在 <code>Mathlib/Geometry/Euclidean/</code> 中以
+      <code>centroid</code> 的形式出現。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>9.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>仿射映射 $x\mapsto Ax+b$ 保持共線、平行、比值與重心。</li>
+      <li>仿射比相似更一般：只保留結構，忘掉角度長度。</li>
+      <li>Menelaus 定理需要「有向長度」。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch08.html"><span class="lbl">← 第 8 章</span>向量幾何</a>
+<a class="next" href="ch10.html"><span class="lbl">第 10 章 →</span>射影幾何</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>歐氏幾何的公理</a>
+<a href="ch02.html"><span class="n">02</span>三角形與全等</a>
+<a href="ch03.html"><span class="n">03</span>相似與比例</a>
+<a href="ch04.html"><span class="n">04</span>圓與角</a>
+<a href="ch05.html"><span class="n">05</span>面積</a>
+<a href="ch06.html"><span class="n">06</span>座標幾何</a>
+<a href="ch07.html"><span class="n">07</span>圓錐曲線</a>
+<a href="ch08.html"><span class="n">08</span>向量幾何</a>
+<a href="ch09.html" class="active"><span class="n">09</span>仿射幾何</a>
+<a href="ch10.html"><span class="n">10</span>射影幾何</a>
+<a href="ch11.html"><span class="n">11</span>非歐幾何</a>
+<a href="ch12.html"><span class="n">12</span>附錄：黎曼幾何導論</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,102 @@
+{
+  "measure": {
+    "name": "MeasureTheory.Measure"
+  },
+  "finite_measure": {
+    "name": "MeasureTheory.IsFiniteMeasure"
+  },
+  "integral": {
+    "name": "MeasureTheory.integral"
+  },
+  "integral_const": {
+    "name": "MeasureTheory.integral_const_mul"
+  },
+  "indep_sets": {
+    "file": "Mathlib/Probability/Independence/Basic.lean",
+    "start": "^def IndepSets"
+  },
+  "indep": {
+    "file": "Mathlib/Probability/Independence/Basic.lean",
+    "start": "^def Indep "
+  },
+  "indep_fun": {
+    "file": "Mathlib/Probability/Independence/Basic.lean",
+    "start": "^def IndepFun"
+  },
+  "cdf": {
+    "file": "Mathlib/Probability/CDF.lean",
+    "start": "^def cdf "
+  },
+  "pmf": {
+    "file": "Mathlib/Probability/ProbabilityMassFunction/Basic.lean",
+    "start": "^def PMF"
+  },
+  "pmf_tsum": {
+    "file": "Mathlib/Probability/ProbabilityMassFunction/Basic.lean",
+    "start": "^theorem tsum_coe "
+  },
+  "cond": {
+    "file": "Mathlib/Probability/ConditionalProbability.lean",
+    "start": "^theorem cond_apply "
+  },
+  "cond_apply": {
+    "file": "Mathlib/Probability/ConditionalProbability.lean",
+    "start": "^theorem cond_apply'"
+  },
+  "cond_inter": {
+    "file": "Mathlib/Probability/ConditionalProbability.lean",
+    "start": "^theorem cond_mul_eq_inter "
+  },
+  "variance": {
+    "file": "Mathlib/Probability/Moments/Variance.lean",
+    "start": "^def variance"
+  },
+  "variance_nonneg": {
+    "file": "Mathlib/Probability/Moments/Variance.lean",
+    "start": "^theorem variance_nonneg"
+  },
+  "covariance": {
+    "file": "Mathlib/Probability/Moments/Covariance.lean",
+    "start": "^noncomputable def covariance"
+  },
+  "strong_law": {
+    "file": "Mathlib/Probability/StrongLaw.lean",
+    "start": "^theorem strong_law_ae_real"
+  },
+  "clt": {
+    "file": "Mathlib/Probability/CentralLimitTheorem.lean",
+    "start": "^theorem tendstoInDistribution_inv_sqrt_mul_sum "
+  },
+  "borel_cantelli": {
+    "file": "Mathlib/Probability/BorelCantelli.lean",
+    "start": "^theorem measure_limsup_eq_one"
+  },
+  "conv_dist": {
+    "file": "Mathlib/MeasureTheory/Function/ConvergenceInDistribution.lean",
+    "start": "^theorem tendstoInDistribution_iff_forall_integral_rclike_tendsto"
+  },
+  "conv_measure": {
+    "file": "Mathlib/MeasureTheory/Function/ConvergenceInMeasure.lean",
+    "start": "^def TendstoInMeasure"
+  },
+  "cond_exp": {
+    "file": "Mathlib/MeasureTheory/Function/ConditionalExpectation/Basic.lean",
+    "start": "^noncomputable def condExp"
+  },
+  "martingale": {
+    "file": "Mathlib/Probability/Martingale/Basic.lean",
+    "start": "^def Martingale"
+  },
+  "gaussian": {
+    "file": "Mathlib/Probability/Distributions/Gaussian/Real.lean",
+    "start": "^def gaussianReal"
+  },
+  "bernoulli": {
+    "file": "Mathlib/Probability/Distributions/Bernoulli.lean",
+    "start": "^noncomputable def bernoulliMeasure"
+  },
+  "has_law": {
+    "file": "Mathlib/Probability/HasLaw.lean",
+    "start": "^structure HasLaw"
+  }
+}

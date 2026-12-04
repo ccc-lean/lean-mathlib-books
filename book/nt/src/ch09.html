@@ -1,0 +1,94 @@
+<section class="sec" id="s1">
+  <h2>9.1 算術函數 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「只看 $n$ 的質因數分解」的函數系統化。</p>
+
+    <div class="box def">
+      <div class="hd">定義（算術函數）</div>
+      <p>$f:\mathbb{N}\to\mathbb{R}$ 是算術函數。</p>
+    </div>
+
+    {{lean:arithmetic_function|對照：算術函數的類別}}
+
+    <div class="box note">
+      <div class="hd">重要的算術函數</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$d(n)$：因數個數，$d(n)=\prod_i(a_i+1)$；</li>
+        <li>$\sigma(n)$：因數和，$\sigma(n)=\prod_i\frac{p_i^{a_i+1}-1}{p_i-1}$；</li>
+        <li>$\varphi(n)$：Euler 函數，$\varphi(n)=n\prod_{p\mid n}(1-\frac1p)$；</li>
+        <li>$\mu(n)$：Möbius 函數，$\mu(n)=(-1)^k$ 若 $n$ 是 $k$ 個相異質數之積，否則 $0$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">完全積性 vs. 積性</div>
+      <p>$f$ 完全積性若 $f(mn)=f(m)f(n)$ 對<strong>所有</strong> $m,n$；
+      積性則只要求 $\gcd(m,n)=1$。
+      $\mu$ 與 $\varphi$ 是積性而非完全積性；$d$ 與 $\sigma$ 都不是。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>9.2 Dirichlet 生成級數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（Dirichlet 級數）</div>
+      <p>對算術函數 $f$：</p>
+      <div class="math-block">$$D(s)=\sum_{n\ge1}\frac{f(n)}{n^s}$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼用 $n^{-s}$ 而不是 $x^n$</div>
+      <p>普通生成級數 $\sum f(n)x^n$ 由加法（乘法）結構控制；
+      Dirichlet 級數由<strong>乘法</strong>結構控制——
+      它把「乘法卷積」變成「乘法」。</p>
+      <p>所以算術的卷積（如 $\mu*f=\varepsilon$）在級數中變成除法。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$\zeta$ 函數</div>
+      <p>取 $f(n)=1$ 得 $\zeta(s)=\sum_{n\ge1}n^{-s}$。</p>
+    </div>
+
+    {{lean:riemann_zeta|對照：Riemann $\zeta$ 函數的定義}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>9.3 Euler 積 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Euler 積公式）</div>
+      <p>當 $\mathrm{Re}(s)>1$：</p>
+      <div class="math-block">$$\zeta(s)=\prod_{p}\frac{1}{1-p^{-s}}=\sum_{n\ge1}\frac{1}{n^s}$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">這個公式的深意</div>
+      <p>左邊是「連續的、解析的」對象；右邊是「離散的、算術的」對象。
+      Euler 積把兩者連接起來——這是整個解析數論的引擎。</p>
+      <p>例如：$\zeta$ 在 $\mathrm{Re}(s)>1$ 的解析延拓與右邊乘積的失效點，
+      正好給出「質數分布」的資訊。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Möbius 反演</div>
+      <p>$\displaystyle\sum_{d\mid n}\mu(d)=[n=1]$。
+      在 Dirichlet 級數中對應
+      $\displaystyle\frac{1}{\zeta(s)}=\sum\frac{\mu(n)}{n^s}$。</p>
+      <p>這就是「反演」的解析版本。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>9.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>算術函數：$d,\sigma,\varphi,\mu$；區分積性與完全積性。</li>
+      <li>Dirichlet 級數把乘法卷積變成乘法。</li>
+      <li>Euler 積：$\zeta(s)=\prod_p(1-p^{-s})^{-1}$，連結分析與算術。</li>
+    </ul>
+  </div>
+</section>

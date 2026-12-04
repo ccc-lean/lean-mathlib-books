@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 8 章　無窮級數 — 微積分</title>
+<meta name="description" content="收斂判準、泰勒級數與 e、π 的表示。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">微積分</a></h1>
+  <span class="sub">第 8 章　無窮級數</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch08.html">第 8 章</a>
+  <a class="btn" href="ch07.html">← 上章</a>
+  <a class="btn" href="ch09.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>8.1 級數與收斂 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把無限多項加起來。</p>
+
+    <div class="box def">
+      <div class="hd">定義</div>
+      <p>$\sum a_n$ 收斂，若部分和 $s_N=\sum_{n\le N}a_n$ 收斂。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 中的可求和性<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/Algebra/InfiniteSum/Module.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/Algebra/InfiniteSum/Module.lean</a></summary>
+<pre class="lean"><code><span class="kw">protected</span> <span class="kw">theorem</span> <span class="bi">ContinuousLinearMap</span>.hasSum {f : ι → <span class="bi">M</span>} (φ : <span class="bi">M</span> →<span class="bi">SL</span>[σ] <span class="bi">M</span>₂) {x : <span class="bi">M</span>}
+    (hf : <span class="bi">HasSum</span> f x <span class="bi">L</span>) : <span class="bi">HasSum</span> (<span class="kw">fun</span> b : ι ↦ φ (f b)) (φ x) <span class="bi">L</span> := <span class="kw">by</span>
+  simpa only using! hf.map φ.toLinearMap.toAddMonoidHom φ.continuous
+
+alias <span class="bi">HasSum</span>.mapL := <span class="bi">ContinuousLinearMap</span>.hasSum</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：mathlib 中的 Summable<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/Algebra/InfiniteSum/Module.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/Algebra/InfiniteSum/Module.lean</a></summary>
+<pre class="lean"><code><span class="kw">protected</span> <span class="kw">theorem</span> <span class="bi">ContinuousLinearMap</span>.summable {f : ι → <span class="bi">M</span>} (φ : <span class="bi">M</span> →<span class="bi">SL</span>[σ] <span class="bi">M</span>₂) (hf : <span class="bi">Summable</span> f <span class="bi">L</span>) :
+    <span class="bi">Summable</span> (<span class="kw">fun</span> b : ι ↦ φ (f b)) <span class="bi">L</span> :=
+  (hf.hasSum.mapL φ).summable
+
+alias <span class="bi">Summable</span>.mapL := <span class="bi">ContinuousLinearMap</span>.summable</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">常用判準</div>
+      <ul style="margin:.2rem 0 0">
+        <li>比較判準、比值判準 $\lim|a_{n+1}/a_n|<1$、根值判準；</li>
+        <li>交錯級數判準（遞減趨零）；</li>
+        <li>絕對收斂 $\Rightarrow$ 收斂，且可任意重排。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>8.2 泰勒級數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（泰勒級數）</div>
+      <p>$$f(x) = \sum_{n=0}^\infty \frac{f^{(n)}(a)}{n!}(x-a)^n$$</div>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（收斂半徑）</div>
+      <p>存在 $R\in[0,\infty]$ 使 $|x-a|<R$ 時級數收斂到 $f(x)$，
+      $|x-a|>R$ 時發散。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">重要展開</div>
+      <div class="math-block">$$e^x = \sum_{n=0}^\infty\frac{x^n}{n!}, \qquad
+        \sin x = \sum_{n=0}^\infty (-1)^n\frac{x^{2n+1}}{(2n+1)!}, \qquad
+        \cos x = \sum_{n=0}^\infty (-1)^n\frac{x^{2n}}{(2n)!}$$</div>
+      <p>以及 $\log(1+x)=\sum_{n\ge1}(-1)^{n+1}\frac{x^n}{n}$（$|x|\le1$）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">泰勒級數的威力</div>
+      <p>它是「把超越函數變成多項式」的技術。
+      對 $|x-a|$ 較小，計算 $f(x)$ 只需幾項；
+      而且可以逐項求導、積分。</p>
+      <p>物理上，「$e^{i\hbar t/\hbar}$ 展開後取最低階」給出量子力學的半古典近似。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>8.3 $e$ 與 $\pi$ 的表示 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">一些著名的無窮表示</div>
+      <div class="math-block">$$e = \sum_{n=0}^\infty \frac{1}{n!} = 2.71828\ldots$$</div>
+      <div class="math-block">$$\frac{\pi}{4} = 1 - \frac13 + \frac15 - \frac17 + \cdots$$</div>
+      <div class="math-block">$$\zeta(2) = \sum_{n=1}^\infty\frac{1}{n^2} = \frac{\pi^2}{6}$$</div>
+      <p>最後一個等式（Euler）是數學史上最美麗的結果之一：
+      它把 $\pi$ 與一個純粹的算術級數聯繫起來。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">Wallis 乘積與 $\pi$</div>
+      <p>$$\frac{\pi}{2} = \prod_{n=1}^\infty \frac{(2n)^2}{(2n-1)(2n+1)}$$</p>
+      <p>這也是第 12 冊《數論》中 $\zeta(2)$ 計算的另一條路。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">數值計算的實務</div>
+      <p>泰勒級數在收斂半徑邊緣收斂很慢。
+      實務上常用「Argument reduction」（先用三角公式把角度縮小）
+      再用泰勒展開——這是現代數學函式庫的標準做法。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>8.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>級數收斂 $\iff$ 部分和收斂；各種判準。</li>
+      <li><strong>泰勒級數</strong>：把函數寫成冪級數，有收斂半徑。</li>
+      <li>$e$、$\sin$、$\cos$、$\log$ 的冪級數表示；$\zeta(2)=\pi^2/6$。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch07.html"><span class="lbl">← 第 7 章</span>超越函數</a>
+<a class="next" href="ch09.html"><span class="lbl">第 9 章 →</span>黎曼積分</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>導數的直覺</a>
+<a href="ch02.html"><span class="n">02</span>極限的語言</a>
+<a href="ch03.html"><span class="n">03</span>連續</a>
+<a href="ch04.html"><span class="n">04</span>導數</a>
+<a href="ch05.html"><span class="n">05</span>中值定理</a>
+<a href="ch06.html"><span class="n">06</span>極值與拐點</a>
+<a href="ch07.html"><span class="n">07</span>超越函數</a>
+<a href="ch08.html" class="active"><span class="n">08</span>無窮級數</a>
+<a href="ch09.html"><span class="n">09</span>黎曼積分</a>
+<a href="ch10.html"><span class="n">10</span>反常積分與 Gamma</a>
+<a href="ch11.html"><span class="n">11</span>微積分基本定理</a>
+<a href="ch12.html"><span class="n">12</span>多元微積</a>
+<a href="ch13.html"><span class="n">13</span>多重積分與換元</a>
+<a href="ch14.html"><span class="n">14</span>附錄：格林與 Stokes</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

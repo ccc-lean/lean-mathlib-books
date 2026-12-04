@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 14 章　隨機過程 — 機率統計</title>
+<meta name="description" content="Markov 鏈、Chapman–Kolmogorov 與平穩性。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">機率統計</a></h1>
+  <span class="sub">第 14 章　隨機過程</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch14.html">第 14 章</a>
+  <a class="btn" href="ch13.html">← 上章</a>
+  <a class="btn" href="ch15.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>14.1 隨機過程 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把時間加入樣本空間。</p>
+
+    <div class="box def">
+      <div class="hd">定義（隨機過程）</div>
+      <p>定義在 $(\Omega,\mathcal{F},\mathbb{P})$ 上的隨機過程是
+      一族隨機變數 $\{X_t : t\in T\}$；$T$ 通常是時間集合（$\mathbb{N}$ 或 $\mathbb{R}$）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">有限維分布</div>
+      <p>隨機過程由它的有限維分布完全決定：
+      對每個有限 $\{t_1,\dots,t_n\}$，$(X_{t_1},\dots,X_{t_n})$ 的聯合分布。
+      這是 Kolmogorov 延伸定理的基礎。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：鞅的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Probability/Martingale/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Probability/Martingale/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">Martingale</span> (f : ι → Ω → <span class="bi">E</span>) (ℱ : <span class="bi">Filtration</span> ι m0) (μ : <span class="bi">Measure</span> Ω) : Prop :=
+  <span class="bi">StronglyAdapted</span> ℱ f ∧ ∀ i j, i ≤ j → μ[f j | ℱ i] =ᵐ[μ] f i</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>14.2 Markov 鏈 <span class="tag">核心</span></h2>
+  <div class="box def">
+    <div class="hd">定義（Markov 鏈）</div>
+      <p>離散時間過程 $\{X_n\}$ 稱 Markov 鏈，若</p>
+      <div class="math-block">$$\mathbb{P}(X_{n+1}=j \mid X_0=x_0,\dots,X_n=x_n) = P(X_{n+1}=j\mid X_n=x_n)$$</div>
+      <p>即「現在概括了過去」：未來只依賴現在。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Chapman–Kolmogorov 方程</div>
+      <p>轉移矩陣 $P$ 滿足 $P^{n+m}=P^nP^m$，
+      這使得「$n$ 步後的分布」可以由矩陣冪計算。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：隨機遊走</div>
+      <p>每一步以概率 $p$ 往右、$1-p$ 往左的 Markov 鏈。
+      平移概率 $P(X_n=k)$ 是二項式分布——回到第 4 章。</p>
+      <p>這就是「用 Markov 鏈證明 CLT」的模型。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：Ehrenfest 模型</div>
+      <p>一個有 $N$ 個粒子的小盒子，每步隨機選一個粒子翻轉其狀態——
+      這是統計物理中 Boltzmann–Gibbs 分布的隨機動力學模型。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>14.3 平穩性與平穩分布 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（平穩）</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>平穩過程</strong>：$(X_{t+s})$ 與 $(X_t)$ 同分佈；</li>
+        <li><strong>平穩分布</strong>：$\pi P=\pi$；</li>
+        <li><strong>遍歷性</strong>：長時間平均幾乎必然等於平穩期望。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼平穩重要</div>
+      <p>因為很多物理系（宏觀的、平衡的）都近似平穩，
+      所以「時間平均 = 空間平均」是一個普遍直覺。
+      遍歷定理是這個直覺的嚴格版本。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">平穩 ≠ 獨立</div>
+      <p>平穩過程可以有很強的相關結構（如布朗運動是平穩的但極度相關）。
+      平穩性只要求分布不隨時間改變。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>14.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>隨機過程 = 有索引的隨機變數族，由有限維分布決定。</li>
+      <li>Markov 鏈：「現在概括過去」，轉移矩陣冪給出 $n$ 步分布。</li>
+      <li>平穩性、遍歷性：物理直覺的嚴格化。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch13.html"><span class="lbl">← 第 13 章</span>假設檢定與 p 值</a>
+<a class="next" href="ch15.html"><span class="lbl">第 15 章 →</span>附錄：貝氏計算與後驗</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>樣本空間與事件</a>
+<a href="ch02.html"><span class="n">02</span>條件機率</a>
+<a href="ch03.html"><span class="n">03</span>獨立性</a>
+<a href="ch04.html"><span class="n">04</span>隨機變數與分布函數</a>
+<a href="ch05.html"><span class="n">05</span>期望</a>
+<a href="ch06.html"><span class="n">06</span>變異數與矩</a>
+<a href="ch07.html"><span class="n">07</span>聯合分布與邊際</a>
+<a href="ch08.html"><span class="n">08</span>條件期望</a>
+<a href="ch09.html"><span class="n">09</span>大數定律</a>
+<a href="ch10.html"><span class="n">10</span>中央極限定理</a>
+<a href="ch11.html"><span class="n">11</span>收斂模式</a>
+<a href="ch12.html"><span class="n">12</span>抽樣與估計</a>
+<a href="ch13.html"><span class="n">13</span>假設檢定與 p 值</a>
+<a href="ch14.html" class="active"><span class="n">14</span>隨機過程</a>
+<a href="ch15.html"><span class="n">15</span>附錄：貝氏計算與後驗</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,154 @@
+<section class="sec" id="s1">
+  <h2>4.1 線積分 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">線積分有兩個版本：沿曲線「加權求和」與「沿曲線累加向量」。</p>
+
+    <div class="box def">
+      <div class="hd">定義（第一型線積分）</div>
+      <p>設 $C$ 由正則曲線 $r : [a,b]\to\mathbb{R}^n$ 參數化，$f$ 在 $C$ 上連續。定義</p>
+      <div class="math-block">$$\int_C f\,ds := \int_a^b f(r(t))\,\|r'(t)\|\,dt .$$</div>
+      <p>它是「沿曲線的長度加權平均」，且在<strong>重參數化</strong>下不變：
+      若 $r = \tilde r\circ\phi$（$\phi$ 單調），則 $\int_C f\,ds$ 不變 ✓。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（第二型線積分：向量場的功）</div>
+      <p>設 $X : \mathbb{R}^n\to\mathbb{R}^n$ 連續，$C$ 由正則曲線 $r:[a,b]\to\mathbb{R}^n$ 參數化。定義</p>
+      <div class="math-block">$$\int_C X\cdot d r := \int_a^b \langle X(r(t)),\, r'(t)\rangle\,dt .$$</div>
+      <p>物理意義：$X$ 是力場，$r$ 是粒子的軌跡，則此積分是<strong>力做的功</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">兩種線積分的差別（重要）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>第一型 $\int_C f\,ds$：$ds$ 是<strong>非定向</strong>的弧長元，
+          因此結果與參數化方向無關；</li>
+        <li>第二型 $\int_C X\cdot dr$：把「速度」$dr$ 與力場內積，
+          因此<strong>反向參數化會變號</strong>。</li>
+      </ul>
+      <p>這個區別在第 5 章會有實際後果：格林定理與斯托克斯定理都涉及第二型，
+      因此必須指定定向。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「只與曲線有關」的技術</div>
+      <p>若 $X$ 連續且 $C$ 由 $r$ 參數化，則第二型線積分也可寫成</p>
+      <div class="math-block">$$\int_C X\cdot dr = \int_C \langle X, T\rangle\,ds ,$$</div>
+      <p>其中 $T$ 是單位切向量。這個形式說明：
+      第二型線積分是「沿路徑的切向分量」對弧長的積分。</p>
+    </div>
+
+    {{lean:curve_integral_def|對照：mathlib 的曲線積分（1-形式沿路徑的積分）}}
+    {{lean:curve_integrable|對照：曲線積分的可積性條件}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>4.2 面積分與通量 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（第一型面積分）</div>
+      <p>設 $S$ 由正則參數化 $r : U\subseteq\mathbb{R}^2\to\mathbb{R}^3$ 給出，
+      $f$ 在 $S$ 上連續。定義</p>
+      <div class="math-block">$$\iint_S f\,dS := \iint_U f(r(u,v))\,\|r_u\times r_v\|\,du\,dv .$$</div>
+      <p>這是「面積加權平均」，與參數化的定向無關。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（第二型面積分：通量）</div>
+      <p>同樣的 $S$ 與連續向量場 $X$，定義</p>
+      <div class="math-block">$$\iint_S X\cdot n\,dS := \iint_U \langle X(r(u,v)),\, r_u\times r_v\rangle\,du\,dv .$$</div>
+      <p>其中 $n = \dfrac{r_u\times r_v}{\|r_u\times r_v\|}$ 是<strong>定向</strong>的單位法向量。</p>
+      <p>物理意義：$X$ 是流速場（或電場），此積分是<strong>通過 $S$ 的淨流量</strong>（或電通量）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一個計算例子</div>
+      <p>設 $X = (x,y,0)$，$S$ 是單位球面（外法向）。計算 $\iint_S X\cdot n\,dS$。</p>
+      <p>由對稱性：$n$ 的水平分量在球面上大部分互相抵消，
+      淨通量只與「流出球外」的部分有關。
+      用高斯定理（第 5 章）可算得 $0$；
+      直接用參數化 $r(\theta,\varphi) = (\sin\varphi\cos\theta,\sin\varphi\sin\theta,\cos\varphi)$：
+      $r_\theta\times r_\varphi = \sin\varphi\,(\sin\varphi\cos\theta,\sin\varphi\sin\theta,\cos\varphi)$，
+      因此</p>
+      <div class="math-block">$$\iint_S X\cdot n\,dS = \int_0^\pi\int_0^{2\pi}
+        \langle(\sin\varphi\cos\theta,\sin\varphi\sin\theta,0),\, \sin\varphi(\sin\varphi\cos\theta,\dots)\rangle\,d\theta\,d\varphi = 0,$$</div>
+      <p>因為含 $\cos\theta\sin\theta$ 與 $\sin^2\theta$ 的積分在 $[0,2\pi]$ 上為零 ✓。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>4.3 封閉曲線與保守場 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（封閉曲線、保守場）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$C$ 是<strong>封閉</strong>的，若 $r(a)=r(b)$；此時寫 $\oint_C$。</li>
+        <li>$X$ 是<strong>保守</strong>的（conservative），若存在位勢 $\varphi$ 使 $X = \nabla\varphi$。</li>
+      </ul>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（保守場的兩個性質）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>(i) 若 $X = \nabla\varphi$，則沿任何曲線 $C$（從 $A$ 到 $B$）
+        $$\int_C X\cdot dr = \varphi(B)-\varphi(A);$$</li>
+        <li>(ii) 因此保守場沿封閉曲線的積分為 $0$：$\oint_C X\cdot dr = 0$。</li>
+      </ul>
+      <p>反過來（$n=2$，$\Omega$ 單連通）：若 $X$ 是 $C^1$ 且 $\nabla\times X = 0$，則 $X$ 保守。
+      $n=3$ 的版本需要用到斯托克斯定理（第 5 章）與「球面可縮」的拓撲條件。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明 (i)</div>
+      <p>由 $X(r(t)) = \nabla\varphi(r(t))$ 與鏈式法則：</p>
+      <div class="math-block">$$\langle X(r(t)),r'(t)\rangle = \frac{d}{dt}\varphi(r(t)),$$</div>
+      <p>積分即得 $\int_a^b \frac{d}{dt}\varphi(r(t))dt = \varphi(r(b))-\varphi(r(a))$ ✓。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「單連通」為什麼要緊</div>
+      <p>考慮 $X = \frac{(-y,x)}{x^2+y^2}$（在 $\mathbb{R}^2\setminus\{0\}$ 上）。
+      可驗證 $\nabla\times X = 0$，但它<strong>不是</strong>保守的：
+      沿著繞原點一圈的單位圓積分 $\oint X\cdot dr = 2\pi\ne0$。</p>
+      <p>原因是 $\mathbb{R}^2\setminus\{0\}$ 不單連通，
+      而單連通性正是「閉曲線可以縮成一點」的拓撲表述——
+      這正是第 5 章的格林定理要用的東西。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>4.4 陷阱 <span class="tag">注意</span></h2>
+  <div class="body">
+    <div class="box warn">
+      <div class="hd">陷阱：混淆兩種線積分</div>
+      <p>$\int_C f\,ds$ 與 $\int_C X\cdot dr$ 的量綱、符號性質都不同。
+      在物理中：$\int_C f\,ds$ 是「沿路徑累加一個標量密度」，
+      $\int_C X\cdot dr$ 是「力做的功」。把兩者混用會得到完全錯誤的公式。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱：忘記定向</div>
+      <p>通量與第二型線積分都依賴定向。
+      對閉曲面，「外法向」是慣例；對閉曲線，「逆時針」是慣例（平面情形）。
+      忘記定向會導致整個定理差一個負號。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>4.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>第一型線積分 $\int_C f\,ds$（非定向）與第二型 $\int_C X\cdot dr$（定向，力做功）。</li>
+        <li>面積分：第一型 $\iint_S f\,dS$ 與通量 $\iint_S X\cdot n\,dS$。</li>
+        <li>保守場：$X=\nabla\varphi$ $\iff$（單連通時）閉曲線積分為零。</li>
+        <li>單連通性的作用：繞洞一圈的旋轉場 $\frac{(-y,x)}{x^2+y^2}$ 不是保守的。</li>
+      </ul>
+    </div>
+  </div>
+</section>

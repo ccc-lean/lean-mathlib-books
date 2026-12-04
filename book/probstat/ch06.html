@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 6 章　變異數與矩 — 機率統計</title>
+<meta name="description" content="變異數、協方差、Cauchy–Schwarz 與母函數。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">機率統計</a></h1>
+  <span class="sub">第 6 章　變異數與矩</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch06.html">第 6 章</a>
+  <a class="btn" href="ch05.html">← 上章</a>
+  <a class="btn" href="ch07.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>6.1 變異數 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">期望只說明「中心在哪裡」，變異數說明「散得多開」。</p>
+
+    <div class="box def">
+      <div class="hd">定義（變異數）</div>
+      <p>若 $X$ 有二階矩，定義</p>
+      <div class="math-block">$$\mathrm{Var}(X) = \mathbb{E}\big[(X-\mathbb{E}X)^2\big]
+      = \mathbb{E}[X^2] - (\mathbb{E}[X])^2$$</div>
+    </div>
+
+    <details class="lean">
+<summary>對照：變異數的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Probability/Moments/Variance.lean" target="_blank" rel="noopener">mathlib/Mathlib/Probability/Moments/Variance.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">variance</span> : ℝ := (<span class="bi">evariance</span> <span class="bi">X</span> μ).toReal
+
+<span class="cm">/-- The `ℝ≥0∞`-valued variance of the real-valued random variable `X` according to the measure `μ`.</span>
+
+<span class="bi">This</span> is defined as the <span class="bi">Lebesgue</span> integral of `(<span class="bi">X</span> - 𝔼[<span class="bi">X</span>])^<span class="num">2</span>`. -/</code></pre>
+</details>
+
+    <div class="box thm">
+      <div class="hd">定理（非負性與標準差）</div>
+      <p>$\mathrm{Var}(X)\ge0$，等號成立若且唯若 $X$ 幾乎 surely 為常數。
+      $\sigma(X)=\sqrt{\mathrm{Var}(X)}$ 稱為標準差，與 $X$ 同單位。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：變異數的非負性<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Probability/Moments/Variance.lean" target="_blank" rel="noopener">mathlib/Mathlib/Probability/Moments/Variance.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">variance_nonneg</span> (<span class="bi">X</span> : Ω → ℝ) (μ : <span class="bi">Measure</span> Ω) : <span class="num">0</span> ≤ <span class="bi">variance</span> <span class="bi">X</span> μ :=
+  <span class="bi">ENNReal</span>.toReal_nonneg</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>6.2 協方差與 Cauchy–Schwarz <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（協方差）</div>
+      <p>$\mathrm{Cov}(X,Y) = \mathbb{E}[(X-\mathbb{E}X)(Y-\mathbb{E}Y)] = \mathbb{E}[XY]-\mathbb{E}[X]\mathbb{E}[Y]$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：協方差的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Probability/Moments/Covariance.lean" target="_blank" rel="noopener">mathlib/Mathlib/Probability/Moments/Covariance.lean</a></summary>
+<pre class="lean"><code><span class="kw">noncomputable</span> <span class="kw">def</span> <span class="bi">covariance</span> (<span class="bi">X</span> <span class="bi">Y</span> : Ω → ℝ) (μ : <span class="bi">Measure</span> Ω) : ℝ :=
+  ∫ ω, (<span class="bi">X</span> ω - μ[<span class="bi">X</span>]) * (<span class="bi">Y</span> ω - μ[<span class="bi">Y</span>]) ∂μ
+
+@[inherit_doc]</code></pre>
+</details>
+
+    <div class="box thm">
+      <div class="hd">定理（機率版 Cauchy–Schwarz）</div>
+      <p>若 $X,Y$ 有有限二階矩，則</p>
+      <div class="math-block">$$|\mathrm{Cov}(X,Y)|^2\le\mathrm{Var}(X)\mathrm{Var}(Y)$$</div>
+      <p>且等號成立若且唯若 $X,Y$ 線性相依（$Y=aX+b$ a.s.）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼用「差」而不是直接 $\mathbb{E}[XY]$</div>
+      <p>$\mathbb{E}[XY]$ 受平移影響（$X\to X+c$ 會改變它），
+      而協方差不受——這正是「相關性」要表達的東西。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：獨立 ⇒ 協方差為 0</div>
+      <p>若 $X,Y$ 獨立且有有限二階矩，則 $\mathrm{Cov}(X,Y)=0$。</p>
+      <p>但反之不成立：$Y=X^2$ 與 $X$ 可以協方差為 0 而不獨立。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>6.3 矩 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">第 $k$ 階原點矩</div>
+      <p>$\mathbb{E}[X^k]$（若存在）。中心矩：$\mathbb{E}[(X-\mu)^k]$。</p>
+      <p>母函數 $M_X(t)=\mathbb{E}[e^{tX}]$ 打包了所有矩；
+      特徵函數 $\varphi_X(t)=\mathbb{E}[e^{itX}]$ 打包了所有矩又更好用（第 10 章）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Variance 的可加性</div>
+      <p>若 $X,Y$ 獨立，$\mathrm{Var}(X+Y)=\mathrm{Var}(X)+\mathrm{Var}(Y)$。
+      這是 CLT 的關鍵：$n$ 個獨立同分布變數的和，方差隨 $n$ 線性增長，
+      標準差隨 $\sqrt n$ 增長。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">母函數可能不存在</div>
+      <p>$\mathbb{E}[e^{tX}]$ 在 $t>0$ 常常是 $\infty$。
+      特徵函數則永遠存在（絕對值 $\le1$），這是它更受歡迎的原因。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>6.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>變異數量測「離中心的距離的平方的平均」。</li>
+      <li>協方差 = 線性關聯；Cauchy–Schwarz 給出上界。</li>
+      <li>獨立時變異數可加——這預告了 CLT。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch05.html"><span class="lbl">← 第 5 章</span>期望</a>
+<a class="next" href="ch07.html"><span class="lbl">第 7 章 →</span>聯合分布與邊際</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>樣本空間與事件</a>
+<a href="ch02.html"><span class="n">02</span>條件機率</a>
+<a href="ch03.html"><span class="n">03</span>獨立性</a>
+<a href="ch04.html"><span class="n">04</span>隨機變數與分布函數</a>
+<a href="ch05.html"><span class="n">05</span>期望</a>
+<a href="ch06.html" class="active"><span class="n">06</span>變異數與矩</a>
+<a href="ch07.html"><span class="n">07</span>聯合分布與邊際</a>
+<a href="ch08.html"><span class="n">08</span>條件期望</a>
+<a href="ch09.html"><span class="n">09</span>大數定律</a>
+<a href="ch10.html"><span class="n">10</span>中央極限定理</a>
+<a href="ch11.html"><span class="n">11</span>收斂模式</a>
+<a href="ch12.html"><span class="n">12</span>抽樣與估計</a>
+<a href="ch13.html"><span class="n">13</span>假設檢定與 p 值</a>
+<a href="ch14.html"><span class="n">14</span>隨機過程</a>
+<a href="ch15.html"><span class="n">15</span>附錄：貝氏計算與後驗</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

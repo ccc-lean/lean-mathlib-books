@@ -1,0 +1,91 @@
+<section class="sec" id="s1">
+  <h2>12.1 對偶的問題 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">能不能用「連續函數」完全決定一個測度？</p>
+
+    <div class="box note">
+      <div class="hd">Stone–Weierstrass 的想法</div>
+      <p>第 5 冊《分析》第 13 章：連續函數在緊緻空間上能均勻逼近任意連續函數。
+      那麼對測度而言，連續函數是否也「夠用」？
+      答案是肯定的——這就是 Riesz–Markov 定理。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Riesz–Markov–Kakutani）</div>
+      <p>若 $X$ 是局部緊緻 Hausdorff 空間，則存在唯一的正 Borel 測度 $\mu$，
+      滿足</p>
+      <ul style="margin:.2rem 0 0">
+        <li>對每個非負連續緊支函數 $f$，有
+          $\int f\,d\mu = L(f)$，其中 $L$ 是預測度；</li>
+        <li>對 $f\ge0$ 連續緊支，有 $\mu(\{x: f(x)>0\})\le \sup\int f$；
+        </li>
+        <li>正則性：$\mu(K)=\inf\{\mu(U): K\subseteq U, U\text{ 開}\}$（對緊集 $K$）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要有「正則性」條件</div>
+      <p>因為單靠對連續函數積分的條件不足以唯一確定測度：
+      存在「非正則」的病態測度（Dirac 型）。正則性排除它們。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>12.2 對偶空間 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（測度的對偶）</div>
+      <p>定義線性泛函</p>
+      <div class="math-block">$$L_\mu : C_c(X,\mathbb{R}) \to \mathbb{R}, \qquad L_\mu(f) = \int f\,d\mu$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Riesz 表示與此對照</div>
+      <p>第 4 冊《線性代數》第 12 章：Hilbert 空間中的連續線性泛函都可寫成
+      $\langle f, y\rangle$。這裡是 Banach 空間 $C_c(X)$ 的版本，
+      泛函由一個測度表示。</p>
+      <p>兩者共同的哲學：
+      <strong>對偶空間是研究原空間的最自然工具</strong>。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$C(\mathbb{R})$ 上的泛函</div>
+      <p>泛函 $L(f)=\sum_n f(n)$ 對某類 $f$ 良定義，
+      但它無法由 Lebesgue 測度表示——因為它對常數 $f\equiv1$ 給出 $\infty$，
+      而測度積分對常數給出 $\mu(\mathbb{R})$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>12.3 對偶的應用 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">測度與對偶：一個方法論</div>
+      <p>想證明某個關於測度的定理時，一個有效策略是：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>先對連續函數證明（此時可用 Stone–Weierstrass 逼近）；</li>
+        <li>再用正則性把結論延伸到一般可測函數。</li>
+      </ul>
+      <p>這與「先證多項式、再用 Weierstrass 逼近到連續函數」的策略完全平行。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：Laplace 變換</div>
+      <p>$\mathcal{L}(f)(s)=\int_0^\infty e^{-st}f(t)\,dt$ 是 $f$ 的線性泛函，
+      在適當條件下它由測度（乘以 $e^{-st}$）表示。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>12.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Riesz–Markov 定理：測度由對連續函數的作用 + 正則性決定。</li>
+      <li>測度對偶：$C_c(X)$ 上的線性泛函 $f\mapsto\int f\,d\mu$。</li>
+      <li>方法論：先對連續函數證明，再用逼近推廣。</li>
+    </ul>
+  </div>
+</section>

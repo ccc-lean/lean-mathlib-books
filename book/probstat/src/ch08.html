@@ -1,0 +1,85 @@
+<section class="sec" id="s1">
+  <h2>8.1 定義與直覺 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">「已知某部分資訊時的最好猜測」。</p>
+
+    <div class="box def">
+      <div class="hd">定義（條件期望）</div>
+      <p>給定 $\sigma$-代數 $\mathcal{G}\subseteq\mathcal{F}$，
+      條件期望 $\mathbb{E}[X\mid\mathcal{G}]$ 是 $\mathcal{G}$-可測的隨機變數 $Y$，
+      滿足對每個 $A\in\mathcal{G}$：</p>
+      <div class="math-block">$$\int_A Y\,d\mathbb{P} = \int_A X\,d\mathbb{P}$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">投影的觀點</div>
+      <p>在 $L^2$ 中，條件期望就是<strong>正交投影</strong>到 $L^2(\mathcal{G})$——
+      與第 4 冊《線性代數》第 12 章「投影到子空間」完全是同一件事。</p>
+      <p>這解釋了它的兩個性質：存在性（Hilbert 空間投影存在）與唯一性（差為零測集）。</p>
+    </div>
+
+    {{lean:cond_exp|對照：mathlib 中的條件期望}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>8.2 塔法則與性質 <span class="tag">核心</span></h2>
+  <div class="box thm">
+    <div class="hd">定理（塔法則）</div>
+      <p>若 $\mathcal{H}\subseteq\mathcal{G}\subseteq\mathcal{F}$：</p>
+      <div class="math-block">$$\mathbb{E}\big[\mathbb{E}[X\mid\mathcal{G}]\mid\mathcal{H}\big] = \mathbb{E}[X\mid\mathcal{H}]$$</div>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（基本性質）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\mathbb{E}[X\mid\mathcal{G}] = \mathbb{E}[X]$（$\mathcal{G}$ 平凡時）；</li>
+        <li>$\mathbb{E}[X\mid\mathcal{G}]$ 是 $X$ 的最佳 $L^2$ 近似；
+        </li>
+        <li>$\mathbb{E}[XY\mid\mathcal{G}] = Y\mathbb{E}[X\mid\mathcal{G}]$（若 $Y$ $\mathcal{G}$-可測）；</li>
+        <li>$\mathbb{E}[X\mid\sigma(Y)]$ 是 $Y$ 的函數：$h(Y)$。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：擲骰子</div>
+      <p>已知總和 $S=X_1+X_2$，則 $\mathbb{E}[X_1\mid S]=S/2$——
+      這只是對稱性，但用塔法則可以把它推得更遠：
+      $\mathbb{E}[X_1\mid S]=\mathbb{E}[X_2\mid S]$ 且兩者之和為 $S$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>8.3 為什麼難 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">三個難點</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>存在性</strong>：不是顯然能構造的；mathlib 用 Radon–Nikodym
+          定理（第 8 冊《測度論》第 11 章）來證明；</li>
+        <li><strong>唯一性</strong>：只在 a.s. 意義下唯一；</li>
+        <li><strong>版本選擇</strong>：對零測事件，條件機率/條件期望需要挑版本，
+          不同版本在數學上都對，但選錯會導致錯誤結論。</li>
+      </ul>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">常見錯誤</div>
+      <p>把 $\mathbb{E}[X\mid Y=y]$ 當成普通函數 $y\mapsto\mathbb{E}[X\mid Y=y]$，
+      再對它取期望——這在一般情況下是錯的。
+      正確做法是使用正則條件期望並注意版本選擇。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>8.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>條件期望 = $L^2$ 中到 $L^2(\mathcal{G})$ 的正交投影。</li>
+      <li>塔法則：連續取條件期望會「忘掉」中間資訊。</li>
+      <li>唯一性只在 a.s. 意義下成立；零測情形需小心。</li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,163 @@
+<section class="sec" id="s1">
+  <h2>12.1 範疇：物件與態射 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">到目前為止我們談的是「集合 + 運算」。範疇把這個想法推廣到「物件 + 關係」。</p>
+
+    <div class="box def">
+      <div class="hd">定義（範疇）</div>
+      <p>範疇 $\mathcal{C}$ 由下列資料組成：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>一類<strong>物件</strong> $\mathrm{Ob}(\mathcal{C})$；</li>
+        <li>對每對物件 $A, B$ 的一類<strong>態射</strong> $\mathrm{Hom}(A,B)$；</li>
+        <li>複合運算 $(g \circ f) : A \to C$ 對 $f : A \to B$、$g : B \to C$；</li>
+        <li>每個 $A$ 的恆等態射 $\mathrm{id}_A$。</li>
+      </ul>
+      <p>並要求：$g \circ (h \circ f) = (g \circ h) \circ f$（結合律）與
+      $f \circ \mathrm{id} = f = \mathrm{id} \circ f$（單位元）。</p>
+    </div>
+
+    {{lean:category|對照：範疇類別}}
+
+    <div class="box note">
+      <div class="hd">為什麼要有範疇</div>
+      <p>因為很多重要的結構<strong>不</strong>是集合上的運算，
+      而是「A 和 B 之間有某種關係」。</p>
+      <ul style="margin:.2rem 0 0">
+        <li>群同態：$G \to H$ 是群同態（第 3 章）；</li>
+        <li>連續映射：拓撲空間之間（第 11 冊《拓撲學》）；</li>
+        <li>可微映射：流形之間（第 6 冊《微積分》）；</li>
+        <li>代數映射：代數幾何（第 7 冊《幾何學》）。</li>
+      </ul>
+      <p>範疇讓這些「不同領域但同構」的東西能用同一套詞彙與定理。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>12.2 範疇的結構 <span class="tag">形式化</span></h2>
+  <div class="body">
+    {{lean:category_struct|對照：範疇的基本結構}}
+
+    <div class="box note">
+      <div class="hd">mathlib 的拆分</div>
+      <p>mathlib 把範疇分成兩層：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><code>CategoryStruct</code>：不含同胚（isomorphism）資料的部分；</li>
+        <li><code>Category</code>：再加上「同胚」物件與「是同胚」的證明。</li>
+      </ul>
+      <p>這個拆分讓大部分範疇論的定義（函子、自然變換、極限）只需要
+      <code>CategoryStruct</code> 層級的資料。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（同胚態射）</div>
+      <p>態射 $f : A \to B$ 是<strong>同胚</strong>（isomorphism）若存在 $g : B \to A$
+      使 $g \circ f = \mathrm{id}_A$ 且 $f \circ g = \mathrm{id}_B$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$S_n$ 作為範疇的一個實例</div>
+      <p>取一個集合 $X$，令物件為 $X$ 的所有子集，態射 $A \to B$ 為滿射 $f : A \to B$。
+      這是「集合範疇」的一個片段。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>12.3 幺半群作為單一物件的範疇 <span class="tag">連結</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義</div>
+      <p>給定幺半群 $M$，可構造範疇 $\mathcal{B}M$：
+      唯一物件 $\star$，態射集合為 $M$，複合為乘法，恆等態射為單位元。</p>
+    </div>
+
+    {{lean:monoid|對照：幺半群的公理正是範疇公理在單一物件情形}}
+
+    <div class="box note">
+      <div class="hd">這是理解範疇的好方法</div>
+      <p>範疇公理 = 物件之間的態射有結合律與單位元。
+      幺半群公理 = 元素之間的乘法有結合律與單位元。</p>
+      <p>所以<strong>幺半群就是「只有一個物件的範疇」</strong>，
+      態射是幺半群的元素。</p>
+      <p>更進一步：<strong>群 = 單一物件的範疇 + 態射皆可逆</strong>。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>取 $M = (\mathbb{N}, +, 0)$，則 $\mathcal{B}M$ 有一個物件，
+      態射是自然數，複合是加法。</p>
+      <p>這就是「Big categories 裡的 Nat」——在 Lean 裡，
+      函子理論的基礎就是把「$A$ 到 $B$ 的函數」看成範疇 $\mathbf{Set}$ 的態射。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>12.4 函子與自然變換 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（函子、自然變換）</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>函子</strong> $F : \mathcal{C} \to \mathcal{D}$：把物件送到物件、態射送到態射，並保持單位元與複合；</li>
+        <li><strong>自然變換</strong> $\eta : F \Rightarrow G$：對每個物件 $A$ 給一個態射 $\eta_A : F A \to G A$，
+          且滿足相容性方塊。</li>
+      </ul>
+    </div>
+
+    {{lean:monoid_hom|對照：同態就是態射——範疇觀點下的「保持結構的映射」}}
+
+    <div class="box note">
+      <div class="hd">「自然」是什麼意思</div>
+      <p>自然變換的相容性意味著：對每個態射 $f : A \to B$，
+      有一個<strong>同一個</strong>交換方塊。這樣的映射不依賴任何額外選擇，
+      因此是「必然」的。</p>
+      <p>一個經典例子：任意兩個群 $G, H$ 之間的同態，
+      自然地對應到它們的<strong>阿貝爾化</strong> $G^{ab}, H^{ab}$ 之間的同態——
+      這是第 5 冊《線性代數》中「矩陣的跡不變」那類原理的範疇版本。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>「忘記結構」的函子：$\mathrm{Grp} \to \mathrm{Set}$（把群 forget 成集合），
+      以及 $\mathrm{Mon} \to \mathrm{Grp}$（把幺半群加群化）都是函子。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>12.5 極限與餘極限 <span class="tag">預告</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">兩句話</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>積</strong>（product）：把一族物件「並排」成一個；</li>
+        <li><strong>餘積</strong>（coproduct）：把一族物件「黏合」成一個。</li>
+      </ul>
+    </div>
+
+    <p>在 <code>Set</code> 中：積是笛卡兒積（配對），餘積是互不相交的並。
+    在 <code>Grp</code> 中：積是直積，餘積是自由積。</p>
+
+    <div class="box note">
+      <div class="hd">為什麼這很重要</div>
+      <p>在集合論中，直積的構造需要「把元素配對」這個具體操作；
+      在範疇論中，<strong>什麼是積</strong>由一個純粹的Universal Property 決定，
+      不需要內部構造。</p>
+      <p>這個「只用 universal property 定義」的觀念，
+      是現代代數幾何（第 7 冊《幾何學》）的底層思維方式。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>12.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>範疇 = 物件 + 態射 + 結合律 + 恆等態射；把「集合 + 運算」推廣成「物件 + 關係」。</li>
+      <li><strong>幺半群 = 單一物件的範疇</strong>；群 = 再加「態射皆可逆」。</li>
+      <li><strong>函子</strong>保持結構；<strong>自然變換</strong>是相容的元件族。</li>
+      <li>積與餘積只用 universal property 定義——這是代數幾何的思維方式。</li>
+    </ul>
+  </div>
+</section>

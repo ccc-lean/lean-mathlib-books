@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 8 章　條件期望 — 機率統計</title>
+<meta name="description" content="定義、塔法則與投影觀點。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">機率統計</a></h1>
+  <span class="sub">第 8 章　條件期望</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch08.html">第 8 章</a>
+  <a class="btn" href="ch07.html">← 上章</a>
+  <a class="btn" href="ch09.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>8.1 定義與直覺 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">「已知某部分資訊時的最好猜測」。</p>
+
+    <div class="box def">
+      <div class="hd">定義（條件期望）</div>
+      <p>給定 $\sigma$-代數 $\mathcal{G}\subseteq\mathcal{F}$，
+      條件期望 $\mathbb{E}[X\mid\mathcal{G}]$ 是 $\mathcal{G}$-可測的隨機變數 $Y$，
+      滿足對每個 $A\in\mathcal{G}$：</p>
+      <div class="math-block">$$\int_A Y\,d\mathbb{P} = \int_A X\,d\mathbb{P}$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">投影的觀點</div>
+      <p>在 $L^2$ 中，條件期望就是<strong>正交投影</strong>到 $L^2(\mathcal{G})$——
+      與第 4 冊《線性代數》第 12 章「投影到子空間」完全是同一件事。</p>
+      <p>這解釋了它的兩個性質：存在性（Hilbert 空間投影存在）與唯一性（差為零測集）。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 中的條件期望<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Function/ConditionalExpectation/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Function/ConditionalExpectation/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">noncomputable</span> <span class="kw">def</span> <span class="bi">condExp</span> (μ : <span class="bi">Measure</span>[m₀] α) (f : α → <span class="bi">E</span>) : α → <span class="bi">E</span> :=
+  <span class="kw">if</span> hm : m ≤ m₀ <span class="kw">then</span>
+    <span class="kw">if</span> h : <span class="bi">SigmaFinite</span> (μ.trim hm) ∧ <span class="bi">Integrable</span> f μ <span class="kw">then</span>
+      <span class="kw">if</span> <span class="bi">StronglyMeasurable</span>[m] f <span class="kw">then</span> f
+      <span class="kw">else</span> <span class="kw">have</span> := h.<span class="num">1</span>; aestronglyMeasurable_condExpL1.mk (condExpL1 hm μ f)
+    <span class="kw">else</span> <span class="num">0</span>
+  <span class="kw">else</span> <span class="num">0</span>
+
+@[inherit_doc <span class="bi">MeasureTheory</span>.<span class="bi">condExp</span>]</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>8.2 塔法則與性質 <span class="tag">核心</span></h2>
+  <div class="box thm">
+    <div class="hd">定理（塔法則）</div>
+      <p>若 $\mathcal{H}\subseteq\mathcal{G}\subseteq\mathcal{F}$：</p>
+      <div class="math-block">$$\mathbb{E}\big[\mathbb{E}[X\mid\mathcal{G}]\mid\mathcal{H}\big] = \mathbb{E}[X\mid\mathcal{H}]$$</div>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（基本性質）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\mathbb{E}[X\mid\mathcal{G}] = \mathbb{E}[X]$（$\mathcal{G}$ 平凡時）；</li>
+        <li>$\mathbb{E}[X\mid\mathcal{G}]$ 是 $X$ 的最佳 $L^2$ 近似；
+        </li>
+        <li>$\mathbb{E}[XY\mid\mathcal{G}] = Y\mathbb{E}[X\mid\mathcal{G}]$（若 $Y$ $\mathcal{G}$-可測）；</li>
+        <li>$\mathbb{E}[X\mid\sigma(Y)]$ 是 $Y$ 的函數：$h(Y)$。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：擲骰子</div>
+      <p>已知總和 $S=X_1+X_2$，則 $\mathbb{E}[X_1\mid S]=S/2$——
+      這只是對稱性，但用塔法則可以把它推得更遠：
+      $\mathbb{E}[X_1\mid S]=\mathbb{E}[X_2\mid S]$ 且兩者之和為 $S$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>8.3 為什麼難 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">三個難點</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>存在性</strong>：不是顯然能構造的；mathlib 用 Radon–Nikodym
+          定理（第 8 冊《測度論》第 11 章）來證明；</li>
+        <li><strong>唯一性</strong>：只在 a.s. 意義下唯一；</li>
+        <li><strong>版本選擇</strong>：對零測事件，條件機率/條件期望需要挑版本，
+          不同版本在數學上都對，但選錯會導致錯誤結論。</li>
+      </ul>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">常見錯誤</div>
+      <p>把 $\mathbb{E}[X\mid Y=y]$ 當成普通函數 $y\mapsto\mathbb{E}[X\mid Y=y]$，
+      再對它取期望——這在一般情況下是錯的。
+      正確做法是使用正則條件期望並注意版本選擇。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>8.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>條件期望 = $L^2$ 中到 $L^2(\mathcal{G})$ 的正交投影。</li>
+      <li>塔法則：連續取條件期望會「忘掉」中間資訊。</li>
+      <li>唯一性只在 a.s. 意義下成立；零測情形需小心。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch07.html"><span class="lbl">← 第 7 章</span>聯合分布與邊際</a>
+<a class="next" href="ch09.html"><span class="lbl">第 9 章 →</span>大數定律</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>樣本空間與事件</a>
+<a href="ch02.html"><span class="n">02</span>條件機率</a>
+<a href="ch03.html"><span class="n">03</span>獨立性</a>
+<a href="ch04.html"><span class="n">04</span>隨機變數與分布函數</a>
+<a href="ch05.html"><span class="n">05</span>期望</a>
+<a href="ch06.html"><span class="n">06</span>變異數與矩</a>
+<a href="ch07.html"><span class="n">07</span>聯合分布與邊際</a>
+<a href="ch08.html" class="active"><span class="n">08</span>條件期望</a>
+<a href="ch09.html"><span class="n">09</span>大數定律</a>
+<a href="ch10.html"><span class="n">10</span>中央極限定理</a>
+<a href="ch11.html"><span class="n">11</span>收斂模式</a>
+<a href="ch12.html"><span class="n">12</span>抽樣與估計</a>
+<a href="ch13.html"><span class="n">13</span>假設檢定與 p 值</a>
+<a href="ch14.html"><span class="n">14</span>隨機過程</a>
+<a href="ch15.html"><span class="n">15</span>附錄：貝氏計算與後驗</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

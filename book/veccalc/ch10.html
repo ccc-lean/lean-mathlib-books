@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 10 章　物理應用 — 向量微積分</title>
+<meta name="description" content="連續性方程、不可壓流、馬克斯威方程與電位方程。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">向量微積分</a></h1>
+  <span class="sub">第 10 章　物理應用</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch10.html">第 10 章</a>
+  <a class="btn" href="ch09.html">← 上章</a>
+  <a class="btn" href="ch11.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>10.1 質量守恆 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">向量微積分的第一個物理用途：把「守恆」寫成一個偏微分方程。</p>
+
+    <div class="box def">
+      <div class="hd">定義（連續性方程）</div>
+      <p>設 $\rho(x,t)$ 是密度，$v(x,t)$ 是速度場。質量守恆表現為</p>
+      <div class="math-block">$$\frac{\partial \rho}{\partial t} + \nabla\cdot(\rho v) = 0 .$$</div>
+      <p>若密度為常數（不可壓流），則化為</p>
+      <div class="math-block">$$\nabla\cdot v = 0 .$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">用高斯定理推出連續性方程</div>
+      <p>取一個固定的控制體 $V$，其邊界為 $\partial V$。
+      區域內的質量為 $M(t)=\iiint_V\rho\,dV$，故</p>
+      <div class="math-block">$$\frac{dM}{dt} = \iiint_V\frac{\partial\rho}{\partial t}\,dV .$$</div>
+      <p>另一方面，通過 $\partial V$ 流出的質量為
+      $\iint_{\partial V}\rho v\cdot n\,dS$，由守恆律（流出 = 減少）：</p>
+      <div class="math-block">$$\frac{dM}{dt} = -\iint_{\partial V}\rho v\cdot n\,dS
+        = -\iiint_V\nabla\cdot(\rho v)\,dV$$</div>
+      <p>（最後一步是高斯定理。）比較兩式得
+      $\iiint_V\left(\frac{\partial\rho}{\partial t}+\nabla\cdot(\rho v)\right)dV = 0$，
+      對任意 $V$ 成立，故方括號恆為零 ✓。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">不可壓流的流函數</div>
+      <p>在二維，若 $\nabla\cdot v = 0$，則存在<strong>流函數</strong> $\psi$ 使
+      $$v = \left(\frac{\partial\psi}{\partial y}, -\frac{\partial\psi}{\partial x}\right).$$</div>
+      <p>驗證：$\nabla\cdot v = \partial_x\partial_y\psi - \partial_y\partial_x\psi = 0$ ✓。
+      流函數的等值線就是流線（$v$ 沿等值線切向），這是二維不可壓流動的標準工具。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>10.2 旋度、環量與格林定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（旋度、環量）</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>旋度</strong>：$\omega := \nabla\times v$（描述局部旋轉傾向）；</li>
+        <li><strong>環量</strong>：$\Gamma(C) := \oint_C v\cdot dr$（描述繞一圈的累積）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">格林定理的流體力學版本</div>
+      <p>在平面上，若 $D$ 是區域、$\omega = \nabla\times v$ 是常數，
+      則由格林定理（取 $P=-v_y$、$Q=v_x$）：</p>
+      <div class="math-block">$$\oint_{\partial D}v\cdot dr = \iint_D\left(\frac{\partial v_x}{\partial x}+\frac{\partial v_y}{\partial y}\right)dx\,dy
+        = 2\omega\,\mathrm{Area}(D) .$$</div>
+      <p>這就是「**雙重面積定理**」（circulation = 2 × vorticity × area），
+      是達朗貝爾渦、卡門渦街等經典現象的定量基礎。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">格林定理的另一個應用：圓柱渦</div>
+      <p>取 $v = (-y, x, 0)$（剛體旋轉），則 $\nabla\times v = (0,0,2)$，
+      環量 $= 2\cdot\mathrm{Area}(D)$ ✓ 與上式一致。
+      若流體繞著一個半徑為 $a$ 的核旋轉
+      （$v = (-y,x,0)/a$ 在核外），則在包含核的區域上，
+      格林定理不再適用（因為核處不是 $C^1$），
+      但用斯托克斯定理（把圓柱面挖去一個小圓柱）仍可算出環量 = $4\pi$ ✓。</p>
+      <p>這是「奇點的貢獻」的典型例子，也是第 8 章格林函數「$delta$ 函數」想法的流體版本。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Leibniz 規則（控制體的質量變化率）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Integral/DivergenceTheorem.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Integral/DivergenceTheorem.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">integral_eq_of_hasDerivAt_off_countable_of_le</span> [<span class="bi">CompleteSpace</span> <span class="bi">E</span>] (f f' : ℝ → <span class="bi">E</span>)
+    {a b : ℝ} (hle : a ≤ b) {s : <span class="bi">Set</span> ℝ} (hs : s.<span class="bi">Countable</span>) (<span class="bi">Hc</span> : <span class="bi">ContinuousOn</span> f (<span class="bi">Icc</span> a b))
+    (<span class="bi">Hd</span> : ∀ x ∈ <span class="bi">Ioo</span> a b \ s, <span class="bi">HasDerivAt</span> f (f' x) x) (<span class="bi">Hi</span> : <span class="bi">IntervalIntegrable</span> f' volume a b) :
+    ∫ x <span class="kw">in</span> a..b, f' x = f b - f a := <span class="kw">by</span>
+  set e : ℝ ≃<span class="bi">L</span>[ℝ] ℝ¹ := (<span class="bi">ContinuousLinearEquiv</span>.funUnique (Fin <span class="num">1</span>) ℝ ℝ).symm
+  set <span class="bi">F'</span> : ℝ → ℝ →<span class="bi">L</span>[ℝ] <span class="bi">E</span> := <span class="kw">fun</span> x =&gt; smulRight (<span class="num">1</span> : ℝ →<span class="bi">L</span>[ℝ] ℝ) (f' x)
+  <span class="kw">calc</span>
+    ∫ x <span class="kw">in</span> a..b, f' x = ∫ x <span class="kw">in</span> <span class="bi">Icc</span> a b, f' x := <span class="kw">by</span>
+      <span class="kw">rw</span> [intervalIntegral.integral_of_le hle, setIntegral_congr_set <span class="bi">Ioc_ae_eq_Icc</span>]
+    _ = ∑ i : Fin <span class="num">1</span>,
+          ((∫ x <span class="kw">in</span> <span class="bi">Icc</span> (e a ∘ i.succAbove) (e b ∘ i.succAbove),
+              f (e.symm &lt;| i.insertNth (e b i) x)) -
+            ∫ x <span class="kw">in</span> <span class="bi">Icc</span> (e a ∘ i.succAbove) (e b ∘ i.succAbove),
+              f (e.symm &lt;| i.insertNth (e a i) x)) := <span class="kw">by</span>
+      <span class="kw">simp</span> only [← interior_Icc] <span class="kw">at</span> <span class="bi">Hd</span>
+      <span class="kw">refine</span>
+        <span class="bi">integral_divergence_of_hasFDerivAt_off_countable_of_equiv</span> e ?_ ?_ (<span class="kw">fun</span> _ =&gt; f)
+          (<span class="kw">fun</span> _ =&gt; <span class="bi">F'</span>) s hs a b hle (<span class="kw">fun</span> _ =&gt; <span class="bi">Hc</span>) (<span class="kw">fun</span> x hx _ =&gt; <span class="bi">Hd</span> x hx) _ ?_ ?_
+      · <span class="kw">exact</span> <span class="kw">fun</span> x y =&gt; (<span class="bi">OrderIso</span>.funUnique (Fin <span class="num">1</span>) ℝ).symm.le_iff_le
+      · <span class="kw">exact</span> (volume_preserving_funUnique (Fin <span class="num">1</span>) ℝ).symm _
+      · <span class="kw">simp</span> [<span class="bi">F'</span>, e]
+      · <span class="kw">rw</span> [intervalIntegrable_iff_integrableOn_Ioc_of_le hle] <span class="kw">at</span> <span class="bi">Hi</span>
+        <span class="kw">exact</span> <span class="bi">Hi</span>.congr_set_ae <span class="bi">Ioc_ae_eq_Icc</span>.symm
+    _ = f b - f a := <span class="kw">by</span>
+      <span class="kw">simp</span> [e, <span class="bi">Subsingleton</span>.elim (const (Fin <span class="num">0</span>) _) isEmptyElim, volume_pi,
+        <span class="bi">Measure</span>.pi_of_empty <span class="kw">fun</span> _ : Fin <span class="num">0</span> ↦ _]
+
+<span class="cm">/-- **Fundamental theorem of calculus, part 2**. This version assumes that `f` is continuous on the</span>
+interval and is differentiable off a countable set `s`.
+
+<span class="bi">See</span> also `intervalIntegral.integral_eq_sub_of_hasDeriv_right` <span class="bi">for</span> a version that
+only assumes right differentiability of `f`.
+-/</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>10.3 馬克斯威方程 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（馬克斯威方程，向量形式）</div>
+      <p>在真空中（或含源的區域），
+      電場 $E$、磁場 $B$、電荷密度 $\rho$、電流密度 $J$ 滿足</p>
+      <div class="math-block">$$\nabla\cdot E = \frac{\rho}{\varepsilon_0}, \qquad
+        \nabla\times E = -\frac{\partial B}{\partial t},$$
+      $$\nabla\cdot B = 0, \qquad
+        \nabla\times B = \mu_0 J + \mu_0\varepsilon_0\frac{\partial E}{\partial t}.$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">用微分形式寫：更整齊</div>
+      <p>把 $E$、$B$ 視為 ℝ³ 上的 $1$-形式。則前兩式變成</p>
+      <div class="math-block">$$dE = 0 \quad(\text{對應 }\nabla\times E = 0),\qquad
+        dB = 0 \quad(\text{對應 }\nabla\cdot B = 0),$$</div>
+      <p>而另外兩式需要配上體積形式與「星算子」（把 $k$-形式變成 $(3-k)$-形式的 Hodge 星算子）：
+      $$d(*E) = \rho\,\mathrm{vol}/\varepsilon_0,\qquad
+        d(*B) = \mu_0 J^\flat\wedge\mathrm{vol}+\mu_0\varepsilon_0\,\partial_t(*E).$$</div>
+      <p>形式語言的好處是：<strong>「$d$ 一次就為零」</strong>這件事
+      （$d^2=0$）立刻給出「磁場無來源、感應電動勢來自時間變化」
+      這類結構性陳述，而不需要逐條計算。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">兩個守恆律</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>電荷守恆</strong>：把 $\nabla\cdot E = \rho/\varepsilon_0$
+        代入連續性方程的結構，得到
+        $$\frac{\partial\rho}{\partial t} + \nabla\cdot J = 0 ,$$
+        這正是「電流 + 電荷」的守恆形式 ✓。</li>
+        <li><strong>能量守恆</strong>：定義 Poynting 向量
+        $$S = \frac{1}{\mu_0}E\times B,$$
+        則 Maxwell 方程推出
+        $$\frac{\partial}{\partial t}\left(\frac{\varepsilon_0E^2}{2}+\frac{B^2}{2\mu_0}\right)
+          + \nabla\cdot S = -E\cdot J ,$$
+        即「能量守恆 = 連續性方程的電磁版本」✓。</li>
+      </ul>
+      <p>這兩個恆等式的證明都要用到高斯定理與向量恆等式（第 1.4 節）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>10.4 靜電場與 Poisson 方程 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">從場到位勢</div>
+      <p>在靜止情形（$\partial_t B = 0$），由 $\nabla\times E = 0$ 及單連通性，
+      存在電位 $\varphi$ 使 $E = -\nabla\varphi$。
+      代入 $\nabla\cdot E = \rho/\varepsilon_0$ 得</p>
+      <div class="math-block">$$-\Delta\varphi = \frac{\rho}{\varepsilon_0}
+        \qquad\Longleftrightarrow\qquad \Delta\varphi = -\frac{\rho}{\varepsilon_0},$$</div>
+      <p>即 <strong>Poisson 方程</strong>。這正是第 8 章格林函數所解的那個方程！</p>
+      <p>由格林函數的表示公式（第 8.1 節），</p>
+      <div class="math-block">$$\varphi(x) = \frac{1}{\varepsilon_0}\int_\Omega G(x,y)\,\rho(y)\,dy .$$</div>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：均勻帶電球</div>
+      <p>半徑為 $R$ 的球體，電荷密度 $\rho_0$。
+      由對稱性 $E = f(r)\mathbf{e}_r$，且 $f$ 滿足</p>
+      <div class="math-block">$$\frac{1}{r^2}\frac{d}{dr}(r^2f(r)) = \frac{\rho_0}{\varepsilon_0}\quad (r<R),
+        \qquad =0\quad (r>R).$$</div>
+      <p>解得 $f(r) = \dfrac{\rho_0 r}{3\varepsilon_0}$（內）與
+      $f(r) = \dfrac{\rho_0 R^3}{3\varepsilon_0 r^2}$（外）✓。
+      這裡「外部場像一個集中在球心的點電荷」是直接從高斯定理來的：
+      $\iint_{S_r}E\cdot n\,dS = 4\pi r^2f(r) = \frac{1}{\varepsilon_0}\cdot\frac{4}{3}\pi R^3\rho_0$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>10.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>連續性方程 $\partial_t\rho+\nabla\cdot(\rho v)=0$ 由高斯定理推出。</li>
+        <li>不可壓流 $\nabla\cdot v=0$；二維有流函數。</li>
+        <li>格林定理 = 環量 = $2\times$旋度$\times$面積（雙重面積定理）。</li>
+        <li>Maxwell 方程；形式語言把 $\nabla\times$ 與 $\nabla\cdot$ 統一成 $d$。</li>
+        <li>靜電位滿足 Poisson 方程 $\Delta\varphi=-\rho/\varepsilon_0$，
+          由格林函數積分表示（第 8 章）。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：二維散度定理（流體力學的守恆律）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Integral/DivergenceTheorem.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Integral/DivergenceTheorem.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">integral2_divergence_prod_of_hasFDerivAt</span> (f g : ℝ × ℝ → <span class="bi">E</span>)
+    (f' g' : ℝ × ℝ → ℝ × ℝ →<span class="bi">L</span>[ℝ] <span class="bi">E</span>) (a₁ a₂ b₁ b₂ : ℝ)
+    (<span class="bi">Hcf</span> : <span class="bi">ContinuousOn</span> f ([[a₁, b₁]] ×ˢ [[a₂, b₂]]))
+    (<span class="bi">Hcg</span> : <span class="bi">ContinuousOn</span> g ([[a₁, b₁]] ×ˢ [[a₂, b₂]]))
+    (<span class="bi">Hdf</span> : ∀ x ∈ <span class="bi">Ioo</span> (min a₁ b₁) (max a₁ b₁) ×ˢ <span class="bi">Ioo</span> (min a₂ b₂) (max a₂ b₂),
+      <span class="bi">HasFDerivAt</span> f (f' x) x)
+    (<span class="bi">Hdg</span> : ∀ x ∈ <span class="bi">Ioo</span> (min a₁ b₁) (max a₁ b₁) ×ˢ <span class="bi">Ioo</span> (min a₂ b₂) (max a₂ b₂),
+      <span class="bi">HasFDerivAt</span> g (g' x) x)
+    (<span class="bi">Hi</span> : <span class="bi">IntegrableOn</span> (<span class="kw">fun</span> x =&gt; f' x (<span class="num">1</span>, <span class="num">0</span>) + g' x (<span class="num">0</span>, <span class="num">1</span>)) ([[a₁, b₁]] ×ˢ [[a₂, b₂]])) :
+    (∫ x <span class="kw">in</span> a₁..b₁, ∫ y <span class="kw">in</span> a₂..b₂, f' (x, y) (<span class="num">1</span>, <span class="num">0</span>) + g' (x, y) (<span class="num">0</span>, <span class="num">1</span>)) =
+      (((∫ x <span class="kw">in</span> a₁..b₁, g (x, b₂)) - ∫ x <span class="kw">in</span> a₁..b₁, g (x, a₂)) + ∫ y <span class="kw">in</span> a₂..b₂, f (b₁, y)) -
+        ∫ y <span class="kw">in</span> a₂..b₂, f (a₁, y) :=
+  <span class="bi">integral2_divergence_prod_of_hasFDerivAt_off_countable</span> f g f' g' a₁ a₂ b₁ b₂ ∅ countable_empty
+    <span class="bi">Hcf</span> <span class="bi">Hcg</span> (<span class="kw">fun</span> x hx ↦ <span class="bi">Hdf</span> x hx.<span class="num">1</span>) (<span class="kw">fun</span> x hx ↦ <span class="bi">Hdg</span> x hx.<span class="num">1</span>) <span class="bi">Hi</span></code></pre>
+</details>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch09.html"><span class="lbl">← 第 9 章</span>曲線坐標系</a>
+<a class="next" href="ch11.html"><span class="lbl">第 11 章 →</span>張量記號</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>向量與向量場</a>
+<a href="ch02.html"><span class="n">02</span>重積分與換元</a>
+<a href="ch03.html"><span class="n">03</span>曲線與曲面</a>
+<a href="ch04.html"><span class="n">04</span>線積分與面積分</a>
+<a href="ch05.html"><span class="n">05</span>三大定理</a>
+<a href="ch06.html"><span class="n">06</span>微分形式的統一</a>
+<a href="ch07.html"><span class="n">07</span>Helmholtz 分解</a>
+<a href="ch08.html"><span class="n">08</span>格林函數與基本解</a>
+<a href="ch09.html"><span class="n">09</span>曲線坐標系</a>
+<a href="ch10.html" class="active"><span class="n">10</span>物理應用</a>
+<a href="ch11.html"><span class="n">11</span>張量記號</a>
+<a href="appA.html"><span class="n">A</span>mathlib 向量微積分 API 導覽</a>
+<a href="appB.html"><span class="n">B</span>進階主題與文獻</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

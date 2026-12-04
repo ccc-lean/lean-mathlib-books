@@ -1,0 +1,169 @@
+<section class="sec" id="s1">
+  <h2>8.1 等勢：兩個集合「一樣大」 <span class="tag">定義</span></h2>
+  <div class="body">
+    <p class="lead">「一樣大」的意思是：存在一個一一對應。</p>
+
+    <div class="box def">
+      <div class="hd">定義（等勢）</div>
+      <p>若存在雙射 $f : A \to B$，則稱 $A$ 與 $B$ <strong>等勢</strong>，
+      記作 $|A| = |B|$。這個共同的「大小」叫 $A$ 的<strong>基數</strong>。</p>
+    </div>
+
+    <p>Lean 裡，基數被定義成「等勢類」的<strong>商</strong>：</p>
+
+    {{lean:cardinal|對照：基數是等勢類的商}}
+
+    {{lean:cardinal_mk|對照：取一個集合的基數}}
+
+    <p>看這個定義：<code>Cardinal</code> 是一個<strong>類型</strong>，
+    由「等價關係的商」構造而成。而 <code>Cardinal.mk</code> 把一個集合
+    送進它的基數類。這正是第 4 章的「商」的應用——
+    「等勢」是一個等價關係，基數就是它的商集。</p>
+
+    <div class="box note">
+      <div class="hd">這個定義裡藏著選擇公理</div>
+      <p>要讓「基數」成為一個<strong>類型</strong>（而不是一個類），
+      我們需要能對每個集合「挑一個代表元」——
+      這正是選擇公理。沒有它，基數就只能是一個類，不能被當成物件使用。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>8.2 Cantor–Bernstein 定理 <span class="tag">定理</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Cantor–Schröder–Bernstein）</div>
+      <p>若存在單射 $f : A \to B$ 與單射 $g : B \to A$，則存在雙射 $A \to B$。</p>
+    </div>
+
+    {{lean:schroeder_bernstein|對照：Cantor–Schröder–Bernstein 定理}}
+
+    <p>這個定理的意義是：我們不必<strong>直接構造</strong>雙射，
+    只要能各自造出<strong>單射</strong>就夠了。這在實務上方便得多：
+    證明 $\mathbb{Q}$ 與 $\mathbb{Z}$ 等勢時，構造單射比構造雙射容易。</p>
+
+    <div class="box ex">
+      <div class="hd">例子：$\mathbb{Q}$ 與 $\mathbb{Z}$ 等勢</div>
+      <p>單射 $\mathbb{Q} \to \mathbb{N}$：把有理數寫成最簡分數 $a/b$，
+    編碼成 $2^{|a|}(2b-1)$ 之類的自然數（小心處理符號）。</p>
+    <p>單射 $\mathbb{N} \to \mathbb{Q}$：$n \mapsto n$。</p>
+    <p>由 Cantor–Bernstein，兩者等勢。於是「可數」的定義
+    「與 $\mathbb{N}$ 等勢」可以用單射來刻畫。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>8.3 Cantor 對角線法 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">沒有比「所有集合的集合」更大的集合。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（Cantor 定理）</div>
+      <p>對任何集合 $A$：$|A| < |\mathcal{P}(A)|$。</p>
+    </div>
+
+    {{lean:cardinal_cantor|對照：Cantor 定理}}
+
+    <p>我們來看這個證明的核心想法——<strong>對角線法</strong>。</p>
+
+    <h3>對角線法的直觀</h3>
+
+    <p>假設我們能把 $\mathcal{P}(\mathbb{N})$ 的所有元素列成一個表
+    （每一列是一個子集，每一行是「是否包含 $n$」）：</p>
+
+    <div class="math-block">$$
+\begin{array}{c|ccccc}
+ & 0 & 1 & 2 & 3 & \cdots \\ \hline
+A_0 & \checkmark & & & \checkmark & \cdots \\
+A_1 & & \checkmark & & & \cdots \\
+A_2 & & & \checkmark & \checkmark & \cdots \\
+A_3 & \checkmark & \checkmark & & & \cdots \\
+\vdots & & & & & \ddots
+\end{array}$$</div>
+
+    <p>現在構造一個新集合 $D$：它的第 $n$ 個元素<strong>屬於</strong> $D$
+    當且僅當 $n \notin A_n$——也就是把對角線上的記號全部<strong>翻轉</strong>。</p>
+
+    <p>那麼 $D$ 是表裡的哪一列？</p>
+    <ul>
+      <li>若 $D = A_k$，則看第 $k$ 個位置：$k \in D \iff k \notin A_k = D$，
+        矛盾。</li>
+      <li>所以 $D$ 不在表裡——但 $D$ 明明是 $\mathbb{N}$ 的子集！矛盾。</li>
+    </ul>
+
+    <div class="box note">
+      <div class="hd">這個論證的美妙之處</div>
+      <p>它只用了<strong>有限</strong>的一點資訊（每一列的一個位置），
+      卻證明了「任何列表都不完整」。</p>
+      <p>更深的版本（Cantor 定理的證明，見 snippet）用同樣的想法處理任意集合 $A$：
+      假設有雙射 $f : A \to \mathcal{P}(A)$，
+      令 $D = \{a \in A \mid a \notin f(a)\}$，則 $D$ 不等於任何 $f(a)$——
+      同樣的矛盾。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">為什麼這個定理是「集合論的引擎」</div>
+      <p>因為它說明：<strong>冪集永遠比原集合大</strong>。
+      於是有了嚴格的層次：$\mathbb{N} \subset \mathcal{P}(\mathbb{N}) \subset \mathcal{P}^2(\mathbb{N}) \subset \cdots$，
+      每一層都嚴格更大，永遠沒有「最大的那一層」。</p>
+      <p>這正是第 10 章「類別」的動機，也是為什麼「所有集合的集合」不可能存在。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>8.4 可數與不可數 <span class="tag">應用</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（可數）</div>
+      <p>集合 $A$ 稱為<strong>可數</strong>（countable），若它與 $\mathbb{N}$ 的某個子集等勢；
+      若與 $\mathbb{N}$ 等勢，則稱為<strong>可數無窮</strong>。</p>
+    </div>
+
+    <p>「可數」的定義裡有一個漂亮的等價：</p>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>$A$ 可數 $\iff$ 存在單射 $A \to \mathbb{N}$。</p>
+    </div>
+
+    <p>「可數」這個詞有點誤導：它包含「有限」的情況。
+    在 Lean 裡這件事被分成兩個概念：
+    <code>Set.Finite</code>（有限）與 <code>Set.Countable</code>（可數或有限）。</p>
+
+    {{lean:encard|對照：集合的「基數」（以擴充自然數表示）}}
+
+    <div class="box note">
+      <div class="hd">用 $\mathbb{N}_\infty$ 表示基數</div>
+      <p><code>Set.encard</code> 把集合的基數塞進「擴充自然數」
+      $\mathbb{N}_\infty = \mathbb{N} \cup \{\infty\}$：有限集合得到具體數字，
+      無限集合一律得到 $\infty$。</p>
+      <p>所以 <code>encard</code> 能分辨「有限」與「無限」，
+      但不能分辨不同的無限集——要分辨它們，需要完整的基數（第 9 章）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：可數集之間的雙射</div>
+      <p>$\mathbb{N} \cong \mathbb{N} \setminus \{0\}$：$n \mapsto n+1$。</p>
+      <p>$\mathbb{N} \cong \mathbb{N} \times \mathbb{N}$：Cantor 配對函數
+      $(m,n) \mapsto \frac{(m+n)(m+n+1)}{2} + n$。</p>
+      <p>$\mathbb{N} \cong 2^{\mathbb{N}}$（二進位小數）？<strong>不</strong>——
+      由 Cantor 定理，$2^{\aleph_0} > \aleph_0$。這是第 11 章的主題。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>8.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li><strong>等勢</strong>：存在雙射；<strong>基數</strong>是等勢類的商。</li>
+      <li>把基數建成一個「型別」需要選擇公理。</li>
+      <li><strong>Cantor–Bernstein</strong>：兩個方向的單射就足夠了。</li>
+      <li><strong>Cantor 定理</strong> $|A| < |\mathcal{P}(A)|$：對角線法的威力。</li>
+      <li>「可數」包含有限；<code>Set.encard</code> 只分得出有限與無限。</li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 5 章　二次剩餘 — 數論</title>
+<meta name="description" content="Legendre 符號、Euler 判別法與補充律。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">數論</a></h1>
+  <span class="sub">第 5 章　二次剩餘</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch05.html">第 5 章</a>
+  <a class="btn" href="ch04.html">← 上章</a>
+  <a class="btn" href="ch06.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>5.1 二次剩餘 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">哪些數是平方數？</p>
+
+    <div class="box def">
+      <div class="hd">定義（二次剩餘）</div>
+      <p>整數 $a$ 模奇質數 $p$ 是<strong>二次剩餘</strong>，
+      若 $x^2\equiv a\pmod p$ 有解；否則是<strong>二次非剩餘</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Legendre 符號</div>
+      <p>$\left(\frac{a}{p}\right)=1$ 若 $a$ 是剩餘，$-1$ 若是非剩餘，$0$ 若 $p\mid a$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Legendre 符號的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/NumberTheory/LegendreSymbol/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/NumberTheory/LegendreSymbol/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">legendreSym</span> (a : ℤ) : ℤ :=
+  quadraticChar (<span class="bi">ZMod</span> p) a</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>5.2 Euler 判別法 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Euler 判別法）</div>
+      <p>對 $p\nmid a$：</p>
+      <div class="math-block">$$a\text{ 是二次剩餘}\iff a^{(p-1)/2}\equiv1\pmod p$$</div>
+    </div>
+
+    <details class="lean">
+<summary>對照：Euler 判別法的形式化<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/NumberTheory/LegendreSymbol/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/NumberTheory/LegendreSymbol/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">euler_criterion</span> {a : <span class="bi">ZMod</span> p} (ha : a ≠ <span class="num">0</span>) : <span class="bi">IsSquare</span> (a : <span class="bi">ZMod</span> p) ↔ a ^ (p / <span class="num">2</span>) = <span class="num">1</span> := <span class="kw">by</span>
+  <span class="kw">apply</span> (iff_congr _ (<span class="kw">by</span> <span class="kw">simp</span> [<span class="bi">Units</span>.ext_iff])).mp (<span class="bi">euler_criterion_units</span> p (<span class="bi">Units</span>.mk0 a ha))
+  <span class="kw">simp</span> only [<span class="bi">Units</span>.ext_iff, sq, <span class="bi">Units</span>.val_mk0, <span class="bi">Units</span>.val_mul]
+  <span class="kw">constructor</span>
+  · rintro ⟨y, hy⟩; <span class="kw">exact</span> ⟨y, hy.symm⟩
+  · rintro ⟨y, <span class="kw">rfl</span>⟩
+    <span class="kw">have</span> hy : y ≠ <span class="num">0</span> := <span class="kw">by</span>
+      rintro <span class="kw">rfl</span>
+      <span class="kw">simp</span> [mul_zero, ne_eq] <span class="kw">at</span> ha
+    <span class="kw">refine</span> ⟨<span class="bi">Units</span>.mk0 y hy, ?_⟩; <span class="kw">simp</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">直覺</div>
+      <p>乘法階 $d\mid(p-1)$。若 $a$ 是剩餘，$a=b^2$，則 $a^{(p-1)/2}=b^{p-1}=1$。
+      反之，若 $a^{(p-1)/2}=1$，則 $d\mid\frac{p-1}{2}$，
+      而剩餘的階必整除 $\frac{p-1}{2}$（因為剩餘是 $g^{2k}$ 的形式）——
+      這就給出等價性。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Legendre 符號的乘法性</div>
+      <p>$\left(\frac{ab}{p}\right)=\left(\frac{a}{p}\right)\left(\frac{b}{p}\right)$，
+      且 $\left(\frac{a^2}{p}\right)=1$（$p\nmid a$）。
+      這讓符號成為一個同態 $F_p^\times\to\{\pm1\}$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>5.3 補充律 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">兩個特例</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\left(\frac{-1}{p}\right)=(-1)^{(p-1)/2}$：$p\equiv1\pmod4$ 時為 $1$，
+          $p\equiv3\pmod4$ 時為 $-1$；</li>
+        <li>$\left(\frac{2}{p}\right)=(-1)^{(p^2-1)/8}$：$p\equiv\pm1\pmod8$ 時為 $1$。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$x^2\equiv-1\pmod p$ 可解 $\iff$ $p\equiv1\pmod4$</div>
+      <p>這就是「哪些質數可以写成兩個平方之和」的基礎
+      （Fermat 兩平方定理，第 9 冊《機率統計》無關，但屬於本章主題）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Jacobi 符號</div>
+      <p>把分母推廣到任意奇數：$J(a,n)=\prod_{p\mid n}\left(\frac{a}{p}\right)^{v_p(n)}$。
+      它不需要 $a$ 與 $n$ 互質，且計算更快——RSA 與 Miller–Rabin 測試都用它。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>5.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>二次剩餘 = 模 $p$ 的平方；Legendre 符號編碼成 $\pm1$。</li>
+      <li>Euler 判別法：$a$ 是剩餘 $\iff a^{(p-1)/2}\equiv1$。</li>
+      <li>補充律：$\left(\frac{-1}{p}\right)$、$\left(\frac{2}{p}\right)$ 只依賴 $p$ 的模類。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch04.html"><span class="lbl">← 第 4 章</span>費馬小定理與乘法階</a>
+<a class="next" href="ch06.html"><span class="lbl">第 6 章 →</span>二次互反律</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>整除與同餘</a>
+<a href="ch02.html"><span class="n">02</span>算術基本定理</a>
+<a href="ch03.html"><span class="n">03</span>中國剩餘定理</a>
+<a href="ch04.html"><span class="n">04</span>費馬小定理與乘法階</a>
+<a href="ch05.html" class="active"><span class="n">05</span>二次剩餘</a>
+<a href="ch06.html"><span class="n">06</span>二次互反律</a>
+<a href="ch07.html"><span class="n">07</span>原根與指標</a>
+<a href="ch08.html"><span class="n">08</span>二次型與類數</a>
+<a href="ch09.html"><span class="n">09</span>解析數論工具</a>
+<a href="ch10.html"><span class="n">10</span>Dirichlet 定理與解析方法</a>
+<a href="ch11.html"><span class="n">11</span>費馬大定理與 Wiles</a>
+<a href="ch12.html"><span class="n">12</span>附錄：$p$-進數與局部方法</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

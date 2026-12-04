@@ -1,0 +1,256 @@
+<section class="sec" id="s1">
+  <h2>6.1 根式塔 <span class="tag">定義</span></h2>
+  <div class="body">
+    <p class="lead">「用根式解」必須被定義得夠精確，否則定理就是空話。</p>
+
+    <div class="box def">
+      <div class="hd">定義（根式塔，radical tower）</div>
+      <p>設 $K \subseteq L$ 是域的塔，$K = K_0 \subseteq K_1 \subseteq \cdots \subseteq K_m = L$。
+      若對每個 $i = 1,\dots,m$ 存在 $\alpha_i \in K_i$ 與正整數 $n_i$ 使</p>
+      <div class="math-block">$$K_i = K_{i-1}(\alpha_i), \qquad \alpha_i^{\,n_i} \in K_{i-1},$$</div>
+      <p>則稱 $L/K$ 是一個<strong>根式塔</strong>（或 $L$ 由 $K$ <strong>根式可解</strong>）。</p>
+      <p>多項式 $f \in K[x]$ 稱為<strong>可用根式解</strong>（solvable by radicals），
+      若 $f$ 的某個根 $\alpha$ 屬於某個根式塔的頂端。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要這樣定義</div>
+      <ul style="margin:.2rem 0 0">
+        <li>它精確地對應「有理運算 + 開方」：$K_{i-1}(\alpha_i)$ 允許任意有理運算，
+          $\alpha_i^{n_i}\in K_{i-1}$ 允許一次開方。</li>
+        <li>它允許「中間步驟跑到別的地方」（例如 Cardano 公式中的 $\sqrt{-3}$），
+          因為塔可以任意加長。</li>
+        <li>替代定義「存在公式」太模糊：公式裡可以出現什麼？允許出現常數嗎？
+          允許無窮級數嗎？根式塔是標準的、與公式等價（在特徵 $0$）且易於使用的定義。</li>
+      </ul>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">兩個容易被忽略的細節</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>塔不必是「單」的</strong>：允許 $\alpha_i$ 是前一步的多項式的根式。</li>
+        <li><strong>次數 $n_i$ 可以是合數</strong>：例如 $\sqrt[4]{a} = \sqrt{\sqrt{a}}$，
+          所以限制成質數次方不會改變可解性（只是塔變長）。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>6.2 準可解性定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（準可解性定理，Kronecker / Abel）</div>
+      <p>設 $f \in K[x]$ 不可約可分，$L$ 是 $f$ 在 $K$ 上的分裂域。則</p>
+      <div class="math-block">$$f \text{ 可用根式解} \iff \operatorname{Gal}(L/K) \text{ 是可解群}.$$</div>
+      <p>並且可以取 $K \subseteq \operatorname{char} K = 0$。
+      更精確地說：方向「$\Rightarrow$」對任意特徵都成立（用 Artin–Schreier 理論處理
+      特徵 $p$ 的情形）；方向「$\Leftarrow$」在特徵 $0$ 成立。</p>
+    </div>
+
+    <p>這個定理有兩個方向，深度差別很大。我們分別處理：
+    方向一（根式 $\Rightarrow$ 可解群）是<strong>Kronecker 的定理</strong>，
+    有一個乾淨的群論證明；方向二（可解群 $\Rightarrow$ 根式）是<strong>Abel 的定理</strong>，
+    是歷史上最難的結果之一，其證明需要「用根式降低次數」的技巧。</p>
+
+    <div class="box note">
+      <div class="hd">關於「哪個方向比較難」</div>
+      <p>歷史上 Abel 與 Galois 花了很長時間才證明方向二；方向一在 Galois 的早期工作中
+      就已掌握（它就是「代入原方程的方法」能給出多項式根的原理）。
+      方向二告訴我們：<strong>可解群</strong>不只是「必要條件」，而是「充分條件」——
+      這才是 Abel–Ruffini 定理的完整內容。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>6.3 方向一：根式 $\Rightarrow$ 可解群 <span class="tag">完整證明</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">引理 1（單位根的處理）</div>
+      <p>設 $K$ 含有所有 $n$ 次單位根（即 $\mu_n \subseteq K$），$a \in K$，
+      $M$ 是 $x^n - a$ 在 $K$ 上的分裂域。則 $\operatorname{Gal}(M/K)$ 是<strong>交換群</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">引理 1 的證明</div>
+      <p>令 $\alpha = \alpha_1$ 是 $x^n - a$ 的一個根，$M = K(\alpha_1,\dots,\alpha_n)$，
+      其中 $\alpha_i = \zeta^{i-1}\alpha$，$\zeta \in \mu_n$。</p>
+      <p>對 $\sigma \in \operatorname{Gal}(M/K)$，$\sigma(\alpha)$ 仍是 $x^n-a$ 的根，
+      故 $\sigma(\alpha) = \zeta^{k(\sigma)}\alpha$，其中 $k(\sigma) \in \mathbb{Z}/n\mathbb{Z}$。</p>
+      <p>關鍵：$\sigma(\zeta) = \zeta$，因為 $\zeta \in \mu_n \subseteq K$ 而 $\sigma$ 固定 $K$。
+      因此</p>
+      <div class="math-block">$$\sigma(\zeta^{k(\sigma)}\alpha) = \zeta^{k(\sigma)}\sigma(\alpha)
+        = \zeta^{k(\sigma)}\zeta^{k(\sigma)}\alpha = \zeta^{2k(\sigma)}\alpha.$$</div>
+      <p>另一方面 $\sigma(\sigma(\alpha)) = \sigma(\zeta^{k(\sigma)}\alpha)$ 且
+      $\sigma(\alpha) = \zeta^{k(\sigma)}\alpha$，故
+      $\sigma^2(\alpha) = \zeta^{2k(\sigma)}\alpha$，即 $k(\sigma^2) = 2k(\sigma)$。
+      於是 $\sigma \mapsto \zeta^{k(\sigma)}$ 是到 $\mu_n$ 的同態，
+      而 $\mu_n$ 是交換群。故 $\operatorname{Gal}(M/K)$ 交換。$\square$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">關於「可以假設 $K$ 含有所有需要的單位根」</div>
+      <p>這是標準的「約化」。做法：把基域換成 $K' = K(\mu)$，其中 $\mu$ 是所有需要的
+      $n$ 次單位根。由引理 1 的證明（不需要 $n$ 是素數），
+      $K'/K$ 的 Galois 群是 $\mu$ 的某個子群，因而<strong>交換</strong>。
+      既然 $K'/K$ 是交換擴張（可解），把 Galois 群「往上推一層」不會破壞可解性
+      （第 5.2 節的封閉性判準：可解群的商可解、且可解群的擴張仍可解）。
+      因此我們可以無損一般性地假設 $K$ 含有所有需要的單位根。</p>
+      <p>這個約化在 char $0$ 最乾淨；在 char $p$ 中 $p$ 次單位根只有 $1$，
+      對應的理論是 Artin–Schreier 理論（用 $x^p - x = a$）。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">引理 2（Kronecker）</div>
+      <p>設 $L/K$ 是根式塔，$N$ 是 $L$ 在 $K$ 上的正規閉包。
+      則 $\operatorname{Gal}(N/K)$ 是可解群。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">引理 2 的證明（對塔長歸納）</div>
+      <p>我們對塔的層數 $m$ 歸納。約化後假設 $K$ 含有所有需要的單位根。</p>
+      <p><strong>$m = 0$</strong>：$L = K$，$N = K$，群是平凡群，可解。</p>
+      <p><strong>$m \ge 1$</strong>：寫 $L = L'(\alpha)$，其中 $L' = K_0 \subseteq \cdots \subseteq K_{m-1}$
+      是長度 $m-1$ 的塔，$\alpha^n = a \in K_{m-1}$。令</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$N'$ 為 $L'$ 在 $K$ 上的正規閉包；</li>
+        <li>$N$ 為 $L$ 在 $K$ 上的正規閉包。</li>
+      </ul>
+      <p><strong>(a)</strong> 由歸納假設，$\operatorname{Gal}(N'/K)$ 可解。
+      又 $N'/K$ 是 Galois 擴張，故 $\operatorname{Gal}(N'/K) \trianglelefteq \operatorname{Gal}(N/K)$。</p>
+      <p><strong>(b)</strong> 證明 $\operatorname{Gal}(N/N')$ 交換。
+      令 $A = \operatorname{Gal}(N/N')$。$A$ 中的元素固定 $N'$，因此固定 $\mu_n$（因為
+      $\mu_n \subseteq K \subseteq N'$）。
+      對 $\sigma \in A$，$\sigma(\alpha)$ 是 $\alpha$ 在 $N'$ 上的共軛；
+      由 $N/K$ 是 Galois 擴張，這些共軛都落在 $N$ 中。
+      又 $\alpha^n = a \in N'$，故共軛的最小多項式整除 $x^n - a$，
+      因此 $\sigma(\alpha) = \zeta\alpha$，$\zeta \in \mu_n$。
+      與引理 1 相同的計算（此時 $\sigma$ 固定 $\zeta$）給出
+      $\sigma \mapsto \zeta_\sigma$ 是 $A \to \mu_n$ 的同態，故 $A$ 交換。</p>
+      <p><strong>(c)</strong> 合併：$\operatorname{Gal}(N/K)$ 有正規子群
+      $\operatorname{Gal}(N'/K)$（可解），其商 $\operatorname{Gal}(N/N')$ 交換。
+      由第 5.2 節的判準，$\operatorname{Gal}(N/K)$ 可解。$\square$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">從引理 2 到定理</div>
+      <p>設 $f$ 不可約可分，$L$ 是其分裂域，$G = \operatorname{Gal}(L/K)$，
+      若 $\alpha$ 是 $f$ 的一個根且 $\alpha$ 在某個根式塔 $M$ 的頂端，
+      則 $L \subseteq$ $M$（因為 $L$ 由 $f$ 的根生成，而這些根都是 $\alpha$ 的多項式，
+      由第 2.3 節引理 3）。$M$ 的正規閉包 $N$ 滿足 $G \cong \operatorname{Gal}(N/K)$ 是 $N$ 的某個商群
+      （由第 4 章：$G = \operatorname{Gal}(L/K)$ 是 $\operatorname{Gal}(N/K)$ 的商），
+      故 $G$ 可解。</p>
+    </div>
+
+    {{lean:solvableByRad|對照：可用根式解的元素所成的中間域}}
+    {{lean:isSolvable_gal_minpoly|對照：根式可解 $\Rightarrow$ Galois 群可解}}
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>6.4 方向二：可解群 $\Rightarrow$ 根式 <span class="tag">Abel 的定理</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">陳述</div>
+      <p>設 $L/K$ 是有限 Galois 擴張，$\operatorname{Gal}(L/K)$ 可解。
+      則存在根式塔 $M/K$ 使 $L \subseteq M$。</p>
+      <p>（等價版本：$f$ 的 Galois 群可解 $\Rightarrow$ $f$ 可用根式解。）</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">這個方向的證明是歷史的關鍵</div>
+      <p>Abel 在 1824 年證明了五次方程不可用根式解（那時還沒有 Galois 理論）。
+      方向二的<strong>完整</strong>證明（即「可解群 $\Rightarrow$ 根式」）
+      是 Galois 理論誕生之後才有的；它是「群可解」這個概念的<strong>第一個</strong>非平凡應用。
+      我們給出的是骨架與關鍵引理；完整的技術細節（例如 $p$-群的處理、
+      Artin–Schreier 塔、Lagrange 預解式）超出本章篇幅，
+      請參考文獻（附錄 B）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的骨架</div>
+      <p><strong>步驟 0（預解式思想）。</strong>Abel 的核心想法是：
+      用一個「更簡單的輔助多項式」把方程的次數降下來。
+      對三次方程，這個輔助多項式是預解式（resolvent）；
+      對四次方程，是那個著名的三次預解式；
+      對五次方程，是六個 $3$-對稱式的平方所成的三次方程（De Moivre 的做法）。
+      Galois 把這個想法群論化：<strong>降低次數 $=$ 找到一個指數為 $2$ 或 $3$ 的子群</strong>。</p>
+      <p><strong>步驟 1（歸納到極小正規子群）。</strong>
+      設 $G = \operatorname{Gal}(L/K)$ 可解。取 $G$ 的極小非平凡正規子群 $N$。
+      標準的群論事實：有限可解群的極小非平凡正規子群是<strong>初等交換 $p$-群</strong>，
+      即 $N \cong (\mathbb{Z}/p\mathbb{Z})^r$（$p$ 為質數）。</p>
+      <p><strong>步驟 2（$N$ 的作用是「線性的」）。</strong>
+      令 $E = L^N$。則 $L/E$ 是 Galois 擴張，Galois 群是 $N \cong (\mathbb{Z}/p)^r$，
+      即<strong>初等交換群</strong>。它的作用可以用「$p$ 次方」的語言描述：
+      在特徵 $\ne p$ 且含 $\mu_p$ 時，這就是 Kummer 理論（第 10 章）：
+      $L = E(\sqrt[p]{a_1},\dots,\sqrt[p]{a_r})$（$a_i \in E$）；
+      在特徵 $p$ 時則是 Artin–Schreier：$L = E(x_1,\dots,x_r)$，$x_i^p - x_i = a_i$。</p>
+      <p><strong>步驟 3（合併）。</strong>$G/N$ 可解（商群可解），由歸納假設，
+      $E$ 包含在某個根式塔 $T/K$ 中。而 $L/E$ 由步驟 2 是「開 $p$ 次方」得到的，
+      故把 $L$ 附加到 $T$ 上仍得到根式塔。證畢。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：三次方程如何「降次」</div>
+      <p>考慮 $x^3 + px + q = 0$（已用平移消去二次項）。令
+      $u = \alpha_1\alpha_2 + \alpha_2\alpha_3 + \alpha_3\alpha_1$，
+      其中 $\alpha_i$ 是三個根。則 $u$ 滿足一個二次方程
+      $$u^2 + pu - 3q \cdot(\text{符號修正}) = 0$$
+      的變體（精確地：$u^2 - pu - 3q = 0$ 型）。於是：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>先解一個<strong>二次</strong>方程得到 $u$；</li>
+        <li>再解一個<strong>三次</strong>方程（把 $\alpha_i$ 視為 $\alpha_1$ 的根，
+          用 $\alpha_1 + \alpha_2 + \alpha_3 = 0$ 與 $\alpha_1\alpha_2+\dots = u$）；
+          具體地，$\alpha_1$ 是 $x^3 - 3u x - (2u^3 + p u + 3q)$ 的根？</li>
+      </ul>
+      <p>更乾淨的說法是：$u$ 由二次方程決定，所以 $\operatorname{Gal}$ 對 $u$ 的作用是
+      $C_2$ 的作用（$u$ 被 $\sigma \mapsto$ 對換 $\alpha_2,\alpha_3$ 固定，被 3-循環固定）。
+      這正是「$S_3$ 中有指數 $2$ 的子群」的語言。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>6.5 mathlib 的做法 <span class="tag">對照</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">mathlib 目前證明了哪一半</div>
+      <p>mathlib 的 <code>Mathlib/FieldTheory/AbelRuffini.lean</code> 明確地說：
+      「This file proves one direction of the Abel-Ruffini theorem, namely that if an element is
+      solvable by radicals, then its minimal polynomial has solvable Galois group.」
+      也就是方向一（第 6.3 節），而這正是 Abel–Ruffini 定理在歷史上最需要的方向：
+      <strong>要證明「不可用根式解」，只要證明「Galois 群不可解」</strong>。</p>
+      <p>它的架構非常漂亮：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><code>solvableByRad F E</code>：$F$ 的代數閉包中「可用根式解的元素」所成的最小中間域，
+          定義為對「$x^n \in s \Rightarrow x \in s$」封閉的最小子域；</li>
+        <li><code>solvableByRad.rad_mem</code>：這個中間域對開方封閉；</li>
+        <li><code>isSolvable_gal_minpoly</code>：若 $x$ 可用根式解，則
+          $\operatorname{Gal}(m_{F,x})$ 可解；</li>
+        <li><code>isSolvable_gal_of_irreducible</code>：不可約多項式 + 有可用根式解的根
+          $\Rightarrow$ Galois 群可解（Abel–Ruffini 的方向一）。</li>
+      </ul>
+      <p>另外，<code>gal_isSolvable_tower</code> 說明「分裂域包含關係」保持可解性，
+      <code>gal_X_pow_sub_C_isSolvable</code> 說明 $x^n - a$ 型的多項式群可解——
+      這兩條正是第 6.3 節引理 1 與引理 2 的形式化對照。</p>
+    </div>
+
+    {{lean:isSolvable_gal_of_irreducible|對照：Abel–Ruffini 定理（方向一）}}
+    {{lean:gal_isSolvable_tower|對照：分裂域塔保持可解性}}
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>6.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>根式塔：$K_i = K_{i-1}(\alpha_i)$，$\alpha_i^{n_i} \in K_{i-1}$。</li>
+      <li><strong>準可解性定理</strong>：$f$ 可用根式解 $\iff \operatorname{Gal}(f)$ 可解。</li>
+      <li>方向一（Kronecker）：含單位根時 $x^n-a$ 的分裂域群交換；根式塔的正規閉包群可解。</li>
+      <li>方向二（Abel）：極小正規子群是初等交換 $p$-群；用 Kummer / Artin–Schreier 降次。</li>
+      <li>mathlib 已證明方向一：`isSolvable_gal_of_irreducible`。</li>
+      <li>歷史意義：「可解群」這個概念的第一個非平凡應用就是方向二。</li>
+    </ul>
+  </div>
+</section>

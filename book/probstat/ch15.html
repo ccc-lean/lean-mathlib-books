@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 15 章　附錄：貝氏計算與後驗 — 機率統計</title>
+<meta name="description" content="共軛先驗、後驗分布與 MCMC 直覺。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">機率統計</a></h1>
+  <span class="sub">第 15 章　附錄：貝氏計算與後驗</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch15.html">第 15 章</a>
+  <a class="btn" href="ch14.html">← 上章</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>15.1 先驗與後驗 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把參數也當成隨機變數。</p>
+
+    <div class="box def">
+      <div class="hd">定義（先驗、後驗）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>對參數 $\theta$ 指定先驗分布 $\pi(\theta)$；</li>
+        <li>觀察到資料 $x$ 後，後驗為</li>
+      </div>
+      <div class="math-block">$$\pi(\theta\mid x) \propto \pi(\theta)\, f(x\mid\theta)$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">這就是 Bayes 公式</div>
+      <p>第 2 章的 Bayes 公式完全沒變，只是把「事件」換成「連續的參數」。
+      唯一的差別是要對 $\theta$ 積分來正規化。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>15.2 共軛先驗 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（共軛先驗）</div>
+      <p>若先驗 $\pi$ 與似然 $f(x\mid\theta)$ 的乘積仍屬於同一族，
+      則稱 $\pi$ 與 $f$ 共軛。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：Beta–Binomial</div>
+      <p>資料 $x\sim\mathrm{Binomial}(n,p)$，先驗 $p\sim\mathrm{Beta}(\alpha,\beta)$，
+      則後驗 $p\mid x\sim\mathrm{Beta}(\alpha+x,\beta+n-x)$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：Gamma–Poisson</div>
+      <p>資料 $x\sim\mathrm{Poisson}(\lambda)$，先驗 $\lambda\sim\mathrm{Gamma}(\alpha,\beta)$，
+      則後驗是 $\mathrm{Gamma}(\alpha+x,\beta+1)$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：Normal–Normal</div>
+      <p>$x\mid\theta\sim N(\theta,\sigma^2)$，$\theta\sim N(\mu_0,\tau^2)$，
+      則後驗 $N\left(\frac{\mu_0/\tau^2+x/\sigma^2}{1/\tau^2+1/\sigma^2},
+      \frac{1}{1/\tau^2+1/\sigma^2}\right)$——「先驗與資料依精度加權平均」。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼共軛先驗重要</div>
+      <p>後驗仍是同一族 $\Rightarrow$ 可以反覆更新而不斷精確計算；
+      對數共軛（指數族）更佳：只要更新充分統計量即可。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>15.3 MCMC 的直覺 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">當沒有共軛先驗</div>
+      <p>後驗可能是任意複雜的積分。此時用 MCMC：
+      構造馬爾可夫鏈，其平穩分布是後驗。
+      抽樣鏈的軌跡，就得到後驗的樣本。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：Metropolis–Hastings</div>
+      <p>每步從當前點出發提出候選 $y$，以概率
+      $\min\left(1,\frac{\pi(y)q(x|y)}{\pi(x)q(y|x)}\right)$ 接受。</p>
+      <p>「接受的比例」正是 Metropolis 技巧的漂亮之處：
+      它讓演算法知道自己在後驗的哪裡。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">MCMC 的實務陷阱</div>
+      <ul style="margin:.2rem 0 0">
+        <li>需要「混合良好」——鏈要能探索後驗的所有區域；</li>
+        <li>需要收斂診斷（R-hat、ESS）；</li>
+        <li>抽樣之間相依，標準誤的計算要修正。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">回到第 8 冊</div>
+      <p>整本《測度論》的技術——可測性、a.e. 等價、Radon–Nikodym——
+      在這裡全部派上用場。這也是為什麼機率統計排在測度論之後。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>15.4 附錄要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>後驗 $\propto$ 先驗 × 似然。</li>
+      <li>共軛先驗讓後驗計算封閉。</li>
+      <li>MCMC 用 Markov 鏈的平穩分布逼近後驗。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch14.html"><span class="lbl">← 第 14 章</span>隨機過程</a>
+<a class="next" href="index.html"><span class="lbl">讀完了 →</span>回到本書目錄</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>樣本空間與事件</a>
+<a href="ch02.html"><span class="n">02</span>條件機率</a>
+<a href="ch03.html"><span class="n">03</span>獨立性</a>
+<a href="ch04.html"><span class="n">04</span>隨機變數與分布函數</a>
+<a href="ch05.html"><span class="n">05</span>期望</a>
+<a href="ch06.html"><span class="n">06</span>變異數與矩</a>
+<a href="ch07.html"><span class="n">07</span>聯合分布與邊際</a>
+<a href="ch08.html"><span class="n">08</span>條件期望</a>
+<a href="ch09.html"><span class="n">09</span>大數定律</a>
+<a href="ch10.html"><span class="n">10</span>中央極限定理</a>
+<a href="ch11.html"><span class="n">11</span>收斂模式</a>
+<a href="ch12.html"><span class="n">12</span>抽樣與估計</a>
+<a href="ch13.html"><span class="n">13</span>假設檢定與 p 值</a>
+<a href="ch14.html"><span class="n">14</span>隨機過程</a>
+<a href="ch15.html" class="active"><span class="n">15</span>附錄：貝氏計算與後驗</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

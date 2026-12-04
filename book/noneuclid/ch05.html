@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 5 章　歐氏幾何與唯一性 — 非歐幾何</title>
+<meta name="description" content="實數平面模型、歐拉定理的證明、希爾伯特唯一性定理。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">非歐幾何</a></h1>
+  <span class="sub">第 5 章　歐氏幾何與唯一性</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch05.html">第 5 章</a>
+  <a class="btn" href="ch04.html">← 上章</a>
+  <a class="btn" href="ch06.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>5.1 實數平面：一個模型 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">要證明「歐氏幾何存在」，最可靠的方式是給出一個具體的模型並逐一驗證公理。</p>
+
+    <div class="box def">
+      <div class="hd">模型（實數平面）</div>
+      <p>對象：點集 $\mathbb{R}^2$。</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>直線</strong>：$ax + by + c = 0$，$(a,b)\neq(0,0)$；</li>
+        <li><strong>介於</strong>：$B$ 在 $A,C$ 之間，若 $B = (1-t)A + tC$，$0<t<1$；</li>
+        <li><strong>距離</strong>：$d(A,B) = \|A-B\|_2 = \sqrt{(x_A-x_B)^2+(y_A-y_B)^2}$；</li>
+        <li><strong>角</strong>：用兩條射線的方向向量夾角定義，
+          $\cos\angle(u,v) = \frac{u\cdot v}{\|u\|\|v\|}$；</li>
+        <li><strong>全等</strong>：距離相等即全等（角的全等由夾角相等給出）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">驗證公理</div>
+      <p>逐一檢查第 2 章的公理：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>關聯</strong>：兩點定一直線（解二元一次方程組）；三點不共線（例如 $(0,0),(1,0),(0,1)$）。</li>
+        <li><strong>順序</strong>：上面的「$B=(1-t)A+tC$」配合 Pasch 公理
+          （可用線性代數的定向體積符號驗證）。</li>
+        <li><strong>度量</strong>：距離滿足三角不等式（這一步非平凡，
+          是歐氏空間的標準事實）；角的平移性由內積的雙線性性給出。</li>
+        <li><strong>平行公理</strong>：過 $P$ 且與 $l: ax+by+c=0$ 平行的直線是
+          $ax+by = ax_P + by_P$；「恰有一條」的證明：平行方向必垂直於 $(a,b)$，
+          故法向量是 $(a,b)$ 的倍數。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 的夾角餘弦（模型中的角）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Geometry/Euclidean/Angle/Unoriented/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Geometry/Euclidean/Angle/Unoriented/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">cos_angle</span> (x y : <span class="bi">V</span>) : <span class="bi">Real</span>.cos (<span class="bi">angle</span> x y) = ⟪x, y⟫ / (‖x‖ * ‖y‖) :=
+  <span class="bi">Real</span>.cos_arccos (abs_le.mp (abs_real_inner_div_norm_mul_norm_le_one x y)).<span class="num">1</span>
+    (abs_le.mp (abs_real_inner_div_norm_mul_norm_le_one x y)).<span class="num">2</span></code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>5.2 平行公理在模型中的驗證 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">關鍵的一步</div>
+      <p>「恰有一條」的證明值得寫清楚，因為它是整本書的模板：</p>
+      <p>設 $l = \{(x,y): ax+by+c=0\}$，$P=(x_P,y_P)\notin l$（即 $ax_P+by_P+c\neq0$）。
+      過 $P$ 且與 $l$ 不相交的直線必形如 $ax+by = ax_P+by_P$：
+      因為任何過 $P$ 的直線是 $\alpha(x-x_P)+\beta(y-y_P)=0$；
+      它與 $l$ 平行（法向量成比例）當且僅當 $(\alpha,\beta)\parallel(a,b)$；
+      而 $(\alpha,\beta)=\lambda(a,b)$ 且 $\lambda\neq0$，
+      故該直線就是 $a(x-x_P)+b(y-y_P)=0$，即 $ax+by = ax_P+by_P$——唯一 ✓。</p>
+      <p>而且它確實與 $l$ 不相交：否則同時有
+      $ax+by = ax_P+by_P$ 與 $ax+by=-c$，推出 $ax_P+by_P=-c$，與 $P\notin l$ 矛盾。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">注意這裡用到「相似三角形」嗎？</div>
+      <p>沒有。整個驗證只用了線性代數。
+      這說明一件事：<strong>平行公理在模型中成立是「容易」的</strong>，
+      真正困難的是證明「前四條公理 + 否定平行公理」也有模型——
+      因為那個模型不能用線性代數直接寫出（第 6 章會看到它長什麼樣）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>5.3 歐拉定理在歐氏幾何中的證明 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">證明（用平行公理）</div>
+      <p>設 $ABC$ 在 $A$ 處為直角，$M$ 為外接圓心。
+      由 $MA = MB$，三角形 $MAB$ 是等腰三角形，故
+      $\angle MAB = \angle MBA$；同理 $\angle MAC = \angle MCA$。</p>
+      <p>我們要證明 $M$ 在三角形內部。分兩步：</p>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>$M$ 在直線 $BC$ 的 $A$ 側</strong>：
+          若 $M$ 在 $BC$ 的另一側，則 $\angle MAB + \angle MAC = \angle BAC = \pi/2$，
+          但由等腰三角形，$\angle MAB = \angle MBA$、$\angle MAC = \angle MCA$，
+          故 $\angle ABC + \angle BCA = \pi/2$，與「三角形內角和 $= \pi$」
+          （歐氏幾何中內角和恆等於 $\pi$）矛盾。</li>
+        <li><strong>$M$ 在 $AB$ 與 $AC$ 之間</strong>：
+          若 $M$ 在 $AB$ 的外側（例如 $\angle MAC > \pi/2$），
+          則三角形 $MAC$ 的內角 $\angle MAC > \pi/2$，
+          由 EAT 得 $\angle MCA > \angle MAC > \pi/2$，
+          再得 $\angle MAB > \pi/2$，相加超過 $\pi$，與內角和 $= \pi$ 矛盾。</li>
+      </ol>
+      <p>故 $M$ 在三角形內部。$\square$</p>
+      <p><strong>用了什麼？</strong>內角和 $= \pi$ 這件事本身在歐氏幾何中是
+      「平行公理」的後果（由 Saccheri–Legendre 的 $\le\pi$ 與平行公理一起得到），
+      所以這個證明在雙曲幾何裡會失敗——正是我們想要的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>5.4 希爾伯特唯一性定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Hilbert 的唯一性定理，1899）</div>
+      <p>任何兩個滿足同一組<strong>歐氏公理</strong>的幾何，
+      若它們是<strong>同構</strong>的，則同構由「點與線的對應」唯一決定；
+      進而：歐氏幾何在「同構」意義下是唯一的。</p>
+      <p>更精確的版本：存在一個模型 $G$，使得每個歐氏幾何都同構於 $G$；
+      且同構群是射影變換群（保持直線的雙射的全體）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">這意味著什麼</div>
+      <p>「歐氏幾何」不是一堆偶然的圖形，而是<strong>一個</strong>幾何：
+      任何看起來像它的東西（紙上的、螢幕上的、物理空間裡的）
+      若真的滿足那些公理，就與它同構。</p>
+      <p>同時它也給出「非歐幾何為何必須另起炉灶」的道理：
+      雙曲幾何有<strong>多個</strong>互不同構的模型
+      （龐加萊圓盤、Beltrami–Klein、射影模型……），
+      它們彼此同構，但都不同構於歐氏幾何。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>5.5 歐氏幾何的「特權」 <span class="tag">總結</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">只有歐氏幾何才有的性質</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>三角形的內角和 $= \pi$</strong>（雙曲：$<\pi$；球面：$>\pi$）；</li>
+        <li><strong>相似三角形</strong>（任意比例的相似都存在）；</li>
+        <li><strong>勾股定理</strong>與畢達哥拉斯式的度量；</li>
+        <li><strong>無窮遠點的單一性</strong>：所有平行線共享同一個「無窮遠方向」，
+          平行線分成「一族一方向」；</li>
+        <li><strong>向量的自由移動</strong>（平行移動保持向量）——這是線性代數能用上歐氏幾何的原因。</li>
+      </ul>
+      <p>反過來說，雙曲幾何裡「向量平行移動」會改變方向，
+      這正是<strong>曲率</strong>的第一個表現（第 10 章）。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：AAS 全等判準（歐氏幾何的基礎工具）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Geometry/Euclidean/Congruence.lean" target="_blank" rel="noopener">mathlib/Mathlib/Geometry/Euclidean/Congruence.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">angle_angle_side</span> (h : ¬<span class="bi">Collinear</span> ℝ {a, b, c}) (ha₁ : ∠ a b c = ∠ a' b' c')
+    (ha₂ : ∠ b c a = ∠ b' c' a') (hd : dist c a = dist c' a') : ![a, b, c] ≅ ![a', b', c'] := <span class="kw">by</span>
+  <span class="kw">have</span> ha₃ := angle_add_angle_add_angle_eq_pi b (ne₁₃_of_not_collinear h)
+  <span class="kw">have</span> h' : ¬<span class="bi">Collinear</span> ℝ {a', b', c'} := <span class="kw">by</span>
+    grind only [collinear_iff_eq_or_eq_or_angle_eq_zero_or_angle_eq_pi, angle_self_right,
+      angle_self_left, dist_eq_zero, <span class="bi">Set</span>.insert_comm, <span class="bi">Set</span>.pair_comm]
+  <span class="kw">have</span> ha₃' := angle_add_angle_add_angle_eq_pi b' (ne₁₃_of_not_collinear h')
+  <span class="kw">simp</span> only [← ha₃', ha₁, ha₂, angle_comm b' c' a', add_right_cancel_iff] <span class="kw">at</span> ha₃
+  <span class="kw">have</span> h_bca : ¬<span class="bi">Collinear</span> ℝ {b, c, a} := <span class="kw">by</span> rwa [<span class="bi">Set</span>.insert_comm, <span class="bi">Set</span>.pair_comm] <span class="kw">at</span> h
+  <span class="kw">have</span> h1 := <span class="bi">angle_side_angle</span> h_bca ha₂ hd ha₃
+  <span class="kw">exact</span> <span class="bi">angle_side_angle</span> h ha₁ (h1.dist_eq <span class="num">0</span> <span class="num">1</span>) ha₂</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>5.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>實數平面模型：直線、介於、距離、角的定義；逐一驗證公理。</li>
+        <li>平行公理在模型中成立，且「恰有一條」只需線性代數。</li>
+        <li>歐拉定理的證明用到「內角和 $=\pi$」，故在雙曲幾何中失效。</li>
+        <li>Hilbert 唯一性定理：歐氏幾何是唯一的；其同構群是射影變換群。</li>
+        <li>歐氏幾何的特權：內角和、相似、勾股、單一無窮遠方向。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch04.html"><span class="lbl">← 第 4 章</span>平行公理的等價形式</a>
+<a class="next" href="ch06.html"><span class="lbl">第 6 章 →</span>龐加萊圓盤模型</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>問題的歷史</a>
+<a href="ch02.html"><span class="n">02</span>公理化幾何</a>
+<a href="ch03.html"><span class="n">03</span>中性幾何</a>
+<a href="ch04.html"><span class="n">04</span>平行公理的等價形式</a>
+<a href="ch05.html" class="active"><span class="n">05</span>歐氏幾何與唯一性</a>
+<a href="ch06.html"><span class="n">06</span>龐加萊圓盤模型</a>
+<a href="ch07.html"><span class="n">07</span>雙曲三角形</a>
+<a href="ch08.html"><span class="n">08</span>球面幾何</a>
+<a href="ch09.html"><span class="n">09</span>模型與獨立性</a>
+<a href="ch10.html"><span class="n">10</span>雙曲幾何的度量理論</a>
+<a href="ch11.html"><span class="n">11</span>非歐幾何與物理</a>
+<a href="appA.html"><span class="n">A</span>mathlib 非歐幾何 API 導覽</a>
+<a href="appB.html"><span class="n">B</span>進階主題與文獻</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

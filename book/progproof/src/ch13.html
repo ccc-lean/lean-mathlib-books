@@ -1,0 +1,92 @@
+<section class="sec" id="s1">
+  <h2>13.1 值得讀的東西 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">從「怎麼寫 Lean」到「怎麼寫證明」。</p>
+
+    <div class="box note">
+      <div class="hd">mathlib 的入口</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>Mathlib/Basic/</code>：核心語言的擴充；</li>
+        <li><code>Mathlib/Data/</code>：列表、集合、有限型等資料結構；</li>
+        <li><code>Mathlib/Tactic/</code>：常用策略的說明與範例；</li>
+        <li><code>Mathlib/Logic/</code>：邏輯與等價；</li>
+        <li><code>Mathlib/Order/</code>：序結構與類別的典範。</li>
+      </ul>
+      <p>閱讀建議：從 <code>Mathlib/Tactic/Basic.lean</code> 的範例開始，
+      再挑一個你熟悉領域的檔案（例如 <code>Mathlib/Data/List/Sort.lean</code>）
+      從頭讀到尾。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">學習路線</div>
+      <ol style="margin:.2rem 0 0">
+        <li>熟悉項模式與 tactic 模式（第 11 章）；</li>
+        <li>掌握歸納、cases、以及常見引理形狀（第 2、9 章）；</li>
+        <li>讀一個領域檔案的註解與定理敘述；</li>
+        <li>動手改寫一個既有定理，看 <code>simp</code> 與 <code>omega</code> 能做多少。</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>13.2 數學家的實戰建議 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">先寫命題的純數學版本</div>
+      <p>用第 1 冊《邏輯學》的語言把陳述寫準：
+      量化子順序、假設、結論。
+      這一步能省下大量後續折騰，因為 Lean 會嚴格檢查量詞。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">用 <code>show</code> 溝通</div>
+      <p>當你知道正確陳述但不知如何開始時，
+      先 <code>show</code> 出目標的中文／數學形式，
+      讓自己確認要證的是同一件事，再想 tactic。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">常見的語法雷區</div>
+      <ul style="margin:.2rem 0 0">
+        <li>隱含引理：<code>hm</code> 的參數有時需要 <code>hm (x := a)</code> 指定；</li>
+        <li>記號方向：<code>a = b</code> 與 <code>b = a</code> 在重寫時不等價；</li>
+        <li>子型與集合：<code>{x // p x}</code> 與 <code>{x | p x}</code> 不可互換。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>13.3 練習題 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">由易到難</div>
+      <ol style="margin:.2rem 0 0">
+        <li>定義 <code>List.map'</code>（把兩個列表逐元素結合）並證明其長度等於輸入長度；</li>
+        <li>證明 <code>List.reverse</code> 是對合的（反轉兩次回到原樣）；</li>
+        <li>證明任何長度為奇數的 <code>List (Fin n)</code> 有某個元素出現奇數次；</li>
+        <li>用歸納法證明插入排序的輸出是輸入的排列；</li>
+        <li>把第 9 冊《泛函分析與傅立葉》中「傅立葉級數的唯一性」
+          寫成 Lean 的命題陳述（不求證明，只求陳述精確）。</li>
+      </ol>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一句話</div>
+      <p>把數學寫成 Lean，最大的收穫不是「證明了新東西」，
+      而是<strong>被迫把每一步的隱含假設攤開來看</strong>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>13.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>讀 mathlib 從註解與範例入手。</li>
+      <li>先寫準確命詞，再想 tactic；用 <code>show</code> 溝通。</li>
+      <li>形式化的收穫是把隱含假設攤開。</li>
+    </ul>
+  </div>
+</section>

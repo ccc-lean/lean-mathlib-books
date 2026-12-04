@@ -1,0 +1,104 @@
+<section class="sec" id="s1">
+  <h2>8.1 單調收斂定理 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把極限搬到積分號裡，需要謹慎。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（單調收斂定理, MCT）</div>
+      <p>若 $0\le f_n \uparrow f$ a.e.，則</p>
+      <div class="math-block">$$\int f \, d\mu = \lim_{n\to\infty}\int f_n\,d\mu$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼需要單調</div>
+      <p>因為非負可測函數的積分是從下方逼近的極限；
+      單調性讓「極限的積分」與「積分的極限」兼容。</p>
+      <p>把 $f$ 分成正負兩部分，分別套用，就得到一般的單調收斂定理。</p>
+    </div>
+
+    {{lean:monotone_conv|對照：上積分的單調收斂定理}}
+
+    <div class="box ex">
+      <div class="hd">例子：$f_n = \mathbf{1}_{[0,n]}$</div>
+      <p>在 $\mathbb{R}$ 上 $f_n \uparrow \mathbf{1}_{[0,\infty)}$，
+      兩邊都是 $\infty$。MCT 允許無窮值，這正是它比支配收斂定理更「一般」的地方。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>8.2 Fatou 與支配收斂 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Fatou 引理）</div>
+      <p>若 $f_n\ge 0$ 可測，則</p>
+      <div class="math-block">$$\int \liminf_n f_n \, d\mu \le \liminf_n \int f_n\,d\mu$$</div>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Fatou 引理的非負形式）</div>
+      <p>若 $f_n\ge0$ 可測，則</p>
+      <div class="math-block">$$\int \liminf_n f_n \,d\mu \le \liminf_n \int f_n\,d\mu,
+      \quad\text{且}\quad \int\limsup_n f_n \,d\mu \ge \limsup_n \int f_n\,d\mu$$</div>
+    </div>
+
+    {{lean:dominated|對照：支配收斂定理（上積分版本）}}
+
+    <div class="box thm">
+      <div class="hd">定理（支配收斂定理, DCT）</div>
+      <p>若 $f_n\to f$ a.e. 且存在可積 $g$ 使 $|f_n|\le g$ a.e.，則 $f$ 可積且</p>
+      <div class="math-block">$$\int f \,d\mu = \lim_n \int f_n\,d\mu$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">DCT 需要什麼</div>
+      <ul style="margin:.2rem 0 0">
+        <li>逐點（或 a.e.）收斂；</li>
+        <li>一個<strong>可積的</strong>上界 $g$。</li>
+      </ul>
+      <p>若沒有上界，就得用 Fatou 或 MCT。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>8.3 $L^p$ 空間 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（$L^p$ 空間）</div>
+      <p>對 $0\le p<\infty$：</p>
+      <div class="math-block">$$L^p(X,\mu) = \left\{f : \int|f|^p\,d\mu<\infty\right\}\Big/\text{a.e. 等價}$$</div>
+      <p>對 $p=\infty$：$L^\infty$ 是有界函數（a.e. 等價）。</p>
+    </div>
+
+    {{lean:lp|對照：mathlib 中的 $\ell^p$ 空間定義}}
+
+    <div class="box thm">
+      <div class="hd">定理（Hölder 與 Minkowski）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$1\le p\le\infty$ 時 $L^p\subset L^1$（若測度有限）；</li>
+        <li>$\|fg\|_1\le\|f\|_p\|g\|_q$（$1/p+1/q=1$）；</li>
+        <li>$\|f+g\|_p\le\|f\|_p+\|g\|_p$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">$L^2$ 特別重要</div>
+      <p>$L^2$ 是 Hilbert 空間（內積 $\langle f,g\rangle=\int f\bar g$），
+      與第 4 冊《線性代數》的正交化直接相關。
+      量子力學與訊號處理的數學基礎都在 $L^2$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>8.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>MCT：$0\le f_n\uparrow f$ 可交換極限與積分。</li>
+      <li>Fatou：只有 $\le$，除非有額外條件。</li>
+      <li>DCT：a.e. 收斂 + 可積上界 $\Rightarrow$ 交換極限與積分。</li>
+      <li>$L^p$：以 $p$ 次冪可積為準；$L^2$ 是 Hilbert 空間。</li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 11 章　張量記號 — 向量微積分</title>
+<meta name="description" content="Einstein 求和約定、Levi-Civita 符號與 Maxwell 方程的指標形式。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">向量微積分</a></h1>
+  <span class="sub">第 11 章　張量記號</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch11.html">第 11 章</a>
+  <a class="btn" href="ch10.html">← 上章</a>
+  <a class="btn" href="appA.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>11.1 Einstein 求和約定 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">指標記號把「分量寫出來」的瑣事變成一個字號，但規則必須嚴格。</p>
+
+    <div class="box def">
+      <div class="hd">約定（Einstein summation convention）</div>
+      <p>在一個等式中：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>若某個指標<strong>出現兩次</strong>（一次上標、一次下標），
+          則對它的值求和（這個指標叫<strong>啞指標</strong>，dummy index）；</li>
+        <li>若某個指標<strong>出現一次</strong>，則它是<strong>自由指標</strong>
+          （free index），等式兩邊的自由指標必須相同。</li>
+      </ul>
+      <p>例如 $\partial_j X^j$ 讀作「$\sum_j \partial_j X^j$」，就是散度。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">兩個基本對象</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>Kronecker delta</strong> $\delta^i_j$：$\delta^i_j = 1$ 若 $i=j$，否則 $0$；
+          它是「不動量」（$\delta^i_j x^j = x^i$）。</li>
+        <li><strong>Levi–Civita 符號</strong> $\varepsilon_{ijk}$：
+          全反對稱，$\varepsilon_{123} = 1$。
+          在三維它是體積形式 $dx\wedge dy\wedge dz$ 的「符號版本」：
+          $$\dx^i\wedge\dx^j\wedge\dx^k = \varepsilon_{ijk}\,dx^1\wedge dx^2\wedge dx^3 .$$</li>
+      </ul>
+      <p>$\varepsilon$ 恆等式：$\varepsilon_{ijk}\varepsilon_{i\ell m}
+        = \delta_{j\ell}\delta_{km}-\delta_{jm}\delta_{k\ell}$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>11.2 坐標變換的指標規則 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">變換律</div>
+      <p>設 $x' = x'(x)$。則：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>向量分量（逆變）：$X'^i = \dfrac{\partial x'^i}{\partial x^j}X^j$；</li>
+        <li>餘切向量分量（協變）：$A'_i = \dfrac{\partial x^j}{\partial x'^i}A_j$；</li>
+        <li>微分算子：$\partial'_i = \dfrac{\partial x^j}{\partial x'^i}\partial_j$；</li>
+        <li>因此 $\partial'_i A'^i = \partial'_i\left(\dfrac{\partial x^j}{\partial x'^i}A_j\right)
+          = \dfrac{\partial x^k}{\partial x'^i}\dfrac{\partial x'^i}{\partial x^j}\partial_k A_j
+          = \partial_kA^k$ ✓（散度是標量，與坐標無關）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「縮併」的規則</div>
+      <p>在乘積中縮併指標時要注意：<strong>同一個指標不可在同一個乘積中縮併兩次</strong>。
+      例如 $\partial_i\partial_i$ 是合法的（縮併 $i$），
+      但 $\partial_i\partial_j$ 中 $i,j$ 都是自由的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>11.3 向量微積分的指標形式 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">對照表</div>
+      <table style="width:100%;border-collapse:collapse;font-size:.94em">
+        <tr style="text-align:left;border-bottom:1px solid var(--line)">
+          <th style="padding:.3rem .4rem">向量寫法</th>
+          <th style="padding:.3rem .4rem">指標寫法</th>
+          <th style="padding:.3rem .4rem">備註</th>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">$\partial_i f$</td>
+          <td style="padding:.3rem .4rem">$(\partial_i f)$</td>
+          <td style="padding:.3rem .4rem">$i$ 自由</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">$\nabla\cdot X$</td>
+          <td style="padding:.3rem .4rem">$\partial_i X^i$</td>
+          <td style="padding:.3rem .4rem">$i$ 啞</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">$(\nabla\times X)^i$</td>
+          <td style="padding:.3rem .4rem">$\varepsilon^{ijk}\partial_j X^k$</td>
+          <td style="padding:.3rem .4rem">$j,k$ 啞，$i$ 自由</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">$\Delta f$</td>
+          <td style="padding:.3rem .4rem">$\partial_i\partial_i f$</td>
+          <td style="padding:.3rem .4rem">用 $\delta^i_i=1$ 縮併</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">$X\cdot Y$</td>
+          <td style="padding:.3rem .4rem">$X^iY_i$</td>
+          <td style="padding:.3rem .4rem">$i$ 啞</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">$X\times Y$（$n=3$）</td>
+          <td style="padding:.3rem .4rem">$\varepsilon_{ijk}X^jY^k$</td>
+          <td style="padding:.3rem .4rem">$i$ 自由</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="box note">
+      <div class="hd">兩個值得記的指標恆等式</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>散度的旋度為零</strong>：
+        $\partial_i(\varepsilon^{ijk}\partial_j X^k) = 0$
+        （由 $\varepsilon^{ijk}\partial_i\partial_j = 0$，
+        因為前兩指標反對稱而微分可交換）；</li>
+        <li><strong>旋度的散度</strong>：
+        $\varepsilon^{ijk}\partial_j(\varepsilon^{k\ell m}\partial_\ell X^m)
+        = \partial^j\partial^j X^i - \partial_i\partial_j X^j$
+        （用了 $\varepsilon$ 恆等式），
+        這就是第 1.4 節的 $\nabla\times\nabla\times X = \nabla(\nabla\cdot X)-\Delta X$。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：行列式（$\delta$ 與 $\varepsilon$ 的代數 cousin）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/LinearAlgebra/Matrix/Determinant/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/LinearAlgebra/Matrix/Determinant/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">det</span> (<span class="bi">M</span> : <span class="bi">Matrix</span> n n <span class="bi">R</span>) : <span class="bi">R</span> :=
+  <span class="bi">detRowAlternating</span> <span class="bi">M</span></code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>11.4 Maxwell 方程的指標形式與應力–能量張量 <span class="tag">進階</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">Maxwell 的指標形式</div>
+      <p>把 $E^i,B^i,J^i$ 當作向量分量，$E_i$（下標）用歐氏度規降指標：
+      $E_i = \delta_{ij}E^j$。則 Maxwell 方程寫成</p>
+      <div class="math-block">$$\partial_iE^i = \frac{\rho}{\varepsilon_0}, \qquad
+        \varepsilon^{ijk}\partial_jE_k = -\partial_tB^i,$$
+      $$\partial_iB^i = 0, \qquad
+        \varepsilon^{ijk}\partial_jB_k = \mu_0J^i + \mu_0\varepsilon_0\partial_tE^i .$$</div>
+      <p>好處：形式完全對稱（高斯定律與安培定律的結構相同），
+      而且可以直接推廣到彎曲空間（用度規升降指標）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">應力–能量張量</div>
+      <p>定義對稱張量</p>
+      <div class="math-block">$$T_{ij} = \varepsilon_0\left(E_iE_j - \frac12\delta_{ij}E^2\right)
+        + \frac{1}{\mu_0}\left(B_iB_j-\frac12\delta_{ij}B^2\right) .$$</div>
+      <p>由 Maxwell 方程可以證明</p>
+      <div class="math-block">$$\partial_j T^{ij} = -F^{ij}J_j ,$$</div>
+      <p>其中 $F^{ij}$ 是電磁場張量。右邊是「場對物質做功的功率密度」，
+      左邊是「能量–動量流的散度」——
+      這是 $\partial_t u + \nabla\cdot S = -E\cdot J$ 的指標版本。</p>
+      <p>這也說明為什麼指標記號值得學：
+      它讓「守恆律」在幾個不同的物理量之間共用同一個代數骨架。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>11.5 陷阱與要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box warn">
+      <div class="hd">陷阱：自由指標不一致</div>
+      <p>寫 $\partial_j X^j = \partial_k X^k$ 是合法的（兩邊都是無自由指標的等式）；
+      但寫 $\partial_j X^j = \partial_j X^k$ 是錯的（左右自由指標不一致）。</p>
+      <p>另外要小心：<strong>不要把啞指標與自由指標搞混</strong>。
+      例如 $\partial_i\partial_j f$ 中 $i,j$ 都是自由的；
+      $\partial_i(\partial_j f\,X^j)$ 中 $j$ 是啞的、$i$ 是自由的。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱：$\varepsilon$ 的位置</div>
+      <p>在三維，$\varepsilon_{ijk}$ 是全反對稱的符號；
+      在更高維（例如四維），$d$ 維體積形式仍可用，但它不再是「一個 $\varepsilon$ 索引」，
+      而是一個 $(0,d)$-型張量。
+      這是第 6 章「微分形式比向量微積分更一般」的一個具體例子。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>啞指標（縮併）與自由指標；自由指標必須在等式兩邊一致。</li>
+        <li>$\delta^i_j$（不動量）與 $\varepsilon_{ijk}$（體積形式）；變換律中上標用 $\partial x'/\partial x$、下標用逆。</li>
+        <li>散度 $\partial_iX^i$、旋度 $\varepsilon^{ijk}\partial_jX^k$、Laplacian $\partial_i\partial_i f$。</li>
+        <li>指標形式讓 Maxwell 方程與應力–能量守恆律共用同一骨架。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：矩陣與向量的乘法（指標記號的線性代數對照）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/Matrix/Mul.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/Matrix/Mul.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">mulVec</span> [<span class="bi">Fintype</span> n] (<span class="bi">M</span> : <span class="bi">Matrix</span> m n α) (v : n → α) : m → α
+  | i =&gt; (<span class="kw">fun</span> j =&gt; <span class="bi">M</span> i j) ⬝ᵥ v
+
+@[inherit_doc]</code></pre>
+</details>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch10.html"><span class="lbl">← 第 10 章</span>物理應用</a>
+<a class="next" href="appA.html"><span class="lbl">附錄 A →</span>mathlib 向量微積分 API 導覽</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>向量與向量場</a>
+<a href="ch02.html"><span class="n">02</span>重積分與換元</a>
+<a href="ch03.html"><span class="n">03</span>曲線與曲面</a>
+<a href="ch04.html"><span class="n">04</span>線積分與面積分</a>
+<a href="ch05.html"><span class="n">05</span>三大定理</a>
+<a href="ch06.html"><span class="n">06</span>微分形式的統一</a>
+<a href="ch07.html"><span class="n">07</span>Helmholtz 分解</a>
+<a href="ch08.html"><span class="n">08</span>格林函數與基本解</a>
+<a href="ch09.html"><span class="n">09</span>曲線坐標系</a>
+<a href="ch10.html"><span class="n">10</span>物理應用</a>
+<a href="ch11.html" class="active"><span class="n">11</span>張量記號</a>
+<a href="appA.html"><span class="n">A</span>mathlib 向量微積分 API 導覽</a>
+<a href="appB.html"><span class="n">B</span>進階主題與文獻</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

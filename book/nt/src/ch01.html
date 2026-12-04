@@ -1,0 +1,91 @@
+<section class="sec" id="s1">
+  <h2>1.1 整除 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">數論的第一個概念：能不能「整除」。</p>
+
+    <div class="box def">
+      <div class="hd">定義（整除）</div>
+      <p>$a\mid b$（$a$ 整除 $b$）若存在整數 $k$ 使 $b=ak$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要有「整除」</div>
+      <p>因為它把「乘法結構」翻譯成「集合結構」：
+      $a\mid b$ 意味著 $b$ 在 $a$ 的倍數集合中。
+      倍數集合是等差数列——數論的第一批問題都來自等差数列的性質。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Euclid 引理）</div>
+      <p>若 $p$ 是質數且 $p\mid ab$，則 $p\mid a$ 或 $p\mid b$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明 idea</div>
+      <p>用 Bezout 等式：$\gcd(p,a)=1$ 表示存在 $x,y$ 使 $xp+ya=1$。
+      兩邊乘 $b$，用 $p\mid ab$ 得 $p\mid b$。</p>
+      <p>這說明 Euclid 引理的真正來源是 <strong>Bezout 恆等式</strong>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>1.2 最大公因數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（gcd、互質）</div>
+      <p>$\gcd(a,b)$ 是最大的公因數；$a,b$ <strong>互質</strong>若 $\gcd(a,b)=1$。</p>
+    </div>
+
+    {{lean:gcd|對照：gcd 的「最大公因數」刻畫}}
+
+    <div class="box thm">
+      <div class="hd">定理（Bezout 恆等式）</div>
+      <p>存在整數 $x,y$ 使 $ax+by=\gcd(a,b)$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Bezout 恆等式的重要性</div>
+      <p>它是「互質」這個條件能運作的原因：
+      當 $\gcd(a,b)=1$ 時，$ax+by=1$ 讓我們能「消掉」$a$、$b$。</p>
+    </div>
+
+    {{lean:coprime|對照：互質性與加法的相容性}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>1.3 同餘 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（同餘）</div>
+      <p>$a\equiv b\pmod n$ 若 $n\mid(a-b)$。</p>
+    </div>
+
+    {{lean:mod_eq|對照：整數同餘的定義}}
+
+    <div class="box note">
+      <div class="hd">同餘是等價關係</div>
+      <p>模 $n$ 的同餘把 $\mathbb{Z}$ 分成 $n$ 個類（剩餘類），
+      每個類有 $n$ 個代表元 $0,1,\dots,n-1$。</p>
+      <p>這就是「用有限個標籤描述無限集合」的第一個例子——
+      與第 2 冊《集合論》的商集概念一致。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">同餘的運算律</div>
+      <p>$a\equiv b$、$c\equiv d$ $\Rightarrow$ $a\pm c\equiv b\pm d$、$ac\equiv bd\pmod n$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>1.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>整除 = 倍數關係；Euclid 引理靠 Bezout 恆等式。</li>
+      <li>gcd 是最大的公因數；互質 $\Leftrightarrow$ 存在 Bezout 係數。</li>
+      <li>同餘是模 $n$ 的等價關係，運算律與等式平行。</li>
+    </ul>
+  </div>
+</section>

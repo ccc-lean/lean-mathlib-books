@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 5 章　謂詞與量詞 — 邏輯：從命題到形式化</title>
+<meta name="description" content="「不是每個都……」不等於「每個都不是……」">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">邏輯：從命題到形式化</a></h1>
+  <span class="sub">第 5 章　謂詞與量詞</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch05.html">第 5 章</a>
+  <a class="btn" href="ch04.html">← 上章</a>
+  <a class="btn" href="ch06.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>5.1 從命題到謂詞 <span class="tag">定義</span></h2>
+  <div class="body">
+    <p class="lead">有了變數，語言才真正開始像數學。</p>
+
+    <div class="box def">
+      <div class="hd">定義（謂詞、自由變數、束縛變數）</div>
+      <p>在變數 $x_1, \dots, x_n$ 上的<strong>謂詞</strong>（predicate）是一個
+      對每個 $x_i$ 都給出一個命題的表達式。</p>
+      <p>若某個變數的出現<strong>依賴</strong>它的取值，它就是<strong>自由變數</strong>
+      （free variable）；被量詞綁住的則是<strong>束縛變數</strong>（bound variable）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>「$x$ 是偶數」：$x$ 是自由變數，敘述「$x$ 是偶數」是一個謂詞。</li>
+        <li>「$\forall x$，$x$ 是偶數」：$x$ 被 $\forall$ 綁住，整句回到一個<strong>命題</strong>。</li>
+        <li>「存在一個 $x$，使得 $x > 0$ 且 $x < 1$」：$x$ 被 $\exists$ 綁住。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">束縛變數可以改名</div>
+      <p>束縛變數就像函數的假參數：$\forall x\, P(x)$ 與 $\forall y\, P(y)$
+      是同一件事。所以我們可以放心地把束縛變數換成一個不會撞到別處的新名字。
+      這個小性質在實際證明裡非常常用——它讓你可以把
+      「$\forall x$」裡的 $x$ 改名成 $y$，以免和外面正在討論的 $x$ 混淆。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>5.2 兩種量詞 <span class="tag">定義</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（全稱量詞、存在量詞）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\forall x\, P(x)$：對論域中的<strong>每個</strong> $x$，$P(x)$ 都成立。</li>
+        <li>$\exists x\, P(x)$：論域中<strong>至少有一個</strong> $x$ 使 $P(x)$ 成立。</li>
+      </ul>
+    </div>
+
+    <p>在數學裡，它們的「自然對應」是：</p>
+    <div class="math-block">$$
+\begin{array}{c|c|c}
+ & \text{自然對應} & \text{否定後}\\ \hline
+\forall x\, P(x) & \text{「每個元素都滿足 } P\text{」} & \exists x\, \neg P(x)\\
+\exists x\, P(x) & \text{「有些元素滿足 } P\text{」} & \forall x\, \neg P(x)
+\end{array}$$</div>
+
+    <p>但這張表有<strong>陷阱</strong>。</p>
+
+    <div class="box warn">
+      <div class="hd">常見誤解：「不是每個」不等於「每個都不是」</div>
+      <p>$\neg(\forall x\, P(x))$ <strong>不等價</strong>於 $\forall x\, \neg P(x)$。</p>
+      <p>「不是每個蘋果都紅的」意思是「<strong>有些</strong>蘋果不是紅的」；
+      它並沒有說「所有蘋果都不是紅的」。</p>
+      <p>同樣地，「不是有些數是偶數」意思是「<strong>每個</strong>數都不是偶數」，
+      而不是「有些數不是偶數」。</p>
+      <p>這個錯誤在初學階段非常常見，值得記牢：<strong>否定一個量詞，
+      量詞要換，謂詞也要否定</strong>。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（量詞的否定律）</div>
+      <div class="math-block">$$\neg(\forall x\, P(x)) \;\iff\; \exists x\, \neg P(x)$$</div>
+      <div class="math-block">$$\neg(\exists x\, P(x)) \;\iff\; \forall x\, \neg P(x)$$</div>
+    </div>
+
+    <details class="lean">
+<summary>對照：否定全稱量詞<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">not_forall_not</span> {p : α → Prop} : (¬∀ x, ¬p x) ↔ ∃ x, p x := <span class="bi">Decidable</span>.<span class="bi">not_forall_not</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：否定存在量詞<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">not_exists_not</span> {p : α → Prop} : (¬∃ x, ¬p x) ↔ ∀ x, p x := <span class="bi">Decidable</span>.<span class="bi">not_exists_not</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">這兩條的直覺</div>
+      <p>「不是每個都满足」＝「至少有一個不满足」——這是邏輯裡最基本的
+      「對立面互換」。它跟我們的語言習慣不太合，
+      因為中文的「不是所有的……都……」很容易被讀成「全部都不」，
+      但在邏輯裡它必須讀成「有些不」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>5.3 量詞與否定：一個更強的結果 <span class="tag">定理</span></h2>
+  <div class="body">
+    <p class="lead">不加否定時，情況就分岔了。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（二分律）</div>
+      <div class="math-block">$$\forall x\, P(x) \;\vee\; \exists x\, \neg P(x)$$</div>
+      <div class="math-block">$$\exists x\, P(x) \;\vee\; \forall x\, \neg P(x)$$</div>
+    </div>
+
+    <p>第一條的讀法是：「要嘛每個 $x$ 都滿足 $P$，要嘛至少有一個 $x$ 不滿足 $P$」。
+    這幾乎是廢話——它就是「隨便挑一個 $x$ 看看」的兩種結果。
+    第二條更細緻：「要嘛存在某個 $x$ 滿足 $P$，要嘛所有 $x$ 都不滿足 $P$」。</p>
+
+    <p>為什麼這兩條值得特別拿出來？因為它們說明了
+    <strong>「$\forall$ 與 $\exists$ 不是單純的對偶」</strong>：
+    在命題邏輯裡，$\neg$ 的對偶是 $\neg$；
+    但在謂詞邏輯裡，$\forall$ 的對偶是 $\exists$，而且這個對偶<strong>只對否定成立</strong>。
+    這是第 6 章談前束範式時會再用到的結構。</p>
+
+    <details class="lean">
+<summary>對照：全稱與否定的二分<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">forall_or_exists_not</span> (<span class="bi">P</span> : α → Prop) : (∀ a, <span class="bi">P</span> a) ∨ ∃ a, ¬ <span class="bi">P</span> a := <span class="kw">by</span>
+  <span class="kw">rw</span> [← <span class="bi">not_forall</span>]; <span class="kw">exact</span> <span class="bi">em</span> _</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：存在與否定的二分<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">exists_or_forall_not</span> (<span class="bi">P</span> : α → Prop) : (∃ a, <span class="bi">P</span> a) ∨ ∀ a, ¬ <span class="bi">P</span> a := <span class="kw">by</span>
+  <span class="kw">rw</span> [← not_exists]; <span class="kw">exact</span> <span class="bi">em</span> _</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">注意這兩條用了排中律</div>
+      <p>證明它們需要「要嘛 $P$ 要嘛 $\neg P$」對某個選定的 $x$ 成立——
+      這正是排中律。所以在直覺主義邏輯裡這兩條<strong>不成立</strong>，
+      而第 2 章的量詞否定律<strong>成立</strong>。</p>
+      <p>這是個很好的例子說明「直覺主義比較弱」到底弱在哪：
+      不是否定本身，而是<strong>在存在量詞裡做選擇</strong>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>5.4 對偶原理 <span class="tag">定理</span></h2>
+  <div class="body">
+    <p class="lead">謂詞邏輯的所有定理都有對偶的版本。</p>
+
+    <div class="box def">
+      <div class="hd">定義（對偶）</div>
+      <p>公式 $\varphi$ 的<strong>對偶</strong> $\varphi^{\dagger}$ 由下列替換得到：
+      把 $\neg$ 換成「括號」的反轉、$\wedge$ 換成 $\vee$、$\forall$ 換成 $\exists$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（對偶原理）</div>
+      <p>若 $\varphi$ 是一條定理，則 $\varphi^{\dagger}$ 也是一條定理。</p>
+    </div>
+
+    <p>這個原理的效力在於它<strong>一次給你兩條定理</strong>：
+    證明了「$\forall x\, P(x) \to \exists y\, Q(y)$」，
+    自動就得到「$\exists x\, \neg P(x) \to \forall y\, \neg Q(y)$」。</p>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>「如果每個 $x$ 都有某個 $y$ 使 $P(x,y)$，那麼對每個 $y$ 都存在某個 $x$ 使 $P(x,y)$」
+      ——這個命題一般而言是<strong>假的</strong>！它的對偶也是假的。</p>
+      <p>但「如果存在某個 $x$ 使 $P(x)$，那麼對每個 $y$ 都存在某個 $x$ 使 $P(x,y)$」
+      是真的（用同一個 $x$）。它的對偶「如果每個 $y$ 都存在某個 $x$ 使 $P(x,y)$，
+      那麼存在某個 $x$ 使 $P(x)$」也是真的。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Skolem 化：對偶原理的實際用法</div>
+      <p>對偶原理最實際的用途之一是<strong>Skolem 化</strong>：
+      把公式的前束範式中交替出現的 $\exists$、$\forall$ 依序「抽掉」，
+      換成一個個新的函數符號，使得公式不再有存在量詞——
+      並且<strong>兩者等價</strong>（在有等式的邏輯裡）。</p>
+      <p>直覺是：既然「$\exists y$」總能挑出一個 $y$，
+      那我們就可以把這個「挑選函數」當成一個新的符號來用。
+      這是很多自動定理證明器（以及 Skolem 定理的證明）的技術核心。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Skolem 化在 Lean 裡的樣貌<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">skolem</span> {α : Sort u} {b : α → Sort v} {p : ∀ x, b x → Prop} : (∀ x, ∃ y, p x y) ↔ ∃ (f : ∀ x, b x), ∀ x, p x (f x) :=
+  ⟨<span class="bi">axiomOfChoice</span>, <span class="kw">fun</span> ⟨f, hw⟩ (x) =&gt; ⟨f x, hw x⟩⟩</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>5.5 換位律與它的界線 <span class="tag">陷阱</span></h2>
+  <div class="body">
+    <p class="lead">量詞不能隨便換位置——這是初學者最容易受傷的地方。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（正確的換位）</div>
+      <p>對任意 $P(x,y)$：</p>
+      <div class="math-block">$$\exists x\,\exists y\, P(x,y) \;\iff\; \exists y\,\exists x\, P(x,y)$$</div>
+      <div class="math-block">$$\forall x\,\forall y\, P(x,y) \;\iff\; \forall y\,\forall x\, P(x,y)$$</div>
+      <p>也就是說：<strong>同種量詞可以自由換位</strong>。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">錯誤的換位</div>
+      <p>但<strong>異種量詞不能</strong>：</p>
+      <div class="math-block">$$\exists x\,\forall y\, P(x,y) \;\not\iff\; \forall y\,\exists x\, P(x,y)$$</div>
+      <p>左邊說「有一個 $x$，對所有 $y$ 都好」；
+      右邊說「對每個 $y$，都找得到（可能不同的）$x$」。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>設 $P(x,y)$ 為「$x \ge y$」，論域是實數。</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$\exists x\, \forall y\, (x \ge y)$：<strong>假</strong>。沒有比所有實數都大的實數。</li>
+        <li>$\forall y\, \exists x\, (x \ge y)$：<strong>真</strong>。對每個 $y$，取 $x = y$ 即可。</li>
+      </ul>
+      <p>兩者真值不同，所以它們不等價。這個例子是數學裡
+      「$\exists\forall$ 與 $\forall\exists$ 差很多」的標準教材例子。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">在數學裡這個差別有多大</div>
+      <p>舉個例子：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>「$\exists x\,\forall y\, (x \ge y)$」＝「存在一個最大的實數」——假；</li>
+        <li>「$\forall y\, \exists x\, (x \ge y)$」＝「實數沒有上界」——真。</li>
+      </ul>
+      <p>再舉一個：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>「$\exists x\,\forall y\, (y \ge x)$」＝「存在一個最小的實數」——假；</li>
+        <li>「$\forall y\, \exists x\, (y \ge x)$」＝「實數沒有下界」——真。</li>
+      </ul>
+      <p>我們在第 2 冊《分析學》會證明實數的這兩個性質，
+      用的正是「$x \ge y$ 對每個 $y$ 都有解」這種 $\forall\exists$ 形式。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>5.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>謂詞加上量詞，就從命題邏輯進入了一階邏輯。</li>
+      <li><strong>量詞的否定律</strong>：否定一個量詞，量詞要換、謂詞也要否定。
+      「不是每個都……」＝「有些不是……」。</li>
+      <li>二分律（$\forall$ 或 $\exists\neg$）需要排中律，直覺主義裡不成立。</li>
+      <li><strong>對偶原理</strong>：把 $\neg$、$\wedge/\vee$、$\forall/\exists$ 互換，
+      定理仍有定理；Skolem 化就是它的實際應用。</li>
+      <li>同種量詞可自由換位，<strong>異種量詞不可</strong>：$\exists\forall \neq \forall\exists$。</li>
+      <li>「$\forall\exists$」與「$\exists\forall$」的差別，在實數的大小性質裡立刻現形。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch04.html"><span class="lbl">← 第 4 章</span>等價、重言式與範式</a>
+<a class="next" href="ch06.html"><span class="lbl">第 6 章 →</span>前束範式與一階語意</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>命題與真值</a>
+<a href="ch02.html"><span class="n">02</span>否定、合取與析取</a>
+<a href="ch03.html"><span class="n">03</span>蘊含與證明</a>
+<a href="ch04.html"><span class="n">04</span>等價、重言式與範式</a>
+<a href="ch05.html" class="active"><span class="n">05</span>謂詞與量詞</a>
+<a href="ch06.html"><span class="n">06</span>前束範式與一階語意</a>
+<a href="ch07.html"><span class="n">07</span>可靠性與完全性</a>
+<a href="ch08.html"><span class="n">08</span>從命題到項</a>
+<a href="ch09.html"><span class="n">09</span>歸納法與自然數</a>
+<a href="ch10.html"><span class="n">10</span>形式化的極限</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

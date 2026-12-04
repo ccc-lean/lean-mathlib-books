@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 1 章　語言、演算法與編碼 — 計算理論</title>
+<meta name="description" content="語言的定義、三種運算與編碼技術。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">計算理論</a></h1>
+  <span class="sub">第 1 章　語言、演算法與編碼</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch01.html">第 1 章</a>
+  <a class="btn" href="ch02.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>1.1 什麼是計算 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「一個問題」換成「一個語言的成員問題」。</p>
+
+    <div class="box def">
+      <div class="hd">定義（語言）</div>
+      <p>字母表 $\Sigma$ 上的<strong>語言</strong>是 $\Sigma^*$ 的子集。
+      $\Sigma^*$ 是有限字串的集合。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：語言的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Computability/Language.lean" target="_blank" rel="noopener">mathlib/Mathlib/Computability/Language.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">Language</span> (α) :=
+  <span class="bi">Set</span> (List α)
+deriving <span class="bi">CompleteAtomicBooleanAlgebra</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼用語言這個詞</div>
+      <p>因為字串是資訊的最基本單位。
+      「判斷一個字串是否在語言中」就是最原始的計算問題；
+      語言理論把所有計算問題按難度分層。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>1.2 語言的運算 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">三種基本運算</div>
+      <ul style="margin:.2rem 0 0">
+        <li>聯集 $L+M$：是 $L$ 或 $M$ 的字串；</li>
+        <li>連接 $L\cdot M$：先取 $L$ 的字串再接 $M$ 的字串；</li>
+        <li>克星 $L^{*}$：任意多個 $L$ 的字串接起來。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：連接的成員條件<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Computability/Language.lean" target="_blank" rel="noopener">mathlib/Mathlib/Computability/Language.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">mem_mul</span> : x ∈ l * m ↔ ∃ a ∈ l, ∃ b ∈ m, a ++ b = x :=
+  mem_image2</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：克星的成員條件<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Computability/Language.lean" target="_blank" rel="noopener">mathlib/Mathlib/Computability/Language.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">mem_kstar</span> : x ∈ l∗ ↔ ∃ <span class="bi">L</span> : List (List α), x = <span class="bi">L</span>.flatten ∧ ∀ y ∈ <span class="bi">L</span>, y ∈ l :=
+  <span class="bi">Iff</span>.<span class="kw">rfl</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">這三種運算會撐起整本書</div>
+      <p>有限自動機正則表達式、上下文無關文法，
+      幾乎都是「用這三種運算描述可解的語言」；
+      而它們對應的機器（DFA、圖靈機）能力天差地別——
+      這正是第 5 章到第 8 章要說的故事。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>1.3 編碼 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（編碼）</div>
+      <p>編碼是把物件（數、字串）變成字串的一個<strong>單射</strong>。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：編碼的結構<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Computability/Encoding.lean" target="_blank" rel="noopener">mathlib/Mathlib/Computability/Encoding.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Encoding</span> (α : Type u) (Γ : Type v) <span class="kw">where</span>
+  <span class="cm">/-- The encoding function -/</span>
+  <span class="bi">encode</span> : α → List Γ
+  <span class="cm">/-- The decoding function -/</span>
+  <span class="bi">decode</span> : List Γ → Option α
+  <span class="cm">/-- Decoding and encoding are inverses of each other. -/</span>
+  <span class="bi">decode_encode</span> : ∀ x, <span class="bi">decode</span> (<span class="bi">encode</span> x) = some x
+
+<span class="kw">attribute</span> [<span class="kw">simp</span>] <span class="bi">Encoding</span>.<span class="bi">decode_encode</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼編碼重要</div>
+      <p>因為要證明「某個函數不可計算」，
+      必須把不同的輸入用同一套符號系統寫出來，
+      否則「模擬另一台機器」的說法就沒有嚴格基礎。
+      編碼把機器之間的比較變成集合之間的比較。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>編碼必須是<strong>單射</strong>且<strong>有效</strong>（可計算），
+      否則「把 A 轉成 B 的程式」的說法會失效。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>1.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>語言 = 字母表上字串的集合；計算問題 = 成員問題。</li>
+      <li>三種運算：並、連接、克星。</li>
+      <li>編碼是把跨領域問題統一起來的技術裝置。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="index.html"><span class="lbl">← 回到</span>本書目錄</a>
+<a class="next" href="ch02.html"><span class="lbl">第 2 章 →</span>有限自動機</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html" class="active"><span class="n">01</span>語言、演算法與編碼</a>
+<a href="ch02.html"><span class="n">02</span>有限自動機</a>
+<a href="ch03.html"><span class="n">03</span>泵引理與自動機代數</a>
+<a href="ch04.html"><span class="n">04</span>正則表達式</a>
+<a href="ch05.html"><span class="n">05</span>非確定性自動機</a>
+<a href="ch06.html"><span class="n">06</span>Myhill–Nerode 定理</a>
+<a href="ch07.html"><span class="n">07</span>上下文無關文法</a>
+<a href="ch08.html"><span class="n">08</span>圖靈機</a>
+<a href="ch09.html"><span class="n">09</span>可判定與可枚舉</a>
+<a href="ch10.html"><span class="n">10</span>停止問題與 Rice 定理</a>
+<a href="ch11.html"><span class="n">11</span>歸約與圖靈度數</a>
+<a href="ch12.html"><span class="n">12</span>Ackermann 函數</a>
+<a href="ch13.html"><span class="n">13</span>複雜度與附錄</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

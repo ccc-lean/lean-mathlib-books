@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>機率統計</title>
+<meta name="description" content="從公理到中央極限定理">
+<link rel="stylesheet" href="../common.css">
+<style>
+.hero{text-align:center;padding:2.6rem 1.2rem 1.8rem;border:1px solid var(--line);
+  border-radius:14px;background:var(--panel);margin-bottom:1.6rem}
+.hero h2{margin:0 0 .45rem;font-size:1.9rem;letter-spacing:.01em}
+.hero .tagline{color:var(--muted);font-size:1.02rem;margin:0 0 1.1rem}
+.hero .math{font-size:1.05rem;color:var(--accent);margin:.6rem 0 1.1rem}
+.hero .row{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:.4rem}
+
+.lead-in{max-width:44em;margin:0 auto 1.6rem;font-size:1.04rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:1rem;
+  max-width:1180px;margin:0 auto}
+a.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;
+  background:var(--bg);overflow:hidden;transition:border-color .15s,box-shadow .15s;
+  text-decoration:none;color:inherit}
+a.card:hover{border-color:var(--accent);box-shadow:var(--shadow)}
+.card-head{display:flex;align-items:baseline;gap:.55rem;padding:.65rem .9rem;
+  background:var(--panel);border-bottom:1px solid var(--line)}
+.card-head .n{font-family:"JetBrains Mono",Menlo,monospace;font-size:.72rem;color:var(--muted)}
+.card-head .t{font-weight:700;font-size:.98rem;font-family:"Noto Sans TC","PingFang TC",sans-serif}
+.card-body{padding:.75rem .9rem;flex:1;font-size:.88rem;
+  font-family:"Noto Sans TC","PingFang TC",sans-serif;line-height:1.7}
+.card-foot{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;
+  padding:.5rem .9rem;border-top:1px solid var(--line);background:var(--panel);
+  font-family:"Noto Sans TC","PingFang TC",sans-serif;font-size:.76rem;color:var(--muted)}
+.card-foot .go{margin-left:auto;color:var(--accent)}
+a.card:hover .card-foot .go{text-decoration:underline}
+
+.howto{max-width:52em;margin:2rem auto 0;border:1px solid var(--line);border-radius:12px;
+  background:var(--panel);padding:1.1rem 1.3rem}
+.howto h3{margin:.1rem 0 .6rem;font-size:1rem;font-family:"Noto Sans TC","PingFang TC",sans-serif}
+.howto ul{margin:.3rem 0;padding-left:1.3rem}
+.howto li{margin:.3rem 0;font-size:.93rem}
+@media(max-width:640px){.hero h2{font-size:1.35rem}}
+</style>
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1>機率統計</h1>
+  <span class="sub">從公理到中央極限定理</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn current" href="index.html">目錄</a>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="intro">
+  <div class="hero">
+    <h2>機率統計</h2>
+    <p class="tagline">整個機率論只有五條公理，其餘全是推論。</p>
+    <div class="math">$$\frac{\sum_{i=1}^n X_i - n\mu}{\sigma\sqrt n}\xrightarrow{d} N(0,1)$$</div>
+    <div class="row">
+      <a class="btn current" href="ch01.html">從第 1 章開始</a>
+      <a class="btn" href="#chapters">直接看章節</a>
+    </div>
+  </div>
+
+  <p class="lead-in">這是一本<strong>以數學為主體</strong>的機率統計教科書。每一章先講清楚
+  「這個概念是什麼、為什麼這樣定義、定理怎麼來的」，然後在旁邊附上
+  <strong>同一件事的 Lean 形式化版本</strong>——那個版本是給想確認「這話到底對不對」的人看的，
+  <strong>預設收合起來，點一下才會出現</strong>。</p>
+
+  <div class="box note">
+    <div class="hd">這本書的三個特點</div>
+    <ol style="margin:.2rem 0 0">
+      <li><strong>先直覺，後公理。</strong>每一個新概念都先給「為什麼會需要它」的動機，再給形式定義，然後才是例子與陷阱。</li>
+      <li><strong>從 Kolmogorov 出發。</strong>機率不過是總質量為 1 的測度：整本書的所有定理都是從少數公理推出來的。</li>
+      <li><strong>可驗證。</strong>所有 Lean 片段逐字取自 mathlib（<code>Mathlib/Probability/</code>、<code>Mathlib/MeasureTheory/Function/</code>）與 Lean 核心，並連回 GitHub 原始碼。</li>
+    </ol>
+  </div>
+
+  <div class="howto">
+    <h3>怎麼用這份文件</h3>
+    <ul>
+      <li>每章開頭都有<strong>「本章要點」</strong>，讀完可以自己問自己：這些我會了嗎？</li>
+      <li>正文中的<strong>藍色框</strong>是重點提醒，<strong>綠色框</strong>是定義，
+      <strong>紫色框</strong>是定理，<strong>黃色框</strong>是例子，<strong>粉紅框</strong>是警告。</li>
+      <li>每個「▸ 對照：…」區塊都是<strong>收合</strong>的。
+      用右上角的「展開本章 Lean 程式碼」可以一次全開。</li>
+      <li>右側欄是本章目錄；捲動時會自動標示目前位置。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="chapters">
+  <h2>章節 <span class="tag">15 章</span></h2>
+  <div class="body">
+    <p>建議從第 1 章一路讀下來；如果只想快速看過全貌，第 3 章、第 9 章、第 15 章。</p>
+    <div class="cards">
+  <a class="card" href="ch01.html">
+    <div class="card-head"><span class="n">01</span><span class="t">樣本空間與事件</span></div>
+    <p>把「不確定」翻譯成集合論語言，只需要三樣東西。</p>
+    <div class="card-foot"><span class="d">機率公理、隨機變數與分布。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch02.html">
+    <div class="card-head"><span class="n">02</span><span class="t">條件機率</span></div>
+    <p>知道$B$發生了，會如何改變對$A$的判斷？</p>
+    <div class="card-foot"><span class="d">條件測度、乘法公式、Bayes 公式與資訊量。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch03.html">
+    <div class="card-head"><span class="n">03</span><span class="t">獨立性</span></div>
+    <p>「互不影響」在機率裡是精確的等式。</p>
+    <div class="card-foot"><span class="d">相互獨立、事件與隨機變數的獨立性。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch04.html">
+    <div class="card-head"><span class="n">04</span><span class="t">隨機變數與分布函數</span></div>
+    <p>用一個實值函數記錄整個分布。</p>
+    <div class="card-foot"><span class="d">CDF、原子、連續分布與常見分布族。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch05.html">
+    <div class="card-head"><span class="n">05</span><span class="t">期望</span></div>
+    <p>期望是「加權平均」，但權重是機率而非常數。</p>
+    <div class="card-foot"><span class="d">期望的存在性、基本性質與計算技巧。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch06.html">
+    <div class="card-head"><span class="n">06</span><span class="t">變異數與矩</span></div>
+    <p>期望只說明「中心在哪裡」，變異數說明「散得多開」。</p>
+    <div class="card-foot"><span class="d">變異數、協方差、Cauchy–Schwarz 與母函數。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch07.html">
+    <div class="card-head"><span class="n">07</span><span class="t">聯合分布與邊際</span></div>
+    <p>多個變數的資訊不能被各自的分布完全決定。</p>
+    <div class="card-foot"><span class="d">聯合 CDF、獨立與條件分布。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch08.html">
+    <div class="card-head"><span class="n">08</span><span class="t">條件期望</span></div>
+    <p>「已知某部分資訊時的最好猜測」。</p>
+    <div class="card-foot"><span class="d">定義、塔法則與投影觀點。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch09.html">
+    <div class="card-head"><span class="n">09</span><span class="t">大數定律</span></div>
+    <p>大量獨立的微小擾動，平均值會穩定在某個數。</p>
+    <div class="card-foot"><span class="d">弱/強大數定律與 Borel–Cantelli 引理。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch10.html">
+    <div class="card-head"><span class="n">10</span><span class="t">中央極限定理</span></div>
+    <p>把和「標準化」之後，分布趨向常態。</p>
+    <div class="card-foot"><span class="d">Lindeberg–Lévy、Lindeberg 條件與 Berry–Esseen。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch11.html">
+    <div class="card-head"><span class="n">11</span><span class="t">收斂模式</span></div>
+    <p>「$X_n\to X$」在機率論裡有四種意思，它們互相關聯但不等價。</p>
+    <div class="card-foot"><span class="d">依概率、依分佈、$L^p$、幾乎必然及其關係。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch12.html">
+    <div class="card-head"><span class="n">12</span><span class="t">抽樣與估計</span></div>
+    <p>從母體抽樣，用樣本推測母體。</p>
+    <div class="card-foot"><span class="d">抽樣分佈、充分統計量與 UMVU。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch13.html">
+    <div class="card-head"><span class="n">13</span><span class="t">假設檢定與 p 值</span></div>
+    <p>用數據決定「要不要拒絕一個假設」。</p>
+    <div class="card-foot"><span class="d">型 I/II 錯誤、p 值與 Neyman–Pearson。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch14.html">
+    <div class="card-head"><span class="n">14</span><span class="t">隨機過程</span></div>
+    <p>把時間加入樣本空間。</p>
+    <div class="card-foot"><span class="d">Markov 鏈、Chapman–Kolmogorov 與平穩性。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch15.html">
+    <div class="card-head"><span class="n">15</span><span class="t">附錄：貝氏計算與後驗</span></div>
+    <p>把參數也當成隨機變數。</p>
+    <div class="card-foot"><span class="d">共軛先驗、後驗分布與 MCMC 直覺。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="stack">
+  <h2>這本書站在什麼基礎上 <span class="tag">形式化</span></h2>
+  <div class="body">
+<p>本書需要第 8 冊《測度論》的 $\sigma$-代數、Lebesgue 積分與收斂定理。</p><p>第 11 冊《拓撲學》的連續性概念用於第 11 章的連續映射定理。</p>
+  </div>
+</section>
+
+</div>
+</main>
+
+<aside class="side">
+  <h3>目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>樣本空間與事件</a>
+<a href="ch02.html"><span class="n">02</span>條件機率</a>
+<a href="ch03.html"><span class="n">03</span>獨立性</a>
+<a href="ch04.html"><span class="n">04</span>隨機變數與分布函數</a>
+<a href="ch05.html"><span class="n">05</span>期望</a>
+<a href="ch06.html"><span class="n">06</span>變異數與矩</a>
+<a href="ch07.html"><span class="n">07</span>聯合分布與邊際</a>
+<a href="ch08.html"><span class="n">08</span>條件期望</a>
+<a href="ch09.html"><span class="n">09</span>大數定律</a>
+<a href="ch10.html"><span class="n">10</span>中央極限定理</a>
+<a href="ch11.html"><span class="n">11</span>收斂模式</a>
+<a href="ch12.html"><span class="n">12</span>抽樣與估計</a>
+<a href="ch13.html"><span class="n">13</span>假設檢定與 p 值</a>
+<a href="ch14.html"><span class="n">14</span>隨機過程</a>
+<a href="ch15.html"><span class="n">15</span>附錄：貝氏計算與後驗</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

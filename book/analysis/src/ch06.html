@@ -1,0 +1,125 @@
+<section class="sec" id="s1">
+  <h2>6.1 極值定理 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">連續函數在閉區間上一定會取到最大與最小值。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（Weierstrass 極值定理）</div>
+      <p>若 $f : [a,b] \to \mathbb{R}$ 連續，則 $f$ 在 $[a,b]$ 上取到最大值與最小值。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">兩個假設缺一不可</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>連續</strong>：否則 $f(x) = 1/x$（$x>0$）在 $(0,1]$ 上沒有最大值；</li>
+        <li><strong>閉區間</strong>：否則 $f(x)=x$ 在 $[0,\infty)$ 上沒有最大值。</li>
+      </ul>
+      <p>證明用到兩件事：Bolzano–Weierstrass（有界序列有收斂子列）
+      與完备性（極限存在且等於某個值）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">證明想法</div>
+      <ol style="margin:.2rem 0 0">
+        <li>$f$ 在 $[a,b]$ 上有界（因為連續 $\Rightarrow$ 局部有界，加上有限覆蓋）；</li>
+        <li>令 $M = \sup f([a,b])$（完备性）；</li>
+        <li>取 $x_n$ 使 $f(x_n) \to M$；由 BW 取收斂子列 $x_{n_k}\to x$；</li>
+        <li>連續性給出 $f(x) = M$。</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>6.2 介值定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（介值定理）</div>
+      <p>若 $f : [a,b] \to \mathbb{R}$ 連續且 $f(a) < y < f(b)$，
+      則存在 $c \in (a,b)$ 使 $f(c) = y$。</p>
+    </div>
+
+    {{lean:ivt|對照：介值定理（預連通空間版本）}}
+
+    {{lean:ivt_univ|對照：介值定理（整個預連通空間版本）}}
+
+    {{lean:ivt_i|對照：介值定理（閉區間版本）}}
+
+    <div class="box ex">
+      <div class="hd">證明想法：二分法</div>
+      <ol style="margin:.2rem 0 0">
+        <li>若 $f((a+b)/2) = y$，完成；</li>
+        <li>否則看 $f((a+b)/2)$ 在 $y$ 的哪一側，保留「兩端一高一低」的那半段；</li>
+        <li>重複，得到一串巢狀區間 $[a_n,b_n]$，長度 $\to 0$，且兩端值夾住 $y$；</li>
+        <li>由完备性取 $c = \lim a_n = \lim b_n$，連續性給出 $f(c)=y$。</li>
+      </ol>
+      <p>這就是「對角線 + 完备性」的精神。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>6.3 Darboux 定理 <span class="tag">核心</span></h2>
+  <div class="box def">
+      <div class="hd">定義（Darboux 性質）</div>
+      <p>映射 $f$ 具有 Darboux 性質，若 $f(I)$ 是區間，
+      其中 $I$ 是區間。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Darboux）</div>
+      <p>每個導數都具有 Darboux 性質。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這件事令人驚訝</div>
+      <p>導函數不必連續，但它一定「取到中間值」。
+      例如 $f(x) = x^2\sin(1/x)$（$f(0)=0$）的導數是
+      $2x\sin(1/x) - \cos(1/x)$，後者在 $0$ 附近瘋狂 oscillation，
+      但確實取到每個介於 $-1$ 與 $1$ 之間的值。</p>
+      <p>證明用的是極值定理：若 $f'$ 在某處跳過一個值，
+      就在那附近取到極值，用 Fermat 引理（極值點導數為 $0$）導出矛盾。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>6.4 連續函數的像 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>若 $f : [a,b]\to\mathbb{R}$ 連續，則 $f([a,b]) = [m, M]$，
+          其中 $m, M$ 是最小與最大值；</li>
+        <li>若 $f : (a,b)\to\mathbb{R}$ 連續，則 $f((a,b))$ 是區間
+          （可能含端點也可能不含，取決於端點的行為）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">連續像的定理</div>
+      <p>「連續函數把連通集映成連通集」是更一般的版本。
+      在 $\mathbb{R}^n$ 中，連通集不一定是區間（例如圓盤），
+      但「連通集」的圖像仍是連通集。</p>
+      <p>這個觀點在第 11 冊《拓撲學》中會以「連通性」的形式正式出現。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$f(x)=x^2$ 在 $[-1,2]$ 上</div>
+      <p>最小值 $0$（在 $x=0$），最大值 $4$（在 $x=2$），
+      所以 $f([-1,2]) = [0,4]$。✓</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>6.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li><strong>Weierstrass 極值定理</strong>：連續函數在閉區間取到最值（需連續 + 閉 + 有界）。</li>
+      <li><strong>介值定理</strong>：連續函數取到端點值之間的所有值。</li>
+      <li><strong>Darboux 定理</strong>：導數具有介值性質，儘管可能不連續。</li>
+      <li>連續函數把區間（連通集）映成區間（連通集）。</li>
+    </ul>
+  </div>
+</section>

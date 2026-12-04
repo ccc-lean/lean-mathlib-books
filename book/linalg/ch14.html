@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 14 章　無限維線性代數預覽 — 線性代數</title>
+<meta name="description" content="收斂、算子范數與 Baire 定理的預告。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">線性代數</a></h1>
+  <span class="sub">第 14 章　無限維線性代數預覽</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch14.html">第 14 章</a>
+  <a class="btn" href="ch13.html">← 上章</a>
+  <a class="btn" href="ch15.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>14.1 有限維的極限 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把序列、極限、收斂搬到向量空間上。</p>
+
+    <div class="box def">
+      <div class="hd">定義（收斂）</div>
+      <p>$v_n \to v$ 若 $\|v_n - v\| \to 0$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（有限維的拓撲性質）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>有限維賦范空間是完备的（第 5 冊《分析學》的主定理）；</li>
+        <li>單位球是緊的（Heine–Borel）；</li>
+        <li>閉單位球有最大特徵值模（由緊性與連續性）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼緊性如此重要</div>
+      <p>因為「連續函數在緊集上取到最大值」——
+      這讓我們能證明特徵值存在（譜定理）、能證明極值存在、
+      能證明單位球上的一致收斂子列有收斂子列（Arzelà–Ascoli）。</p>
+      <p>在無窮維，這一切都不成立：單位球不緊，
+      所以無窮維的算子可能沒有特徵值
+      （Volterra 算子與無窮維的移位算子是經典例子）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>14.2 算子族與範數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（算子范數）</div>
+      <p>$\|T\| = \sup_{\|v\|\le 1}\|Tv\|$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\|T\| = 0 \iff T = 0$；</li>
+        <li>$\|TS\| \le \|T\|\|S\|$；</li>
+        <li>有限維時 $T \mapsto \|T\|$ 是範數，故 $L(V)$ 是 Banach 空間。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">無窮維的差別</div>
+      <p>在有限維，$\mathcal{B}(V) = L(V)$（所有線性映射都連續）。
+      在無窮維則不然：存在<strong>不連續</strong>的線性映射
+      （用 Hamel 基構造），這會讓「有界算子」成為一��真概念。</p>
+      <p>第 11 冊《泛函分析》的第一章就處理這件事。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>14.3 預告：Fréchet 空間與 Baire 定理 <span class="tag">導論</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">兩個關鍵詞</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>Fréchet 空間</strong>：完备的、賦度量的局部凸向量空間；</li>
+        <li><strong>Baire 定理</strong>：完备度量空間不能是 countable 個閉集的並（無處稠密）。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">Baire 定理的兩個應用</div>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>Banach–Steinhaus 定理</strong>：逐點有界的算子族是<strong>一致</strong>有界的；</li>
+        <li><strong>逆算子定理</strong>：有界雙射算子的逆也是有界的。</li>
+      </ol>
+      <p>兩者都是第 11 冊《泛函分析》的核心定理，
+      而且都<strong>依賴</strong>完备性——在不完备的空間上會失敗。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">有限維版本</div>
+      <p>有限維的「Baire 定理」是常識：$\mathbb{R}^n$ 不能被 countable 個低維仿射集覆蓋
+      （外盒子的體積論證）。</p>
+      <p>有限維版本的逆算子定理則簡單得多：
+      有界雙射 $\Rightarrow$ 逆連續，可以直接用維數與緊性證明。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>14.4 本書回顧 <span class="tag">總結</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">線性代數的兩條主線</div>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>結構線</strong>：模 → 線性映射 → 基與維數 → 矩陣 → 內積空間 → 對偶與張量。</li>
+        <li><strong>算法線</strong>：消元 → 行列式 → 特徵多項式 → 對角化 → QR/LU/SVD。</li>
+      </ol>
+      <p>第一條線回答「是什麼」，第二條線回答「怎麼算」。
+      兩條線在「唯一性定理」交匯：所有算法產生的東西，
+      都由那幾條性質唯一決定，因此換一種算法結果必然相同。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">下一本書</div>
+      <p>第 5 冊《分析學》會把「極限」這件事徹底說清楚：
+      實數的完备性、序列的極限、連續性、一致收斂——
+      這些是第 6 冊《微積分》的地基，也是第 11 冊《泛函分析》的前提。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>14.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>有限維：完备、單位球緊、所有線性映射連續。</li>
+      <li>無窮維：以上皆可能失敗（不連續映射、無特徵值算子）。</li>
+      <li><strong>Baire 定理</strong>是泛函分析兩大定理的引擎，兩者都依賴完备性。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch13.html"><span class="lbl">← 第 13 章</span>Jordan 與奇異值分解</a>
+<a class="next" href="ch15.html"><span class="lbl">第 15 章 →</span>附錄：張量與外積</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>向量空間與模</a>
+<a href="ch02.html"><span class="n">02</span>線性映射</a>
+<a href="ch03.html"><span class="n">03</span>基與維數</a>
+<a href="ch04.html"><span class="n">04</span>矩陣</a>
+<a href="ch05.html"><span class="n">05</span>行列式</a>
+<a href="ch06.html"><span class="n">06</span>秩與線性方程組</a>
+<a href="ch07.html"><span class="n">07</span>特徵多項式與特徵值</a>
+<a href="ch08.html"><span class="n">08</span>對角化與最小多項式</a>
+<a href="ch09.html"><span class="n">09</span>內積空間</a>
+<a href="ch10.html"><span class="n">10</span>正交化與分解</a>
+<a href="ch11.html"><span class="n">11</span>雙線性形式與對偶</a>
+<a href="ch12.html"><span class="n">12</span>范數與壓縮算子</a>
+<a href="ch13.html"><span class="n">13</span>Jordan 與奇異值分解</a>
+<a href="ch14.html" class="active"><span class="n">14</span>無限維線性代數預覽</a>
+<a href="ch15.html"><span class="n">15</span>附錄：張量與外積</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,151 @@
+<section class="sec" id="s1">
+  <h2>1.1 從運算開始 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">代數學研究的不是數，而是「怎麼算」這件事本身遵守什麼規律。</p>
+
+    <p>我們熟悉的數字運算背後藏著一堆規則：加法可以交換、結合，
+    有 $0$；乘法可以交換、結合，有 $1$，而且 $0$  annihilation 一切。
+    這些規則就是「結構」。</p>
+
+    <div class="box note">
+      <div class="hd">為什麼值得抽象出來</div>
+      <p>因為同樣的規律會在完全不同的對象上出現。
+      整數的加法、字串的拼接、函數的复合、置換的合成——
+      它們遵守<strong>完全相同</strong>的公理，而關於它們的定理也完全相同。</p>
+      <p>抽象出「半群、幺半群、群、環、域」這些詞，
+      就是為了讓一份定理同時處理所有這些例子。
+      這是整本《代數學》的動機。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>1.2 半群 <span class="tag">定義</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（半群）</div>
+      <p>集合 $G$ 配上二元運算 $\cdot : G \times G \to G$，
+      若滿足<strong>結合律</strong></p>
+      <div class="math-block">$$(a \cdot b) \cdot c = a \cdot (b \cdot c)$$</div>
+      <p>則稱 $(G, \cdot)$ 為<strong>半群</strong>（semigroup）。</p>
+    </div>
+
+    {{lean:semigroup|對照：半群的定義}}
+
+    <p>結合律聽起來很弱，但它其實很強：它讓我們可以放心地寫
+    $a \cdot b \cdot c \cdot d$ 而不用加括號。這不是小事——
+    結合律正是「任意長度的乘積」能被定義的前提。</p>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$(\mathbb{N}, +)$：半群；</li>
+        <li>$(\mathbb{N}^{\times}, \times)$：半群（正整數的乘法）；</li>
+        <li>$(\Sigma^{*}, \text{拼接})$：字串的半群；</li>
+        <li>$(X \to X, \circ)$：函數复合的半群；</li>
+        <li>$(\mathrm{Sym}(X), \circ)$：置換的半群；</li>
+        <li>$(\mathbb{N}, \max)$：半群（結合但不可交換）。</li>
+      </ul>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">結合律不是裝飾</div>
+      <p>把非結合的運算硬套進半群的框架會立刻出問題：
+      $(a\cdot b)\cdot c$ 與 $a\cdot(b\cdot c)$ 可能不同，
+      於是「$a\cdot b\cdot c$」這個記號本身沒有意義。</p>
+      <p>矩陣乘法是非結合的——這就是為什麼 $(AB)C \ne A(BC)$ 要小心。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>1.3 幺半群 <span class="tag">定義</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（幺半群）</div>
+      <p>半群 $(M, \cdot)$ 若還有元素 $1$ 滿足 $1 \cdot a = a \cdot 1 = a$ 對所有 $a$，
+      則稱為<strong>幺半群</strong>（monoid）。$1$ 稱為<strong>單位元</strong>。</p>
+    </div>
+
+    {{lean:monoid|對照：幺半群的定義}}
+
+    <p>「幺」這個字（中文的「幺」是「一」的雅稱）說明了它的角色：
+    它是運算的<strong>中性元素</strong>。</p>
+
+    <div class="box note">
+      <div class="hd">為什麼單位元很重要</div>
+      <p>有了 $1$，我們可以定義冪：$a^0 = 1$，$a^{n+1} = a^n \cdot a$。
+      有了冪，才能談「元素的階」，才能說「這個元素有有限階」，
+      才能討論有限群（第 10 章）。</p>
+    </div>
+
+    <h3>交換性</h3>
+
+    <div class="box def">
+      <div class="hd">定義（交換半群、交換幺半群）</div>
+      <p>若額外滿足 $a \cdot b = b \cdot a$，則稱為<strong>交換</strong>的。</p>
+    </div>
+
+    {{lean:commmonoid|對照：交換幺半群}}
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$(\mathbb{N}, +, 0)$：交換幺半群；</li>
+        <li>$(A^{*}, \circ, \mathrm{id})$：函數复合——單位元是恆等函數；</li>
+        <li>$(\Sigma^{*}, \text{拼接}, \varepsilon)$：單位元是空字串；</li>
+        <li>$(\mathrm{Mat}_n, \times, I)$：矩陣乘法——單位元是單位矩陣，
+          但<strong>不</strong>交換。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">有限幺半群的分解定理</div>
+      <p>一個漂亮的定理（結構定理）：任何有限交換幺半群都同构於
+      若干個循環群 $C_{n_1} \times \cdots \times C_{n_k}$ 的直積。</p>
+      <p>在 Lean 裡，<code>CommMonoid</code> 的有限版本有
+      <code>Fintype</code> 實例，這個定理就是
+      <code>Mathlib/Algebra/Group/Finite/Basic.lean</code> 的內容。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>1.4 這本書的路線 <span class="tag">路線圖</span></h2>
+  <div class="body">
+    <pre class="mermaid">
+flowchart TD
+  S["半群・幺半群<br/>第 1 章"] --> G["群<br/>第 2 章"]
+  G --> H["同態與商群<br/>第 3 章"]
+  H --> A["群的作用<br/>第 4 章"]
+  A --> R["環與理想<br/>第 5 章"]
+  R --> P["商環與多項式環<br/>第 6 章"]
+  P --> U["唯一分解<br/>第 7 章"]
+  U --> F["域與擴張<br/>第 8 章"]
+  F --> GA["伽瑪瓦理論<br/>第 9 章"]
+  G --> FI["有限群<br/>第 10 章"]
+  G --> PE["對稱群<br/>第 11 章"]
+  S --> C["範疇<br/>第 12 章"]
+  C --> HIER["結構的階層<br/>第 13 章"]
+    </pre>
+
+    <div class="box note">
+      <div class="hd">第 13 章會做一件回頭看的事</div>
+      <p>到那時我們已經走過半群、幺半群、群、環、域、模……
+      我們會把整條鏈整理成一個「加什麼、失去什麼」的圖表，
+      並說明為什麼數學家寧可要一個大類的定理，不要一堆小結論。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>1.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li><strong>半群</strong> = 集合 + 結合運算；結合律讓長串乘積有意義。</li>
+      <li><strong>幺半群</strong> = 半群 + 單位元；單位元讓「冪」有定義。</li>
+      <li><strong>交換</strong>是額外性質，帶來大量定理（有限交換幺半群的分解定理）。</li>
+      <li>抽象的動力：同一份定理同時處理數、字串、函數、置換。</li>
+    </ul>
+  </div>
+</section>

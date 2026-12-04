@@ -1,0 +1,88 @@
+<section class="sec" id="s1">
+  <h2>7.1 分離公理的層次 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">「能不能把不同的點分開？」</p>
+
+    <div class="box def">
+      <div class="hd">定義（分離公理）</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>$T_0$</strong>：任兩不同的點，至少一個有-open 鄰域不含另一個；</li>
+        <li><strong>$T_1$</strong>：任兩不同的點各有不含對方的開鄰域（等價：所有單點集閉）；</li>
+        <li><strong>$T_2$（Hausdorff）</strong>：任兩不同的點有<strong>不相交</strong>的開鄰域；</li>
+        <li><strong>正則</strong>：點與不含它的閉集可被不相交開集分開；</li>
+        <li><strong>正規</strong>：兩個不相交閉集可被不相交開集分開。</li>
+      </ul>
+    </div>
+
+    {{lean:t1|對照：$T_1$ 空間}}
+
+    {{lean:t2|對照：Hausdorff 空間}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>7.2 為什麼要 Hausdorff <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">Hausdorff 的實際意義</div>
+      <p>在 Hausdorff 空間中：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>兩點的序列若收斂到 $x$ 與 $y$，則 $x=y$（極限唯一）；</li>
+        <li>緊緻到 Hausdorff 的連續映射是閉映射；</li>
+        <li>緊緻集的閉子集仍緊緻；</li>
+        <li>連續函數把閉集映成閉集。</li>
+      </ul>
+      <p>這些「唯一性」性質是數學中無數論證的基礎。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Urysohn 引理）</div>
+      <p>若 $X$ 是正規空間，$A,B$ 是互不相交的閉集，則存在連續函數
+      $f:X\to[0,1]$ 使 $f|_A=0$，$f|_B=1$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Urysohn 引理的份量</div>
+      <p>它讓我們能用連續函數「分開」集合——
+      這是 Stone–Weierstrass 定理（第 5 冊《分析》第 13 章）的關鍵步驟，
+      也是 Tietze 擴張定理的基礎。</p>
+    </div>
+
+    {{lean:regular|對照：正則空間}}
+
+    {{lean:normal|對照：正規空間}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>7.3 常見空間的層次 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">誰滿足什麼</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\mathbb{R}^n$、任意度量空間：$T_5$（正則且正規）；</li>
+        <li>緊緻 Hausdorff 空間：正規；</li>
+        <li>局部緊緻 Hausdorff 空間：正則；</li>
+        <li>有限空間：$T_0$ 與 $T_1$ 等價（不一定是 Hausdorff）；</li>
+        <li>不可數乘積 $\{0,1\}^I$：緊緻 Hausdorff（Tychonoff）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「過度分離」與實用性</div>
+      <p>離散拓撲是 $T_2$ 的，但所有集合都開讓它失去幾何直覺。
+      分離公理是「排除病態」的工具，不是「追求最強」的比賽。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>7.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>分離公理層次：$T_0 \subset T_1 \subset T_2 \subset$ 正則 $\subset$ 正規。</li>
+      <li>Hausdorff 給出極限唯一性與閉映射性質。</li>
+      <li>Urysohn 引理用連續函數分開閉集。</li>
+    </ul>
+  </div>
+</section>

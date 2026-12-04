@@ -1,0 +1,88 @@
+<section class="sec" id="s1">
+  <h2>4.1 弱拓撲 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「連續線性泛函」當成檢測器。</p>
+
+    <div class="box def">
+      <div class="hd">定義（弱收斂）</div>
+      <p>$x_n\rightharpoonup x$（弱收斂）若對每個連續線性泛函 $\varphi\in X^*$：</p>
+      <div class="math-block">$$\varphi(x_n)\to\varphi(x)$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">弱拓撲的定義方式</div>
+      <p>弱拓撲是使所有連續線性泛函連續的<strong>最弱</strong>的拓撲。
+      因此它比原拓撲更粗：弱開集更多，但弱收斂更難。</p>
+      <p>「更粗」意味著更多集合閉、更多序列收斂——所以弱收斂是更弱的概念。</p>
+    </div>
+
+    {{lean:weak_topology|對照：弱（*）拓撲的半范數族}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>4.2 弱拓撲的性質 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>強收斂 $\Rightarrow$ 弱收斂，反之不然；</li>
+        <li>范數有下界且弱收斂的序列 $\Rightarrow$ 存在弱收斂的子列（ Eberlein–Šmulian）；</li>
+        <li>在有限維空間中，弱收斂 = 強收斂。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">弱收斂的用處</div>
+      <p>在無限維空間中，單位球不是緊的（強拓撲下），
+      但它在弱拓撲下是相對弱緊的（Banach–Alaoglu）。
+      這給出了「近似最佳化」的存在性：
+      在單位球上找極值點，只需要弱緊性。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$e_n\to 0$ 弱收斂</div>
+      <p>在 $\ell^2$ 中，標準基 $e_n$ 弱收斂到 $0$：
+      對任何 $\varphi\in(\ell^2)^*$，$\varphi(e_n)\to0$。
+      但 $\|e_n\|=1$ 不趨於 $0$，所以不強收斂。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>4.3 Banach–Alaoglu <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Banach–Alaoglu）</div>
+      <p>$X^*$ 的閉單位球在弱* 拓撲下是緊緻的。</p>
+    </div>
+
+    {{lean:banach_alaoglu|對照：弱* 閉球的緊緻性}}
+
+    <div class="box note">
+      <div class="hd">弱* 與弱的差別</div>
+      <p>弱* 拓撲只看<strong>規範</strong>對偶 $X^*$ 上的泛函；
+      弱拓撲看所有 $X^{**}$ 上的泛函。
+      弱* 比弱更粗，所以弱* 緊性更常成立——
+      這正是 Alaoglu 定理能對任意 Banach 空間成立的原因。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">實用價值</div>
+      <p>弱* 緊性讓我們能把「極值問題」化為「緊緻集上的連續函數」，
+      再用第 11 冊《拓撲學》第 6 章的極值定理求解。
+      這是證明對偶性結果的標準策略。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>4.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>弱收斂 = 每個連續線性泛函都收斂；弱拓撲是最弱的。</li>
+      <li>弱收斂比強收斂弱；無限維中二者不同。</li>
+      <li>Banach–Alaoglu：$X^*$ 的閉球在弱* 下緊緻。</li>
+    </ul>
+  </div>
+</section>

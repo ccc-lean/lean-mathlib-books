@@ -1,0 +1,88 @@
+<section class="sec" id="s1">
+  <h2>10.1 帶符號的測度 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">有些「測度」可以取負值：記帳、方向、變化率。</p>
+
+    <div class="box def">
+      <div class="hd">定義（複測度）</div>
+      <p>$\nu : \mathcal{M}\to\mathbb{R}$ 是複測度，若
+      $\nu(\varnothing)=0$ 且對不交可數族 $\nu(\bigcup A_n)=\sum\nu(A_n)$，
+      且對每個 $A$，$\sum_n|\nu(A_n)|<\infty$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">最後一個條件為什麼要</div>
+      <p>沒有它，可以構造「$1+1+1+\dots = -1$」這類矛盾；
+      絕對收斂保證所有級數的重新分組都合法。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（變差）</div>
+      <p>複測度 $\nu$ 的總變差是</p>
+      <div class="math-block">$$|\nu|(A) = \sup\Big\{\sum_n|\nu(A_n)| : A=\bigsqcup_n A_n\Big\}$$</div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>10.2 Jordan 分解 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Jordan 分解）</div>
+      <p>每個複測度 $\nu$ 唯一分解為 $\nu = \nu^+ - \nu^-$，
+      其中 $\nu^\pm$ 是互異的正測度，且互異的部分在同型集合上為零。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">對照類比</div>
+      <p>這正是實數的正負分解 $\mathbb{R}=\mathbb{R}^+\sqcup\mathbb{R}^-$ 的測度版本；
+      也對應線性代數中的 Jordan 分解（第 4 冊《線性代數》第 13 章）——
+      兩者都是「把東西拆成正負兩塊」的定理。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">變差的可加性</div>
+      <p>若 $\nu$ 複測度，則</p>
+      <div class="math-block">$$|\nu|(A) = \nu^+(A) + \nu^-(A)$$</div>
+      <p>且 $|\nu|$ 是測度；$|\nu|(X)<\infty$ 時 $\nu$ 稱<strong>有限</strong>。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：Dirac 測度與有號測度</div>
+      <p>$\nu(A)=f\cdot\lambda(A)$ 給出密度為 $f$ 的複測度，
+      其變差為 $|f|\cdot\lambda$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>10.3 用途 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">為什麼需要複測度</div>
+      <ul style="margin:.2rem 0 0">
+        <li>帶符號的面積（oriented area）：曲線積分與格林公式（第 7 冊）中的有向面積；</li>
+        <li>Radon–Nikodym 定理的完整版本；</li>
+        <li>複變數函數中的 Cauchy–Riemann 方程（第 11 冊《拓撲學》之後的複分析）中的「測度」。</li>
+      </ul>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">小心符號</div>
+      <p>複測度的可加性是<strong>帶符號</strong>的：
+      $\nu(A)+\nu(B)=\nu(A\cup B)$ 只對不交的 $A,B$ 成立，
+      否則要寫成 $\nu(A\cup B)=\nu(A)+\nu(B)-\nu(A\cap B)$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>10.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>複測度：帶符號、可數可加、絕對收斂。</li>
+      <li><strong>Jordan 分解</strong>：$\nu=\nu^+-\nu^-$ 唯一。</li>
+      <li>變差 $|\nu|$ 本身是測度。</li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,85 @@
+<section class="sec" id="s1">
+  <h2>10.1 定理 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">等差級數裡也有無窮多個質數。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（Dirichlet 定理）</div>
+      <p>若 $\gcd(a,q)=1$，則等差級數 $a, a+q, a+2q,\dots$ 中有無窮多個質數。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這很難</div>
+      <p>「模 $q$ 的剩餘類」在「模 $p$ 的剩餘類」之下並不獨立，
+      所以不能用「$1/p$ 為零測集所以不會全部被排除」這種測度論直覺
+      （第 8 冊《測度論》的思路）。</p>
+      <p>必須用 $L$ 函數的解析性質。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>10.2 $L$ 函數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（Dirichlet $L$ 函數）</div>
+      <p>對 Dirichlet 特徵 $\chi$ 模 $q$：</p>
+      <div class="math-block">$$L(s,\chi)=\sum_{n\ge1}\frac{\chi(n)}{n^s}$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Euler 積</div>
+      <p>當 $\mathrm{Re}(s)>1$：</p>
+      <div class="math-block">$$L(s,\chi)=\prod_p\frac{1}{1-\chi(p)p^{-s}}$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的 idea</div>
+      <ol style="margin:.2rem 0 0">
+        <li>對每個模 $q$ 的剩餘類構造 $L$ 函數的乘積
+          $\prod_{\chi}L(s,\chi)$；</li>
+        <li>用 $\zeta$ 函數的 Euler 積把它寫成「所有質數」的乘積；</li>
+        <li>假設某個剩餘類中沒有質數，則對應的 $\chi$ 使 $L(s,\chi)$ 幾乎沒有貢獻；
+        </li>
+        <li>用 $L(1,\chi)\neq0$（Dirichlet 自己證明的非消失定理）
+          導出矛盾。</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>10.3 更精密的版本 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（等差級數中的質數定理）</div>
+      <p>若 $\gcd(a,q)=1$，則</p>
+      <div class="math-block">$$\pi(x;q,a)\sim\frac{1}{\varphi(q)}\frac{x}{\ln x}$$</div>
+      <p>即等差級數中的質數密度是整體密度的 $1/\varphi(q)$ 倍。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「自然的」直覺</div>
+      <p>模 $q$ 有 $\varphi(q)$ 個可取的剩餘類，
+      質數「均勻」分佈在它們之間——這正是第 9 冊《機率統計》
+      所說的「模 $q$ 近似獨立」的精確版本。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">推論</div>
+      <p>兩兩相差 2 的孿生質數有無窮多對，至今未證——
+      這說明即使有 $L$ 函數的方法，某些問題仍然極難。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>10.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Dirichlet 定理：$\gcd(a,q)=1$ 時等差級數中有無窮多質數。</li>
+      <li>方法：特徵 $\to$ $L$ 函數 $\to$ Euler 積 $\to$ 非零性。</li>
+      <li>等差級數中的質數密度是整體的 $1/\varphi(q)$。</li>
+    </ul>
+  </div>
+</section>

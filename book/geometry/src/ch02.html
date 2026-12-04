@@ -1,0 +1,100 @@
+<section class="sec" id="s1">
+  <h2>2.1 三角形與全等 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">全等是「形狀相同」，相似是「形狀相同且大小成比例」。</p>
+
+    <div class="box def">
+      <div class="hd">定義（全等、相似）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>兩三角形<strong>全等</strong>：可以互相對應（邊對應相等、角對應相等）；</li>
+        <li>兩三角形<strong>相似</strong>：角對應相等且對應邊成比例。</li>
+      </ul>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（全等判準）</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>SSS</strong>：三邊對應相等；</li>
+        <li><strong>SAS</strong>：兩邊及其夾角對應相等；</li>
+        <li><strong>ASA</strong>：兩角及其夾邊對應相等；</li>
+        <li><strong>AAS</strong>：兩角及其中一角的對邊對應相等；</li>
+        <li><strong>SSS 的逆</strong>：三邊對應相等 $\Rightarrow$ 全等。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼只要三個條件</div>
+      <p>三角形由三個獨立資料決定（邊邊邊、邊邊角、邊角邊、角邊角）。
+      SSS 是最基本的一個：兩組三邊決定了唯一的三角形（存在性與唯一性）。</p>
+      <p>SSA（兩邊與其中一邊的對角）<strong>不</strong>成立——
+      這就是「模糊角」問題（ambiguous case）：可能給出零個、一個或兩個三角形。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">模糊角的例子</div>
+      <p>給定 $a=3$、$b=5$、$A=30^\circ$：
+      若 $b\sin A = 2.5 < a = 3 < b = 5$，則有<strong>兩個</strong>三角形。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>2.2 座標化的證明 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">SSS 全等的座標證明</div>
+      <p>設兩三角形的頂點為 $A,B,C$ 與 $A',B',C'$。
+      已知 $AB=A'B'$、$BC=B'C'$、$CA=C'A'$。</p>
+      <p>把 $A,B$ 放在 $x$ 軸上：$A=(0,0)$、$B=(c,0)$。
+      設 $C=(x,y)$，則</p>
+      <div class="math-block">$$x = \frac{b^2 + c^2 - a^2}{2c}, \qquad y = \pm\sqrt{b^2 - x^2}$$</div>
+      <p>所以 $C$ 只有兩個可能（$y$ 的正負），兩者互為鏡射。
+      因此三角形全等。✓</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">這個證明的示範價值</div>
+      <p>它把「幾何直覺」翻譯成「代數計算」，
+      而且解出了 $C$ 的座標——這同時是下一章餘弦定理的來源
+      （$a^2 = b^2+c^2-2bc\cos A$ 正是 $x$ 的表達式的另一種寫法）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>2.3 等腰三角形 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>等腰三角形的兩底角相等（逆否命題也成立）；</li>
+        <li>三角形的外角等於兩個不相鄰內角之和；</li>
+        <li>內角和為 $180^\circ$。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">座標驗證等腰三角形底角相等</div>
+      <p>設 $A=(-a,0)$、$B=(a,0)$、$C=(0,h)$（對稱放置）。
+      則 $CA = CB = \sqrt{a^2+h^2}$，且由對稱性兩底角相等。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼「垂直平分線上的點到兩端等距」是核心</div>
+      <p>在座標語言裡：$|C-A|^2 - |C-B|^2 = 2a(x_C - x_B)$，
+      所以等距 $\iff$ $x$ 座標在中點——正是垂直平分線。</p>
+      <p>這個「平方差公式」是所有距離幾何的基礎技巧。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>2.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>全等判準 SSS/SAS/ASA/AAS；SSA 不成立（模糊角）。</li>
+      <li>座標化把全等變成「解方程組，只有解到鏡射為止」。</li>
+      <li>等腰 $\iff$ 在垂直平分線上；用平方差公式證明。</li>
+    </ul>
+  </div>
+</section>

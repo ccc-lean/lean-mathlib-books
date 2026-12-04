@@ -1,0 +1,122 @@
+<section class="sec" id="s1">
+  <h2>13.1 Stone–Weierstrass 定理 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把 Weierstrass 逼近定理推廣到「一族函數」。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（Stone–Weierstrass）</div>
+      <p>設 $\mathcal{A}$ 是 $C(X, \mathbb{R})$ 的子代數，滿足：</p>
+      <ol style="margin:.2rem 0 0">
+        <li>包含常數函數；</li>
+        <li>對每個 $f\in\mathcal{A}$ 與 $c\in\mathbb{R}$，$cf\in\mathcal{A}$；</li>
+        <li>對每個 $f,g\in\mathcal{A}$，$f\cdot g \in\mathcal{A}$；</li>
+        <li>能把常數分離：$f(x)\ne f(y) \Rightarrow$ 存在 $g\in\mathcal{A}$ 使 $g(x)\ne g(y)$。</li>
+      </ol>
+      <p>則 $\mathcal{A}$ 在 $X$ 上一致稠密。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">四個條件各代表什麼</div>
+      <ul style="margin:.2rem 0 0">
+        <li>(1)(2)(3)：$\mathcal{A}$ 是含常數的子代數；</li>
+        <li>(4)：$\mathcal{A}$ 能「區分點」——這是關鍵。</li>
+      </ul>
+      <p>多項式代數滿足 (4)（多項式能分離不同的點）。
+      所以 Weierstrass 逼近定理是其特例。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$C(X, \mathbb{R})$ 本身</div>
+      <p>取 $\mathcal{A} = C(X,\mathbb{R})$ 當然成立（(trivial)）。
+      有用的例子：三角多項式可逼近 $C(\mathbb{T})$ 上的連續函數——
+      這是 Fourier 分析的起點（第 11 冊《泛函分析》）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>13.2 Arzelà–Ascoli 定理 <span class="tag">核心</span></h2>
+    <div class="box thm">
+      <div class="hd">定理（Arzelà–Ascoli）</div>
+      <p>設 $X$ 是緊緻度量空間，$\mathcal{F}\subset C(X, \mathbb{R})$。
+      則 $\mathcal{F}$ 在 $C(X,\mathbb{R})$ 中相對稠密
+      $\iff$ $\mathcal{F}$ 一致有界且<strong>等度連續</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「緊緻」是什麼</div>
+      <p>緊緻性是「任何開蓋都有有限子蓋」——最直觀的版本是 Heine–Borel：
+      有界閉區間 $[a,b]$ 上的開蓋有有限子蓋。</p>
+      <p>它在 Lean 裡由 <code>IsCompact</code> 表達，
+      是第 11 冊《拓撲學》的核心概念。</p>
+    </div>
+
+    {{lean:compact|對照：緊緻性的定義}}
+
+    <div class="box note">
+      <div class="hd">兩個条件的意義</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>一致有界</strong>：存在 $M$ 使 $|f(x)| \le M$ 對所有 $f \in \mathcal{F}$、$x$；</li>
+        <li><strong>等度連續</strong>：$\delta$ 只依賴 $\varepsilon$，不依賴 $f$。</li>
+      </ul>
+      <p>這正是「一致收斂子列存在」的判準：
+      $\mathcal{F}$ 有一致收斂子列 $\iff$ 一致有界且等度連續（$X$ 緊緻時）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$[0,1]$ 上的一族函數</div>
+      <p>$\mathcal{F} = \{x^n : n \ge 1\}$：一致有界（$\le 1$），
+      但<strong>不</strong>等度連續（在 $x=1$ 附近斜率無界），
+      所以沒有在 $[0,1]$ 上一致收斂的子列——這與逐點極限的階梯函數一致。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>13.3 兩者的關係 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">Stone–Weierstrass 與 Arzelà–Ascoli 是「一體兩面」</div>
+      <pre class="mermaid">
+flowchart LR
+  SW["Stone–Weierstrass<br/>逼近的存在性"] --> POLY["多項式逼近連續函數"]
+  AA["Arzelà–Ascoli<br/>一致收斂子列的存在性"] --> COMP["緊緻性 + 有限維近似"]
+  POLY --> AA
+      </pre>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">一個結合的應用</div>
+      <p>證明「$C(X)$ 是 separable 的 Banach 空間」：
+      由 Stone–Weierstrass，多項式在 $C[0,1]$ 中稠密；
+      有理係數多項式在多項式中稠密；
+      而有理係數多項式是可數的（可列舉）。
+      所以 $C[0,1]$ 有可數的稠密集。</p>
+      <p>這是「可分性」的概念，第 11 冊《泛函分析》會用到。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>13.4 對稱性版本的補充 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">Stone–Weierstrass 的複數版本</div>
+      <p>對 $C(X,\mathbb{C})$，條件 (4) 要加強為：
+      對 $x\ne y$ 存在 $g\in\mathcal{A}$ 使 $g(x)\ne g(y)$，
+      且對某個 $x_0$ 存在 $g\in\mathcal{A}$ 使 $g(x_0)\notin\mathbb{R}$。</p>
+      <p>這個額外條件是必要的，因為複代數的代數實部只有常數。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>13.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li><strong>Stone–Weierstrass</strong>：能分離點的子代數一致稠密。</li>
+      <li><strong>Arzelà–Ascoli</strong>：一致有界 + 等度連續 $\iff$ 有相對緊的子族。</li>
+      <li>兩者合起來給出「可分性」等重要結論。</li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,187 @@
+<section class="sec" id="s1">
+  <h2>9.1 流形上的微分形式積分 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">要談 Stokes 定理，先要說清楚「在流形上對微分形式積分」是什麼意思。</p>
+
+    <div class="box def">
+      <div class="hd">定義（區間上的 $k$-形式積分）</div>
+      <p>設 $\omega \in \Omega^k(\mathbb{R}^n)$。用 Leibniz 公式把它寫成</p>
+      <div class="math-block">$$\omega = \sum_{|I|=k} a_I(x)\,dx^{i_1}\wedge\cdots\wedge dx^{i_k}.$$</div>
+      <p>則</p>
+      <div class="math-block">$$\int_{[a_1,b_1]\times\cdots\times[a_n,b_n]} \omega
+        = \sum_{|I|=k}\int_{[a_1,b_1]\times\cdots\times[a_n,b_n]} a_I(x)\,dx^{i_1}\wedge\cdots\wedge dx^{i_k},$$</div>
+      <p>其中右邊是 $k$ 重黎曼積分（注意 $dx^{i_1}\wedge\cdots\wedge dx^{i_k}$
+      在 $i_1<\cdots<i_k$ 時對應 $dx^{i_1}\cdots dx^{i_k}$，否則為負號或 $0$）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼用「微分形式」而不是「函數 × 體積」</div>
+      <p>因為形式帶著<strong>方向資訊</strong>。在 $n=2$ 的平面區域上，
+      $f\,dx\wedge dy$ 與 $f\,dy\wedge dx = -f\,dx\wedge dy$ 是不同的形式：
+      前者對應「逆時針定向」，後者對應「順時針定向」。
+      這正是 Stokes 定理能區分邊界方向的原因。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（流形上的積分）</div>
+      <p>設 $M$ 是 $n$ 維流形，$\omega \in \Omega^n(M)$，$\varphi : [0,1]^n \to M$ 是
+      光滑映射（稱為<strong>參數化單形</strong>）。定義</p>
+      <div class="math-block">$$\int_{\varphi}\omega := \int_{[0,1]^n} \varphi^*\omega .$$</div>
+      <p>一般的 $n$ 維「測度鏈」$\sum_i a_i\varphi_i$ 的積分定義為線性組合。
+      為使定義與參數化無關，需要兩件事：
+      (i) 改變參數化的規則（$\varphi\circ A$，$A$ 行列式為 $1$）；
+      (ii) 相鄰單形互相抵消（<strong>奇偶性</strong>）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">定向</div>
+      <p>流形 $M$ 稱為<strong>可定向</strong>，若存在一個光滑的 $n$-次形式 $\mathrm{vol}$
+      處處非零（局部坐標下 $\mathrm{vol} = \pm dx^1\wedge\cdots\wedge dx^n$）。
+      有了定向，$n$-次形式的積分才有<strong>符號</strong>，
+      Stokes 定理中的「$\int_{\partial M}\eta$」也才有明確意義。</p>
+      <p>每個連通的、帶邊的光滑流形都可定向（第二可數性保證可以用可數圖冊構造）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>9.2 Stokes 定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Stokes）</div>
+      <p>設 $M$ 是可定向的 $n$ 維流形（可帶邊界），$\partial M$ 取自然的邊界定向。
+      則對任意 $(n-1)$-形式 $\eta$：</p>
+      <div class="math-block">$$\int_M d\eta = \int_{\partial M}\eta .$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的完整策略</div>
+      <p>分三步。</p>
+      <p><strong>第一步（分割成好盒子）</strong>：
+      把 $M$ 分割成有限多個「好盒子」（座標下是立方體 $Q = [a_1,b_1]\times\cdots\times[a_n,b_n]$）
+      $Q_1,\dots,Q_N$，使得相鄰盒子只在面上交疊，且交疊面是完整的「面」。
+      這一步用到第二可數性（可數圖冊）與平局引理。
+      注意：這一步是<strong>流形上</strong>與歐氏空間上最大的差別——
+      在歐氏空間上我們可以把區域切成盒子；在流形上要小心處理盒子跨越座標圖邊界的情形，
+      常用的技巧是先用分區 unity 把問題「局部化」。</p>
+      <p><strong>第二步（在盒子上的公式）</strong>：
+      對每個盒子 $Q_\alpha$，用 $d\eta$ 的展開與 Fubini 定理得
+      $$\int_{Q_\alpha} d\eta = \int_{\partial Q_\alpha}\eta .$$</p>
+      <p>這個等式在 $n$ 維的證明是「對前 $n-1$ 個變數用歸納 + 對最後一個變數用微積分基本定理」：
+      寫 $\eta = \sum_i \eta_i\,dx^1\wedge\cdots\widehat{dx^i}\cdots\wedge dx^n$，
+      則</p>
+      <div class="math-block">$$d\eta = \sum_i (-1)^{i-1}\frac{\partial \eta_i}{\partial x^i}\,dx^1\wedge\cdots\wedge dx^n,$$</div>
+      <p>積分後由 Fubini 與微積分基本定理，每個 $\partial\eta_i/\partial x^i$ 的積分
+      化為兩個端點的差，正是邊界上的積分。</p>
+      <p><strong>第三步（求和與抵消）</strong>：
+      把所有盒子的等式相加：
+      $$\sum_\alpha \int_{Q_\alpha}d\eta = \sum_\alpha\int_{\partial Q_\alpha}\eta .$$
+      左邊是 $\int_M d\eta$（由分割與奇偶性）。
+      右邊：每個內部面出現兩次，方向相反，由奇偶性互相抵消；
+      剩下來的正是 $\partial M$ 上的部分。$\square$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">關於「奇偶性」的說明</div>
+      <p>兩個相鄰盒子在公共面上的定向相反：
+      若盒子 $Q$ 在面 $F$ 上的定向由外法向決定，
+      則相鄰盒子 $Q'$ 在同一個面上的定向由其外法向（相反方向）決定。
+      所以兩者在面 $F$ 上的積分互為相反數。這就是為什麼 Stokes 定理只涉及<strong>邊界</strong>。</p>
+    </div>
+
+    {{lean:chart_source|對照：座標圖的定義域（Stokes 定理的「盒子」）}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>9.3 Green 定理與 Gauss 定理 <span class="tag">例子</span></h2>
+  <div class="body">
+    <div class="box ex">
+      <div class="hd">Green 定理（平面情形）</div>
+      <p>若 $D\subseteq\mathbb{R}^2$ 是有界區域，$P,Q$ 光滑，則</p>
+      <div class="math-block">$$\oint_{\partial D} P\,dx + Q\,dy
+        = \iint_D \left(\frac{\partial Q}{\partial x} - \frac{\partial P}{\partial y}\right)dx\,dy .$$</div>
+      <p>這正是 Stokes 定理在 $\mathbb{R}^2$ 的形式：
+      $\eta = P\,dx + Q\,dy$，$d\eta = (\partial_xQ - \partial_yP)\,dx\wedge dy$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">Gauss 定理（空間情形）</div>
+      <p>若 $\Omega\subseteq\mathbb{R}^3$ 是有界區域，$\mathbf{F}$ 光滑向量場，則</p>
+      <div class="math-block">$$\iint_{\partial\Omega}\mathbf{F}\cdot n\,dS = \iiint_\Omega \operatorname{div}\mathbf{F}\,dV .$$</div>
+      <p>這也是 Stokes：取 $\eta = \iota_{\mathbf{F}}\mathrm{vol}$（收縮），
+      則 $d\eta = (\operatorname{div}\mathbf{F})\mathrm{vol}$，
+      而 $\int_{\partial\Omega}\iota_{\mathbf F}\mathrm{vol} = \int_{\partial\Omega}\mathbf{F}\cdot n\,dS$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">用 Stokes 定理做計算</div>
+      <p>Stokes 定理的實用價值在於：<strong>把高維積分降成低維積分</strong>。
+      例如計算一個閉曲面 $\Sigma$ 上的通量，不必直接參數化 $\Sigma$，
+      而是找一個以 $\Sigma$ 為邊界的立體 $\Omega$，改算 $\iiint_\Omega \operatorname{div}\mathbf{F}$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>9.4 Gauss–Bonnet 定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Gauss–Bonnet，二維情形）</div>
+      <p>設 $M$ 是連通的二維黎曼流形（緊緻、無邊界）。則</p>
+      <div class="math-block">$$\int_M K\,\mathrm{vol} = 2\pi\chi(M),$$</div>
+      <p>其中 $K$ 是高斯曲率，$\mathrm{vol}$ 是體積形式，$\chi(M)$ 是 $M$ 的
+      <strong>歐拉特徵數</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">平面情形的完整證明</div>
+      <p>先把問題降到平面曲線。取 $M$ 的一個小測地座標鄰域，
+      用 Gauss 方程把曲率寫成「第二基本形式」與「座標畸變」的組合；
+      更簡潔的說法是使用 <strong>Gauss–Bonnet 的局部形式</strong>：</p>
+      <div class="math-block">$$K\,dA = -d\omega$$</div>
+      <p>其中 $\omega$ 是某個 1-形式（Gauss 連桿的角度函數）。
+      於是</p>
+      <div class="math-block">$$\int_M K\,dA = -\int_M d\omega = -\int_{\partial M}\omega = 0$$</div>
+      <p>（用 Stokes 定理，最後一步用 $M$ 無邊界）。
+      這說明：在無邊界情形，$\int K\,dA$ 只反映整體的「轉角 obstruction」。
+      對緊緻曲面，用歐拉特徵數的組合公式可以把它算成 $2\pi\chi$：
+      把 $M$ 三角剖分成 $V$ 個頂點、$E$ 條邊、$F$ 個面，
+      則 $\chi(M) = V-E+F$；
+      對每個三角形用 Stokes 定理得到「角度和 $-\pi$」的關係，
+      把所有三角形的關係相加，就得到 $\int K\,dA = 2\pi(V-E+F)$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一般維數（Bonnet–Chern）</div>
+      <p>在 $2n$ 維流形上，有類似的定理：</p>
+      <div class="math-block">$$\int_M \mathcal{P}_1(\Omega)\wedge\mathrm{vol} = c_n\int_M \mathrm{Pf}(\Omega),$$</div>
+      <p>其中 $\Omega$ 是曲率形式，$\mathcal{P}_1$ 是第一次 Pontryagin 類的代表，
+      $\mathrm{Pf}$ 是 Pfaffian，$c_n$ 是明確的常數。
+      這是第 8 章的曲率與「示性類」相遇的地方（附錄 B 會再談）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一個直觀的後果</div>
+      <p>對球面：$\int K\,dA = 4\pi$，$\chi(S^2) = 2$ ✓。
+      對環面：$K \equiv 0$（可平放在紙上），$\chi(\mathbb{T}^2) = 0$ ✓。
+      對雙曲面（$K<0$）：$\int K\,dA < 0$，故 $\chi < 0$ ✓（雙曲面的歐拉特徵數是負的）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>9.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>流形上的積分 = 參數化單形的積分；需要定向與奇偶性。</li>
+        <li><strong>Stokes 定理</strong>：$\int_M d\eta = \int_{\partial M}\eta$；證明 = 分割成盒子 + Fubini + 奇偶性抵消。</li>
+        <li>Green 定理與 Gauss 定理是 Stokes 的低維特例。</li>
+        <li><strong>Gauss–Bonnet</strong>：$\int_M K\,dA = 2\pi\chi(M)$；把曲率與拓撲連起來。</li>
+        <li>一般維數的版本是 Bonnet–Chern 定理（與 Pontryagin 類相關）。</li>
+      </ul>
+    </div>
+  </div>
+</section>

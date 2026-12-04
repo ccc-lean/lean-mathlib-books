@@ -1,0 +1,69 @@
+{
+  "measure": {
+    "name": "MeasureTheory.Measure"
+  },
+  "measurable_space": {
+    "file": "Mathlib/MeasureTheory/MeasurableSpace/Defs.lean",
+    "start": "^@\\[class, wikidata Q3058218\\] structure MeasurableSpace"
+  },
+  "measurable_set": {
+    "name": "MeasurableSet"
+  },
+  "ae": {
+    "name": "MeasureTheory.ae"
+  },
+  "outer_measure": {
+    "name": "MeasureTheory.Content.outerMeasure"
+  },
+  "caratheodory": {
+    "file": "Mathlib/MeasureTheory/OuterMeasure/Caratheodory.lean",
+    "start": "^theorem isCaratheodory_iff_le'"
+  },
+  "restrict": {
+    "file": "Mathlib/MeasureTheory/Measure/Restrict.lean",
+    "start": "^noncomputable def restrict \\{"
+  },
+  "map_apply": {
+    "name": "MeasureTheory.Measure.map_apply"
+  },
+  "with_density": {
+    "file": "Mathlib/MeasureTheory/Measure/WithDensity.lean",
+    "start": "^def Measure\\.withDensity"
+  },
+  "integral": {
+    "name": "MeasureTheory.integral"
+  },
+  "integral_const": {
+    "name": "MeasureTheory.integral_const_mul"
+  },
+  "simple_func": {
+    "file": "Mathlib/MeasureTheory/Function/SimpleFunc.lean",
+    "start": "^structure SimpleFunc"
+  },
+  "integral_swap": {
+    "file": "Mathlib/MeasureTheory/Integral/Prod.lean",
+    "start": "^theorem integral_integral_swap "
+  },
+  "monotone_conv": {
+    "file": "Mathlib/MeasureTheory/Integral/Lebesgue/Add.lean",
+    "start": "^theorem lintegral_iSup "
+  },
+  "dominated": {
+    "file": "Mathlib/MeasureTheory/Integral/Lebesgue/DominatedConvergence.lean",
+    "start": "^theorem tendsto_lintegral_of_dominated_convergence "
+  },
+  "lp": {
+    "file": "Mathlib/Analysis/Normed/Lp/lpSpace.lean",
+    "start": "^def Memℓp"
+  },
+  "volume_icc": {
+    "name": "Real.volume_Icc"
+  },
+  "eventually": {
+    "name": "Filter.Eventually"
+  },
+  "to_measure": {
+    "file": "Mathlib/MeasureTheory/Measure/OuterMeasure.lean",
+    "start": "^noncomputable def OuterMeasure\\.toMeasure"
+  }
+}

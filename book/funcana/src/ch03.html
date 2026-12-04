@@ -1,0 +1,89 @@
+<section class="sec" id="s1">
+  <h2>3.1 一致有界原理 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">三個互相支援的定理，全靠 Baire 定理。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（Banach–Steinhaus 定理, 一致有界原理）</div>
+      <p>若 $X$ 是 Banach 空間，$Y$ 是範數空間，
+      且 $\{T_\alpha\}\subset\mathcal{L}(X,Y)$ 逐點有界
+      （對每個 $x$，$\sup_\alpha\|T_\alpha x\|<\infty$），則</p>
+      <div class="math-block">$$\sup_\alpha\|T_\alpha\|<\infty$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">直覺</div>
+      <p>如果每個點都被「一致地」控制住，那麼整個族也必須被一致控制——
+      否則我們會在每個點附近找到某個算子「爆掉」，
+      用 Baire 定理把這些壞鄰域拼成整個空間，得到矛盾。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$C[0,1]$ 上的算子</div>
+      <p>$T_n f = f^{(n)}$（若存在）——逐點有界不成立，
+      所以定理預測存在某個 $f$ 使 $\|T_n f\|$ 爆炸。這是真的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>3.2 開映射定理與逆映射定理 <span class="tag">核心</span></h2>
+  <div class="box thm">
+    <div class="hd">定理（開映射定理）</div>
+      <p>若 $X,Y$ 是 Banach 空間，$T:X\to Y$ 是有界線性映射且滿射，
+      則 $T$ 是開映射。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（有界逆映射定理）</div>
+      <p>若 $T:X\to Y$ 是雙射的連續線性映射，且 $X,Y$ 都是 Banach 空間，
+      則 $T^{-1}$ 連續。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要有「Banach」</div>
+      <p>否則結論可能失敗：取不完备的子空間 $X\subset\mathbb{R}$，
+      包含映射 $X\to\mathbb{R}$ 是連續雙射，但逆映射不連續。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>3.3 閉圖定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（閉圖定理）</div>
+      <p>若 $X,Y$ 是 Banach 空間，$T:X\to Y$ 是線性映射且圖
+      $\{(x,Tx)\}$ 是閉集，則 $T$ 連續。</p>
+    </div>
+
+    {{lean:closed_graph|對照：閉圖定理的形式化}}
+
+    <div class="box note">
+      <div class="hd">三個定理的關係</div>
+      <ul style="margin:.2rem 0 0">
+        <li>閉圖定理 + 逆映射定理 $\Rightarrow$ 開映射定理；</li>
+        <li>三者都依賴 Baire 定理（第 11 冊《拓撲學》第 11 章）；</li>
+        <li>它們把「逐點的條件」與「整體的條件」互換。</li>
+      </ul>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">閉圖定理的深意</div>
+      <p>它說明：對 Banach 空間之間的線性映射，
+      「圖是閉的」這個純粹的集合論條件，就足以推出連續性。
+      沒有完备性時，「閉圖」與「連續」可以分離。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>3.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>一致有界原理：逐點有界 $\Rightarrow$ 一致有界（Baire）。</li>
+      <li>開映射/逆映射/閉圖定理：都靠完备性。</li>
+      <li>三者把「點wise」與「整體」條件互換。</li>
+    </ul>
+  </div>
+</section>

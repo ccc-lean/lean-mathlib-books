@@ -1,0 +1,81 @@
+<section class="sec" id="s1">
+  <h2>11.1 歸約 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把難問題「翻譯」成另一個問題。</p>
+
+    <div class="box def">
+      <div class="hd">定義（許多一歸約）</div>
+      <p>$p\le_0 q$：存在總可計算 $f$ 使
+      $p(x)\iff q(f(x))$。</p>
+    </div>
+
+    {{lean:manyone|對照：許多一歸約的定義}}
+
+    <div class="box note">
+      <div class="hd">為什麼歸約是核心工具</div>
+      <p>因為它把「$q$ 不可判定」變成「$p$ 不可判定」的證明工具：
+      若 $p$ 可判定，則 $p\le_0q$ 給出 $q$ 也可判定，矛盾。</p>
+      <p>於是只要找到一個歸約，難度就會沿著歸約鏈傳遞——
+      這是 NP 完全性（第 13 章）的方法論原型。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>11.2 圖靈歸約 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（圖靈歸約）</div>
+      <p>$f\le_T g$：計算 $f(x)$ 時可以查詢 $g$ 的值（任意多次）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">比許多一歸納更强</div>
+      <p>許多一歸約只允許「一次前處理 + 一次查詢」；
+      圖靈歸約允許用 $g$ 當「神諭」多次提問，
+      因而能表達「相對可計算性」。</p>
+      <p>典型例子：相對可判定性——若 $A'$ 可判定，則 $A$ 相对于 $A$ 可判定。</p>
+    </div>
+
+    {{lean:turing_degree|對照：圖靈度數——可計算性的一個完全不變量}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>11.3 度數與不可判定性階梯 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">圖靈度數</div>
+      <p>兩個函數若互相可歸約，就說它們有相同的圖靈度數。
+      度數把圖靈可計算函數（或集合）分成等價類，
+      形成一個偏序（其實是格）。</p>
+      <p>停止問題的度數嚴格大於任何可判定集合的度數——
+      「不可判定」本身也被分出了層次。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">算術層次 <span class="tag">延伸</span></div>
+      <p>以可判定集為基準，可以定義 $\Sigma^0_1,\Pi^0_1$（可枚舉與其補）、
+      $\Sigma^0_2,\Pi^0_2$…… 每一層都是不可判定的，
+      但彼此可以嚴格區分。</p>
+      <p>這套層次與第 5 冊《分析學》的 Borel 層次是同一個想法的算術版本。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">別過度解讀</div>
+      <p>「圖靈歸約比許多一歸約強」是關於<strong>歸約方式</strong>的事實，
+      不表示它們判定的語言類相同——兩者都在「可判定性」這個主題內比較。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>11.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>歸約把難度沿鏈條傳遞。</li>
+      <li>許多一歸約 vs 圖靈歸約：一次查詢 vs 可反覆查詢。</li>
+      <li>圖靈度數把可計算性分成層次；算術層次是其中一個分支。</li>
+    </ul>
+  </div>
+</section>

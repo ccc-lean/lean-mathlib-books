@@ -1,0 +1,100 @@
+<section class="sec" id="s1">
+  <h2>3.1 外測度 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">先給所有集合一個「上界」，再問哪些上界是精確的。</p>
+
+    <div class="box def">
+      <div class="hd">定義（外測度）</div>
+      <p>$\mu^* : \mathcal{P}(X)\to[0,\infty]$ 是外測度，若：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$\mu^*(\varnothing)=0$；</li>
+        <li>$\mu^*(\varnothing)=0$；</li>
+        <li>可數次可加性：$\mu^*(\bigcup A_n)\le\sum\mu^*(A_n)$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">關鍵：不等號方向</div>
+      <p>外測度只要求「並集的外測度 $\le$ 各項之和」——
+      這比可加性弱，正是它能對<strong>所有</strong>集合定義的原因。</p>
+      <p>可加性要在「可測」集合上才成立。</p>
+    </div>
+
+    {{lean:outer_measure|對照：mathlib 中的外測度結構}}
+
+    <div class="box ex">
+      <div class="hd">例子：區間的外測度</div>
+      <p>在 $\mathbb{R}$ 上，定義 $\mu^*(A)$ 為「包含 $A$ 的可數個開區間的長度總和」的
+      下确界。</p>
+      <p>這個定義對<strong>所有</strong> $A\subseteq\mathbb{R}$ 都有意義，
+      而且滿足外測度的公理。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>3.2 Carathéodory 條件 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（Carathéodory 可測）</div>
+      <p>$E$ 可測，若對每個 $A\subseteq X$：</p>
+      <div class="math-block">$$\mu^*(A) = \mu^*(A\cap E) + \mu^*(A\setminus E)$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">直覺</div>
+      <p>對任何集合 $A$，把它「用切線 $E$ 切開」，兩塊的外測度之和必須剛好等於原來的外測度。</p>
+      <p>這就是「切開是精確的、不會重複計算」的意思。</p>
+    </div>
+
+    {{lean:caratheodory|對照：Carathéodory 條件的判定準}}
+
+    <div class="box thm">
+      <div class="hd">定理（Carathéodory）</div>
+      <p>可測集合構成 $\sigma$-代數，且在其上 $\mu^*$ 是測度。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Lebesgue 測度的構造</div>
+      <p>取區間長度的外測度 $\mu^*$，
+      則 Carathéodory 可測集恰好是 Lebesgue 可測集，
+      $\lambda = \mu^*|_{\mathcal{L}}$ 就是 Lebesgue 測度。</p>
+      <p>這就是「Lebesgue 測度」這個名字的由來——
+      它來自 Lebesgue 的可數可加性定理（1901）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>3.3 外測度到測度 <span class="tag">形式化</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">mathlib 的架構</div>
+      <p>mathlib 把這套方法完整形式化：
+      <code>OuterMeasure</code> 結構、
+      <code>caratheodory</code> 條件、
+      以及從外測度構造測度的 <code>toMeasure</code>。</p>
+    </div>
+
+    {{lean:to_measure|對照：從外測度得到測度}}
+
+    <div class="box ex">
+      <div class="hd">例子：可測集必須「對大多數切法都成立」</div>
+      <p>在 $\mathbb{R}$ 上，一個集合 $E$ 是 Lebesgue 可測的，
+      當且僅當對每個 $A\subseteq\mathbb{R}$，$A\cap E$ 與 $A\setminus E$ 的
+      外測度之和等於 $A$ 的外測度。</p>
+      <p>維爾納集的問題正是：存在 $A$ 使這個等式失敗。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>3.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>外測度對<strong>所有</strong>集合定義，只要求次可加性。</li>
+      <li><strong>Carathéodory 條件</strong>：切開要精確。</li>
+      <li>Carathéodory 定理：可測集構成 $\sigma$-代數，其上外測度即測度。</li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,83 @@
+<section class="sec" id="s1">
+  <h2>12.1 拉普拉斯變換 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把微分換成乘法。</p>
+
+    <div class="box def">
+      <div class="hd">定義（拉普拉斯變換）</div>
+      <div class="math-block">$$\mathcal{L}\{f\}(s)=\int_0^\infty e^{-st}f(t)\,dt$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">核心性質</div>
+      <p>$\mathcal{L}\{f'\}(s)=s\mathcal{L}\{f\}(s)-f(0)$。</p>
+    </div>
+
+    {{lean:integral|對照：積分——拉普拉斯變換的基本運算}}
+
+    <div class="box note">
+      <div class="hd">為什麼能解方程</div>
+      <p>把方程兩邊做拉普拉斯變換，微分變成乘法（初值成為代數項），
+      得到一個<strong>代數方程</strong>，解出 $\mathcal{L}\{y\}$ 再變換回來。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>12.2 求解流程 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">四步驟</div>
+      <ol style="margin:.2rem 0 0">
+        <li>對方程兩邊取拉普拉斯變換；</li>
+        <li>整理成 $\mathcal{L}\{y\}(s)=R(s)$；</li>
+        <li>求出 $R(s)$ 的反演；</li>
+        <li>代回初值驗證。</li>
+      </ol>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$y'+y=1$，$y(0)=0$</div>
+      <p>$(sY-0)+Y=1/s$，故 $Y=1/(s(s+1))=1/s-1/(s+1)$，
+      反演得 $y=1-e^{-t}$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">初值定理與延拓</div>
+      <p>變換只「看見」$[0,\infty)$，所以解出來後要檢查負半軸的延拓；
+      這提醒我們：變換法擅長處理初值問題，且對 $t>0$ 增長過快的函數不適用。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>12.3 傅立葉變換 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">從拉普拉斯到傅立葉</div>
+      <p>在 $s=i\omega$ 處取值即得傅立葉變換。
+      對週期解，傅立葉級數給出「每個頻率分量」的解，
+      這在處理保守系統（中心、極限環）時特別方便。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">積分方程的另一條路</div>
+      <p>Volterra 積分方程 $y(t)=y_0+\int_0^tK(t,s)y(s)\,ds$
+      可以逐次逼近（Neumann 級數）求解——
+      這正是 Picard 迭代（第 4 章）與 Runge–Kutta 的共同底層結構。</p>
+    </div>
+
+    {{lean:has_deriv_at|對照：導數——拉普拉斯變換要處理的對象}}
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>12.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>拉普拉斯變換把微分變成乘法，初值變成代數項。</li>
+      <li>四步驟：變換 → 整理 → 反演 → 驗證。</li>
+      <li>傅立葉是 $s=i\omega$ 的特例；積分方程提供另一條求解路線。</li>
+    </ul>
+  </div>
+</section>

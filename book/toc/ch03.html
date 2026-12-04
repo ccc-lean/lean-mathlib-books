@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 3 章　泵引理與自動機代數 — 計算理論</title>
+<meta name="description" content="泵引理、並／交／補的構造與克林定理。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">計算理論</a></h1>
+  <span class="sub">第 3 章　泵引理與自動機代數</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch03.html">第 3 章</a>
+  <a class="btn" href="ch02.html">← 上章</a>
+  <a class="btn" href="ch04.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>3.1 泵引理 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">正則語言的「長字串裡有重複」性質。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（泵引理）</div>
+      <p>若 $L$ 正則，則存在常數 $n$，使每個 $|w|\ge n$ 的 $w\in L$
+      都可寫成 $w=xyz$，其中 $|xy|\le n$、$|y|>0$，且 $xy^kz\in L$ 對所有 $k\ge0$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：泵引理的 Lean 版本<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Computability/DFA.lean" target="_blank" rel="noopener">mathlib/Mathlib/Computability/DFA.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">pumping_lemma</span> [<span class="bi">Fintype</span> σ] {x : List α} (hx : x ∈ <span class="bi">M</span>.<span class="bi">accepts</span>)
+    (hlen : <span class="bi">Fintype</span>.card σ ≤ List.length x) :
+    ∃ a b c,
+      x = a ++ b ++ c ∧
+        a.length + b.length ≤ <span class="bi">Fintype</span>.card σ ∧ b ≠ [] ∧ {a} * {b}∗ * {c} ≤ <span class="bi">M</span>.<span class="bi">accepts</span> := <span class="kw">by</span>
+  obtain ⟨_, a, b, c, hx, hlen, hnil, <span class="kw">rfl</span>, hb, hc⟩ := <span class="bi">M</span>.<span class="bi">evalFrom_split</span> (s := <span class="bi">M</span>.<span class="bi">start</span>) hlen <span class="kw">rfl</span>
+  use a, b, c, hx, hlen, hnil
+  <span class="kw">intro</span> y hy
+  <span class="kw">rw</span> [<span class="bi">Language</span>.mem_mul] <span class="kw">at</span> hy
+  rcases hy <span class="kw">with</span> ⟨ab, hab, c', hc', <span class="kw">rfl</span>⟩
+  <span class="kw">rw</span> [<span class="bi">Language</span>.mem_mul] <span class="kw">at</span> hab
+  rcases hab <span class="kw">with</span> ⟨a', ha', b', hb', <span class="kw">rfl</span>⟩
+  <span class="kw">rw</span> [<span class="bi">Set</span>.mem_singleton_iff] <span class="kw">at</span> ha' hc'
+  <span class="kw">subst</span> ha' hc'
+  <span class="kw">have</span> h := <span class="bi">M</span>.<span class="bi">evalFrom_of_pow</span> hb hb'
+  rwa [<span class="bi">mem_accepts</span>, <span class="bi">eval</span>, <span class="bi">evalFrom_of_append</span>, <span class="bi">evalFrom_of_append</span>, h, hc]</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">直覺</div>
+      <p>跑自動機時，若讀了 $n+1$ 個字仍沒停，
+      必經過 $n+1$ 個狀態，於是某個狀態被重複進入。
+      這個「迴圈」可以重複任意多次，也可完全不重複。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">泵引理只給必要條件</div>
+      <p>證明「不正則」很好用（找到一個字串，泵不動它）；
+      但證明「正則」不行——必須真的構造自動機。
+      這是初學者最常犯的錯誤。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>3.2 自動機的代數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">三種構造</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>聯集</strong>：兩台機器並排跑，任一台接受就接受 → 乘積自動機；</li>
+        <li><strong>交集</strong>：兩台都接受才接受 → 乘積自動機；</li>
+        <li><strong>補集</strong>：把接受狀態與拒絕狀態對調。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：並集——乘積自動機<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Computability/DFA.lean" target="_blank" rel="noopener">mathlib/Mathlib/Computability/DFA.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">accepts_union</span> (<span class="bi">M1</span> : <span class="bi">DFA</span> α σ1) (<span class="bi">M2</span> : <span class="bi">DFA</span> α σ2) :
+    (<span class="bi">M1</span>.<span class="bi">union</span> <span class="bi">M2</span>).<span class="bi">accepts</span> = <span class="bi">M1</span>.<span class="bi">accepts</span> + <span class="bi">M2</span>.<span class="bi">accepts</span> := <span class="kw">by</span>
+  <span class="kw">simp</span> [<span class="bi">accepts</span>]</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：補集——交換接受與拒絕狀態<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Computability/DFA.lean" target="_blank" rel="noopener">mathlib/Mathlib/Computability/DFA.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">accepts_compl</span> : (<span class="bi">M</span>ᶜ).<span class="bi">accepts</span> = (<span class="bi">M</span>.<span class="bi">accepts</span>)ᶜ :=
+  <span class="kw">rfl</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼要有這些運算</div>
+      <p>因為它們讓我們能<strong>構造</strong>正則語言：
+      從少數基本自動機出發，用並、連接（下一章）、克星拼出新的。
+      這就把「哪些語言正則」變成一個代數問題。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$L=\{w : w\text{ 含有 }ab\}$</div>
+      <p>「包含 $ab$」正則（記住上一個字是否為 $a$），
+      「不以 $ab$ 結尾」也正則（補集），
+      「$ab$ 出現偶數次」則是前兩者的乘積自動機。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>3.3 決定性與非決定性 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">DFA 的侷限在哪裡</div>
+      <p>DFA 每一步的下一狀態是<strong>唯一</strong>的。
+      但很多自然問題「下一步有好幾種可能」——
+      例如正則表達式的匹配需要同時嘗試多條路。
+      NFA 就是把這件事正式化（第 5 章）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">克林定理</div>
+      <p>DFA 與 NFA 接受同一批語言。
+      也就是說「多岔路」不增加能力，只增加描述的方便。
+      這是第 5 章的主題。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>3.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>泵引理是必要條件，只用於證明「不正則」。</li>
+      <li>並／交／補可構造正則語言（乘積自動機）。</li>
+      <li>DFA 與 NFA 能力相同（克林定理）。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch02.html"><span class="lbl">← 第 2 章</span>有限自動機</a>
+<a class="next" href="ch04.html"><span class="lbl">第 4 章 →</span>正則表達式</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>語言、演算法與編碼</a>
+<a href="ch02.html"><span class="n">02</span>有限自動機</a>
+<a href="ch03.html" class="active"><span class="n">03</span>泵引理與自動機代數</a>
+<a href="ch04.html"><span class="n">04</span>正則表達式</a>
+<a href="ch05.html"><span class="n">05</span>非確定性自動機</a>
+<a href="ch06.html"><span class="n">06</span>Myhill–Nerode 定理</a>
+<a href="ch07.html"><span class="n">07</span>上下文無關文法</a>
+<a href="ch08.html"><span class="n">08</span>圖靈機</a>
+<a href="ch09.html"><span class="n">09</span>可判定與可枚舉</a>
+<a href="ch10.html"><span class="n">10</span>停止問題與 Rice 定理</a>
+<a href="ch11.html"><span class="n">11</span>歸約與圖靈度數</a>
+<a href="ch12.html"><span class="n">12</span>Ackermann 函數</a>
+<a href="ch13.html"><span class="n">13</span>複雜度與附錄</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

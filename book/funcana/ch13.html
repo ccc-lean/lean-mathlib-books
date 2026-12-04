@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 13 章　附錄 A：分布理論 — 泛函分析與傅立葉</title>
+<meta name="description" content="測試函數、Schwartz 分布與 Dirac delta。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">泛函分析與傅立葉</a></h1>
+  <span class="sub">第 13 章　附錄 A：分布理論</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch13.html">第 13 章</a>
+  <a class="btn" href="ch12.html">← 上章</a>
+  <a class="btn" href="ch14.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>13.1 測試函數 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「函數」放寬成「對測試函數有反應的東西」。</p>
+
+    <div class="box def">
+      <div class="hd">定義（測試函數）</div>
+      <p>$\Omega$ 上的 $n$ 階測試函數是 $C^\infty$ 且支集緊含於 $\Omega$ 的函數；
+      記作 $\mathcal{D}^n(\Omega)$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：測試函數的結構<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Distribution/TestFunction.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Distribution/TestFunction.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">TestFunction</span> : Type _ <span class="kw">where</span>
+  <span class="cm">/-- The underlying function. Use coercion instead. -/</span>
+  <span class="kw">protected</span> <span class="bi">toFun</span> : <span class="bi">E</span> → <span class="bi">F</span>
+  <span class="kw">protected</span> <span class="bi">contDiff'</span> : <span class="bi">ContDiff</span> ℝ n <span class="bi">toFun</span>
+  <span class="kw">protected</span> <span class="bi">hasCompactSupport'</span> : <span class="bi">HasCompactSupport</span> <span class="bi">toFun</span>
+  <span class="kw">protected</span> <span class="bi">tsupport_subset'</span> : tsupport <span class="bi">toFun</span> ⊆ Ω</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼要「支集緊含」</div>
+      <p>兩個理由：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>積分永遠存在（沒有無窮遠的麻煩）；</li>
+        <li>支集在遠離原點處為零，讓「局部」的運算（微分）有良好行為。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>13.2 分布 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（分布）</div>
+      <p>$T$ 是 $\Omega$ 上的分布，若 $T$ 是 $\mathcal{D}(\Omega)$ 上的連續線性泛函。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：分布的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Distribution/Distribution.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Distribution/Distribution.lean</a></summary>
+<pre class="lean"><code><span class="kw">abbrev</span> <span class="bi">Distribution</span> := 𝓓^{n}(Ω, ℝ) →<span class="bi">L_c</span>[ℝ] <span class="bi">F</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">Dirac delta</div>
+      <p>$\delta_0$ 定義為 $\langle\delta_0,\varphi\rangle=\varphi(0)$。</p>
+      <p>它不是函數（否則積分 $\int f\delta_0$ 對連續 $f$ 等於 $f(0)$，
+      不可能是絕對連續測度的積分），但它是合法的分布。</p>
+      <p>這就是「分布理論把 delta 變得合法」的意義。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">分布的運算</div>
+      <p>對分布 $T$：</p>
+      <div class="math-block">$$\langle T',\varphi\rangle=-\langle T,\varphi'\rangle$$</div>
+      <p>微分變成「轉置」。這讓分布上的微分方程有清楚的意義，
+      也讓 $\delta'$ 這類「函數」有了定義。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>13.3  Schwartz 分布 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">從 $\mathcal{D}$ 到 $\mathcal{S}$</div>
+      <p>Schwartz 空間 $\mathcal{S}(\mathbb{R}^n)$ 是「 Schwartz 函數」：
+      $f$ 及其所有導數都以多項式速度衰減。</p>
+      <p>$\mathcal{S}'$ 是 Schwartz 分布，是量子場論與微積分方程的標準語言。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：基本解</div>
+      <p>$\Delta u=\delta$ 的解 $u$ 是「格林函數」——
+      在物理上是點電荷的電位，在數學上是一個分布。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼分布理論是必要的</div>
+      <p>物理學裡「點源」「無窮大」無處不在。
+      分布理論提供了嚴格的方式來處理它們，
+      而不必放棄數學的嚴謹性。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>13.4 附錄要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>測試函數：$C^\infty$ 且支集緊含。</li>
+      <li>分布 = 測試函數上的連續線性泛函；$\delta$ 是最著名的例子。</li>
+      <li>分布上的微分是「轉置」，不需要函數本身存在。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch12.html"><span class="lbl">← 第 12 章</span>緊算子與 Fredholm 理論</a>
+<a class="next" href="ch14.html"><span class="lbl">第 14 章 →</span>附錄 B：無界算子</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>從 $L^p$ 出發</a>
+<a href="ch02.html"><span class="n">02</span>範數空間</a>
+<a href="ch03.html"><span class="n">03</span>三大定理</a>
+<a href="ch04.html"><span class="n">04</span>弱收斂</a>
+<a href="ch05.html"><span class="n">05</span>Hahn–Banach 定理</a>
+<a href="ch06.html"><span class="n">06</span>對偶空間</a>
+<a href="ch07.html"><span class="n">07</span>Hilbert 空間</a>
+<a href="ch08.html"><span class="n">08</span>正交基與 Parseval</a>
+<a href="ch09.html"><span class="n">09</span>傅立葉級數</a>
+<a href="ch10.html"><span class="n">10</span>傅立葉變換</a>
+<a href="ch11.html"><span class="n">11</span>譜論導論</a>
+<a href="ch12.html"><span class="n">12</span>緊算子與 Fredholm 理論</a>
+<a href="ch13.html" class="active"><span class="n">13</span>附錄 A：分布理論</a>
+<a href="ch14.html"><span class="n">14</span>附錄 B：無界算子</a>
+<a href="ch15.html"><span class="n">15</span>附錄 C：Banach–Alaoglu 與弱* 緊性</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

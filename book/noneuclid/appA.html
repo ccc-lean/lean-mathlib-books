@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>附錄 A　mathlib 非歐幾何 API 導覽 — 非歐幾何</title>
+<meta name="description" content="歐氏角與全等、球面幾何、上半平面雙曲度量——以及缺什麼。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">非歐幾何</a></h1>
+  <span class="sub">附錄 A　mathlib 非歐幾何 API 導覽</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="appA.html">附錄 A</a>
+  <a class="btn" href="ch11.html">← 上章</a>
+  <a class="btn" href="appB.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>A.1 一張地圖：mathlib 裡與本書相關的檔案 <span class="tag">導覽</span></h2>
+  <div class="body">
+    <p class="lead">mathlib 沒有「非歐幾何」的公理系統，但有兩塊與本書直接相關的磚。</p>
+
+    <div class="box note">
+      <div class="hd">第一塊：歐氏幾何與球面幾何</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>Mathlib/Geometry/Euclidean/Angle/Unoriented/Basic.lean</code>：
+          角（由內積定義）、角的加法與比較、$\cos\angle$ 公式。</li>
+        <li><code>Mathlib/Geometry/Euclidean/Angle/Sphere.lean</code>：
+          <strong>球面上的角度定理</strong>，包括「圓周角定理」
+          （<code>oangle_center_eq_two_zsmul_oangle</code>）。</li>
+        <li><code>Mathlib/Geometry/Euclidean/Sphere/Basic.lean</code>：
+          球面結構 <code>Sphere</code>、共球性 <code>Cospherical</code>。</li>
+        <li><code>Mathlib/Geometry/Euclidean/Sphere/Ptolemy.lean</code>：
+          Ptolemy 定理。</li>
+        <li><code>Mathlib/Geometry/Euclidean/Congruence.lean</code>：
+          全等判準 SSS / SAS / ASA / AAS。</li>
+        <li><code>Mathlib/Geometry/Euclidean/Triangle.lean</code>、<code>Similarity.lean</code>：
+          三角形與相似。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">第二塊：雙曲度量</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>Mathlib/Analysis/Complex/UpperHalfPlane/Metric.lean</code>：
+          <strong>上半平面的雙曲距離</strong>、度量性證明、
+          雙曲圓的圓心（<code>center</code>）與距離公式。</li>
+        <li><code>Mathlib/Analysis/Complex/UpperHalfPlane/</code> 的其他檔案：
+          上半平面的其他結構（如 Möbius 作用、Ford 圓等）。</li>
+      </ul>
+      <p>這是「雙曲幾何」在 mathlib 中真正被形式化的部分：
+      一個帶有度量結構的度量空間（加上它的小圓盤模型對應）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>A.2 本書各章 ↔ mathlib 對照 <span class="tag">對照表</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">逐章對照</div>
+      <table style="width:100%;border-collapse:collapse;font-size:.93em">
+        <tr style="text-align:left;border-bottom:1px solid var(--line)">
+          <th style="padding:.3rem .4rem">章</th>
+          <th style="padding:.3rem .4rem">數學內容</th>
+          <th style="padding:.3rem .4rem">mathlib 對應</th>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">1</td>
+          <td style="padding:.3rem .4rem">歷史</td>
+          <td style="padding:.3rem .4rem">（無對應）</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">2</td>
+          <td style="padding:.3rem .4rem">公理系統</td>
+          <td style="padding:.3rem .4rem">（無對應；mathlib 用類別而非公理化幾何）</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">3</td>
+          <td style="padding:.3rem .4rem">中性定理</td>
+          <td style="padding:.3rem .4rem">（部分：全等判準、角度比較）</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">4</td>
+          <td style="padding:.3rem .4rem">平行公理</td>
+          <td style="padding:.3rem .4rem">（無對應）</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">5</td>
+          <td style="padding:.3rem .4rem">歐氏模型</td>
+          <td style="padding:.3rem .4rem">內積空間、<code>angle</code>、SSS/SAS</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">6</td>
+          <td style="padding:.3rem .4rem">龐加萊模型</td>
+          <td style="padding:.3rem .4rem"><strong>上半平面雙曲度量</strong>、<code>center</code></td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">7</td>
+          <td style="padding:.3rem .4rem">雙曲三角形</td>
+          <td style="padding:.3rem .4rem">（無對應）</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">8</td>
+          <td style="padding:.3rem .4rem">球面幾何</td>
+          <td style="padding:.3rem .4rem"><code>Sphere</code>、<strong>圓周角定理</strong>、Ptolemy</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">9</td>
+          <td style="padding:.3rem .4rem">模型與獨立性</td>
+          <td style="padding:.3rem .4rem">（無對應）</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">10</td>
+          <td style="padding:.3rem .4rem">度量理論</td>
+          <td style="padding:.3rem .4rem">雙曲距離公式；曲率見《微分幾何》專著</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">11</td>
+          <td style="padding:.3rem .4rem">物理</td>
+          <td style="padding:.3rem .4rem">（部分：黎曼曲率張量在 mathlib 尚未有）</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>A.3 缺什麼：一張研究路線圖 <span class="tag">現況</span></h2>
+  <div class="body">
+    <div class="box warn">
+      <div class="hd">三個可能的專案</div>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>雙曲三角公式</strong>：把「雙曲餘弦定理」
+        $\cosh c = \cosh a\cosh b-\sinh a\sinh b\cos\gamma$
+        在上半平面模型中形式化。
+        技術上可行：需要一個「雙曲三角形的座標」資料結構
+        （三個半平面點 + 一個嵌入的圓盤）與距離公式的三角不等式。
+        難點在「角度」的定義：雙曲角需要用切線或圓的交角來定義，
+        而 mathlib 目前只有歐氏角的設施。</li>
+        <li><strong>球面幾何的擴充</strong>：mathlib 已有球面圓周角定理，
+        但缺少「球面三角形內角和 $>\pi$」這類整體結果。</li>
+        <li><strong>中性幾何的公理化</strong>：把「介於」「角」「平行」做成結構，
+        並形式化 EAT、Saccheri–Legendre。
+        這是一個大工程，但會讓「幾何學」進入 mathlib 的另一個層次。</li>
+      </ol>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一個現成的切入點</div>
+      <p>mathlib 的 <code>UpperHalfPlane</code> 已經是「雙曲平面」的模型，
+      而且已經有度量與圓心。
+      若再加上：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>「雙曲圓弧」= 與實軸垂直的直線（這是上半平面模型裡的「直線」）；</li>
+        <li>「角」= 兩條這樣的直線的夾角（歐氏角，因為模型保角）；</li>
+        <li>「三角形」= 三條這樣的直線圍成的區域；</li>
+      </ul>
+      <p>那麼「內角和 $<\pi$」在雙曲平面中就是一個<strong>可以證明</strong>的命題，
+      而且證明只需要用到上半平面的座標與角度公式。
+      這大概是「把非歐幾何帶進 mathlib」最短的一條路。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>A.4 怎麼探索 <span class="tag">實務</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">用 <code>#check</code></div>
+      <p><code>#check UpperHalfPlane.dist_eq</code>、
+      <code>#check UpperHalfPlane.center</code>、
+      <code>#check EuclideanGeometry.Sphere.oangle_center_eq_two_zsmul_oangle</code>、
+      <code>#check EuclideanGeometry.side_side_side</code>
+      就能看到型別。
+      其中 <code>UpperHalfPlane.dist_eq</code> 的敘述
+      （$d(z,w) = 2\operatorname{arsinh}\frac{|z-w|}{2\sqrt{\operatorname{Im}z\operatorname{Im}w}}$）
+      正是第 6.5 節的公式。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">與本系列其他書的接口</div>
+      <ul style="margin:.2rem 0 0">
+        <li>《微分幾何》第 7–9 章：曲率、Gauss–Bonnet（第 7.3、8.2、10.3 節用它們）；</li>
+        <li>《代數學》第 3–4 章：群作用與 $\mathrm{PSL}(2,\mathbb{R})$（第 9.2 節）；</li>
+        <li>《幾何學》幾何學家：射影幾何與綜述（第 9.2 節）。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch11.html"><span class="lbl">← 第 11 章</span>非歐幾何與物理</a>
+<a class="next" href="appB.html"><span class="lbl">附錄 B →</span>進階主題與文獻</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>問題的歷史</a>
+<a href="ch02.html"><span class="n">02</span>公理化幾何</a>
+<a href="ch03.html"><span class="n">03</span>中性幾何</a>
+<a href="ch04.html"><span class="n">04</span>平行公理的等價形式</a>
+<a href="ch05.html"><span class="n">05</span>歐氏幾何與唯一性</a>
+<a href="ch06.html"><span class="n">06</span>龐加萊圓盤模型</a>
+<a href="ch07.html"><span class="n">07</span>雙曲三角形</a>
+<a href="ch08.html"><span class="n">08</span>球面幾何</a>
+<a href="ch09.html"><span class="n">09</span>模型與獨立性</a>
+<a href="ch10.html"><span class="n">10</span>雙曲幾何的度量理論</a>
+<a href="ch11.html"><span class="n">11</span>非歐幾何與物理</a>
+<a href="appA.html" class="active"><span class="n">A</span>mathlib 非歐幾何 API 導覽</a>
+<a href="appB.html"><span class="n">B</span>進階主題與文獻</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 9 章　解析數論工具 — 數論</title>
+<meta name="description" content="算術函數、Dirichlet 生成級數、$\zeta$ 函數與 Euler 積。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">數論</a></h1>
+  <span class="sub">第 9 章　解析數論工具</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch09.html">第 9 章</a>
+  <a class="btn" href="ch08.html">← 上章</a>
+  <a class="btn" href="ch10.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>9.1 算術函數 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「只看 $n$ 的質因數分解」的函數系統化。</p>
+
+    <div class="box def">
+      <div class="hd">定義（算術函數）</div>
+      <p>$f:\mathbb{N}\to\mathbb{R}$ 是算術函數。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：算術函數的類別<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/NumberTheory/ArithmeticFunction/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/NumberTheory/ArithmeticFunction/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">ArithmeticFunction</span> [<span class="bi">Zero</span> <span class="bi">R</span>] :=
+  <span class="bi">ZeroHom</span> ℕ <span class="bi">R</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">重要的算術函數</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$d(n)$：因數個數，$d(n)=\prod_i(a_i+1)$；</li>
+        <li>$\sigma(n)$：因數和，$\sigma(n)=\prod_i\frac{p_i^{a_i+1}-1}{p_i-1}$；</li>
+        <li>$\varphi(n)$：Euler 函數，$\varphi(n)=n\prod_{p\mid n}(1-\frac1p)$；</li>
+        <li>$\mu(n)$：Möbius 函數，$\mu(n)=(-1)^k$ 若 $n$ 是 $k$ 個相異質數之積，否則 $0$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">完全積性 vs. 積性</div>
+      <p>$f$ 完全積性若 $f(mn)=f(m)f(n)$ 對<strong>所有</strong> $m,n$；
+      積性則只要求 $\gcd(m,n)=1$。
+      $\mu$ 與 $\varphi$ 是積性而非完全積性；$d$ 與 $\sigma$ 都不是。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>9.2 Dirichlet 生成級數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（Dirichlet 級數）</div>
+      <p>對算術函數 $f$：</p>
+      <div class="math-block">$$D(s)=\sum_{n\ge1}\frac{f(n)}{n^s}$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼用 $n^{-s}$ 而不是 $x^n$</div>
+      <p>普通生成級數 $\sum f(n)x^n$ 由加法（乘法）結構控制；
+      Dirichlet 級數由<strong>乘法</strong>結構控制——
+      它把「乘法卷積」變成「乘法」。</p>
+      <p>所以算術的卷積（如 $\mu*f=\varepsilon$）在級數中變成除法。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$\zeta$ 函數</div>
+      <p>取 $f(n)=1$ 得 $\zeta(s)=\sum_{n\ge1}n^{-s}$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Riemann $\zeta$ 函數的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/NumberTheory/LSeries/RiemannZeta.lean" target="_blank" rel="noopener">mathlib/Mathlib/NumberTheory/LSeries/RiemannZeta.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">riemannZeta</span> := hurwitzZetaEven <span class="num">0</span></code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>9.3 Euler 積 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Euler 積公式）</div>
+      <p>當 $\mathrm{Re}(s)>1$：</p>
+      <div class="math-block">$$\zeta(s)=\prod_{p}\frac{1}{1-p^{-s}}=\sum_{n\ge1}\frac{1}{n^s}$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">這個公式的深意</div>
+      <p>左邊是「連續的、解析的」對象；右邊是「離散的、算術的」對象。
+      Euler 積把兩者連接起來——這是整個解析數論的引擎。</p>
+      <p>例如：$\zeta$ 在 $\mathrm{Re}(s)>1$ 的解析延拓與右邊乘積的失效點，
+      正好給出「質數分布」的資訊。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Möbius 反演</div>
+      <p>$\displaystyle\sum_{d\mid n}\mu(d)=[n=1]$。
+      在 Dirichlet 級數中對應
+      $\displaystyle\frac{1}{\zeta(s)}=\sum\frac{\mu(n)}{n^s}$。</p>
+      <p>這就是「反演」的解析版本。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>9.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>算術函數：$d,\sigma,\varphi,\mu$；區分積性與完全積性。</li>
+      <li>Dirichlet 級數把乘法卷積變成乘法。</li>
+      <li>Euler 積：$\zeta(s)=\prod_p(1-p^{-s})^{-1}$，連結分析與算術。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch08.html"><span class="lbl">← 第 8 章</span>二次型與類數</a>
+<a class="next" href="ch10.html"><span class="lbl">第 10 章 →</span>Dirichlet 定理與解析方法</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>整除與同餘</a>
+<a href="ch02.html"><span class="n">02</span>算術基本定理</a>
+<a href="ch03.html"><span class="n">03</span>中國剩餘定理</a>
+<a href="ch04.html"><span class="n">04</span>費馬小定理與乘法階</a>
+<a href="ch05.html"><span class="n">05</span>二次剩餘</a>
+<a href="ch06.html"><span class="n">06</span>二次互反律</a>
+<a href="ch07.html"><span class="n">07</span>原根與指標</a>
+<a href="ch08.html"><span class="n">08</span>二次型與類數</a>
+<a href="ch09.html" class="active"><span class="n">09</span>解析數論工具</a>
+<a href="ch10.html"><span class="n">10</span>Dirichlet 定理與解析方法</a>
+<a href="ch11.html"><span class="n">11</span>費馬大定理與 Wiles</a>
+<a href="ch12.html"><span class="n">12</span>附錄：$p$-進數與局部方法</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

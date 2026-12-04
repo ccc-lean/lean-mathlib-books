@@ -1,0 +1,154 @@
+{
+  "language": {
+    "file": "Mathlib/Computability/Language.lean",
+    "start": "^def Language "
+  },
+  "language_mul": {
+    "file": "Mathlib/Computability/Language.lean",
+    "start": "^theorem mem_mul "
+  },
+  "language_kstar": {
+    "file": "Mathlib/Computability/Language.lean",
+    "start": "^theorem mem_kstar "
+  },
+  "encoding": {
+    "file": "Mathlib/Computability/Encoding.lean",
+    "start": "^structure Encoding "
+  },
+  "dfa": {
+    "file": "Mathlib/Computability/DFA.lean",
+    "start": "^structure DFA "
+  },
+  "dfa_eval": {
+    "file": "Mathlib/Computability/DFA.lean",
+    "start": "^def eval : List α → σ"
+  },
+  "dfa_accepts": {
+    "file": "Mathlib/Computability/DFA.lean",
+    "start": "^theorem mem_accepts "
+  },
+  "dfa_pumping": {
+    "file": "Mathlib/Computability/DFA.lean",
+    "start": "^theorem pumping_lemma "
+  },
+  "dfa_union": {
+    "file": "Mathlib/Computability/DFA.lean",
+    "start": "^theorem accepts_union "
+  },
+  "dfa_compl": {
+    "file": "Mathlib/Computability/DFA.lean",
+    "start": "^theorem accepts_compl "
+  },
+  "regex": {
+    "file": "Mathlib/Computability/RegularExpressions.lean",
+    "start": "^inductive RegularExpression "
+  },
+  "regex_matches": {
+    "file": "Mathlib/Computability/RegularExpressions.lean",
+    "start": "^def matches' "
+  },
+  "regex_rmatch": {
+    "file": "Mathlib/Computability/RegularExpressions.lean",
+    "start": "^theorem rmatch_iff_matches' "
+  },
+  "nfa": {
+    "file": "Mathlib/Computability/NFA.lean",
+    "start": "^structure NFA "
+  },
+  "nfa_toDFA": {
+    "file": "Mathlib/Computability/NFA.lean",
+    "start": "^def toDFA : DFA α \\(Set σ\\)"
+  },
+  "nfa_toDFA_correct": {
+    "file": "Mathlib/Computability/NFA.lean",
+    "start": "^theorem toDFA_correct "
+  },
+  "epsnfa": {
+    "file": "Mathlib/Computability/EpsilonNFA.lean",
+    "start": "^structure εNFA "
+  },
+  "left_quotient": {
+    "file": "Mathlib/Computability/MyhillNerode.lean",
+    "start": "^def leftQuotient "
+  },
+  "mn_toDFA": {
+    "file": "Mathlib/Computability/MyhillNerode.lean",
+    "start": "^def toDFA : DFA α \\(Set.range L.leftQuotient\\)"
+  },
+  "cfg": {
+    "file": "Mathlib/Computability/ContextFreeGrammar.lean",
+    "start": "^structure ContextFreeGrammar "
+  },
+  "cfg_generates": {
+    "file": "Mathlib/Computability/ContextFreeGrammar.lean",
+    "start": "^def Generates "
+  },
+  "cfg_language": {
+    "file": "Mathlib/Computability/ContextFreeGrammar.lean",
+    "start": "^def language "
+  },
+  "tm_machine": {
+    "file": "Mathlib/Computability/TuringMachine/PostTuringMachine.lean",
+    "start": "^def Machine "
+  },
+  "tm_eval": {
+    "file": "Mathlib/Computability/TuringMachine/PostTuringMachine.lean",
+    "start": "^def eval \\(M : Machine Γ Λ\\)"
+  },
+  "tm_stmt": {
+    "file": "Mathlib/Computability/TuringMachine/StackTuringMachine.lean",
+    "start": "^inductive Stmt$"
+  },
+  "halting": {
+    "file": "Mathlib/Computability/Halting.lean",
+    "start": "^theorem halting_problem "
+  },
+  "rice": {
+    "file": "Mathlib/Computability/Halting.lean",
+    "start": "^theorem rice "
+  },
+  "computable_pred": {
+    "file": "Mathlib/Computability/RE.lean",
+    "start": "^def ComputablePred "
+  },
+  "computable_iff": {
+    "file": "Mathlib/Computability/RE.lean",
+    "start": "^theorem computable_iff \\{p : α → Prop\\}"
+  },
+  "re_pred": {
+    "file": "Mathlib/Computability/RE.lean",
+    "start": "^def REPred "
+  },
+  "manyone": {
+    "file": "Mathlib/Computability/Reduce.lean",
+    "start": "^def ManyOneReducible "
+  },
+  "turing_degree": {
+    "file": "Mathlib/Computability/TuringDegree.lean",
+    "start": "^abbrev TuringDegree"
+  },
+  "partrec": {
+    "file": "Mathlib/Computability/Partrec.lean",
+    "start": "^def Partrec "
+  },
+  "ack": {
+    "file": "Mathlib/Computability/Ackermann.lean",
+    "start": "^def ack : ℕ → ℕ → ℕ"
+  },
+  "ack_three": {
+    "file": "Mathlib/Computability/Ackermann.lean",
+    "start": "^theorem ack_three "
+  },
+  "not_primrec_ack": {
+    "file": "Mathlib/Computability/Ackermann.lean",
+    "start": "^theorem not_nat_primrec_ack_self "
+  },
+  "is_regular": {
+    "file": "Mathlib/Computability/DFA.lean",
+    "start": "^def IsRegular "
+  },
+  "is_context_free": {
+    "file": "Mathlib/Computability/ContextFreeGrammar.lean",
+    "start": "^def Language\\.IsContextFree "
+  }
+}

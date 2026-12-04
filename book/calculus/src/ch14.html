@@ -1,0 +1,110 @@
+<section class="sec" id="s1">
+  <h2>14.1 格林定理（平面） <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「區域上的面積分」與「邊界上的線積分」連結起來。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（格林定理）</div>
+      <p>若 $D$ 是有界、邊界分片光滑的平面區域，$P,Q$ 有連續偏導數，則</p>
+      <div class="math-block">$$\oint_{\partial D} P\,dx + Q\,dy = \iint_D \left(\frac{\partial Q}{\partial x} - \frac{\partial P}{\partial y}\right)\,dx\,dy$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">直覺</div>
+      <p>把區域切成小塊，每塊的邊界積分加起來，
+      內部的小邊界兩兩抵消，只剩外邊界。
+      右邊是「旋轉」$\partial_x Q - \partial_y P$ 的總和。</p>
+      <p>所以格林定理是「微分形式的守恆」：內部邊界成對消失。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：格林公式算面積</div>
+      <p>取 $P=-y$、$Q=x$，則 $\partial_xQ - \partial_yP = 2$，
+      所以面積 $=\frac12\oint(x\,dy-y\,dx)$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>14.2 Stokes 定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Stokes）</div>
+      <p>若 $S$ 是分片光滑的曲面、$\partial S$ 是其邊界，
+      $\mathbf{F}$ 是 $C^1$ 向量場，則</p>
+      <div class="math-block">$$\oint_{\partial S}\mathbf{F}\cdot d\mathbf{r} = \iint_S (\nabla\times\mathbf{F})\cdot \mathbf{n}\,dS$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">三個定理的統一</div>
+      <pre class="mermaid">
+flowchart TD
+  FT["微積分基本定理<br/>∫ f = F(b)-F(a)"] --> G["格林定理<br/>平面：邊界 ↔ 區域"]
+  G --> S["Stokes 定理<br/>曲面：邊界 ↔ 曲面"]
+  G --> D["div 定理<br/>體積：邊界 ↔ 體積"]
+    </pre>
+      <p>它們都是「積分可以互相轉換」的定理：
+      區間 ↔ 端點，平面區域 ↔ 邊界，曲面 ↔ 邊界，區域 ↔ 邊界。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：Stokes 算磁通</div>
+      <p>取 $\mathbf{F} = (-y/2, x/2, 0)$（繞 $z$ 軸的旋轉場），
+      則 $\nabla\times\mathbf{F}=(0,0,1)$，
+      所以通過圓盤的磁通等於邊界上的環流 $2\pi\cdot\frac12R^2$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>14.3 保守場與路徑無關 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（保守場）</div>
+      <p>$\mathbf{F}$ 保守，若存在位能 $\phi$ 使 $\mathbf{F}=\nabla\phi$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>保守 $\Rightarrow$ 線積分與路徑無關，只與端點有關；</li>
+        <li>在單連通區域上，$\nabla\times\mathbf{F}=0$ $\Rightarrow$ 保守；</li>
+        <li>保守場的環流為零（Stokes 的直接推論）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">單連通為什麼必要</div>
+      <p>在 $\mathbb{R}^2\setminus\{0\}$ 上，$(-y,x)/(x^2+y^2)$ 的旋度為零，
+      但繞原點一圈的環流是 $2\pi\ne0$。</p>
+      <p>這是「洞」的效應——第 11 冊《拓撲學》的基本群正是為此而生。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>14.4 本書回顧 <span class="tag">總結</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">微分與積分是同一件事的兩面</div>
+      <ol style="margin:.2rem 0 0">
+        <li>導數把函數「線性化」，積分把「線性化」累積回來；</li>
+        <li>基本定理說明兩者互逆；</li>
+        <li>Green / Stokes / div 定理是同一原理在不同維度上的版本。</li>
+      </ol>
+      <p>下一本《測度論》會把積分推廣到「更一般的可測函數」，
+      並處理「交換積分順序」的嚴格條件。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>14.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>格林定理：平面區域的旋轉 ↔ 邊界環流。</li>
+      <li>Stokes 定理：曲面的旋度 ↔ 邊界環流。</li>
+      <li>保守場 ⇔ 路徑無關（在單連通區域上 ⇔ 旋度為零）。</li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 8 章　域與域擴張 — 代數學</title>
+<meta name="description" content="每個非零元素都可逆：塔公式、簡單擴張。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">代數學</a></h1>
+  <span class="sub">第 8 章　域與域擴張</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch08.html">第 8 章</a>
+  <a class="btn" href="ch07.html">← 上章</a>
+  <a class="btn" href="ch09.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>8.1 域：每個非零元素都可逆 <span class="tag">定義</span></h2>
+  <div class="body">
+    <p class="lead">域是「除了乘以零以外沒有障礙」的環。</p>
+
+    <div class="box def">
+      <div class="hd">定義（域）</div>
+      <p>環 $K$ 若每個非零元素都有乘法逆元，則稱為<strong>域</strong>（field）。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：域的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Field/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Field/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Field</span> (<span class="bi">K</span> : Type u) extends <span class="bi">CommRing</span> <span class="bi">K</span>, <span class="bi">DivisionRing</span> <span class="bi">K</span>
+
+<span class="cm">-- see Note [lower instance priority]</span></code></pre>
+</details>
+
+    <p>域的每個子環不一定仍是域（$\mathbb{Z} \subset \mathbb{Q}$ 是個反例：
+    $\mathbb{Z}$ 不是域）。但域的每個<strong>非零</strong>子環，只要與 $K$ 有相同的乘法单位，
+    就是域。</p>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\mathbb{Q}$、$\mathbb{R}$、$\mathbb{C}$：域；</li>
+        <li>$\mathbb{F}_p = \mathbb{Z}/p\mathbb{Z}$（$p$ 質數）：域；</li>
+        <li>$\mathbb{Z}/n\mathbb{Z}$（$n$ 合數）：<strong>不是</strong>域；</li>
+        <li>$\mathbb{Z}$：不是域。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">域 vs 除環</div>
+      <p>mathlib 裡 <code>Field</code> 繼承自 <code>DivisionRing</code>，
+      後者只要求非零元可逆但不要求乘法交換；
+      <code>Field</code> 再加上交換律。</p>
+      <p>四元數 $\mathbb{H}$ 是除環但不是域——
+      這是第 5 冊《線性代數》中「矩陣的行列式」只能對交換環保證可逆性的原因。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>8.2 域上的多項式 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（$k[x]$ 是 UFD）</div>
+      <p>若 $k$ 是域，則 $k[x]$ 是 UFD。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（存在不可約多項式）</div>
+      <p>每個域 $k$ 上都存在不可約多項式，且次數可任意大。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>在 $\mathbb{R}[x]$ 中，所有一次多項式 $x - a$ 不可約，而
+      $x^2 + 1$ <strong>也</strong>不可約（因為它在 $\mathbb{R}$ 沒有根）。</p>
+      <p>在 $\mathbb{Q}[x]$ 中，$x^2 - 2$ 不可約，
+      但 $x^2 - 4 = (x-2)(x+2)$ 可約。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼「域」讓代數變簡單</div>
+      <p>在域上，每個非零多項式 $f$ 都有唯一的一次分解
+      $f = a(x - r_1)\cdots(x - r_n) \cdot g$，其中 $g$ 的根在 $k$ 中不存在。</p>
+      <p>這讓我們能把「把多項式拆開」變成一個<strong>逐步</strong>的過程：
+      找根、除去、遞迴。而求根正是 Galois 理論要精確化的對象。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>8.3 域擴張 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（域擴張、次數）</div>
+      <p>若 $k \subseteq K$ 都是域，則 $K$ 是 $k$ 的<strong>擴張</strong>，
+      記作 $K/k$；若 $K$ 作為 $k$-向量空間有限維，則 $K/k$ 是<strong>有限擴張</strong>，
+      維數記作 $[K : k]$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（塔公式）</div>
+      <p>若 $k \subseteq K \subseteq L$ 都是有限擴張，則
+      $[L : k] = [L : K]\cdot[K : k]$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\mathbb{Q} \subseteq \mathbb{Q}(\sqrt{2}) \subseteq \mathbb{Q}(\sqrt{2}, \sqrt{3})$；
+          次數分別是 $2$ 與 $4$。</li>
+        <li>$\mathbb{R} \subseteq \mathbb{C}$：$[\mathbb{C} : \mathbb{R}] = 2$。</li>
+        <li>$\mathbb{Q} \subseteq \mathbb{Q}(\sqrt[3]{2}) \subseteq \mathbb{Q}(\sqrt[3]{2}, \zeta_3)$：
+          次數 $3$ 與 $6$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼次數要乘法</div>
+      <p>因為任何 $k$-基底的「展開」可以分兩步：
+      先在 $K$ 中展開，再在 $L$ 中展開 $K$-係數。
+      這是第 5 冊《線性代數》維數公式的直接後果。</p>
+      <p>塔公式讓「有限擴張」成為一個可以逐層計算的量——
+      這是 Galois 理論能給出「可解性判準」的技術基礎。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>8.4 不可約多項式與簡單擴張 <span class="tag">連結</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>若 $f \in k[x]$ 不可約，則 $k[x]/(f)$ 是域，且
+      $k \hookrightarrow k[x]/(f)$ 是次數為 $\deg f$ 的單射。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$\mathbb{Q}(\sqrt{2})$</div>
+      <p>取 $f = x^2 - 2 \in \mathbb{Q}[x]$（不可約，因 $\sqrt2 \notin \mathbb{Q}$）。
+      則 $\mathbb{Q}[x]/(x^2-2) \cong \mathbb{Q}(\sqrt2)$，
+      元素形如 $a + b\sqrt2$，$a,b \in \mathbb{Q}$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「一切都是商」的觀點</div>
+      <p>第 5 章說理想是「做商的工具」，第 6 章說多項式環是「自由生成的環」。
+      現在兩者結合：<strong>不可約多項式的商 = 簡單代數擴張</strong>。</p>
+      <p>這三個概念（理想、多項式、擴張）構成了一條完整的生產線：
+      從最一般的自由結構，逐一加上關係，得到具體的代數對象。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">小心：商環不一定是域</div>
+      <p>$\mathbb{Z}/4\mathbb{Z}$ 不是域（$[2]$ 沒有逆元）。
+      對 $k[x]/(f)$ 而言，$f$ 不可約是<strong>必要且充分</strong>條件，
+      少一點都會失敗。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>8.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li><strong>域</strong>：非零元素皆可逆；mathlib 中 <code>Field</code> ⊂ <code>DivisionRing</code>。</li>
+      <li>$k$ 是域 $\Rightarrow$ $k[x]$ 是 UFD。</li>
+      <li><strong>塔公式</strong> $[L:k] = [L:K][K:k]$ 讓擴張次數可逐層計算。</li>
+      <li>$f$ 不可約 $\iff$ $k[x]/(f)$ 是域，此時 $[k[x]/(f):k] = \deg f$。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch07.html"><span class="lbl">← 第 7 章</span>唯一分解</a>
+<a class="next" href="ch09.html"><span class="lbl">第 9 章 →</span>伽瑪瓦理論</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>半群與幺半群</a>
+<a href="ch02.html"><span class="n">02</span>群</a>
+<a href="ch03.html"><span class="n">03</span>同態、子群與商群</a>
+<a href="ch04.html"><span class="n">04</span>群的作用</a>
+<a href="ch05.html"><span class="n">05</span>環與理想</a>
+<a href="ch06.html"><span class="n">06</span>多項式環</a>
+<a href="ch07.html"><span class="n">07</span>唯一分解</a>
+<a href="ch08.html" class="active"><span class="n">08</span>域與域擴張</a>
+<a href="ch09.html"><span class="n">09</span>伽瑪瓦理論</a>
+<a href="ch10.html"><span class="n">10</span>有限群</a>
+<a href="ch11.html"><span class="n">11</span>對稱群與多面體</a>
+<a href="ch12.html"><span class="n">12</span>範疇論導論</a>
+<a href="ch13.html"><span class="n">13</span>結構的階層</a>
+<a href="ch14.html"><span class="n">14</span>有限域</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

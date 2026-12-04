@@ -1,0 +1,89 @@
+<section class="sec" id="s1">
+  <h2>10.1 傅立葉變換 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「週期」也拿掉：連續頻率的版本。</p>
+
+    <div class="box def">
+      <div class="hd">定義（傅立葉變換）</div>
+      <p>對 $f\in L^1\cap L^2(\mathbb{R})$：</p>
+      <div class="math-block">$$\hat f(\xi)=\int_{\mathbb{R}}f(x)e^{-2\pi i x\xi}\,dx$$</div>
+    </div>
+
+    {{lean:fourier|對照：傅立葉變換的類別結構}}
+
+    <div class="box note">
+      <div class="hd">與級數的關係</div>
+      <p>傅立葉級數是「週期函數 + 離散頻率」；
+      傅立葉變換是「非週期函數 + 連續頻率」。
+      後者是把前者「攤平」的結果：
+      週期越長，頻譜越稠密，最後變成連續。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>10.2 卷積與 Plancherel <span class="tag">核心</span></h2>
+  <div class="box thm">
+    <div class="hd">定理（卷積定理）</div>
+      <p>若 $f,g\in L^1\cap L^2$，則</p>
+      <div class="math-block">$$\widehat{f*g}=\hat f\cdot\hat g$$</div>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Plancherel 定理）</div>
+      <p>傅立葉變換 extends 到 $L^2(\mathbb{R})$ 上的酉算子，
+      且</p>
+      <div class="math-block">$$\|f\|_2=\|\hat f\|_2$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼 Plancherel 重要</div>
+      <p>它說明傅立葉變換「保持能量」——
+      這正是 Parseval 等式在連續版本的樣子。
+      有了它，傅立葉變換成為 $L^2$ 上的酉算子，
+      就可以用第 11 章的譜論來分析它。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">反演公式</div>
+      <p>若 $f\in L^1\cap L^2$ 且 $\hat f\in L^1$，則
+      $f(x)=\int\hat f(\xi)e^{2\pi i x\xi}\,d\xi$（幾乎處處）。</p>
+      <p>「正變換—逆變換」回到原點：這是變換理論的核心性質。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>10.3 應用 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box ex">
+      <div class="hd">例子：微分變成乘法</div>
+      <p>$\widehat{f'}(\xi)=2\pi i\xi\,\hat f(\xi)$。
+      這讓常係數微分方程變成代數方程：
+      $f'-af=g$ $\Rightarrow$ $\hat f = \hat g/(2\pi i\xi - a)$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：熱方程</div>
+      <p>$u_t=u_{xx}$ 的解 $u(t,x)=\mathcal{F}^{-1}\big(e^{-4\pi^2\xi^2t}\hat u(0)\big)$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">不確定性原理</div>
+      <p>Plancherel 與 $\widehat{xf}(\xi)=i\xi'\hat f(\xi)$ 一起，
+      給出 Heisenberg 不確定性原理的解析證明：
+      位置與動量（頻率）不能同時確定。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>10.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>傅立葉變換 = 連續頻率版；微分 $\to$ 乘法。</li>
+      <li>卷積定理、Plancherel（$L^2$ 幺正）。</li>
+      <li>反演公式：變換再變回。</li>
+    </ul>
+  </div>
+</section>

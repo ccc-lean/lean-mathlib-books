@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 1 章　向量與向量場 — 向量微積分</title>
+<meta name="description" content="ℝⁿ 的向量代數、向量場，以及 grad／div／curl／Δ 的定義與恆等式。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">向量微積分</a></h1>
+  <span class="sub">第 1 章　向量與向量場</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch01.html">第 1 章</a>
+  <a class="btn" href="ch02.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>1.1 向量空間 ℝⁿ <span class="tag">基礎</span></h2>
+  <div class="body">
+    <p class="lead">向量微積分處理的是<strong>帶方向的量</strong>；第一件事是把這些量的代數說清楚。</p>
+
+    <div class="box def">
+      <div class="hd">定義（ℝⁿ 的幾何結構）</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>加法</strong>：$(x_1,\dots,x_n) + (y_1,\dots,y_n) = (x_1+y_1,\dots)$；</li>
+        <li><strong>內積</strong>：$\langle x,y\rangle = \sum_{i=1}^n x_i y_i$；</li>
+        <li><strong>範數</strong>：$\|x\| = \sqrt{\langle x,x\rangle}$；</li>
+        <li><strong>距離</strong>：$d(x,y) = \|x-y\|$。</li>
+      </ul>
+      <p>$(x_1,\dots,x_n)$ 稱為向量 $x$ 的<strong>座標</strong>；
+      固定標準基 $(\mathbf{e}_1,\dots,\mathbf{e}_n)$ 後，
+      任何向量都可寫成 $x = \sum_i x^i \mathbf{e}_i$，我們用上標 $x^i$ 表示第 $i$ 個分量。
+      （上標是慣例，不是「冪」；第 11 章會說明這套記號的優雅之處。）</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼用上標</div>
+      <p>在座標變換下，向量分量的變換律是「逆變」的（第 1 階逆變量），
+      而座標基底的分量按「協變」律變換。
+      用上標標向量分量、下標標座標基底分量，可以讓變換律的指數收支平衡——
+      這正是第 11 章張量記號的核心。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">兩種幾何量要分清</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>向量</strong>（如速度、力）：有大小與方向，可平移；</li>
+        <li><strong>點</strong>（如位置）：不可平移。</li>
+      </ul>
+      <p>向量微積分裡的「向量場」給出<strong>每個點一個向量</strong>；
+      「把向量沿曲線平移」這件事在彎曲的空間裡不再是自動成立的
+      （見本系列《微分幾何》第 8 章的平行移動）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>1.2 向量場 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（向量場）</div>
+      <p>$\Omega \subseteq \mathbb{R}^n$ 開，$X : \Omega \to \mathbb{R}^n$ 連續（通常要求 $C^1$），
+      稱 $X$ 為 $\Omega$ 上的<strong>向量場</strong>。
+      寫成 $X = (X^1,\dots,X^n)$，其中每個 $X^i$ 是 $\Omega$ 上的實值函數。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>常數場</strong>：$X = (a_1,\dots,a_n)$；</li>
+        <li><strong>位置場</strong>：$X(x) = x$；</li>
+        <li><strong>重力場</strong>：$X(x) = -g\,x$（靠近原點的harmonic oscillator 型）；</li>
+        <li><strong>剛體旋轉</strong>（$n=3$）：$X(x) = \omega \times x$，$\omega$ 為常向量；</li>
+        <li><strong>溫度梯度</strong>：$X = \nabla T$，其中 $T$ 是溫度函數。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>1.3 四個微分算子 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（grad、div、curl、Δ）</div>
+      <p>設 $\Omega\subseteq\mathbb{R}^n$ 開，$f : \Omega\to\mathbb{R}$ 可微，
+      $X = (X^1,\dots,X^n)$ 為 $C^1$ 向量場。定義：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>梯度</strong>：$\nabla f := \left(\frac{\partial f}{\partial x^1},\dots,\frac{\partial f}{\partial x^n}\right)$；</li>
+        <li><strong>散度</strong>：$\nabla\cdot X := \sum_{i=1}^n \frac{\partial X^i}{\partial x^i}$；</li>
+        <li><strong>Laplacian</strong>：$\Delta f := \nabla\cdot(\nabla f) = \sum_i \frac{\partial^2 f}{\partial x^i\partial x^i}$；</li>
+        <li><strong>旋度</strong>（只在 $n=3$ 有意義）：</li>
+      </ul>
+      <div class="math-block">$$\nabla\times X = \left(
+        \frac{\partial X^3}{\partial x^2}-\frac{\partial X^2}{\partial x^3},\;
+        \frac{\partial X^1}{\partial x^3}-\frac{\partial X^3}{\partial x^1},\;
+        \frac{\partial X^2}{\partial x^1}-\frac{\partial X^1}{\partial x^2}\right).$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">直覺：它們在問什麼問題</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>$\nabla f$</strong>：$f$ 在哪裡增長得最快？（方向 = 最陡上升方向，
+          大小 = 上升率）</li>
+        <li><strong>$\nabla\cdot X$</strong>：$X$ 在這個點是「源」還是「匯」？
+          正值表示附近有淨流出。</li>
+        <li><strong>$\nabla\times X$</strong>：$X$ 繞著這點的旋轉傾向有多大？
+          正值表示流動有「逆時針」的轉向。</li>
+        <li><strong>$\Delta f$</strong>：$f$ 與其平均值差多少？（熱流的平衡態是 $\Delta f = 0$）</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：算一算</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$X = (x, y)$：$\nabla\cdot X = 1 + 1 = 2$（膨脹場）；</li>
+        <li>$X = (-y, x)$：$\nabla\times X = (0,0,2)$（繞 $z$ 軸以角速度 $2$ 旋轉）；</li>
+        <li>$X = (x^2, y^2, z^2)$：$\nabla\cdot X = 2(x+y+z)$；</li>
+        <li>$f = x^2y + z$：$\nabla f = (2xy, x^2, 1)$，$\Delta f = 2y + 0 + 0 = 2y$。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 的歐氏空間<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/InnerProductSpace/PiL2.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/InnerProductSpace/PiL2.lean</a></summary>
+<pre class="lean"><code><span class="kw">abbrev</span> <span class="bi">EuclideanSpace</span> (𝕜 : Type*) (n : Type*) : Type _ :=
+  <span class="bi">PiLp</span> <span class="num">2</span> <span class="kw">fun</span> _ : n =&gt; 𝕜</code></pre>
+</details>
+    <details class="lean">
+<summary>對照：導數的結構（微分算子的出發點）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Calculus/Deriv/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Calculus/Deriv/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">HasDerivAt</span> (f : 𝕜 → <span class="bi">F</span>) (f' : <span class="bi">F</span>) (x : 𝕜) :=
+  <span class="bi">HasDerivAtFilter</span> f f' (𝓝 x ×ˢ pure x)
+
+<span class="cm">/-- `f` has the derivative `f'` at the point `x` in the sense of strict differentiability.</span>
+
+<span class="bi">That</span> is, `f y - f z = (y - z) • f' + o(y - z)` as `y, z → x`. -/</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>1.4 散度與旋度的恆等式 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（基本恆等式）</div>
+      <p>在 $C^2$ 的條件下：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>(i) $\nabla\cdot(\nabla\times X) = 0$（旋度的散度為零）；</li>
+        <li>(ii) $\nabla\times(\nabla\times X) = \nabla(\nabla\cdot X) - \Delta X$；</li>
+        <li>(iii) $\nabla\times(\nabla f) = 0$（梯度的旋度為零）；</li>
+        <li>(iv) $\nabla(\nabla\cdot X) = \nabla\cdot(\nabla\times X) + \Delta X$（即 (ii) 的改寫）；</li>
+        <li>(v) 乘積律：$\nabla(fg) = f\nabla g + g\nabla f$，
+          $\nabla\cdot(fX) = f\nabla\cdot X + X\cdot\nabla f$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明</div>
+      <p>(i)：直接展開。取第 $1$ 個分量：</p>
+      <div class="math-block">$$\frac{\partial}{\partial x^1}\left(\frac{\partial X^3}{\partial x^2}-\frac{\partial X^2}{\partial x^3}\right)
+        + \frac{\partial}{\partial x^2}\left(\frac{\partial X^1}{\partial x^3}-\frac{\partial X^3}{\partial x^1}\right)
+        + \frac{\partial}{\partial x^3}\left(\frac{\partial X^2}{\partial x^1}-\frac{\partial X^1}{\partial x^2}\right) = 0,$$</div>
+      <p>因為每一個三階混合偏導數（如 $\partial_1\partial_2 X^3$）出現兩次且符號相反，
+      由混合偏導可交換（$C^2$）相消 ✓。</p>
+      <p>(ii)：取第 $1$ 個分量：</p>
+      <div class="math-block">$$\left[\nabla\times(\nabla\times X)\right]^1
+        = \partial_2(\partial_1 X^2 - \partial_2 X^1) - \partial_3(\partial_1 X^3 - \partial_3 X^1)
+        = \partial_1\partial_2X^2 - \partial_2^2X^1 - \partial_1\partial_3X^3 + \partial_3^2X^1 .$$</div>
+      <p>另一方面 $\left[\nabla(\nabla\cdot X) - \Delta X\right]^1
+        = \partial_1(\partial_1X^1+\partial_2X^2+\partial_3X^3) - \partial_1^2X^1
+        = \partial_1\partial_2X^2+\partial_1\partial_3X^3$，兩式相同 ✓。</p>
+      <p>(iii)、(v) 是直接展開；(iv) 是 (ii) 的改寫。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱：「$\nabla\cdot(\nabla\times X)=0$」不等於「$\nabla\times X = 0$」</div>
+      <p>(i) 說的是旋度場的<strong>散度</strong>為零；
+      這與旋度場本身為零完全不同。
+      例：$X = (-y,x,0)$ 的旋度是 $(0,0,2)$，其散度為 $0$，但旋度並不為零。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Fréchet 導數（微分算子的一般版本）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Calculus/FDeriv/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Calculus/FDeriv/Defs.lean</a></summary>
+<pre class="lean"><code>@[no_expose] <span class="kw">def</span> <span class="bi">fderiv</span> (f : <span class="bi">E</span> → <span class="bi">F</span>) (x : <span class="bi">E</span>) : <span class="bi">E</span> →<span class="bi">L</span>[𝕜] <span class="bi">F</span> :=
+  <span class="bi">fderivWithin</span> 𝕜 f univ x</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>1.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>ℝⁿ 的內積、範數、距離；向量的分量用上標標記。</li>
+        <li>向量場：每點一個向量；四個微分算子 grad／div／curl／Δ 的定義。</li>
+        <li>恆等式：$\nabla\cdot(\nabla\times X)=0$、$\nabla\times\nabla f = 0$、
+          $\nabla\times\nabla\times X = \nabla(\nabla\cdot X)-\Delta X$、乘積律。</li>
+        <li>「$f$ 在哪裡最陡」「這點是源還是匯」「繞著這點的轉向」——四個算子的物理意義。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="index.html"><span class="lbl">← 回到</span>本書目錄</a>
+<a class="next" href="ch02.html"><span class="lbl">第 2 章 →</span>重積分與換元</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html" class="active"><span class="n">01</span>向量與向量場</a>
+<a href="ch02.html"><span class="n">02</span>重積分與換元</a>
+<a href="ch03.html"><span class="n">03</span>曲線與曲面</a>
+<a href="ch04.html"><span class="n">04</span>線積分與面積分</a>
+<a href="ch05.html"><span class="n">05</span>三大定理</a>
+<a href="ch06.html"><span class="n">06</span>微分形式的統一</a>
+<a href="ch07.html"><span class="n">07</span>Helmholtz 分解</a>
+<a href="ch08.html"><span class="n">08</span>格林函數與基本解</a>
+<a href="ch09.html"><span class="n">09</span>曲線坐標系</a>
+<a href="ch10.html"><span class="n">10</span>物理應用</a>
+<a href="ch11.html"><span class="n">11</span>張量記號</a>
+<a href="appA.html"><span class="n">A</span>mathlib 向量微積分 API 導覽</a>
+<a href="appB.html"><span class="n">B</span>進階主題與文獻</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

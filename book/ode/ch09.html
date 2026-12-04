@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 9 章　穩定性 — 微分方程</title>
+<meta name="description" content="Lyapunov 穩定、Lyapunov 函數與線性化判據。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">微分方程</a></h1>
+  <span class="sub">第 9 章　穩定性</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch09.html">第 9 章</a>
+  <a class="btn" href="ch08.html">← 上章</a>
+  <a class="btn" href="ch10.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>9.1 Lyapunov 穩定性的定義 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">初值的小擾動，解不該跑太遠。</p>
+
+    <div class="box def">
+      <div class="hd">定義（Lyapunov 穩定）</div>
+      <p>平衡點 $x_*$ 穩定，若對每個 $\varepsilon>0$ 存在 $\delta>0$，
+      使得 $|x_0-x_*|<\delta$ 蕴含
+      $|x(t)-x_*|<\varepsilon$ 對所有 $t\ge0$。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（漸近穩定、吸引）</div>
+      <p>再加上 $\lim_{t\to\infty}x(t)=x_*$，則為漸近穩定；
+      若對某個鄰域內所有初值都如此，稱 $x_*$ 是吸引的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>9.2 Lyapunov 函數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（Lyapunov 函數）</div>
+      <p>$V$ 在 $x_*$ 取最小值（$V(x_*)=0$，$V>0$ 別處），
+      且沿軌跡 $V$ 不增，則 $x_*$ 穩定；若嚴格遞減則漸近穩定。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼有效</div>
+      <p>因為 $\frac{d}{dt}V(x(t))=\nabla V\cdot v(x)\le0$，
+      軌跡被限制在 $V$ 的等值線內——「不能跑遠」正是穩定性的直覺。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$x'=-x+x^3$</div>
+      <p>取 $V(x)=\frac{x^2}{2}$：$V'=-x^2+x^4$，在 $|x|<1$ 時為負，
+      故原點漸近穩定；但在 $|x|>1$ 時 $V'>0$，解發散——
+      同一個方程裡，穩定性依賴初值。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">常見誤用</div>
+      <p>只找到 $V$ 滿足 $\nabla V\cdot v\le0$ 只能得穩定；
+      要得漸近穩定需要 $\nabla V\cdot v<0$（或 LaSalle 不變集原理）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>9.3 線性化判據 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（線性化判據）</div>
+      <p>設 $A=Dv(x_*)$。若 $A$ 所有特徵值實部為負，則 $x_*$ 漸近穩定；
+      若有正實部特徵值，則不穩定。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">邊界情形</div>
+      <p>若特徵值實部全為零或全非正但含零，線性化無法判定：
+      $x'=-x^3$ 穩定而 $x'=x^3$ 不穩定，兩者線性化都是 $\dot x=0$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Hurwitz 判據</div>
+      <p>對連續時間系統，$\operatorname{Re}\lambda<0$ 對所有特徵值成立
+      等價於特徵多項式的 Hurwitz 穩定性，可由 Routh–Hurwitz 判據用代數檢查。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：範數——用來度量「跑多遠」<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Normed/Group/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Normed/Group/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Norm</span> (<span class="bi">E</span> : Type*) <span class="kw">where</span>
+  <span class="cm">/-- the `ℝ`-valued norm function. -/</span>
+  <span class="bi">norm</span> : <span class="bi">E</span> → ℝ</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>9.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>穩定性 = 小擾動不放大；漸近穩定 = 還要回到原點。</li>
+      <li>Lyapunov 函數：$V'>0$ 判穩定，$V'<0$ 判漸近穩定。</li>
+      <li>線性化判據有效，除非特徵值實部為零。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch08.html"><span class="lbl">← 第 8 章</span>相平面與平衡點</a>
+<a class="next" href="ch10.html"><span class="lbl">第 10 章 →</span>Gronwall 與估計</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>微分方程與積分曲線</a>
+<a href="ch02.html"><span class="n">02</span>一階方程</a>
+<a href="ch03.html"><span class="n">03</span>可代換降階的方程</a>
+<a href="ch04.html"><span class="n">04</span>存在與唯一性</a>
+<a href="ch05.html"><span class="n">05</span>線性方程組</a>
+<a href="ch06.html"><span class="n">06</span>矩陣指數</a>
+<a href="ch07.html"><span class="n">07</span>高階方程</a>
+<a href="ch08.html"><span class="n">08</span>相平面與平衡點</a>
+<a href="ch09.html" class="active"><span class="n">09</span>穩定性</a>
+<a href="ch10.html"><span class="n">10</span>Gronwall 與估計</a>
+<a href="ch11.html"><span class="n">11</span>邊值問題</a>
+<a href="ch12.html"><span class="n">12</span>Laplace 變換</a>
+<a href="ch13.html"><span class="n">13</span>數值方法</a>
+<a href="ch14.html"><span class="n">14</span>附錄：mathlib 中的微分方程</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

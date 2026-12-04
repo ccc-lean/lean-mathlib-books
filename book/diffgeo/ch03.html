@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 3 章　張量與外代數 — 微分幾何</title>
+<meta name="description" content="張量場、餘切空間、反對稱化、微分形式與座標變換律。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">微分幾何</a></h1>
+  <span class="sub">第 3 章　張量與外代數</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch03.html">第 3 章</a>
+  <a class="btn" href="ch02.html">← 上章</a>
+  <a class="btn" href="ch04.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>3.1 張量：一個座標無關的「多重線性資料」 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">切向量是「一個方向的量」。張量是「多個方向的量」，並且它們的組合法則與座標無關。</p>
+
+    <div class="box def">
+      <div class="hd">定義（$V$ 上的 $(r,s)$-型張量）</div>
+      <p>設 $V$ 是向量空間。一個 $(r,s)$-型張量是映射</p>
+      <div class="math-block">$$T : V^r \times (V^*)^s \to \mathbb{R},$$</div>
+      <p>對第一組變數<strong>多線性</strong>、對第二組變數<strong>多餘線性</strong>。</p>
+      <p>特別地：$(1,0)$-型張量就是向量；$(0,1)$-型張量就是 <strong>餘切向量</strong>
+      （$V^*$ 的元素，即 $V$ 上的線性函數）；$(0,2)$-型張量就是雙線性型。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（餘切空間）</div>
+      <p>$T_x^*M := (T_xM)^*$，稱為 $M$ 在 $x$ 處的<strong>餘切空間</strong>。
+      其元素稱為 <strong>1-形式</strong>（one-form）。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（張量積）</div>
+      <p>兩個張量的<strong>張量積</strong>定義為：</p>
+      <div class="math-block">$$(T \otimes S)(v_1,\dots,v_r,\xi_1,\dots,\xi_s;\ w_1,\dots,w_p,\eta_1,\dots,\eta_q)
+        = T(v,\xi)\,S(w,\eta).$$</div>
+      <p>這個定義的好處是：它<strong>不需要選基底</strong>，
+      而張量積的維數計算 $\dim(V\otimes W) = \dim V\cdot\dim W$ 正是
+      「把兩個方向的資訊拼在一起」的精確語意。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">基底下的具體樣子</div>
+      <p>在基底 $e_1,\dots,e_n$ 下，一個 $(1,1)$-型張量由矩陣 $A = (a^i_j)$ 表示，
+      其中 $a^i_j = T(e_j, e^i)$（$e^i$ 是對偶基）。張量積對應<strong>克羅內克積</strong>：
+      $(A\otimes B)^{(i,k)}_{(j,l)} = a^i_j b^k_l$。</p>
+      <p>因此「張量的秩」有兩種讀法：作為 $V \to V$ 的線性映射的秩，
+      與作為 $n^2$ 維空間中的元素。第 7 章的曲率張量會用到這兩種讀法。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>3.2 張量場：截面 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（張量場）</div>
+      <p>流形 $M$ 上的一個 $(r,s)$-型<strong>張量場</strong>是每個 $x$ 處的
+      $(r,s)$-型張量所成的<strong>截面</strong>（section），
+      而且這個截面是<strong>光滑</strong>的（定義見 3.4 節）。</p>
+      <p>換言之：$T \in \Gamma(T^r M \otimes T^{*s}M)$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼用「截面」這個說法</div>
+      <p>切叢 $TM \to M$ 是一個向量叢；$T^rM \otimes T^{*s}M$ 也是。
+      它的「截面」就是把每個纖維（點 $x$ 處的張量空間）選一個元素，
+      並且選法要連續（光滑）。
+      這是第 2 章「向量」的推廣：向量也是向量叢 $M\times\mathbb{R}^n \to M$ 的截面。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：切叢<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Geometry/Manifold/IsManifold/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Geometry/Manifold/IsManifold/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">abbrev</span> <span class="bi">TangentBundle</span> := <span class="bi">Bundle</span>.<span class="bi">TotalSpace</span> <span class="bi">E</span> (<span class="bi">TangentSpace</span> <span class="bi">I</span> : <span class="bi">M</span> → Type _)</code></pre>
+</details>
+    <details class="lean">
+<summary>對照：張量的「張量化」條件<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Geometry/Manifold/VectorBundle/Tensoriality.lean" target="_blank" rel="noopener">mathlib/Mathlib/Geometry/Manifold/VectorBundle/Tensoriality.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">TensorialAt</span> (Φ : (Π x : <span class="bi">M</span>, <span class="bi">V</span> x) → <span class="bi">A</span>) (x : <span class="bi">M</span>) : Prop <span class="kw">where</span>
+  <span class="bi">smul</span> : ∀ {f : <span class="bi">M</span> → 𝕜} {σ : Π x : <span class="bi">M</span>, <span class="bi">V</span> x}, <span class="bi">MDiffAt</span> f x → <span class="bi">MDiffAt</span> (<span class="bi">T</span>% σ) x → Φ (f • σ) = f x • Φ σ
+  <span class="bi">add</span> : ∀ {σ σ'}, <span class="bi">MDiffAt</span> (<span class="bi">T</span>% σ) x → <span class="bi">MDiffAt</span> (<span class="bi">T</span>% σ') x → Φ (σ + σ') = Φ σ + Φ σ'</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>3.3 座標表示與變換律 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p>這是本章最重要的技術性內容：一個<strong>被動</strong>的座標變換如何作用於張量。</p>
+
+    <div class="box note">
+      <div class="hd">設算</div>
+      <p>設 $(U,x^1,\dots,x^n)$ 與 $(V,y^1,\dots,y^m)$ 是兩張圖。
+      在 $x$ 處，兩套座標給出兩個同構
+      $T_xM \cong \mathbb{R}^n$（基底 $\partial_i$）與 $T_xM \cong \mathbb{R}^m$（基底 $\tilde\partial_\alpha$）。
+      過渡映射的微分給出變換矩陣</p>
+      <div class="math-block">$$y^\alpha = y^\alpha(x),\qquad
+        \frac{\partial y^\alpha}{\partial x^i} =: A^\alpha{}_i, \qquad
+        \frac{\partial x^i}{\partial y^\alpha} =: (A^{-1})^i{}_\alpha .$$</div>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（變換律）</div>
+      <p>(i) <strong>向量</strong>：若 $v = v^i\partial_i = \tilde v^\alpha \tilde\partial_\alpha$，則</p>
+      <div class="math-block">$$\tilde v^\alpha = \frac{\partial y^\alpha}{\partial x^i}v^i .$$</div>
+      <p>(ii) <strong>1-形式</strong>：若 $\omega = \omega_i dx^i = \tilde\omega_\alpha dy^\alpha$，則</p>
+      <div class="math-block">$$\tilde\omega_\alpha = \frac{\partial x^i}{\partial y^\alpha}\omega_i .$$</div>
+      <p>(iii) <strong>$(r,s)$-型張量</strong>：上標（向量方向）用 $A$，下標（餘切方向）用 $A^{-1}$：</p>
+      <div class="math-block">$$\tilde T^{\alpha_1\dots\alpha_r}_{\beta_1\dots\beta_s}
+        = A^{\alpha_1}{}_{i_1}\cdots A^{\alpha_r}{}_{i_r}\,
+          (A^{-1})^{j_1}{}_{\beta_1}\cdots (A^{-1})^{j_s}{}_{\beta_s}\,
+          T^{i_1\dots i_r}_{j_1\dots j_s}.$$</div>
+      <p>(iv) <strong>微分</strong>：$(1,1)$-型張量 $df$ 的變換律特別簡單：
+      $$D(\text{座標表示}) = A\,D(\text{座標表示}')\,A^{-1}.$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">變換律的證明</div>
+      <p>(i) 從定義出發：$\tilde\partial_\alpha = \frac{\partial y^\alpha}{\partial x^i}\partial_i$
+      （鏈式法則）。故 $v = v^i\partial_i = v^i\frac{\partial x^i}{\partial y^\alpha}\tilde\partial_\alpha$，
+      得 $\tilde v^\alpha = \frac{\partial y^\alpha}{\partial x^i}v^i$（用了 $\sum_i\frac{\partial x^i}{\partial y^\alpha}\frac{\partial y^\alpha}{\partial x^j}=\delta^i_j$）。</p>
+      <p>(ii) 對偶基底滿足 $dy^\alpha(\tilde\partial_\beta) = \delta^\alpha_\beta$，
+      而 $dx^i = \frac{\partial x^i}{\partial y^\alpha}dy^\alpha$（由 (i) 對偶而得）。
+      因此 $\omega = \omega_i dx^i = \omega_i\frac{\partial x^i}{\partial y^\alpha}dy^\alpha$。</p>
+      <p>(iii) 由張量積的定義逐項套用 (i)、(ii)。</p>
+      <p>(iv) 這是 (iii) 在 $(1,1)$-型的特例：$df$ 的分量是 $D(g)$，
+      而 $g = \tilde g\circ\tilde x^{-1}\circ x$，鏈式法則給出 $Dg = D\tilde g\cdot A^{-1}$，
+      故 $D\tilde g = Dg\cdot A$。把 $A$ 移到左邊即得。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">主動與被動：兩種相反的約定</div>
+      <p>上面的公式是<strong>被動</strong>（passive）變換：流形不動，換座標。
+      在<strong>主動</strong>（active）變換中，是流形上的映射 $F$ 把張量往前推，
+      公式會用 $DF$ 與它的逆的<strong>轉置</strong>（因為要保持「協變」與「反變」的區別）。
+      讀文獻時務必先確認作者用的是哪一套約定——這是初學者最常遇到的困惑來源。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>3.4 光滑性的定義 <span class="tag">技術</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（張量場的光滑性）</div>
+      <p>$T$ 是 $(r,s)$-型張量場，若存在開覆蓋 $\{U_i\}$ 與每個 $U_i$ 上的座標，
+      使得在這些座標下 $T$ 的分量 $\bigl(T^{i_1\dots i_r}_{j_1\dots j_s}\bigr)$
+      是光滑函數。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「在座標下光滑」為何是內在的</div>
+      <p>因為變換律 (iii) 的係數 $\frac{\partial y^\alpha}{\partial x^i}$ 與
+      $\frac{\partial x^i}{\partial y^\alpha}$ 都是<strong>光滑函數</strong>
+      （過渡映射光滑），所以「分量是光滑的」這個條件在換圖後保持。
+      這就是第 1.3 節的座標無關性原理在張量層面的重演。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 的「在某點光滑」<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Geometry/Manifold/ContMDiff/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Geometry/Manifold/ContMDiff/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">ContMDiffAt</span> (n : ℕ∞ω) (f : <span class="bi">M</span> → <span class="bi">M'</span>) (x : <span class="bi">M</span>) :=
+  <span class="bi">ContMDiffWithinAt</span> <span class="bi">I</span> <span class="bi">I'</span> n f univ x</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>3.5 外代數與微分形式 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（外積與反對稱化）</div>
+      <p>對 $\alpha \in \Lambda^r V$、$\beta \in \Lambda^s V$，定義外積</p>
+      <div class="math-block">$$\alpha\wedge\beta := \frac{1}{r!s!}\sum_{\sigma\in S_{r+s}}\operatorname{sgn}(\sigma)\,
+        (\alpha\otimes\beta)\circ\sigma^{-1}.$$</div>
+      <p>它滿足 $\alpha\wedge\beta = -\,\beta\wedge\alpha$（當 $r,s>0$）、
+      $\alpha\wedge\alpha = 0$（當 $r$ 奇），
+      且 $\Lambda^\bullet V = \bigoplus_r \Lambda^r V$ 帶著<strong>分次交換</strong>的乘法。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（外代數的維度）</div>
+      <p>$\dim \Lambda^r V = \binom{n}{r}$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的想法</div>
+      <p>取基底 $e_1,\dots,e_n$。$\Lambda^r V$ 由形如 $e_{i_1}\wedge\cdots\wedge e_{i_r}$
+      （$i_1 < \cdots < i_r$）的元素張成：任意 $\alpha\in\Lambda^rV$ 可寫成
+      $\sum_{i_1,\dots,i_r} a_{i_1\dots i_r}e_{i_1}\wedge\cdots\wedge e_{i_r}$，
+      用反對稱性把係數對稱化，只留下 $i_1<\dots<i_r$ 的部分。</p>
+      <p>另一方面它們<strong>線性無關</strong>：把 $\alpha$ 作用到 $(e_{j_1}^*,\dots,e_{j_r}^*)$ 上，
+      得到的值是 $\det(a_{i_k j_\ell})$，若線性關係存在，則對每個 $(j_1,\dots,j_r)$
+      都有一個行列式為零的線性方程組，從而推出所有 $a_{i_1\dots i_r}=0$（用 Cramer 法則）。
+      故維數是 $\binom{n}{r}$。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（微分形式）</div>
+      <p>流形上的 <strong>$r$-次微分形式</strong>是一個光滑的
+      $(0,r)$-型張量場，即</p>
+      <div class="math-block">$$\omega \in \Omega^r(M) := \Gamma(\Lambda^r T^*M).$$</div>
+      <p>在座標下，$r$ 次形式可寫成</p>
+      <div class="math-block">$$\omega = \sum_{i_1 < \cdots < i_r}\omega_{i_1\dots i_r}\,dx^{i_1}\wedge\cdots\wedge dx^{i_r}.$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">例：二維平面上的 2-形式</div>
+      <p>在 $\mathbb{R}^2$ 上，$2$-形式只有一個基底元素：$dx\wedge dy$。
+      任何 $2$-形式可寫成 $f\,dx\wedge dy$。第 9 章的 Stokes 定理說的就是：
+      $\int_M \omega$ 只依賴於 $\omega$ 的「邊界資訊」，即 Stokes 定理
+      $$\int_M d\eta = \int_{\partial M}\eta.$$</p>
+      <p>第 6 章會把這個想法推廣成 de Rham 上同調。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：反對稱多重線性映射<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/Algebra/Module/Alternating/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/Algebra/Module/Alternating/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">ContinuousAlternatingMap</span> (<span class="bi">R</span> <span class="bi">M</span> <span class="bi">N</span> ι : Type*) [<span class="bi">Semiring</span> <span class="bi">R</span>] [<span class="bi">AddCommMonoid</span> <span class="bi">M</span>] [<span class="bi">Module</span> <span class="bi">R</span> <span class="bi">M</span>]
+    [<span class="bi">TopologicalSpace</span> <span class="bi">M</span>] [<span class="bi">AddCommMonoid</span> <span class="bi">N</span>] [<span class="bi">Module</span> <span class="bi">R</span> <span class="bi">N</span>] [<span class="bi">TopologicalSpace</span> <span class="bi">N</span>] extends
+    <span class="bi">ContinuousMultilinearMap</span> <span class="bi">R</span> (<span class="kw">fun</span> _ : ι =&gt; <span class="bi">M</span>) <span class="bi">N</span>, <span class="bi">M</span> [⋀^ι]→ₗ[<span class="bi">R</span>] <span class="bi">N</span> <span class="kw">where</span>
+
+<span class="cm">/-- Projection to `ContinuousMultilinearMap`s. -/</span>
+add_decl_doc <span class="bi">ContinuousAlternatingMap</span>.toContinuousMultilinearMap
+
+<span class="cm">/-- Projection to `AlternatingMap`s. -/</span>
+add_decl_doc <span class="bi">ContinuousAlternatingMap</span>.toAlternatingMap
+
+@[inherit_doc]</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>3.6 收縮 <span class="tag">工具</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（收縮）</div>
+      <p>給定 $v \in V$ 與 $\alpha \in \Lambda^r V$，定義
+      $\iota_v \alpha \in \Lambda^{r-1}V$：</p>
+      <div class="math-block">$$(\iota_v\alpha)(v_1,\dots,v_{r-1}) = \alpha(v, v_1,\dots,v_{r-1}).$$</div>
+      <p>對 $r$-形式場 $\omega$ 與向量場 $X$，同樣定義
+      $(\iota_X\omega)(X_1,\dots,X_{r-1}) = \omega(X,X_1,\dots,X_{r-1})$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">基本恆等式</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\iota_v^2 = 0$；</li>
+        <li>$\iota_v(\alpha\wedge\beta) = (\iota_v\alpha)\wedge\beta + (-1)^{r}\alpha\wedge(\iota_v\beta)$；
+          （這是 graded Leibniz 律）</li>
+        <li>$\iota_v$ 與 $v$ 的作用可交換：$\iota_v\iota_w = \iota_w\iota_v$。</li>
+      </ul>
+      <p>第 4 章的散度 $\operatorname{div}X = \operatorname{tr}(\iota_X)$ 是它的特例；
+      第 9 章的高斯定理與 Stokes 定理都用到收縮。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s7">
+  <h2>3.7 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>$(r,s)$-型張量 = $V^r\times(V^*)^s$ 上的多重線性映射；張量積是「拼接方向」。</li>
+        <li>張量場 = 光滑截面；座標下的分量是光滑函數。</li>
+        <li><strong>變換律</strong>：上標用 $A$，下標用 $A^{-1}$；$df$ 相似變換 $Dg \mapsto A\,Dg\,A^{-1}$。</li>
+        <li>外代數 $\Lambda^r V$ 維數 $\binom nr$；微分形式 $\Omega^r(M) = \Gamma(\Lambda^rT^*M)$。</li>
+        <li>收縮 $\iota_v$ 滿足 graded Leibniz 律。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch02.html"><span class="lbl">← 第 2 章</span>切空間與微分</a>
+<a class="next" href="ch04.html"><span class="lbl">第 4 章 →</span>向量場與 Lie bracket</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>流形：局部歐氏化</a>
+<a href="ch02.html"><span class="n">02</span>切空間與微分</a>
+<a href="ch03.html" class="active"><span class="n">03</span>張量與外代數</a>
+<a href="ch04.html"><span class="n">04</span>向量場與 Lie bracket</a>
+<a href="ch05.html"><span class="n">05</span>Lie 群與 Lie 代數</a>
+<a href="ch06.html"><span class="n">06</span>de Rham 複形</a>
+<a href="ch07.html"><span class="n">07</span>黎曼幾何</a>
+<a href="ch08.html"><span class="n">08</span>曲率</a>
+<a href="ch09.html"><span class="n">09</span>Stokes 與 Gauss–Bonnet</a>
+<a href="ch10.html"><span class="n">10</span>曲面上的分析</a>
+<a href="appA.html"><span class="n">A</span>mathlib 微分幾何 API 導覽</a>
+<a href="appB.html"><span class="n">B</span>進階主題與文獻</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

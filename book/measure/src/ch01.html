@@ -1,0 +1,99 @@
+<section class="sec" id="s1">
+  <h2>1.1 為什麼需要公理化 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">「長度、面積、體積」看起來很自然，但要嚴格定義它們不容易。</p>
+
+    <div class="box note">
+      <div class="hd">麻煩從哪裡來</div>
+      <ul style="margin:.2rem 0 0">
+        <li>要定義「區間的長度」很容易（$b-a$），但要定義「任意集合的體積」很難；</li>
+        <li>要讓「體積」對不交的並可加，必須限制可加的集合族；</li>
+        <li>有些集合（維爾納集）無法用「上下界逼近」的方式定義。</li>
+      </ul>
+      <p>Lebesgue 的方案是：先定義一個對<strong>所有</strong>集合都給出上界的
+      <strong>外測度</strong>，再用一個條件挑出「可測」的集合。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">一個失敗的嘗試</div>
+      <p>定義「集合 $A$ 的體積」為「包含 $A$ 的可數個區間的長度總和的最小值」。
+      這就是外測度的想法，問題是：最小值未必存在（只能取下确界），
+      而且這樣的體積對某些集合給出 $0$（如有理數），
+      與「非空集合應有正體積」的直覺衝突。</p>
+      <p>解決辦法：接受「某些集合不可測」，並明確說明哪些可測。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>1.2 測度的公理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（測度空間）</div>
+      <p>測度空間 $(X, \mathcal{M}, \mu)$ 由三部分組成：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>集合 $X$；</li>
+        <li>$\mathcal{M}$：$X$ 的子集族（$\sigma$-代數，第 2 章）；</li>
+        <li>$\mu : \mathcal{M} \to [0,\infty]$：測度，滿足 $\mu(\varnothing)=0$ 與
+          對不交可數族 $\mu(\bigcup A_n)=\sum\mu(A_n)$。</li>
+      </ul>
+    </div>
+
+    {{lean:measure|對照：mathlib 中的測度結構}}
+
+    {{lean:measurable_space|對照：可測空間的結構}}
+
+    <div class="box note">
+      <div class="hd">兩個關鍵設計</div>
+      <ul style="margin:.2rem 0 0">
+        <li>值域是 $[0,\infty]$（允許無窮）——這很重要：
+          「整個空間是無窮長」是常見情形（$dx$ 在 $\mathbb{R}$ 上）；</li>
+        <li>可數可加性只要求<strong>可數</strong>——這比有限可加更強，
+          也是第 3 章 Carathéodory 方法能運作的原因。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>1.3 幾個基本例子 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>計數測度</strong>：$\mu(A) = |A|$（有限時）或 $\infty$；</li>
+        <li><strong>Lebesgue 測度</strong>：$\lambda$；區間長度 = 端點差；</li>
+        <li><strong>Dirac 測度</strong>：$\delta_x(A) = 1$ 若 $x\in A$，否則 $0$；</li>
+        <li><strong>機率測度</strong>：$\mu(X)=1$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「機率就是總質量為 1 的測度」</div>
+      <p>這不是比喻，而是字面意義上的事實。
+      第 9 冊《機率統計》會看到：隨機變數是可測函數，
+      期望是對測度的積分，機率是「某個集合的測度」。</p>
+      <p>所以測度論是機率論的<strong>基礎</strong>，不是它的附錄。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">不可測集合的存在</div>
+      <p>存在集合無法被 Lebesgue 測度處理（維爾納集、康托爾集的一個版本）。
+      它們的存在依賴選擇公理（第 2 冊《集合論》第 6 章）。</p>
+      <p>所以「所有集合都有體積」是<strong>錯</strong>的——
+      這是一個數學上非常重要的直覺修正。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>1.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>測度空間 = 集合 + $\sigma$-代數 + 測度；可數可加性是核心公理。</li>
+      <li>外測度 → Carathéodory 可測性 → 測度（第 3 章）。</li>
+      <li>存在不可測集合；「所有集合都有體積」是錯的。</li>
+      <li>機率 = 總質量為 1 的測度。</li>
+    </ul>
+  </div>
+</section>

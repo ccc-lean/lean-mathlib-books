@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 1 章　歐氏幾何的公理 — 幾何學</title>
+<meta name="description" content="五條公理、仿射點與「平行公設的命運」。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">幾何學</a></h1>
+  <span class="sub">第 1 章　歐氏幾何的公理</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch01.html">第 1 章</a>
+  <a class="btn" href="ch02.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>1.1 幾何學的兩種風格 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">幾何學有兩條路線：直覺的（畫圖）與形式的（公理 + 代數）。</p>
+
+    <div class="box note">
+      <div class="hd">Hilbert 的計畫</div>
+      <p>1899 年，Hilbert 提議把幾何學全部建立在<strong>五條公理</strong>之上，
+      然後用邏輯推導所有定理——包括「平行公設是否可由其他公理推出」這個問題。</p>
+      <p>這個計畫成功了：幾何學從此有了兩種證明方式：
+      直覺的（幫助理解）與形式的（確保正確）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">本書的路線</div>
+      <p>我們走「座標化」的路線：
+      把點變成數，把直線變成方程，把幾何變成代數。</p>
+      <p>好處是：一旦點是數，畢氏定理、餘弦定理、面積公式全都變成一行代數；
+      而且可以用電腦驗證。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>1.2 公理系統 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">歐氏幾何的五條公理（Hilbert 表述的精簡版）</div>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>關聯公理</strong>：任意兩點唯一決定一條直線；</li>
+        <li><strong>順序公理</strong>：在直線上可以定義「介於」；</li>
+        <li><strong>全等公理</strong>：可以平移、旋轉、翻轉，把一組點對到另一組；</li>
+        <li><strong>平行公設</strong>：過直線外一點，有且只有一條直線與它平行；</li>
+        <li><strong>連續公理</strong>：線段可以任意細分（Completeness）。</li>
+      </ol>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「兩直線只交於一點」的可形式化版本</div>
+      <p>在 Lean 與 mathlib 中，幾何學有兩種常見做法：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>仿射幾何</strong>（<code>AffineSpace</code>）：點是「向量 + 原點」，
+          直線是「$p + \mathbb{R}\cdot v$」；</li>
+        <li><strong>歐氏幾何</strong>（<code>Mathlib/Geometry/Euclidean/</code>）：
+          在仿射幾何上加上內積與角度。</li>
+      </ul>
+      <p>這就是「先把點變成數」的正式版本。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：仿射映射（幾何中的「保持直線的映射」）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/LinearAlgebra/AffineSpace/AffineMap.lean" target="_blank" rel="noopener">mathlib/Mathlib/LinearAlgebra/AffineSpace/AffineMap.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">AffineMap</span> (k : Type*) {<span class="bi">V1</span> : Type*} (<span class="bi">P1</span> : Type*) {<span class="bi">V2</span> : Type*} (<span class="bi">P2</span> : Type*) [<span class="bi">Ring</span> k]
+  [<span class="bi">AddCommGroup</span> <span class="bi">V1</span>] [<span class="bi">Module</span> k <span class="bi">V1</span>] [<span class="bi">AffineSpace</span> <span class="bi">V1</span> <span class="bi">P1</span>] [<span class="bi">AddCommGroup</span> <span class="bi">V2</span>] [<span class="bi">Module</span> k <span class="bi">V2</span>]
+  [<span class="bi">AffineSpace</span> <span class="bi">V2</span> <span class="bi">P2</span>] <span class="kw">where</span>
+  <span class="cm">/-- The underlying function between the affine spaces `P1` and `P2`. -/</span>
+  <span class="bi">toFun</span> : <span class="bi">P1</span> → <span class="bi">P2</span>
+  <span class="cm">/-- The linear map between the corresponding vector spaces `V1` and `V2`.</span>
+  <span class="bi">This</span> represents how the affine map acts on differences of points. -/
+  <span class="bi">linear</span> : <span class="bi">V1</span> →ₗ[k] <span class="bi">V2</span>
+  <span class="bi">map_vadd'</span> : ∀ (p : <span class="bi">P1</span>) (v : <span class="bi">V1</span>), <span class="bi">toFun</span> (v +ᵥ p) = <span class="bi">linear</span> v +ᵥ <span class="bi">toFun</span> p</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">底層：度量與等距</div>
+      <p>「兩點距離」是幾何的基本概念；保持距離的映射叫<strong>等距映射</strong>，
+      它們構成歐氏幾何的對稱群（第 2 章全等的嚴格版本）。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：度量空間的類別<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/MetricSpace/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/MetricSpace/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">MetricSpace</span> (α : Type u) : Type u extends <span class="bi">PseudoMetricSpace</span> α <span class="kw">where</span>
+  <span class="bi">eq_of_dist_eq_zero</span> : ∀ {x y : α}, dist x y = <span class="num">0</span> → x = y</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：等距映射<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Normed/Ring/Lemmas.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Normed/Ring/Lemmas.lean</a></summary>
+<pre class="lean"><code>lemma <span class="bi">RingHom</span>.isometry {𝕜₁ 𝕜₂ : Type*} [<span class="bi">SeminormedRing</span> 𝕜₁] [<span class="bi">SeminormedRing</span> 𝕜₂]
+    (σ : 𝕜₁ →+* 𝕜₂) [<span class="bi">RingHomIsometric</span> σ] :
+    <span class="bi">Isometry</span> σ := <span class="bi">AddMonoidHomClass</span>.isometry_of_norm _ <span class="kw">fun</span> _ =&gt; <span class="bi">RingHomIsometric</span>.norm_map</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>1.3 平行公設的命運 <span class="tag">預告</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">第 11 章的主題</div>
+      <p>平行公設既不能從其他公理推出（相容於雙曲幾何），
+      也不能被推翻（相容於歐氏幾何）。</p>
+      <p>更精確地：所有這些模型都滿足其餘公理，
+      而平行公設可獨立替換為「存在兩條以上的平行線」，
+      得到雙曲幾何。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">為什麼這很重要</div>
+      <p>它是「公理系統的獨立性」的第一個例子，
+      也是「模型論」的精神（第 1 冊《邏輯學》第 8 章）：
+      一個命題的不可證性，是透過<strong>建模型</strong>來證明的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>1.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Hilbert 的計畫：幾何學的五條公理與形式化證明。</li>
+      <li>仿射幾何 = 把點變成向量；歐氏幾何再加上內積與角度。</li>
+      <li>平行公設的獨立性預告了非歐幾何。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="index.html"><span class="lbl">← 回到</span>本書目錄</a>
+<a class="next" href="ch02.html"><span class="lbl">第 2 章 →</span>三角形與全等</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html" class="active"><span class="n">01</span>歐氏幾何的公理</a>
+<a href="ch02.html"><span class="n">02</span>三角形與全等</a>
+<a href="ch03.html"><span class="n">03</span>相似與比例</a>
+<a href="ch04.html"><span class="n">04</span>圓與角</a>
+<a href="ch05.html"><span class="n">05</span>面積</a>
+<a href="ch06.html"><span class="n">06</span>座標幾何</a>
+<a href="ch07.html"><span class="n">07</span>圓錐曲線</a>
+<a href="ch08.html"><span class="n">08</span>向量幾何</a>
+<a href="ch09.html"><span class="n">09</span>仿射幾何</a>
+<a href="ch10.html"><span class="n">10</span>射影幾何</a>
+<a href="ch11.html"><span class="n">11</span>非歐幾何</a>
+<a href="ch12.html"><span class="n">12</span>附錄：黎曼幾何導論</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

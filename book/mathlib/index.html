@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mathlib</title>
+<meta name="description" content="整個數學體系的系統性導覽">
+<link rel="stylesheet" href="../common.css">
+<style>
+.hero{text-align:center;padding:2.6rem 1.2rem 1.8rem;border:1px solid var(--line);
+  border-radius:14px;background:var(--panel);margin-bottom:1.6rem}
+.hero h2{margin:0 0 .45rem;font-size:1.9rem;letter-spacing:.01em}
+.hero .tagline{color:var(--muted);font-size:1.02rem;margin:0 0 1.1rem}
+.hero .math{font-size:1.05rem;color:var(--accent);margin:.6rem 0 1.1rem}
+.hero .row{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:.4rem}
+
+.lead-in{max-width:44em;margin:0 auto 1.6rem;font-size:1.04rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:1rem;
+  max-width:1180px;margin:0 auto}
+a.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;
+  background:var(--bg);overflow:hidden;transition:border-color .15s,box-shadow .15s;
+  text-decoration:none;color:inherit}
+a.card:hover{border-color:var(--accent);box-shadow:var(--shadow)}
+.card-head{display:flex;align-items:baseline;gap:.55rem;padding:.65rem .9rem;
+  background:var(--panel);border-bottom:1px solid var(--line)}
+.card-head .n{font-family:"JetBrains Mono",Menlo,monospace;font-size:.72rem;color:var(--muted)}
+.card-head .t{font-weight:700;font-size:.98rem;font-family:"Noto Sans TC","PingFang TC",sans-serif}
+.card-body{padding:.75rem .9rem;flex:1;font-size:.88rem;
+  font-family:"Noto Sans TC","PingFang TC",sans-serif;line-height:1.7}
+.card-foot{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;
+  padding:.5rem .9rem;border-top:1px solid var(--line);background:var(--panel);
+  font-family:"Noto Sans TC","PingFang TC",sans-serif;font-size:.76rem;color:var(--muted)}
+.card-foot .go{margin-left:auto;color:var(--accent)}
+a.card:hover .card-foot .go{text-decoration:underline}
+
+.howto{max-width:52em;margin:2rem auto 0;border:1px solid var(--line);border-radius:12px;
+  background:var(--panel);padding:1.1rem 1.3rem}
+.howto h3{margin:.1rem 0 .6rem;font-size:1rem;font-family:"Noto Sans TC","PingFang TC",sans-serif}
+.howto ul{margin:.3rem 0;padding-left:1.3rem}
+.howto li{margin:.3rem 0;font-size:.93rem}
+@media(max-width:640px){.hero h2{font-size:1.35rem}}
+</style>
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1>mathlib</h1>
+  <span class="sub">整個數學體系的系統性導覽</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn current" href="index.html">目錄</a>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="intro">
+  <div class="hero">
+    <h2>mathlib</h2>
+    <p class="tagline">數學不是一堆定理，而是一棵從公理長出來的樹。</p>
+    <div class="math">$$\text{Lean 核心} \subsetneq \text{標準庫} \subsetneq \text{mathlib} \qquad\text{而 mathlib 是一棵}\, \textbf{類別階層}\, \text{之樹}$$</div>
+    <div class="row">
+      <a class="btn current" href="ch01.html">從第 1 章開始</a>
+      <a class="btn" href="#chapters">直接看章節</a>
+    </div>
+  </div>
+
+  <p class="lead-in">這是一本<strong>不一樣的書</strong>：它不講某一門數學，而是講
+  <strong>整個數學體系在 mathlib 裡是怎麼被組織起來的</strong>。
+  主線只有一句話：<em>數學是一棵從公理長出來的樹，而 mathlib 正是這棵樹的機器形式</em>。
+  我們從「類別階層」講起——為什麼 <code>Group</code> 是 <code>Monoid</code> 的擴充、
+  為什麼 <code>Semiring</code> 是一切代數的根、
+  為什麼 <code>Module R V</code> 同時扮演「向量空間」與「模」的角色；
+  然後巡遊各個領域：代數、序與格、邏輯與集合論、拓撲、分析、測度論、幾何、
+  範疇論。最後給出<strong>閱讀 mathlib 的策略</strong>與<strong>寫證明的策略</strong>。
+  每一節的 Lean 片段都<strong>逐字</strong>取自 mathlib 原始碼。</p>
+
+  <div class="box note">
+    <div class="hd">這本書的三個特點</div>
+    <ol style="margin:.2rem 0 0">
+      <li><strong>看見階層。</strong>每個領域都先給出 mathlib 裡真正的類別定義，再解釋「為什麼是這個形狀」——特別是那些看起來囉嗦的 `extends` 列表。</li>
+      <li><strong>看見地圖。</strong>附錄 A 給出 mathlib 的完整目錄樹，每個目錄一句話說明它管什麼、關鍵宣告在哪裡。</li>
+      <li><strong>看見策略。</strong>附錄 B 給出「怎麼把定理寫在最一般形式」、「怎麼找到 mathlib 裡已有的定理」、「怎麼和 typeclass 搏鬥」的實戰守則。</li>
+    </ol>
+  </div>
+
+  <div class="howto">
+    <h3>怎麼用這份文件</h3>
+    <ul>
+      <li>每章開頭都有<strong>「本章要點」</strong>，讀完可以自己問自己：這些我會了嗎？</li>
+      <li>正文中的<strong>藍色框</strong>是重點提醒，<strong>綠色框</strong>是定義，
+      <strong>紫色框</strong>是定理，<strong>黃色框</strong>是例子，<strong>粉紅框</strong>是警告。</li>
+      <li>每個「▸ 對照：…」區塊都是<strong>收合</strong>的。
+      用右上角的「展開本章 Lean 程式碼」可以一次全開。</li>
+      <li>右側欄是本章目錄；捲動時會自動標示目前位置。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="chapters">
+  <h2>章節 <span class="tag">14 章</span></h2>
+  <div class="body">
+    <p>建議從第 1 章一路讀下來；如果只想快速看過全貌，第 2 章（類別系統）、第 3 章（代數階層）、第 12 章（範疇論與策略）是三個關鍵點。</p>
+    <div class="cards">
+  <a class="card" href="ch01.html">
+    <div class="card-head"><span class="n">01</span><span class="t">全景：mathlib 是什麼</span></div>
+    <p>mathlib 不是「一個巨大的檔案」，而是一棵分層的樹；理解它的分層方式，就理解了一半。</p>
+    <div class="card-foot"><span class="d">從 Lean 核心到 mathlib 的三層結構、檔案地圖，以及「文件先行」的閱讀文化。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch02.html">
+    <div class="card-head"><span class="n">02</span><span class="t">類別系統：數學的通用語</span></div>
+    <p>mathlib 的類別系統只有三種零件，但它們的組合方式決定了整個庫的形狀。</p>
+    <div class="card-foot"><span class="d">typeclass、實例解析、菱形問題，以及 mathlib 如何避免它。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch03.html">
+    <div class="card-head"><span class="n">03</span><span class="t">代數階層 I：群、環、域</span></div>
+    <p>整棵代數樹的根是「幺半群」：有一個運算、一個單位元的結構。</p>
+    <div class="card-foot"><span class="d">從幺半群到域的完整 extends 鏈，以及 Hom／Subgroup 這兩套 API。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch04.html">
+    <div class="card-head"><span class="n">04</span><span class="t">代數階層 II：模、向量空間、序與格</span></div>
+    <p>代數階層的下一個轉折：不再只是「一個運算」，而是「兩個結構之間的作用」。</p>
+    <div class="card-foot"><span class="d">Module／Algebra、向量空間的處理方式，以及格與序同態。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch05.html">
+    <div class="card-head"><span class="n">05</span><span class="t">邏輯與集合論：地基</span></div>
+    <p>Lean 的整個邏輯基礎只有兩種東西：Prop（命題）與 Type（資料）。</p>
+    <div class="card-foot"><span class="d">Prop 與 Type、三條公理、Classical、Set 與 Cardinal。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch06.html">
+    <div class="card-head"><span class="n">06</span><span class="t">拓撲的兩種語言</span></div>
+    <p>拓撲學的第一個抽象化步驟：忘掉距離，只保留「哪些集合是開的」。</p>
+    <div class="card-foot"><span class="d">拓撲空間與 uniform space：為什麼 mathlib 需要兩套。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch07.html">
+    <div class="card-head"><span class="n">07</span><span class="t">分析 I：范數空間與微積分</span></div>
+    <p>分析學的第一個物件是「帶距離的加法群」，然後才是「帶向量結構的空間」。</p>
+    <div class="card-foot"><span class="d">NormedSpace、連續線性映射、導數與光滑性。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch08.html">
+    <div class="card-head"><span class="n">08</span><span class="t">分析 II：測度論與積分</span></div>
+    <p>測度論把「長度、面積、體積」抽象成一個函數：把集合送到數字。</p>
+    <div class="card-foot"><span class="d">測度、可測性、幾乎處處、Bochner 積分與 $L^p$ 空間。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch09.html">
+    <div class="card-head"><span class="n">09</span><span class="t">幾何：歐氏空間與流形</span></div>
+    <p></p>
+    <div class="card-foot"><span class="d">內積空間、Sphere、流形與光滑映射。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch10.html">
+    <div class="card-head"><span class="n">10</span><span class="t">代數的深水區</span></div>
+    <p>mathlib 的代數是「三層樓」：Algebra/（基礎）、RingTheory/（環與理想）、FieldTheory/（域與擴張）。</p>
+    <div class="card-foot"><span class="d">群論、理想、素理想、伽瑪瓦理論與數論的組織方式。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch11.html">
+    <div class="card-head"><span class="n">11</span><span class="t">資料、有限與組合</span></div>
+    <p></p>
+    <div class="card-foot"><span class="d">Finset、Fintype、Matrix、Cardinal 與「可計算」的風格。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch12.html">
+    <div class="card-head"><span class="n">12</span><span class="t">範疇論與策略</span></div>
+    <p></p>
+    <div class="card-foot"><span class="d">Category、Functor、極限；以及如何閱讀與寫作 mathlib。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="appA.html">
+    <div class="card-head"><span class="n">A</span><span class="t">mathlib 檔案地圖</span></div>
+    <p></p>
+    <div class="card-foot"><span class="d">完整目錄樹：每個目錄管什麼、關鍵宣告在哪裡。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="appB.html">
+    <div class="card-head"><span class="n">B</span><span class="t">速查與陷阱</span></div>
+    <p></p>
+    <div class="card-foot"><span class="d">類別階層表、策略速查、常見的十個坑。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="stack">
+  <h2>這本書站在什麼基礎上 <span class="tag">形式化</span></h2>
+  <div class="body">
+<p>本書假設你會 Lean 的基本語法（能寫 <code>def</code>、<code>theorem</code>、<code>example</code>，
+看得懂 <code>∀</code>、<code>→</code>、<code>∃</code>），並且讀過本系列《代數學》第 1–2 章
+（群與環的直覺）。</p><p>不要求你熟悉 typeclass：我們會在第 2 章從頭解釋。</p><p>若只想快速了解 mathlib 的「地圖」，可直接翻閱第 1 章與附錄 A。</p>
+  </div>
+</section>
+
+</div>
+</main>
+
+<aside class="side">
+  <h3>目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>全景：mathlib 是什麼</a>
+<a href="ch02.html"><span class="n">02</span>類別系統：數學的通用語</a>
+<a href="ch03.html"><span class="n">03</span>代數階層 I：群、環、域</a>
+<a href="ch04.html"><span class="n">04</span>代數階層 II：模、向量空間、序與格</a>
+<a href="ch05.html"><span class="n">05</span>邏輯與集合論：地基</a>
+<a href="ch06.html"><span class="n">06</span>拓撲的兩種語言</a>
+<a href="ch07.html"><span class="n">07</span>分析 I：范數空間與微積分</a>
+<a href="ch08.html"><span class="n">08</span>分析 II：測度論與積分</a>
+<a href="ch09.html"><span class="n">09</span>幾何：歐氏空間與流形</a>
+<a href="ch10.html"><span class="n">10</span>代數的深水區</a>
+<a href="ch11.html"><span class="n">11</span>資料、有限與組合</a>
+<a href="ch12.html"><span class="n">12</span>範疇論與策略</a>
+<a href="appA.html"><span class="n">A</span>mathlib 檔案地圖</a>
+<a href="appB.html"><span class="n">B</span>速查與陷阱</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

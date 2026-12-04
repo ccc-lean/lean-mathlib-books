@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 4 章　代數階層 II：模、向量空間、序與格 — mathlib</title>
+<meta name="description" content="Module／Algebra、向量空間的處理方式，以及格與序同態。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">mathlib</a></h1>
+  <span class="sub">第 4 章　代數階層 II：模、向量空間、序與格</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch04.html">第 4 章</a>
+  <a class="btn" href="ch03.html">← 上章</a>
+  <a class="btn" href="ch05.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>4.1 模：把「作用」也變成結構 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">代數階層的下一個轉折：不再只是「一個運算」，而是「<strong>兩個結構之間的作用</strong>」。</p>
+
+    <div class="box def">
+      <div class="hd">定義（<code>Module R M</code>）</div>
+      <p>模是「半環 $R$ 作用於加法幺半群 $M$」的結構，帶有作用
+      <code>smul : R → M → M</code> 與兩條分配律。
+      mathlib 的寫法是</p>
+      <div class="math-block">$$\textbf{class Module} (R : \texttt{Type u}) (M : \texttt{Type v}) [\texttt{Semiring} R] [\texttt{AddCommMonoid} M]
+        \;\textbf{extends}\; \texttt{DistribMulAction} R M$$</div>
+      <p>而 <code>Algebra R A</code> 額外要求 <code>algebraMap : R →+* A</code>
+      與作用相容（<code>smul_eq_smul</code>），也就是「$R$ 透過一個環同態嵌入 $A$」。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼 <code>Module</code> 不要求 <code>M</code> 是加法群</div>
+      <p>因為「半模」（半環上的模）是常用的：例如 $\mathbb{N}$ 上的模。
+      在需要群的地方（例如 <code>VectorSpace</code> 類的定理、向量空間的基），
+      再加上 <code>AddCommGroup M</code> 即可。</p>
+      <p>同樣地，<code>Module</code> 只要求 $R$ 是<strong>半環</strong>，
+      這樣 $\mathbb{N}$、$\mathbb{N}_+$ 也能當作模的係數。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：<code>Module</code> 的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Module/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Module/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Module</span> (<span class="bi">R</span> : Type u) (<span class="bi">M</span> : Type v) [<span class="bi">Semiring</span> <span class="bi">R</span>] [<span class="bi">AddCommMonoid</span> <span class="bi">M</span>] extends
+  <span class="bi">DistribMulAction</span> <span class="bi">R</span> <span class="bi">M</span> <span class="kw">where</span>
+  <span class="cm">/-- Scalar multiplication distributes over addition from the right. -/</span>
+  <span class="kw">protected</span> <span class="bi">add_smul</span> : ∀ (r s : <span class="bi">R</span>) (x : <span class="bi">M</span>), (r + s) • x = r • x + s • x
+  <span class="cm">/-- Scalar multiplication by zero gives zero. -/</span>
+  <span class="kw">protected</span> <span class="bi">zero_smul</span> : ∀ x : <span class="bi">M</span>, (<span class="num">0</span> : <span class="bi">R</span>) • x = <span class="num">0</span></code></pre>
+</details>
+    <details class="lean">
+<summary>對照：<code>Algebra</code>——環同態嵌入 + 作用相容<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Algebra/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Algebra/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Algebra</span> (<span class="bi">R</span> : Type u) (<span class="bi">A</span> : Type v) [<span class="bi">CommSemiring</span> <span class="bi">R</span>] [<span class="bi">Semiring</span> <span class="bi">A</span>] extends <span class="bi">SMul</span> <span class="bi">R</span> <span class="bi">A</span> <span class="kw">where</span>
+  <span class="cm">/-- Embedding `R →+* A` given by `Algebra` structure. -/</span>
+  <span class="bi">algebraMap</span> (<span class="bi">R</span>) (<span class="bi">A</span>) : <span class="bi">R</span> →+* <span class="bi">A</span>
+  <span class="bi">commutes'</span> : ∀ r x, <span class="bi">algebraMap</span> r * x = x * <span class="bi">algebraMap</span> r
+  <span class="bi">smul_def'</span> : ∀ r x, r • x = <span class="bi">algebraMap</span> r * x
+
+export <span class="bi">Algebra</span> (<span class="bi">algebraMap</span>)</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>4.2 向量空間在 mathlib 裡是什麼 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">一個值得注意的設計決定</div>
+      <p>mathlib <strong>沒有</strong> <code>VectorSpace</code> 這個類別。
+      「向量空間」在 Lean 裡就是「域 $K$ 上的模」：<code>Module K V</code>，
+      配合 $K$ 為域的實例。</p>
+      <p>為什麼？因為「向量空間」相對於「模」只<strong>多了一個係數環是域</strong>這個條件，
+      而模的定義已經包含了所有需要的運算。
+      再加一個類別只會製造繼承上的混亂。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">那麼「每個向量空間有基」在哪裡</div>
+      <p>它以一個定理的形式出現：</p>
+      <div class="math-block">$$\textbf{noncomputable def} \;\texttt{Basis.ofVectorSpace} : \texttt{Basis (ofVectorSpaceIndex K V) K V}$$</div>
+      <p>並且 mathlib 把它升級成一個<strong>實例</strong>：
+      <code>Module.Free.of_divisionRing</code> 說明「域上的模都是自由模」。
+      這就是「向量空間有基」在形式化世界的形狀：
+      不是一個類別繼承，而是<strong>一條定理與一個實例</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">線性映射</div>
+      <p><code>LinearMap R M M₂</code> 是保持加法與作用的映射；
+      <code>LinearEquiv</code> 是可逆的線性映射；
+      <code>ContinuousLinearMap</code> 再加上連續性（第 7 章）。
+      注意 mathlib 把「連續線性映射」<strong>單獨</strong>定義，
+      而不是把它當成 <code>LinearMap</code> 的子類——
+      因為「連續」是<strong>拓撲</strong>條件，不是代數條件。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>4.3 序：把「大小」也做成結構 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">序的階層</div>
+      <div class="math-block">$$\texttt{LE} \;\to\; \texttt{Preorder} \;\to\; \texttt{PartialOrder}$$
+      $$\texttt{PartialOrder} \;\to\; \texttt{LinearOrder}$$</div>
+      <p><code>LE</code> 只有關係 $\le$；<code>Preorder</code> 加自反與傳遞；
+      <code>PartialOrder</code> 加反對稱；<code>LinearOrder</code> 再加「任兩者可比」。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（<code>OrderHom</code>）</div>
+      <p>保持序的映射被打包成結構：</p>
+      <div class="math-block">$$\textbf{structure OrderHom} (\alpha \beta) [\texttt{Preorder} \alpha] [\texttt{Preorder} \beta]
+        \;\textbf{where}\;\;
+        \texttt{toFun} : \alpha \to \beta,\qquad \texttt{monotone'} : \texttt{Monotone toFun}$$</div>
+      <p>記號 <code>α →o β</code>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要打包成 <code>OrderHom</code></div>
+      <p>因為它帶來一整套可用的 API：
+      合成（<code>OrderHom.comp</code>）、恆等、零映射、
+      <code>OrderHom.map_mono</code>（保持單調）、
+      以及最重要的：<strong>它自動保持格運算</strong>——
+      <code>OrderHom.map_sup</code>、<code>OrderHom.map_inf</code>。</p>
+      <p>換言之，用 <code>OrderHom</code> 寫的定理，會自動獲得「這是個保序映射」所帶來的一切好處；
+      這是第 2 章「同態類別」的思路在序上的應用。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：<code>OrderHom</code>——保序映射被打包成結構<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Order/Hom/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Order/Hom/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">OrderHom</span> (α β : Type*) [<span class="bi">Preorder</span> α] [<span class="bi">Preorder</span> β] <span class="kw">where</span>
+  <span class="cm">/-- The underlying function of an `OrderHom`. -/</span>
+  <span class="bi">toFun</span> : α → β
+  <span class="cm">/-- The underlying function of an `OrderHom` is monotone. -/</span>
+  <span class="bi">monotone'</span> : <span class="bi">Monotone</span> <span class="bi">toFun</span></code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>4.4 格：兩個「方向」的次序 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">格的階層</div>
+      <div class="math-block">$$\texttt{Lattice} \;\to\; \texttt{DistribLattice} \;\to\; \texttt{CompleteLattice}$$</div>
+      <p><code>Lattice</code>：有 $\vee$（sup）與 $\wedge$（inf）且滿足吸收律；
+      <code>DistribLattice</code>：再加上分配律；
+      <code>CompleteLattice</code>：任意子集都有 sup 與 inf。</p>
+      <p>例子：布林代數（<code>Bool</code>）、冪集（<code>Set α</code>）、
+      序的<strong>稠密</strong>版本（<code>Prop</code> 本身是 <code>CompleteLattice</code>，
+      因為「所有真命題」有 sup？——在命題邏輯裡 sup 是「或」的無窮版本，
+      所以 <code>Prop</code> 上的 <code>sSup</code> 是「存在某個 $p$ 蘊含所有」的形式）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd"><code>CompleteLattice</code> 的威力</div>
+      <p>有了 <code>CompleteLattice</code>，你獲得整套「無窮運算」的 API：
+      <code>sSup</code>、<code>sInf</code>、<code>le_sSup</code>（下界蘊含）、
+      <code>sSup_le</code>（上界控制）……</p>
+      <p>更關鍵的是：<strong>它讓「用數學家熟悉的寫法」變得可能</strong>。
+      例如集合論裡的
+      $$\bigcap_{i \in I} A_i = \inf_{i\in I} A_i$$
+      在 Lean 裡就是 <code>sInf</code> 的一個實例，
+      而「對每個 $i$ 有 $x \in A_i$」與「$x \in \bigcap A_i$」的等價
+      由 <code>sInf_le</code> 與 <code>le_sSup</code> 一句話得到。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：<code>Lattice</code> 的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Order/Defs/Lattice.lean" target="_blank" rel="noopener">mathlib/Mathlib/Order/Defs/Lattice.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Lattice</span> (α : Type u) extends <span class="bi">SemilatticeSup</span> α, <span class="bi">SemilatticeInf</span> α
+
+<span class="kw">attribute</span> [to_dual existing] <span class="bi">Lattice</span>.toSemilatticeInf
+
+to_dual_for <span class="bi">Lattice</span>.mk := {
+  <span class="bi">sup</span> := <span class="bi">inf</span>
+  <span class="bi">le_sup_left</span> := inf_le_left
+  <span class="bi">le_sup_right</span> := inf_le_right
+  <span class="bi">sup_le</span> a b c := le_inf c a b
+}
+
+to_dual_for <span class="bi">Lattice</span>.<span class="bi">inf</span> := self.<span class="bi">sup</span>
+to_dual_for <span class="bi">Lattice</span>.le_inf := self.<span class="bi">sup_le</span> b c a
+to_dual_for <span class="bi">Lattice</span>.inf_le_left := self.<span class="bi">le_sup_left</span> a b
+to_dual_for <span class="bi">Lattice</span>.inf_le_right := self.<span class="bi">le_sup_right</span> a b</code></pre>
+</details>
+    <details class="lean">
+<summary>對照：<code>CompleteLattice</code>——無窮 sup/inf 的接口<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Order/CompleteLattice/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Order/CompleteLattice/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">CompleteLattice</span> (α : Type*) extends <span class="bi">Lattice</span> α, <span class="bi">CompleteSemilatticeSup</span> α,
+    <span class="bi">CompleteSemilatticeInf</span> α, <span class="bi">BoundedOrder</span> α
+
+<span class="kw">attribute</span> [to_dual existing] <span class="bi">CompleteLattice</span>.toCompleteSemilatticeInf <span class="bi">CompleteLattice</span>.toInfSet
+<span class="kw">attribute</span> [to_dual self (reorder := toSupSet toInfSet, <span class="bi">isLUB_sSup</span> <span class="bi">isGLB_sInf</span>)] <span class="bi">CompleteLattice</span>.mk
+
+<span class="cm">-- Shortcut instance to ensure that the path</span>
+<span class="cm">-- `CompleteLattice α → CompletePartialOrder α → PartialOrder α` isn't taken,</span>
+<span class="cm">-- as it tricks `#min_imports` into believing `Order.CompletePartialOrder` is a necessary import.</span>
+<span class="cm">-- See note [lower instance priority]</span></code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>4.5 混血階層：把代數與序接起來 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">有序域</div>
+      <p>數學中最重要的混血之一：</p>
+      <div class="math-block">$$\texttt{LinearOrderedField} \qquad (\text{有序域}) = \texttt{Field} + \texttt{LinearOrder} + \text{相容性}$$</div>
+      <p>「相容性」指的是：若 $a\le b$ 則 $a+c\le b+c$，且 $0<a \Rightarrow 0<b\cdot a$。
+      這些條件在 Lean 裡是 <code>LinearOrderedField</code> 的欄位。</p>
+      <p>這一組條件的威力：它讓我們能談「絕對值」、「$|x|$ 的三角不等式」、
+      「區間 $(a,b)$」，以及所有實分析的基礎。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">更強的版本</div>
+      <p><code>ConditionallyCompleteLinearOrder</code> 加上「有界子集有 sup」；
+      <code>CompleteLinearOrder</code> 加上「每個子集都有 sup」——
+      $\mathbb{R}$ 是 <code>ConditionallyCompleteLinearOrder</code>，
+      而「Dedekind 完全」是 <code>CompleteLinearOrder</code> 的等價敘述之一。</p>
+      <p>注意：$\mathbb{R}$ <strong>不是</strong> <code>CompleteLinearOrder</code>
+      （$\mathbb{Q}$ 在其中沒有上确界），這個差別正是實數構造的關鍵。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">序與格的「混血」慣例</div>
+      <p>在 Lean 裡，序結構的欄位常常<strong>重複</strong>出現在多個類別中
+      （例如 <code>OrderedRing</code> 與 <code>LinearOrderedRing</code> 都帶
+      <code>add_le_add_left</code> 一類的欄位），
+      這是為了讓每個類別<strong>自足</strong>——
+      用 <code>OrderedRing</code> 的定理不必假設線性序。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>4.6 陷阱與要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box warn">
+      <div class="hd">陷阱：<code>CompleteLattice</code> 的 <code>sSup</code> 與 <code>Set.sup</code></div>
+      <p>兩者不是同一件事：
+      <code>sSup</code> 是<strong>格子運算</strong>（元素層級的上确界），
+      <code>Set.sup</code> 是<strong>集合</strong>（由元素集合構造出來的集合）。
+      混淆它們是常見錯誤。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱：以為有序結構能放在「類別」裡就不會打架</div>
+      <p>有序代數的階層有大量重複欄位。
+      遇到「某個欄位不知道哪來的錯誤」時，
+      先用 <code>set_option pp.all true</code> 或檢查目標的類別假設。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li><code>Module R M</code>：半環 $R$ 作用於加法幺半群；<code>Algebra</code> 加上嵌入。</li>
+        <li>mathlib <strong>沒有</strong> <code>VectorSpace</code> 類別；
+          向量空間 = 域上的模，「有基」以定理與實例出現。</li>
+        <li>序：<code>LE → Preorder → PartialOrder → LinearOrder</code>；
+          保序映射打包成 <code>OrderHom</code>（可複合、保持 sup/inf）。</li>
+        <li>格：<code>Lattice → DistribLattice → CompleteLattice</code>；
+          <code>CompleteLattice</code> 給出整套無窮運算 API。</li>
+        <li>混血：有序環／有序域把代數與序接起來，是實分析的基礎。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch03.html"><span class="lbl">← 第 3 章</span>代數階層 I：群、環、域</a>
+<a class="next" href="ch05.html"><span class="lbl">第 5 章 →</span>邏輯與集合論：地基</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>全景：mathlib 是什麼</a>
+<a href="ch02.html"><span class="n">02</span>類別系統：數學的通用語</a>
+<a href="ch03.html"><span class="n">03</span>代數階層 I：群、環、域</a>
+<a href="ch04.html" class="active"><span class="n">04</span>代數階層 II：模、向量空間、序與格</a>
+<a href="ch05.html"><span class="n">05</span>邏輯與集合論：地基</a>
+<a href="ch06.html"><span class="n">06</span>拓撲的兩種語言</a>
+<a href="ch07.html"><span class="n">07</span>分析 I：范數空間與微積分</a>
+<a href="ch08.html"><span class="n">08</span>分析 II：測度論與積分</a>
+<a href="ch09.html"><span class="n">09</span>幾何：歐氏空間與流形</a>
+<a href="ch10.html"><span class="n">10</span>代數的深水區</a>
+<a href="ch11.html"><span class="n">11</span>資料、有限與組合</a>
+<a href="ch12.html"><span class="n">12</span>範疇論與策略</a>
+<a href="appA.html"><span class="n">A</span>mathlib 檔案地圖</a>
+<a href="appB.html"><span class="n">B</span>速查與陷阱</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

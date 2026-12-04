@@ -1,0 +1,131 @@
+<section class="sec" id="s1">
+  <h2>9.1 內積與范數 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">到目前為止，線性代數沒有「長度」的概念。現在我們加上它。</p>
+
+    <div class="box def">
+      <div class="hd">定義（內積空間）</div>
+      <p>實或複向量空間 $V$ 上的<strong>內積</strong>是映射
+      $\langle \cdot,\cdot\rangle : V\times V \to \mathbb{R}$（或 $\mathbb{C}$），
+      滿足：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>線性</strong>（對第一個變數，複數情形共軛線性）：$\langle ax+by, z\rangle = a\langle x,z\rangle + b\langle y,z\rangle$；</li>
+        <li><strong>對稱</strong>：$\langle x,y\rangle = \overline{\langle y,x\rangle}$；</li>
+        <li><strong>正定</strong>：$\langle x,x\rangle > 0$ 若 $x \ne 0$。</li>
+      </ul>
+    </div>
+
+    {{lean:inner_space|對照：mathlib 的內積空間類別}}
+
+    <div class="box def">
+      <div class="hd">定義（范數）</div>
+      <p>$\|x\| = \sqrt{\langle x,x\rangle}$。</p>
+    </div>
+
+    {{lean:norm|對照：范數類別}}
+
+    {{lean:inner_self|對照：內積與范數平方的關係}}
+
+    <div class="box note">
+      <div class="hd">為什麼要有「兩條路」</div>
+      <p>范數本身也可以獨立定義（只要滿足三角不等式與齊次性），
+      這給出<strong>賦范向量空間</strong>——比內積空間更一般。</p>
+      <p>內積空間的好處是幾何更直觀（可以談角度、投影、 orthonormal 基），
+      而賦范空間的好處是能處理無窮維（第 14 章、第 11 冊《泛函分析》）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>9.2 Cauchy–Schwarz 不等式 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Cauchy–Schwarz）</div>
+      <p>$|\langle x,y\rangle| \le \|x\|\,\|y\|$，等號成立 $\iff$ $x,y$ 線性相依。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$L^2$ 上的版本</div>
+      <p>取 $V = L^2([0,1])$，則
+      $\left|\int_0^1 f g\right| \le \left(\int_0^1 f^2\right)^{1/2}\left(\int_0^1 g^2\right)^{1/2}$。
+      這是 Hölder 不等式的特例（第 8 冊《測度論》）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的漂亮想法</div>
+      <p>考慮 $\langle x - ty, x-ty\rangle \ge 0$ 對所有 $t \in \mathbb{R}$。
+      把它看成 $t$ 的二次式，判別式非負即得
+      $|\langle x,y\rangle|^2 \le \langle x,x\rangle\langle y,y\rangle$。</p>
+      <p>這個「二次式非負」的想法在第 6 冊《微積分》的凸性判準中會再出現，
+      在第 11 冊《泛函分析》中則是 Hilbert 空間裡的平行四邊形恆等式。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>9.3 正交性 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$x \perp y$ 若 $\langle x,y\rangle = 0$；</li>
+        <li>一組向量<strong>正交</strong>若兩兩正交；</li>
+        <li>一組正交向量<strong>正規化</strong>（orthonormal）若還有 $\|x_i\| = 1$。</li>
+      </ul>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>正交向量組必線性獨立；若皆為單位長，則
+      $\sum_i \langle x_i, x_i\rangle = n \le \dim V$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$\mathbb{R}^2$ 中的正交基</div>
+      <p>$e_1 = (1,0)$、$e_2 = (0,1)$ 是 orthonormal 基。
+      而 $(1,1)$、$(1,-1)$ 正交但長度 $\sqrt2$；正規化後得到
+      $\frac{1}{\sqrt2}(1,1)$、$\frac{1}{\sqrt2}(1,-1)$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>9.4 Parseval 恆等式與投影 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Parseval）</div>
+      <p>若 $(e_1,\dots,e_n)$ 是 orthonormal 基，則每個 $x$ 有</p>
+      <div class="math-block">$$x = \sum_{i=1}^n \langle x, e_i\rangle e_i, \qquad
+        \|x\|^2 = \sum_{i=1}^n |\langle x, e_i\rangle|^2$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">這個式子的地位</div>
+      <p>它是「把 $x$ 分解成互相獨立的成分」的最終形式。
+      在有限維它是 Pythagoras 定理的向量版；
+      在無窮維（Hilbert 空間），它是 Fourier 展開的合法性（第 11 冊）。</p>
+      <p>注意「 orthonormal 基」這個詞的雙關：它不是「一組基」，
+      而是「每個 $x$ 都能如此展開且 Parseval 成立」的基——
+      這在無限維是個非平凡的條件（Bessel 序列 vs 完整正交列）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：投影</div>
+      <p>給定正交向量組 $(e_i)$，$x$ 在其張成空間上的正交投影是
+      $\sum_i \langle x,e_i\rangle e_i$。投影是「最佳逼近」：
+      它使殘差 $\|x - p\|$ 最小。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>9.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li><strong>內積</strong>帶來長度與角度；$\|x\|^2 = \langle x,x\rangle$。</li>
+      <li><strong>Cauchy–Schwarz</strong>：$|\langle x,y\rangle| \le \|x\|\|y\|$。</li>
+      <li>正交組必獨立；orthonormal 基給出唯一展開。</li>
+      <li><strong>Parseval</strong>：$\|x\|^2 = \sum|\langle x,e_i\rangle|^2$；是 Fourier 展開的原型。</li>
+    </ul>
+  </div>
+</section>

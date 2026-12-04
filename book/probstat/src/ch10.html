@@ -1,0 +1,80 @@
+<section class="sec" id="s1">
+  <h2>10.1 中心極限定理 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把和「標準化」之後，分布趨向常態。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（Lindeberg–Lévy CLT）</div>
+      <p>若 $X_i$ 獨立同分布，$\mathbb{E}X_i=\mu$、$\mathrm{Var}(X_i)=\sigma^2\in(0,\infty)$，則</p>
+      <div class="math-block">$$\frac{\sum_{i=1}^n X_i - n\mu}{\sigma\sqrt n}\xrightarrow{d}N(0,1)$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要除以 $\sqrt n$</div>
+      <p>和的期望是 $n\mu$，方差是 $n\sigma^2$，標準差是 $\sigma\sqrt n$。
+      這是第 6 章「變異數可加」的直接結果。</p>
+      <p>而「除以 $\sqrt n$ 後趨向常態」是更深的事實——
+      常態分布是「許多小擾動相加」的唯一極限形態。</p>
+    </div>
+
+    {{lean:clt|對照：中心極限定理的形式化}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>10.2 更一般的版本 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">Lindeberg 條件</div>
+      <p>對任意 $\varepsilon>0$：</p>
+      <div class="math-block">$$\lim_{n\to\infty}\frac{1}{s_n^2}\sum_{i=1}^n
+      \mathbb{E}\big[(X_i-\mu_i)^2\,\mathbf{1}_{|X_i-\mu_i|>\varepsilon s_n}\big]=0,
+      \quad s_n^2=\sum_i \mathrm{Var}(X_i)$$</div>
+      <p>意思是「沒有單一變數獨佔總變異」——這是 Lindeberg–Feller CLT 的核心。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Berry–Esseen 誤差界</div>
+      <p>在 i.i.d. 且三階絕對矩有限時：</p>
+      <div class="math-block">$$\sup_x\Big|F_{S_n}(x)-\Phi\Big(\frac{x-n\mu}{\sigma\sqrt n}\Big)\Big|
+      \le \frac{C\,\mathbb{E}|X_1-\mu|^3}{\sigma^3\sqrt n}$$</div>
+      <p>這給出「收斂有多快」的定量答案。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>10.3 應用 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box ex">
+      <div class="hd">例子：抽樣誤差的估計</div>
+      <p>抽樣 $n$ 個 Bernoulli$(p)$，比例 $\hat p$ 近似 $N(p,\frac{p(1-p)}{n})$。
+      這就是 polls 給出的「誤差範圍」$\pm1.96\sqrt{p(1-p)/n}$ 的來源。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：質數定理的機率證明線索</div>
+      <p>第 12 冊《數論》中，Chebyshev 估計與 Erdős–Kac 定理
+      都依賴「把整數的算術函數視為隨機變數，再用 CLT」的思路。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">CLT 不是「一切皆常態」</div>
+      <p>CLT 需要獨立的<strong>加法</strong>結構。
+      稀有事件的極限是 Poisson（第 4 章）而不是常態；
+      極值問題的極限是 Gumbel/Weibull。
+      選對「哪一種 CLT」很重要。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>10.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>CLT：標準化後的和依分佈收斂到 $N(0,1)$。</li>
+      <li>Lindeberg 條件＝沒有單一變數獨佔變異。</li>
+      <li>Berry–Esseen 給出 $O(1/\sqrt n)$ 的誤差率。</li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,186 @@
+<section class="sec" id="s1">
+  <h2>4.1 等價關係 <span class="tag">定義</span></h2>
+  <div class="body">
+    <p class="lead">「把相同的東西歸為一類」——這是數學裡最常見的動作。</p>
+
+    <div class="box def">
+      <div class="hd">定義（等價關係）</div>
+      <p>二元關係 $\sim$ 稱為 $X$ 上的<strong>等價關係</strong>，若：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>自反</strong>：$x \sim x$；</li>
+        <li><strong>對稱</strong>：$x \sim y \Rightarrow y \sim x$；</li>
+        <li><strong>傳遞</strong>：$x \sim y \wedge y \sim z \Rightarrow x \sim z$。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>模 $n$ 同餘：$x \sim y \iff x \equiv y \pmod n$；</li>
+        <li>整數上的「相差一個偶數」：$x \sim y \iff x - y$ 是偶數；</li>
+        <li>集合上的「有相同個數的元素」；</li>
+        <li>平面上「互相平移」；</li>
+        <li>$\mathbb{Q}$ 上的「交叉相乘相等」：$a/b \sim c/d \iff ad = bc$。</li>
+      </ul>
+    </div>
+
+    <p>在 Lean 裡，等價關係是一個類別：</p>
+
+    {{lean:setoid|對照：等價關係（Setoid）}}
+
+    <div class="box note">
+      <div class="hd">為什麼叫 Setoid</div>
+      <p>因為它「像一個集合的等價物」：它給一個類型配上一個等價關係，
+      然後我們就能造出「把等價的元素捏成一團」的新集合——那就是商集。</p>
+      <p>這個設計的好處是：Lean 的 <code>Quotient</code> 對<strong>任何</strong> Setoid 都適用，
+      不限於集合。所以「商」這個想法在 Lean 裡是通用的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>4.2 類與等價類 <span class="tag">定義</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（等價類、分割）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$x$ 的<strong>等價類</strong> $[x] = \{y \mid x \sim y\}$；</li>
+        <li>等價關係的<strong>分割</strong>：所有等價類所成的集合。</li>
+      </ul>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$y \in [x] \iff [y] = [x]$；</li>
+        <li>$[x] = [y] \iff x \sim y$；</li>
+        <li>兩個等價類要嘛相等、要嘛不交。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>在 $\mathbb{Z}$ 上取模 $3$ 同餘。等價類是
+      $\{\ldots,-3,0,3,6,\ldots\}$、$\{\ldots,-2,1,4,7,\ldots\}$、
+      $\{\ldots,-1,2,5,8,\ldots\}$。
+      這三個類把 $\mathbb{Z}$ 切成互不相交的部份。</p>
+      <p>商集就是 $\mathbb{Z}/3\mathbb{Z}$，它有三個元素——
+      而「模 $3$ 的剩餘類運算」就是建立在這個商集上的運算。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「證明它們不交」的小技巧</div>
+      <p>設 $[x] \cap [y] \ne \varnothing$，取 $z$ 在交集中。
+      則 $x \sim z$ 且 $z \sim y$，由傳遞性得 $x \sim y$，
+      於是 $[x] = [y]$。所以兩個類不是不交，就是完全相同——
+      沒有「部分重疊」這種可能。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>4.3 商：把等價的元素捏成一團 <span class="tag">定義</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（商集）</div>
+      <p>設 $\sim$ 是 $X$ 上的等價關係，則<strong>商集</strong>
+      $X/{\sim} = \{[x] \mid x \in X\}$。</p>
+    </div>
+
+    <p>Lean 裡的實作方式非常有意思：它<strong>不</strong>真的構造等價類的集合，
+    而是定義一個新的類型 <code>Quotient s</code>，
+    用 <code>Quotient.mk s a</code> 表示「$a$ 所在的類」。</p>
+
+    {{lean:quotient_sound|對照：商的基本等式}}
+
+    <p>這條定理說：如果 $a \approx b$，那麼 <code>Quotient.mk s a</code>
+    與 <code>Quotient.mk s b</code> 是<strong>同一個</strong>元素。
+    這正是「把等價的元素捏成一團」的精確表述。</p>
+
+    <div class="box note">
+      <div class="hd">為什麼要用 Quotient 而不是「集合的集合」</div>
+      <p>因為「等價類的集合」這種朴素做法會遇到<strong>大小</strong>問題：
+      每個等價類都是 $X$ 的子集，所以商集是「集合的集合」——
+      在 ZF 裡這需要麻煩的層次處理。</p>
+      <p>Quotient 的做法是：直接定義一個新的<strong>類型</strong>，
+      用一個「把元素送進類裡」的函數 <code>Quotient.mk</code>，
+      再用 <code>Quotient.sound</code> 保證「同類的元素確實相等」。
+      於是層次問題消失了。</p>
+    </div>
+
+    <h3>在商上做歸納</h3>
+
+    <p>要對商做證明，我們要能說「對每個商元素，性質 $P$ 成立」。
+    這由 <code>Quotient.ind</code> 提供：它讓我們<strong>假設</strong>
+    「對每個原始元素 $a$，$P(\text{Quotient.mk}\ a)$」，
+    然後推出「對每個商元素，$P$ 成立」。</p>
+
+    {{lean:quotient_ind|對照：在商上做歸納}}
+
+    <div class="box ex">
+      <div class="hd">例子：模 $3$ 的加法</div>
+      <p>在 $\mathbb{Z}/3\mathbb{Z}$ 上定義 $[a] + [b] = [a+b]$。
+      這是良定義的，因為若 $[a] = [a']$、$[b] = [b']$，
+      則 $a - a'$ 與 $b - b'$ 都是 $3$ 的倍數，所以 $a + b - (a'+b')$ 也是，
+      即 $[a+b] = [a'+b']$。</p>
+      <p>「良定義」這個詞值得停下來：它問的是
+      <strong>結果是否只依賴於等價類，而不依賴於代表元</strong>。
+      這是所有「在商上定義運算」的必備檢查。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>4.4 商與運算 <span class="tag">應用</span></h2>
+  <div class="body">
+    <p class="lead">商最重要的用途，是在它上面「繼承」原來的結構。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（商上的運算良定義的判準）</div>
+      <p>若 $f : X \times X \to Y$ 滿足
+      $x \sim x' \wedge y \sim y' \Rightarrow f(x,y) = f(x',y')$，
+      則可以在 $X/{\sim}$ 上定義 $\bar{f}([x],[y]) = f(x,y)$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子一：模 $n$ 的剩餘類運算</div>
+      <p>$f(x,y) = x + y$（然後取模）在模同餘下良定義，
+      所以 $\mathbb{Z}/n\mathbb{Z}$ 上有加法與乘法，成為一個環。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子二：平移商</div>
+      <p>在 $\mathbb{R}^2$ 上取「相差整數向量」的等價關係，
+      商得到的正是<strong>環面</strong> $\mathbb{R}^2/\mathbb{Z}^2$——
+      第 10 冊《拓撲學》會回來看它的拓撲結構。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子三：射影空間</div>
+      <p>在 $\mathbb{R}^{n+1} \setminus \{0\}$ 上取「相差非零倍數」的等價關係，
+      商得到<strong>射影空間</strong> $\mathbb{RP}^n$——
+      第 11 冊《幾何學》第 10 章會正式處理它。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">這是「幾何 = 對稱」的原型</div>
+      <p>每一個幾何對象背後都藏著一個等價關係（通常是某個群的作用），
+      而「商」就是把那個對稱性「除掉」之後剩下的東西。</p>
+      <p>第 4 冊《代數學》第 4 章會看到群作用與商群，
+      那正是本章的一般化。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>4.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li><strong>等價關係</strong>：自反、對稱、傳遞；Lean 裡是 <code>Setoid</code>。</li>
+      <li>等價類 $[x]$ 要嘛相等、要嘛不交；它們把 $X$ 切成<strong>分割</strong>。</li>
+      <li><strong>商集</strong> $X/{\sim}$：Lean 用 <code>Quotient</code> 實作，避開了層次問題。</li>
+      <li>在商上定義運算，必須檢查<strong>良定義性</strong>（結果只依賴於等價類）。</li>
+      <li>「幾何 = 對稱的商」：環面、射影空間都是這樣來的。</li>
+    </ul>
+  </div>
+</section>

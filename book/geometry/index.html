@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>幾何學</title>
+<meta name="description" content="從座標到定理">
+<link rel="stylesheet" href="../common.css">
+<style>
+.hero{text-align:center;padding:2.6rem 1.2rem 1.8rem;border:1px solid var(--line);
+  border-radius:14px;background:var(--panel);margin-bottom:1.6rem}
+.hero h2{margin:0 0 .45rem;font-size:1.9rem;letter-spacing:.01em}
+.hero .tagline{color:var(--muted);font-size:1.02rem;margin:0 0 1.1rem}
+.hero .math{font-size:1.05rem;color:var(--accent);margin:.6rem 0 1.1rem}
+.hero .row{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:.4rem}
+
+.lead-in{max-width:44em;margin:0 auto 1.6rem;font-size:1.04rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:1rem;
+  max-width:1180px;margin:0 auto}
+a.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;
+  background:var(--bg);overflow:hidden;transition:border-color .15s,box-shadow .15s;
+  text-decoration:none;color:inherit}
+a.card:hover{border-color:var(--accent);box-shadow:var(--shadow)}
+.card-head{display:flex;align-items:baseline;gap:.55rem;padding:.65rem .9rem;
+  background:var(--panel);border-bottom:1px solid var(--line)}
+.card-head .n{font-family:"JetBrains Mono",Menlo,monospace;font-size:.72rem;color:var(--muted)}
+.card-head .t{font-weight:700;font-size:.98rem;font-family:"Noto Sans TC","PingFang TC",sans-serif}
+.card-body{padding:.75rem .9rem;flex:1;font-size:.88rem;
+  font-family:"Noto Sans TC","PingFang TC",sans-serif;line-height:1.7}
+.card-foot{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;
+  padding:.5rem .9rem;border-top:1px solid var(--line);background:var(--panel);
+  font-family:"Noto Sans TC","PingFang TC",sans-serif;font-size:.76rem;color:var(--muted)}
+.card-foot .go{margin-left:auto;color:var(--accent)}
+a.card:hover .card-foot .go{text-decoration:underline}
+
+.howto{max-width:52em;margin:2rem auto 0;border:1px solid var(--line);border-radius:12px;
+  background:var(--panel);padding:1.1rem 1.3rem}
+.howto h3{margin:.1rem 0 .6rem;font-size:1rem;font-family:"Noto Sans TC","PingFang TC",sans-serif}
+.howto ul{margin:.3rem 0;padding-left:1.3rem}
+.howto li{margin:.3rem 0;font-size:.93rem}
+@media(max-width:640px){.hero h2{font-size:1.35rem}}
+</style>
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1>幾何學</h1>
+  <span class="sub">從座標到定理</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn current" href="index.html">目錄</a>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="intro">
+  <div class="hero">
+    <h2>幾何學</h2>
+    <p class="tagline">把點變成數之後，畢氏定理只是一行代數。</p>
+    <div class="math">$$\det\begin{pmatrix}b-a & c-a\end{pmatrix} = \pm 2\,\text{Area}$$</div>
+    <div class="row">
+      <a class="btn current" href="ch01.html">從第 1 章開始</a>
+      <a class="btn" href="#chapters">直接看章節</a>
+    </div>
+  </div>
+
+  <p class="lead-in">這是一本<strong>以數學為主體</strong>的幾何學教科書。每一章先講清楚
+  「這個概念是什麼、為什麼這樣定義、定理怎麼來的」，然後在旁邊附上
+  <strong>同一件事的 Lean 形式化版本</strong>——那個版本是給想確認「這話到底對不對」的人看的，
+  <strong>預設收合起來，點一下才會出現</strong>。</p>
+
+  <div class="box note">
+    <div class="hd">這本書的三個特點</div>
+    <ol style="margin:.2rem 0 0">
+      <li><strong>先直覺，後公理。</strong>每一個新概念都先給「為什麼會需要它」的動機，再給形式定義，然後才是例子與陷阱。</li>
+      <li><strong>座標化。</strong>把點變成數之後，全等、面積、圓、拋物線全都變成一行代數，並且可驗證。</li>
+      <li><strong>可驗證。</strong>所有 Lean 片段逐字取自 mathlib（<code>Mathlib/Geometry/Euclidean/</code>、<code>Mathlib/LinearAlgebra/AffineSpace/</code>、<code>Mathlib/Analysis/InnerProductSpace/</code>）與 Lean 核心，並連回 GitHub 原始碼。</li>
+    </ol>
+  </div>
+
+  <div class="howto">
+    <h3>怎麼用這份文件</h3>
+    <ul>
+      <li>每章開頭都有<strong>「本章要點」</strong>，讀完可以自己問自己：這些我會了嗎？</li>
+      <li>正文中的<strong>藍色框</strong>是重點提醒，<strong>綠色框</strong>是定義，
+      <strong>紫色框</strong>是定理，<strong>黃色框</strong>是例子，<strong>粉紅框</strong>是警告。</li>
+      <li>每個「▸ 對照：…」區塊都是<strong>收合</strong>的。
+      用右上角的「展開本章 Lean 程式碼」可以一次全開。</li>
+      <li>右側欄是本章目錄；捲動時會自動標示目前位置。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="chapters">
+  <h2>章節 <span class="tag">12 章</span></h2>
+  <div class="body">
+    <p>建議從第 1 章一路讀下來；如果只想快速看過全貌，第 1 章、第 5 章、第 11 章。</p>
+    <div class="cards">
+  <a class="card" href="ch01.html">
+    <div class="card-head"><span class="n">01</span><span class="t">歐氏幾何的公理</span></div>
+    <p>幾何學有兩條路線：直覺的（畫圖）與形式的（公理 + 代數）。</p>
+    <div class="card-foot"><span class="d">五條公理、仿射點與「平行公設的命運」。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch02.html">
+    <div class="card-head"><span class="n">02</span><span class="t">三角形與全等</span></div>
+    <p>全等是「形狀相同」，相似是「形狀相同且大小成比例」。</p>
+    <div class="card-foot"><span class="d">SSS/SAS/ASA 判準、模糊角與座標證明。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch03.html">
+    <div class="card-head"><span class="n">03</span><span class="t">相似與比例</span></div>
+    <p>平行線把兩條截線切出同樣的比例。</p>
+    <div class="card-foot"><span class="d">平行線截比、相似三角形、Thales 定理與重心。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch04.html">
+    <div class="card-head"><span class="n">04</span><span class="t">圓與角</span></div>
+    <p>圓是「到圓心等距的點集」，切線是「垂直於半徑的直線」。</p>
+    <div class="card-foot"><span class="d">切線–弦定理、圓周角與圓內接四邊形。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch05.html">
+    <div class="card-head"><span class="n">05</span><span class="t">面積</span></div>
+    <p>面積是幾何中最「可加」的量。</p>
+    <div class="card-foot"><span class="d">三角形面積、Heron 公式、畢氏定理與圓的面積。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch06.html">
+    <div class="card-head"><span class="n">06</span><span class="t">座標幾何</span></div>
+    <p>把幾何問題變成代數問題的第一步：給每個點一個座標。</p>
+    <div class="card-foot"><span class="d">直線、圓、拋物線的方程；距離與內積。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch07.html">
+    <div class="card-head"><span class="n">07</span><span class="t">圓錐曲線</span></div>
+    <p>三種圓錐曲線，是同一個二次方程的不同切片。</p>
+    <div class="card-foot"><span class="d">橢圓、雙曲線、拋物線的標準形與性質。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch08.html">
+    <div class="card-head"><span class="n">08</span><span class="t">向量幾何</span></div>
+    <p>把「點」與「方向」分開，是向量方法的起點。</p>
+    <div class="card-foot"><span class="d">點積、叉積、正交分解與力學。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch09.html">
+    <div class="card-head"><span class="n">09</span><span class="t">仿射幾何</span></div>
+    <p>保持共線性與平行性的變換。</p>
+    <div class="card-foot"><span class="d">仿射變換保持什麼；重心與質心。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch10.html">
+    <div class="card-head"><span class="n">10</span><span class="t">射影幾何</span></div>
+    <p>把「點」與「方向」統一成一個東西。</p>
+    <div class="card-foot"><span class="d">齊次座標、射影平面與交叉比。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch11.html">
+    <div class="card-head"><span class="n">11</span><span class="t">非歐幾何</span></div>
+    <p>平行公設可以替換成別的東西而不產生矛盾。</p>
+    <div class="card-foot"><span class="d">平行公設的獨立性、雙曲平面模型與曲率。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch12.html">
+    <div class="card-head"><span class="n">12</span><span class="t">附錄：黎曼幾何導論</span></div>
+    <p>把「局部像歐氏空間、全域不一定」的空間稱為流形。</p>
+    <div class="card-foot"><span class="d">流形、切空間、度量與 Gauss–Bonnet。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="stack">
+  <h2>這本書站在什麼基礎上 <span class="tag">形式化</span></h2>
+  <div class="body">
+<p>本書需要第 4 冊《線性代數》的行列式、內積與向量空間，以及第 6 冊《微積分》的極座標。</p><p>第 11 章的平行公設獨立性用到第 1 冊《邏輯學》的模型概念。</p>
+  </div>
+</section>
+
+</div>
+</main>
+
+<aside class="side">
+  <h3>目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>歐氏幾何的公理</a>
+<a href="ch02.html"><span class="n">02</span>三角形與全等</a>
+<a href="ch03.html"><span class="n">03</span>相似與比例</a>
+<a href="ch04.html"><span class="n">04</span>圓與角</a>
+<a href="ch05.html"><span class="n">05</span>面積</a>
+<a href="ch06.html"><span class="n">06</span>座標幾何</a>
+<a href="ch07.html"><span class="n">07</span>圓錐曲線</a>
+<a href="ch08.html"><span class="n">08</span>向量幾何</a>
+<a href="ch09.html"><span class="n">09</span>仿射幾何</a>
+<a href="ch10.html"><span class="n">10</span>射影幾何</a>
+<a href="ch11.html"><span class="n">11</span>非歐幾何</a>
+<a href="ch12.html"><span class="n">12</span>附錄：黎曼幾何導論</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

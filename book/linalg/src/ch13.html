@@ -1,0 +1,123 @@
+<section class="sec" id="s1">
+  <h2>13.1 Jordan 標準形 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">不可對角化時，最接近對角形的標準形是 Jordan 形。</p>
+
+    <div class="box def">
+      <div class="hd">定義（Jordan 塊）</div>
+      <p>$J_k(\lambda)$ 是 $k\times k$ 矩陣：對角線全為 $\lambda$，
+      超對角線全為 $1$，其餘為 $0$。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（Jordan 分解）</div>
+      <p>$f$ 有 Jordan 分解，若 $f$ 相似於 $\bigoplus_i J_{k_i}(\lambda_i)$。</p>
+    </div>
+
+    {{lean:jordan|對照：mathlib 中的 Jordan 結構}}
+
+    <div class="box thm">
+      <div class="hd">定理（Jordan 定理）</div>
+      <p>若 $k$ 是代數閉域（如 $\mathbb{C}$），則每個 $f$ 都有 Jordan 分解，
+      且（在固定次序下）唯一。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$A = \begin{pmatrix}1&1\\0&1\end{pmatrix}$</div>
+      <p>它本身就是 $J_2(1)$，已經是 Jordan 形。
+      特徵值 $1$ 的代數重數 $2$，幾何重數 $1$，
+      所以只有一個大小為 $2$ 的 Jordan 塊。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Jordan 形記錄了什麼</div>
+      <p>它完整記錄了：每個特徵值、其代數重數，以及重數如何分配到
+      幾何重數（每個特徵值有多少個 Jordan 塊）。</p>
+      <p>特別地：<strong>可對角化 $\iff$ 所有 Jordan 塊大小為 $1$</strong>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>13.2 奇異值分解（SVD） <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（SVD）</div>
+      <p>任意實矩陣 $A$ 可寫成 $A = U\Sigma V^T$，其中 $U, V$ 正交、$\Sigma$ 對角且對角線非負。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$A^T A$ 的特徵值 $\sigma_i^2$ 給出奇異值 $\sigma_i$；</li>
+        <li>$\sigma_i$ 是 $A$ 作為「放大率」的刻度：$\|Av\| \le \sigma_1\|v\|$；</li>
+        <li>SVD 總是存在（不需要 $A$ 可逆，也不需要特徵值為實）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">SVD 為什麼比 Jordan 形更「基礎」</div>
+      <p>Jordan 形需要代數閉域（$\mathbb{R}$ 上可能不存在），
+      且對數值計算不穩定（特徵值問題本身是不穩定的）。</p>
+      <p>SVD 永遠存在、數值穩定、且有清楚的最佳逼近解釋——
+      所以它在數值線性代數中扮演特徵值分解的角色。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>13.3 極分解 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（極分解）</div>
+      <p>若 $A$ 可逆，則 $A = QP$，其中 $Q$ 正交、$P$ 對稱正定。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">三種分解的關係</div>
+      <pre class="mermaid">
+flowchart TD
+  A["矩陣 A"] --> J["Jordan 分解<br/>A = P J P⁻¹<br/>需要：代數閉域"]
+  A --> S["SVD<br/>A = U Σ Vᵀ<br/>總存在、數值穩定"]
+  A --> PO["極分解<br/>A = Q P<br/>P 正定對稱"]
+  S --> PO
+      </pre>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：旋轉 + 伸縮</div>
+      <p>任何二維可逆線性映射都可以寫成「旋轉 $\times$ 伸縮 $\times$ 反射」。
+      極分解給出「最接近的正交部分」：
+      $Q = A(A^TA)^{-1/2}$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>13.4 最佳逼近的解釋 <span class="tag">應用</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（ Eckart–Young 定理）</div>
+      <p>給定秩 $r$ 的最佳秩-$r$ 逼近 $A_r$（Frobenius 範數下）
+      滿足 $A_r = \sigma_1 u_1v_1^T + \cdots + \sigma_r u_rv_r^T$，
+      誤差為 $\sigma_{r+1}$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">這是低秩近似的理論基礎</div>
+      <p>把 $A$ 截斷到前 $r$ 個奇異值，就是「用 $r$ 個秩 1 矩陣近似 $A$」。
+      這是推薦系統、影像壓縮、機器學習中的低秩方法的共同基礎。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>13.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li><strong>Jordan 形</strong>：特徵值 + Jordan 塊；可對角化 $\iff$ 全部塊大小為 $1$。</li>
+      <li><strong>SVD</strong>：永遠存在、數值穩定、給出最佳低秩逼近。</li>
+      <li><strong>極分解</strong> $A=QP$：$Q$ 正交、$P$ 正定對稱。</li>
+    </ul>
+  </div>
+</section>

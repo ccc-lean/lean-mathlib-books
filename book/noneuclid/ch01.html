@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 1 章　問題的歷史 — 非歐幾何</title>
+<meta name="description" content="歐幾里得的《原本》、平行公理的兩千年疑問，以及「能不能畫出來」。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">非歐幾何</a></h1>
+  <span class="sub">第 1 章　問題的歷史</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch01.html">第 1 章</a>
+  <a class="btn" href="ch02.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>1.1 歐幾里得的《原本》 <span class="tag">歷史</span></h2>
+  <div class="body">
+    <p class="lead">非歐幾何的故事從一份兩千兩百年前的教科書開始，而它的轉折點是其中「最不歐氏」的一條。</p>
+
+    <div class="box note">
+      <div class="hd">《原本》的五公設（Postulate）</div>
+      <ol style="margin:.2rem 0 0">
+        <li>可畫出任意兩點之間的線段；</li>
+        <li>可延長線段成任意長；</li>
+        <li>以任一點為圓心、任意半徑可畫圓；</li>
+        <li>所有直角都相等；</li>
+        <li>若一直線與另兩直線相交，使同側的內錯角和小於兩直角，則那兩直線在該側無限延長後相交。</li>
+      </ol>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼第五公設「看起來不對」</div>
+      <p>前四條公設都是「局部」的：任一點、任一線段都能做到。
+      第五條卻提起了<strong>無限延伸</strong>，而且要比較「同側內錯角和」與 $2$ 直角。
+      它不像公設，更像一個<strong>假設</strong>。
+      而且它可以改寫成顯然的形式（Playfair，1770 年代）：</p>
+      <div class="math-block">$$\textbf{過直線外一點，恰好有一條直線與給定直線平行。}$$</div>
+      <p>這個版本讀起來「像真理」，於是問題變成：
+      <strong>它真的必要嗎？</strong></p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">兩千年的問題</div>
+      <p>從希臘時代到 18 世紀，無數人試圖用前四條（甚至更少）推出第五條。
+      歐拉、萊布尼茨、薩克（Saccheri）、萊布尼茨的學生、施泰因豪斯（Steiner）、
+      鮑斯（Bolyai，1832）都試過，並且都失敗了。</p>
+      <p>鮑斯在 1823 年寫給父親的信中說：
+      「我已能夠用這套方法把平行公理從系統中完全排除……我發現了許多新的、非常漂亮的概念。」
+      他的父親 Wolfgang von Bolyai 在 1832 年發表了那篇著名的論文，
+      幾乎同時，尼古拉· Lobachevsky 在 1829–1830 年發表了自己的成果。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>1.2 兩條失敗的路線 <span class="tag">歷史</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">路線一：證明它</div>
+      <p>試圖從前四條公設推導第五條。Saccheri（1733）與 Legendre（1826）曾宣稱成功，
+      但他們的證明裡都藏著實質上等價於平行公理的假設。
+      這條路失敗了，而且「失敗的方式」本身就是重要的教訓：
+      <strong>任何看起來像「顯而易見」的多邊形形狀，其實已經假設了平行公理。</strong></p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">路線二：反駁它</div>
+      <p>試圖構造一個「反例」：在歐氏平面裡用某种方式畫出兩條不相交的直線，
+      卻仍然遵守前四條公設。</p>
+      <p>這條路也不容易，因為一旦你用的圖形有「紙面的大小」，
+      就會偷偷帶回平行公理。真正的突破來自另一個角度：
+      <strong>用模型</strong>（第 9 章）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>1.3 真正的突破：把「空間」當成可以發明的东西 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">關鍵的轉念</div>
+      <p>19 世紀的突破不是「找到一個反例」，而是換了一個問題：
+      從「平行公理是不是真的？」改成
+      <strong>「哪些公理組合是相容的？」</strong></p>
+      <p>一旦這樣問，答案就很清楚了：只要你能<strong>造出一個具體的對象</strong>
+      （圓盤模型、射影平面上的開圓盤……）滿足前四條公設而違反第五條，
+      你就證明了第五條公理是<strong>獨立的</strong>：
+      它既不能從前四條推出，也不能被否定。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">結果一覽</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>1829–1832</strong>：Lobachevsky 與 Bolyai 各自發表雙曲幾何。</li>
+        <li><strong>1868</strong>：August Ferdinand Möbius 與 Nikolai Lobachevsky 各自獨立給出
+          <strong>雙曲幾何的解析模型</strong>（把雙曲平面放進複平面）。</li>
+        <li><strong>1880</strong>：Henri Poincaré 給出現在最常用的
+          <strong>龐加萊圓盤模型</strong>（小圓盤模型）。</li>
+        <li><strong>1899</strong>：David Hilbert 的《幾何學原理》把整件事公理化，
+          並證明「歐氏幾何是唯一的」——也就是說，
+          滿足某組公理的幾何在「同構」意義下只有一個。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>1.4 本書的策略 <span class="tag">導覽</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">三條線索</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>線索一：公理（Hilbert 風格）</strong>。我們把歐氏幾何拆成
+          關聯、順序、度量、平行四組公理（第 2 章），
+          並說明每條公理「買到」了什麼（第 3、4 章）。</li>
+        <li><strong>線索二：模型</strong>。歐氏幾何的模型是 $\mathbb{R}^2$，
+          雙曲幾何的模型是圓盤（第 6 章），球面幾何的模型是 $S^2$（第 8 章）。
+          我們要用模型證明各種公理組合的相容性（第 9 章）。</li>
+        <li><strong>線索三：度量</strong>。當我們有了模型，就能談距離、面積、曲率；
+          雙曲平面是曲率 $-1$ 的曲面（第 10 章），
+          這也解釋了它與物理的關係（第 11 章）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">mathlib 裡有什麼</div>
+      <p>mathlib 沒有「非歐幾何」的公理系統，但有本書會用到的三塊磚：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><code>Mathlib/Geometry/Euclidean/</code>：歐氏幾何的角、全等（SAS/SSS/ASA/AAS）、
+          球面幾何（圓周角定理、Ptolemy 定理）；</li>
+        <li><code>Mathlib/Analysis/Complex/UpperHalfPlane/Metric.lean</code>：
+          <strong>上半平面的雙曲度量</strong>——這是數學上真正的雙曲幾何，
+          不是比喻。</li>
+      </ul>
+      <p>附錄 A 會把這兩者與本書各章對照，並指出缺什麼。</p>
+      <p>下面兩段分別是「歐氏幾何的基礎設施」與「非歐幾何的現代模型」：
+      角的定義（以內積給出，正是歐幾里得公設化的自然後果），
+      以及球面——最簡單的非歐幾何模型（第 8 章）。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：歐氏幾何的角（由內積定義）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Geometry/Euclidean/Angle/Unoriented/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Geometry/Euclidean/Angle/Unoriented/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">angle</span> (x y : <span class="bi">V</span>) : ℝ :=
+  <span class="bi">Real</span>.arccos (⟪x, y⟫ / (‖x‖ * ‖y‖))</code></pre>
+</details>
+    <details class="lean">
+<summary>對照：球面——最簡單的非歐模型<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Geometry/Euclidean/Sphere/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Geometry/Euclidean/Sphere/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Sphere</span> [<span class="bi">MetricSpace</span> <span class="bi">P</span>] <span class="kw">where</span>
+  <span class="cm">/-- center of this sphere -/</span>
+  <span class="bi">center</span> : <span class="bi">P</span>
+  <span class="cm">/-- radius of the sphere; not required to be positive -/</span>
+  <span class="bi">radius</span> : ℝ</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>1.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>《原本》五公設；第五條的「無限」味道與 Playfair 的改寫。</li>
+        <li>兩千年的失敗：證明它（做不到）與反駁它（需要模型）。</li>
+        <li>1829–1832：Lobachevsky 與 Bolyai 的雙曲幾何。</li>
+        <li>轉折：問題從「平行公理是真的嗎」變成「哪些公理組合相容」。</li>
+        <li>本書的三條線索：公理、模型、度量。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="index.html"><span class="lbl">← 回到</span>本書目錄</a>
+<a class="next" href="ch02.html"><span class="lbl">第 2 章 →</span>公理化幾何</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html" class="active"><span class="n">01</span>問題的歷史</a>
+<a href="ch02.html"><span class="n">02</span>公理化幾何</a>
+<a href="ch03.html"><span class="n">03</span>中性幾何</a>
+<a href="ch04.html"><span class="n">04</span>平行公理的等價形式</a>
+<a href="ch05.html"><span class="n">05</span>歐氏幾何與唯一性</a>
+<a href="ch06.html"><span class="n">06</span>龐加萊圓盤模型</a>
+<a href="ch07.html"><span class="n">07</span>雙曲三角形</a>
+<a href="ch08.html"><span class="n">08</span>球面幾何</a>
+<a href="ch09.html"><span class="n">09</span>模型與獨立性</a>
+<a href="ch10.html"><span class="n">10</span>雙曲幾何的度量理論</a>
+<a href="ch11.html"><span class="n">11</span>非歐幾何與物理</a>
+<a href="appA.html"><span class="n">A</span>mathlib 非歐幾何 API 導覽</a>
+<a href="appB.html"><span class="n">B</span>進階主題與文獻</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

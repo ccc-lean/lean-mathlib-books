@@ -1,0 +1,137 @@
+<section class="sec" id="s1">
+  <h2>2.1 絕對值 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">誤差分析的基本語言是絕對值。</p>
+
+    <div class="box def">
+      <div class="hd">定義（絕對值）</div>
+      <p>$|x| = \max\{x, -x\}$；即「到 $0$ 的距離」。</p>
+    </div>
+
+    {{lean:abs|對照：mathlib 中的絕對值（作為絕對值結構）}}
+
+    <div class="box thm">
+      <div class="hd">定理（基本性質）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$|x| \ge 0$，且 $|x| = 0 \iff x = 0$；</li>
+        <li>$-|x| \le x \le |x|$，且 $|x| = |{-x}|$；</li>
+        <li><strong>三角不等式</strong> $|x + y| \le |x| + |y|$；</li>
+        <li>$|xy| = |x||y|$；</li>
+        <li>$|x| \le |y| \iff$（在 $\mathbb{R}$ 上）$-|y| \le x \le |y|$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">三角不等式的兩種證明</div>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>絕對值證明</strong>：$x + y \le |x| + |y|$ 且 $-(x+y) \le |x|+|y|$；</li>
+        <li><strong>平方證明</strong>：$(|x|+|y|)^2 - (x+y)^2 = 2(|xy| - xy) \ge 0$。</li>
+      </ol>
+      <p>第二個方法提示：<strong>絕對值是可以被平方「抓住」的</strong>，
+      這在處理收斂性時非常有用。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>2.2 序的代數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（乘法的序）</div>
+      <p>在 $\mathbb{R}$ 上：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$a \le b \Rightarrow a + c \le b + c$（平移保序）；</li>
+        <li>$a \le b$ 且 $c \ge 0 \Rightarrow ac \le bc$（正數乘保序）；
+          若 $c < 0$ 則不等號反向。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">這是「有序域」的公理</div>
+      <p>第 3 冊《代數學》講過：域 + 全序 + 這些序公理 = 有序域。
+      $\mathbb{Q}$、$\mathbb{R}$ 是有序域；但 $\mathbb{C}$ 不是——
+      複數沒有自然的相容全序。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：估計誤差</div>
+      <p>若 $x$ 是 $\sqrt2$ 的近似值（$|x - \sqrt2| < 10^{-6}$），
+      則 $x^2$ 與 $2$ 的差滿足</p>
+      <div class="math-block">$$|x^2 - 2| = |x-\sqrt2||x+\sqrt2| < 10^{-6}\cdot(|x| + \sqrt2)$$</div>
+      <p>只要先控制 $|x|$，就能控制 $|x^2-2|$。
+      <strong>這就是誤差分析的標準形狀</strong>：
+      先把誤差寫成乘積，再逐因子估計。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>2.3 區間 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（各類區間）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>閉區間 $[a,b] = \{x : a \le x \le b\}$；</li>
+        <li>開區間 $(a,b) = \{x : a < x < b\}$；</li>
+        <li>半開 $(a,b]$、$[a,b)$；</li>
+        <li>無界區間 $(-\infty, a)$、$(a,\infty)$、$\mathbb{R}$。</li>
+      </ul>
+    </div>
+
+    {{lean:icc|對照：mathlib 中的閉區間}}
+
+    <div class="box note">
+      <div class="hd">為什麼區間這麼重要</div>
+      <p>因為區間有「連通性」：它不能被拆成兩個有間隙的部分。
+      這個性質讓「連續函數把區間映成區間」成為可能——
+      那是第 6 章介值定理的核心。</p>
+      <p>在 Lean 裡，區間是 <code>Set</code>，所以可以用集合運算
+      組合（<code>Icc a b ∩ Icc c d</code>、<code>Ioo a b ⊆ Icc a b</code> 等），
+      這讓區間的定理可以用自動化簡化。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>$\mathbb{R}$ 上 $x^2 < 1$ 的解集是 $(-1,1)$；
+      $x^2 \le 1$ 的解集是 $[-1,1]$。
+      開閉的差別就是端點能不能取到。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>2.4 平方根 <span class="tag">例子</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">$\sqrt{x}$ 的兩個特點</div>
+      <p>對 $x \ge 0$：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$(\sqrt{x})^2 = x$；</li>
+        <li>$\sqrt{x} \ge 0$。</li>
+      </ul>
+      <p>第二條不可省略：$(-2)^2 = 4$，但 $-2 \ne \sqrt4$。</p>
+    </div>
+
+    {{lean:sqrt|對照：mathlib 中的平方根}}
+
+    {{lean:sqrt_sq|對照：平方根的平方等於原數}}
+
+    <div class="box warn">
+      <div class="hd">常見錯誤</div>
+      <p>$\sqrt{x+y} \ne \sqrt x + \sqrt y$（例如 $\sqrt{4} = 2 \ne 1 + 1$）。
+      但 $\sqrt{xy} = \sqrt x\sqrt y$（$x,y\ge0$）成立。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>2.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>絕對值是誤差分析的基本語言；三角不等式是核心。</li>
+      <li>有序域：平移保序、正數乘保序。</li>
+      <li>誤差分析標準形狀：把誤差寫成乘積再逐因子估計。</li>
+      <li><strong>區間</strong>的連通性是介值定理的舞台。</li>
+    </ul>
+  </div>
+</section>

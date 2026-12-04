@@ -1,0 +1,120 @@
+<section class="sec" id="s1">
+  <h2>15.1 張量積：最「通用」的乘法 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把兩個向量空間「相乘」的最一般方式。</p>
+
+    <div class="box def">
+      <div class="hd">定義（張量積）</div>
+      <p>$M \otimes_R N$ 是由「純張量」$m \otimes n$ 生成，並強制</p>
+      <div class="math-block">$$(r m) \otimes n = m \otimes (r n), \qquad
+        (m_1 + m_2)\otimes n = m_1\otimes n + m_2\otimes n$$</div>
+      <p>的商模。</p>
+    </div>
+
+    {{lean:tensor|對照：mathlib 的張量積構造}}
+
+    <div class="box note">
+      <div class="hd">Universal property：唯一的定義方式</div>
+      <p>$M \otimes N$ 的特點是：任何雙線性映射 $B : M\times N \to P$
+      都唯一分解成一個線性映射 $\tilde B : M\otimes N \to P$。</p>
+      <p>所以張量積不是「構造出來的」，而是「被逼出來的」——
+      只要決定了所有雙線性映射，唯一可能的落點就是它。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：矩陣的外積</div>
+      <p>向量 $u \in \mathbb{R}^m$ 與 $v \in \mathbb{R}^n$ 的外積 $uv^T$ 是矩陣，
+      其 $(i,j)$ 元為 $u_i v_j$。這正是 $\mathbb{R}^m \otimes \mathbb{R}^n$ 的基底展開。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>15.2 對稱與反對稱 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">對稱冪與反對稱冪</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$M^{\otimes n}$：$n$ 個向量的張量積；</li>
+        <li>$\mathrm{Sym}^n(M)$：其中對稱的部分（交換兩個因子不變）；</li>
+        <li>$\mathrm{Alt}^n(M)$：反對稱的部分（交換兩個因子變號）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼反對稱特別有意思</div>
+      <p>因為反對稱性帶來<strong>符號</strong>：
+      交換兩個因子會變號，而符號讓我們能計算「體積」——
+      有序基底的外積在反對稱冪中給出一個體積元素。</p>
+      <p>Wedge 積（$\wedge$）就是反對稱冪裡的乘積，
+      它滿足 $x \wedge x = 0$ 與交換律變號，
+      正是第 11 章提到的辛形式的推廣。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>15.3 外代數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（外代數）</div>
+      <p>$\Lambda(M)$ 是由 $M$ 生成、並強制 $x \wedge x = 0$ 與 $x\wedge y = -y\wedge x$ 的商代數。</p>
+    </div>
+
+    {{lean:exterior|對照：mathlib 的外代數}}
+
+    <div class="box thm">
+      <div class="hd">定理（維數）</div>
+      <p>若 $\dim M = n$，則 $\dim \Lambda^k(M) = \binom{n}{k}$，
+      特別地 $\dim \Lambda^n(M) = 1$（體積元素的空間）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$\Lambda^2(\mathbb{R}^3)$</div>
+      <p>維數 $\binom{3}{2} = 3$。
+      基底是 $e_1\wedge e_2$、$e_1\wedge e_3$、$e_2\wedge e_3$。
+      這三個元素其實是三個「面」的定向面積元，
+      而 $e_1\wedge e_2\wedge e_3$ 是體積元素。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">體積元素與行列式</div>
+      <p>若 $\omega$ 是 $n$ 維空間上的體積形式（top-degree 形式），
+      則對基 $(e_1,\dots,e_n)$ 有 $\omega(e_1,\dots,e_n) = \det$（某個座標）。</p>
+      <p>這就是「行列式 = 體積」在代數上的精確表述：
+      改變基時，體積形式的值按<strong>行列式的因子</strong>變化。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>15.4 辛形式與體積形式 <span class="tag">連結</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">$2n$ 維辛向量空間上的體積</div>
+      <p>若 $\omega$ 是 $2n$ 維的非退化反對稱形式，
+      則 $\omega^n$ 是非零的體積形式。</p>
+      <p>這是「Hamilton 力學中相空間有體積」這件事的代數解釋，
+      也是 Liouville 定理（第 9 冊《機率統計》或第 11 冊）的起點。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>在 $\mathbb{R}^{2n}$ 上，標準辛形式
+      $\omega = \sum_i \mathrm{d}q_i\wedge \mathrm{d}p_i$ 滿足
+      $\omega^n = n!\,(\mathrm{d}q_1\wedge\mathrm{d}p_1\wedge\cdots\wedge\mathrm{d}q_n\wedge\mathrm{d}p_n)$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>15.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li><strong>張量積</strong>由 universal property 唯一決定，是「最一般的乘法」。</li>
+      <li><strong>外代數</strong> $\Lambda(M)$：反對稱冪的總和，$\dim\Lambda^k = \binom nk$。</li>
+      <li>Top-degree 元素 = 體積元素；改基時按行列式因子變化。</li>
+      <li>辛形式的 $n$ 次冪給出體積形式——力學與幾何的交會點。</li>
+    </ul>
+  </div>
+</section>

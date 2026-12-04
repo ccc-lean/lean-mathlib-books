@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 12 章　Laplace 變換 — 微分方程</title>
+<meta name="description" content="變換性質、求解流程與傅立葉的關係。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">微分方程</a></h1>
+  <span class="sub">第 12 章　Laplace 變換</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch12.html">第 12 章</a>
+  <a class="btn" href="ch11.html">← 上章</a>
+  <a class="btn" href="ch13.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>12.1 拉普拉斯變換 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把微分換成乘法。</p>
+
+    <div class="box def">
+      <div class="hd">定義（拉普拉斯變換）</div>
+      <div class="math-block">$$\mathcal{L}\{f\}(s)=\int_0^\infty e^{-st}f(t)\,dt$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">核心性質</div>
+      <p>$\mathcal{L}\{f'\}(s)=s\mathcal{L}\{f\}(s)-f(0)$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：積分——拉普拉斯變換的基本運算<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Integral/Bochner/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Integral/Bochner/Basic.lean</a></summary>
+<pre class="lean"><code>@[no_expose] <span class="kw">def</span> <span class="bi">integral</span> {_ : <span class="bi">MeasurableSpace</span> α} (μ : <span class="bi">Measure</span> α) (f : α → <span class="bi">G</span>) : <span class="bi">G</span> :=
+  <span class="kw">if</span> _ : <span class="bi">CompleteSpace</span> <span class="bi">G</span> <span class="kw">then</span>
+    <span class="kw">if</span> hf : <span class="bi">Integrable</span> f μ <span class="kw">then</span> <span class="bi">L1</span>.<span class="bi">integral</span> (hf.toL1 f) <span class="kw">else</span> <span class="num">0</span>
+  <span class="kw">else</span> <span class="num">0</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼能解方程</div>
+      <p>把方程兩邊做拉普拉斯變換，微分變成乘法（初值成為代數項），
+      得到一個<strong>代數方程</strong>，解出 $\mathcal{L}\{y\}$ 再變換回來。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>12.2 求解流程 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">四步驟</div>
+      <ol style="margin:.2rem 0 0">
+        <li>對方程兩邊取拉普拉斯變換；</li>
+        <li>整理成 $\mathcal{L}\{y\}(s)=R(s)$；</li>
+        <li>求出 $R(s)$ 的反演；</li>
+        <li>代回初值驗證。</li>
+      </ol>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$y'+y=1$，$y(0)=0$</div>
+      <p>$(sY-0)+Y=1/s$，故 $Y=1/(s(s+1))=1/s-1/(s+1)$，
+      反演得 $y=1-e^{-t}$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">初值定理與延拓</div>
+      <p>變換只「看見」$[0,\infty)$，所以解出來後要檢查負半軸的延拓；
+      這提醒我們：變換法擅長處理初值問題，且對 $t>0$ 增長過快的函數不適用。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>12.3 傅立葉變換 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">從拉普拉斯到傅立葉</div>
+      <p>在 $s=i\omega$ 處取值即得傅立葉變換。
+      對週期解，傅立葉級數給出「每個頻率分量」的解，
+      這在處理保守系統（中心、極限環）時特別方便。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">積分方程的另一條路</div>
+      <p>Volterra 積分方程 $y(t)=y_0+\int_0^tK(t,s)y(s)\,ds$
+      可以逐次逼近（Neumann 級數）求解——
+      這正是 Picard 迭代（第 4 章）與 Runge–Kutta 的共同底層結構。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：導數——拉普拉斯變換要處理的對象<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Calculus/Deriv/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Calculus/Deriv/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">HasDerivAt</span> (f : 𝕜 → <span class="bi">F</span>) (f' : <span class="bi">F</span>) (x : 𝕜) :=
+  <span class="bi">HasDerivAtFilter</span> f f' (𝓝 x ×ˢ pure x)
+
+<span class="cm">/-- `f` has the derivative `f'` at the point `x` in the sense of strict differentiability.</span>
+
+<span class="bi">That</span> is, `f y - f z = (y - z) • f' + o(y - z)` as `y, z → x`. -/</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>12.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>拉普拉斯變換把微分變成乘法，初值變成代數項。</li>
+      <li>四步驟：變換 → 整理 → 反演 → 驗證。</li>
+      <li>傅立葉是 $s=i\omega$ 的特例；積分方程提供另一條求解路線。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch11.html"><span class="lbl">← 第 11 章</span>邊值問題</a>
+<a class="next" href="ch13.html"><span class="lbl">第 13 章 →</span>數值方法</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>微分方程與積分曲線</a>
+<a href="ch02.html"><span class="n">02</span>一階方程</a>
+<a href="ch03.html"><span class="n">03</span>可代換降階的方程</a>
+<a href="ch04.html"><span class="n">04</span>存在與唯一性</a>
+<a href="ch05.html"><span class="n">05</span>線性方程組</a>
+<a href="ch06.html"><span class="n">06</span>矩陣指數</a>
+<a href="ch07.html"><span class="n">07</span>高階方程</a>
+<a href="ch08.html"><span class="n">08</span>相平面與平衡點</a>
+<a href="ch09.html"><span class="n">09</span>穩定性</a>
+<a href="ch10.html"><span class="n">10</span>Gronwall 與估計</a>
+<a href="ch11.html"><span class="n">11</span>邊值問題</a>
+<a href="ch12.html" class="active"><span class="n">12</span>Laplace 變換</a>
+<a href="ch13.html"><span class="n">13</span>數值方法</a>
+<a href="ch14.html"><span class="n">14</span>附錄：mathlib 中的微分方程</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,189 @@
+<section class="sec" id="s1">
+  <h2>3.1 同態：結構之間的映射 <span class="tag">定義</span></h2>
+  <div class="body">
+    <p class="lead">同態是「尊重運算的映射」。</p>
+
+    <div class="box def">
+      <div class="hd">定義（同態、同構）</div>
+      <p>映射 $\varphi : M \to N$ 若對所有 $a, b$ 滿足</p>
+      <div class="math-block">$$\varphi(a \cdot b) = \varphi(a) \cdot \varphi(b), \qquad
+        \varphi(1) = 1_N$$</div>
+      <p>則稱為<strong>同態</strong>（homomorphism）；
+      若 $\varphi$ 還是雙射，則稱為<strong>同構</strong>（isomorphism）。</p>
+    </div>
+
+    {{lean:monoid_hom|對照：mathlib 的同態結構}}
+
+    <div class="box note">
+      <div class="hd">「結構由它的自同構看不見」</div>
+      <p>一個重要的直覺：同構意味著「除了命名不同，兩者其實是同一個東西」。
+      所以任何用結構本身表述的性質（元素的階、群的類型），
+      在同構下都必須相同。</p>
+      <p>這是數學裡「分類問題」的基本策略：
+      找出足夠多能區分結構的<strong>不變量</strong>（invariant）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\varphi : (\mathbb{Z}, +) \to (\mathbb{Z}/n\mathbb{Z}, +)$，$\varphi(k) = [k]$：同態；</li>
+        <li>$\varphi : (\mathbb{R}, +) \to (\mathbb{R}, +)$，$\varphi(x) = 2x$：同態；</li>
+        <li>$\varphi : (\mathbb{R}^{\times}, \times) \to (\mathbb{R}_{&gt;0}, \times)$，$\varphi(x) = x^2$：同態（但非單射）。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>3.2 核與像 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（核、像）</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>核</strong> $\ker \varphi = \{a \in M \mid \varphi(a) = 1_N\}$；</li>
+        <li><strong>像</strong> $\operatorname{im}\varphi = \varphi[M]$。</li>
+      </ul>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（同態基本定理）</div>
+      <p>存在唯一的同態 $\bar\varphi : M/\ker\varphi \to \operatorname{im}\varphi$，
+      使得 $\bar\varphi \circ \pi = \varphi$，
+      其中 $\pi : M \to M/\ker\varphi$ 是商映射。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">這個定理的形狀非常普世</div>
+      <p>它說：任何同態都是「先丟掉一些東西（核），再重新命名（商）」。
+      這在線性代數裡是「秩－零度定理」的群版本，
+      在拓撲學裡是「基本群」的原型，在同調代數裡則是「商與核的短正合序列」。</p>
+      <p>每次見到「同態」，都要問兩個問題：
+      <strong>核是什麼？像有多大？</strong></p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>取 $\varphi : (\mathbb{Z}, +) \to (\mathbb{Z}/6\mathbb{Z}, +)$，$\varphi(k) = [k]$。
+      核是 $6\mathbb{Z}$，像是整個 $\mathbb{Z}/6\mathbb{Z}$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>3.3 子群 <span class="tag">定義</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（子群）</div>
+      <p>$H \subseteq G$ 若本身是群（運算的限制），則稱為 $G$ 的<strong>子群</strong>。</p>
+    </div>
+
+    {{lean:subgroup|對照：子群的定義}}
+
+    <div class="box note">
+      <div class="hd">子群的判準</div>
+      <p>$H \subseteq G$ 是子群 $\iff$：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$H \ne \varnothing$；</li>
+        <li>$a, b \in H \Rightarrow a \cdot b^{-1} \in H$。</li>
+      </ul>
+      <p>這條判準很好用，因為它只需要<strong>一個</strong>封閉性條件，
+      而不必分別檢查「對乘法封閉」「對逆元封閉」「含單位元」。</p>
+    </div>
+
+    {{lean:subgroup_class|對照：子群類別（SetLike 的形式）}}
+
+    <p>在 Lean 裡，<code>Subgroup</code> 被實作成
+    <code>SubgroupClass</code> + <code>SetLike</code> 的組合：
+    它是「一個集合」加上「這個集合是子群」的證明。
+    這個設計讓子群可以像集合一樣被操作（取交、包含關係……），
+    同時保有結構資訊。</p>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$n\mathbb{Z} \subseteq (\mathbb{Z}, +)$：子群；</li>
+        <li>$2\mathbb{Z}/6\mathbb{Z}$ 是 $\mathbb{Z}/6\mathbb{Z}$ 的子群；</li>
+        <li>任何群 $G$ 的 $\{1\}$ 與 $G$ 本身都是子群。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>3.4 陪集與拉格朗日定理 <span class="tag">定理</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（陪集）</div>
+      <p>若 $H \le G$，則 $gH = \{g \cdot h \mid h \in H\}$ 稱為 $H$ 的<strong>左陪集</strong>。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Lagrange）</div>
+      <p>若 $H \le G$ 且 $G$ 有限，則 $|H|$ 整除 $|G|$，且
+      $|G| = |H| \cdot \text{（陪集的個數）}$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>取 $G = S_3$（$6$ 個元素）與 $H = A_3 = \{e, (123), (132)\}$（$3$ 個元素）。
+      陪集有兩個：$H$ 與 $(12)H$。所以 $3 \mid 6$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼 Lagrange 定理是「第一塊磚」</div>
+      <p>它把所有元素的階（都整除 $|G|$）、子群的大小、
+      以及群作用理論串在一起。Sylow 定理（第 10 章）
+      就是它的強化版：它不只說「有幾個陪集」，而是說「有多少個某種大小的子群」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>3.5 商群 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">不是每個子群都能拿來做商——需要「正規」這個額外條件。</p>
+
+    <div class="box def">
+      <div class="hd">定義（正規子群）</div>
+      <p>$H \trianglelefteq G$ 若對每個 $g \in G$ 有 $gHg^{-1} = H$。</p>
+    </div>
+
+    <p>只有正規子群才能讓商集 $G/H$ <strong>自己也是群</strong>：
+      因為陪集的乘法 $(gH)(g'H) = (gg')H$ 必須與代表元的選擇無關。</p>
+
+    {{lean:quotient_group|對照：商群上的群結構}}
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>任何<strong>交換</strong>群的每個子群都正規；</li>
+        <li>$(\mathbb{Z}, +)$ 的每個子群 $n\mathbb{Z}$ 都正規，
+          商群就是 $\mathbb{Z}/n\mathbb{Z}$；</li>
+        <li>$S_3$ 的子群 $A_3$ 正规，商群是 $\mathbb{Z}/2\mathbb{Z}$；</li>
+        <li>$S_3$ 的子群 $\langle (12) \rangle$ <strong>不</strong>正规（因為 $S_3$ 不可交換），
+          所以不能拿來做商群。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">商群是「模掉對稱性」</div>
+      <p>第 2 冊《集合論》第 4 章談過：等價關係給出商集。
+      這裡的重點是：當等價關係來自一個群作用時，
+      商集<strong>自動</strong>帶著原來的運算——這就是「結構的商」。</p>
+      <p>第 4 章會把這件事推廣成「群作用」的語言。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>3.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li><strong>同態</strong>尊重運算；同構意味著「同一個東西的不同名字」。</li>
+      <li><strong>核與像</strong>：同態基本定理說「丟掉核，再重新命名」。</li>
+      <li><strong>子群</strong>的判準：非空且對 $a b^{-1}$ 封閉。</li>
+      <li><strong>Lagrange 定理</strong>：$|H| \mid |G|$（有限群）。</li>
+      <li><strong>正規子群</strong>才能做<strong>商群</strong>；交換群的所有子群都正規。</li>
+    </ul>
+  </div>
+</section>

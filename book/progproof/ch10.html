@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 10 章　狀態、錯誤與副作用 — 程式與證明</title>
+<meta name="description" content="Monad、Functor、Except、StateT 與副作用邊界。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">程式與證明</a></h1>
+  <span class="sub">第 10 章　狀態、錯誤與副作用</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch10.html">第 10 章</a>
+  <a class="btn" href="ch09.html">← 上章</a>
+  <a class="btn" href="ch11.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>10.1 效應與純度 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">沒有副作用的函數最好推理；必要的副作用要有明確介面。</p>
+
+    <details class="lean">
+<summary>對照：Monad 類——把「带回傳值的程式」抽象成一個型別<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Monad</span> (m : Type u → Type v) : Type (<span class="bi">max</span> (u+<span class="num">1</span>) v) extends <span class="bi">Applicative</span> m, <span class="bi">Bind</span> m <span class="kw">where</span>
+  <span class="bi">map</span>      f x := <span class="bi">bind</span> x (<span class="bi">Function</span>.comp <span class="bi">pure</span> f)
+  <span class="bi">seq</span>      f x := <span class="bi">bind</span> f <span class="kw">fun</span> y =&gt; <span class="bi">Functor</span>.<span class="bi">map</span> y (x ())
+  <span class="bi">seqLeft</span>  x y := <span class="bi">bind</span> x <span class="kw">fun</span> a =&gt; <span class="bi">bind</span> (y ()) (<span class="kw">fun</span> _ =&gt; <span class="bi">pure</span> a)
+  <span class="bi">seqRight</span> x y := <span class="bi">bind</span> x <span class="kw">fun</span> _ =&gt; y ()</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：Functor——在上下文中映射函數<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Functor</span> (f : Type u → Type v) : Type (<span class="bi">max</span> (u+<span class="num">1</span>) v) <span class="kw">where</span>
+  <span class="cm">/--</span>
+  <span class="bi">Applies</span> a function inside a functor. <span class="bi">This</span> is used to overload the `&lt;$&gt;` operator.
+
+  <span class="bi">When</span> mapping a constant function, use `<span class="bi">Functor</span>.<span class="bi">mapConst</span>` instead, because it may be more
+  efficient.
+  -/
+  <span class="bi">map</span> : {α β : Type u} → (α → β) → f α → f β
+  <span class="cm">/--</span>
+  <span class="bi">Mapping</span> a constant function.
+
+  <span class="bi">Given</span> `a : α` <span class="bi">and</span> `v : f β`, `<span class="bi">mapConst</span> a v` is equivalent to `(<span class="kw">fun</span> _ =&gt; a) &lt;$&gt; v`. <span class="bi">For</span> some
+  functors, <span class="kw">this</span> can be implemented more efficiently; for all other functors, the <span class="bi">default</span>
+  implementation may be used.
+  -/
+  <span class="bi">mapConst</span> : {α β : Type u} → α → f β → f α := <span class="bi">Function</span>.comp <span class="bi">map</span> (<span class="bi">Function</span>.const _)
+
+<span class="cm">/--</span>
+<span class="bi">The</span> `&lt;*&gt;` operator is overloaded using the function `<span class="bi">Seq</span>.<span class="bi">seq</span>`.
+
+<span class="bi">While</span> `&lt;$&gt;` <span class="kw">from</span> the <span class="kw">class</span> `<span class="bi">Functor</span>` allows an ordinary function to be mapped over its contents,
+`&lt;*&gt;` allows a function that's “inside” the functor to be applied. <span class="bi">When</span> thinking about `f` as
+possible side effects, <span class="kw">this</span> captures evaluation order: `<span class="bi">seq</span>` arranges for the effects that produce
+the function to occur prior to those that produce the argument value.
+
+<span class="bi">For</span> most applications, `<span class="bi">Applicative</span>` <span class="bi">or</span> `<span class="bi">Monad</span>` should be used rather than `<span class="bi">Seq</span>` itself.
+-/</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼要有 monad</div>
+      <p>純函數 $f:\alpha\to\beta$ 太受限：
+      不能讀檔、不能用亂數、不能累加狀態。</p>
+      <p>Monad 把「带回傳值的程式」包成一個型別
+      $M\,\alpha$，並提供
+      <code>pure</code>（把值放進去）與
+      <code>bind</code>（串接兩步）。
+      於是「有副作用但被型別系統追蹤」的程式可以被組合與推理。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Functor 是最簡單的一層</div>
+      <p><code>Functor</code> 只要求「在上下文中映射」：
+      給定 $f:\alpha\to\beta$ 與 $M\,\alpha$，得到 $M\,\beta$。</p>
+      <p>例如 <code>Option</code>、<code>List</code>、<code>Except</code>
+      都是 functor；這是第 5 冊《微積分》中「對映射積分」的型別版——
+      線性性換與非線性變換的區別正是在此。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>10.2 常見的幾種效應 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：Except——攜帶錯誤訊息的結果型別<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<pre class="lean"><code><span class="bi">inductive</span> <span class="bi">Except</span> (ε : Type u) (α : Type v) <span class="kw">where</span>
+  <span class="cm">/-- A failure value of type `ε` -/</span>
+  | error : ε → <span class="bi">Except</span> ε α
+  <span class="cm">/-- A success value of type `α` -/</span>
+  | ok    : α → <span class="bi">Except</span> ε α
+
+<span class="kw">attribute</span> [unbox] <span class="bi">Except</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：Id——恆等 monad，把「程式」與「值」分開的骨架<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Control/Id.lean" target="_blank" rel="noopener">lean/Init/Control/Id.lean</a></summary>
+<pre class="lean"><code>@[expose, implicit_reducible] <span class="kw">def</span> <span class="bi">Id</span> (type : Type u) : Type u := type</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：StateT——把狀態與效果綁在一起<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Control/State.lean" target="_blank" rel="noopener">lean/Init/Control/State.lean</a></summary>
+<pre class="lean"><code>@[expose, implicit_reducible] <span class="kw">def</span> <span class="bi">StateT</span> (σ : Type u) (m : Type u → Type v) (α : Type u) : Type (max u v) :=
+  σ → m (α × σ)</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">三種典型</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>Except $e$</strong>：可能失敗並帶原因；</li>
+        <li><strong>StateT $s$</strong>：攜帶狀態，程式可以讀寫狀態；</li>
+        <li><strong>IO</strong>：真正的輸入輸出。</li>
+      </ul>
+      <p>把它們抽象成 monad 後，「可測試性」就有保障：
+      純邏輯可以在 <code>Id</code> 下測試，
+      IO 測試則靠注入假的 IO。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">狀態與第 11 冊《微分方程》的對照</div>
+      <p>狀態 monad 的執行過程正是「一個帶初值的演化系統」：
+      狀態是 $x(t)$， monad 的串接是時間推進。
+      這是「程式 = 動態系統」這個想法的第一個實例。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>10.3 副作用的邊界 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">把效應限制在邊緣</div>
+      <p>好設計的原則：核心邏輯是純函數，
+      只有最外層做 IO。
+      這樣核心部分可以直接測試、直接推理，
+      也容易形式化（第 9 章的 Curry–Howard 對應）。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>不要用 monad 隱藏「其實是全域可變狀態」的設計；
+      那只會把問題藏起來而不解決它。
+      Lean 的 <code>IO.Ref</code> 這類可變參考正是要小心使用的對象。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>10.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Monad = 带回傳值的程式；Functor 是最簡單的一層。</li>
+      <li>Except、StateT、IO 對應失敗、狀態、真實 IO 三種效應。</li>
+      <li>把副作用推到邊緣，核心保持純粹。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch09.html"><span class="lbl">← 第 9 章</span>演算法與正確性證明</a>
+<a class="next" href="ch11.html"><span class="lbl">第 11 章 →</span>證明風格與策略</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>型別是契約</a>
+<a href="ch02.html"><span class="n">02</span>歸納型與模式匹配</a>
+<a href="ch03.html"><span class="n">03</span>函數、遞迴與終止</a>
+<a href="ch04.html"><span class="n">04</span>型別類與多態</a>
+<a href="ch05.html"><span class="n">05</span>可判定性與執行</a>
+<a href="ch06.html"><span class="n">06</span>有限型與索引型</a>
+<a href="ch07.html"><span class="n">07</span>有限集合與多重集</a>
+<a href="ch08.html"><span class="n">08</span>等價與雙射</a>
+<a href="ch09.html"><span class="n">09</span>演算法與正確性證明</a>
+<a href="ch10.html" class="active"><span class="n">10</span>狀態、錯誤與副作用</a>
+<a href="ch11.html"><span class="n">11</span>證明風格與策略</a>
+<a href="ch12.html"><span class="n">12</span>複雜度與效能</a>
+<a href="ch13.html"><span class="n">13</span>附錄：資源與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

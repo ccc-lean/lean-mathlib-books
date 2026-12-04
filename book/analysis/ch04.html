@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 4 章　子序列與聚點 — 分析學</title>
+<meta name="description" content="Bolzano–Weierstrass、對角線論證、Cauchy 判準、濾子。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">分析學</a></h1>
+  <span class="sub">第 4 章　子序列與聚點</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch04.html">第 4 章</a>
+  <a class="btn" href="ch03.html">← 上章</a>
+  <a class="btn" href="ch05.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>4.1 子序列 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">有時我們不想看整個序列，只想挑一部分。</p>
+
+    <div class="box def">
+      <div class="hd">定義（子序列）</div>
+      <p>$(a_{n_k})$ 是 $(a_n)$ 的子序列，若 $n_1 < n_2 < \cdots$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>若 $a_n \to L$，則每個子序列也收斂到 $L$。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">小心方向</div>
+      <p>反過來<strong>不</strong>成立：$((-1)^n)$ 的子序列 $(1,1,1,\dots)$ 收斂，
+      但原序列不收斂。所以「子序列收斂」不能推出「原序列收斂」。</p>
+      <p>但如果<strong>每個</strong>子序列都收斂到<strong>同一個</strong>極限，
+      則原序列收斂到它（這是判準）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>4.2 聚點 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（聚點、凝聚點）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$L$ 是 $(a_n)$ 的<strong>聚點</strong>（accumulation point）若每個 $\varepsilon$ 鄰域內
+          有<strong>無窮多</strong>項；</li>
+        <li>$L$ 是<strong>凝聚點</strong>（cluster point）若存在子序列收斂到 $L$。</li>
+      </ul>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>$L$ 是凝聚點 $\iff$ $L$ 是聚點。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$a_n = 1/n$：$0$ 是聚點；其他點不是。</li>
+        <li>$a_n = n$：沒有聚點（每個有界區間裡只有有限項）。</li>
+        <li>$a_n = (-1)^n$：$1$ 與 $-1$ 都是聚點。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>4.3 對角線論證 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">定理（兩個有界序列）</div>
+      <p>給定兩個有界序列 $(a_n)$、$(b_n)$，存在子序列使兩者都收斂。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">證明的想法</div>
+      <ol style="margin:.2rem 0 0">
+        <li>由 Bolzano–Weierstrass，$(a_n)$ 有收斂子列 $a_{n_k} \to a$；</li>
+        <li>看對應的 $(b_{n_k})$：它也有界，所以有收斂子列 $b_{n_{k_j}} \to b$；</li>
+        <li>那麼 $(a_{n_{k_j}})$ 仍收斂到 $a$（子序列的子序列）。</li>
+      </ol>
+      <p>這就是「對角線論證」的原型：
+      <strong>逐個座標收斂，再抽出共同的子序列</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">推廣</div>
+      <p>對可數個有界序列，用對角線法抽出子序列使<strong>每個</strong>序列都收斂
+      （只是每個的收斞速度不同）。這是「Tychonoff 定理」的序貫版本
+      （第 11 冊《泛函分析》）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>4.4 Cauchy 判準 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（Cauchy 序列）</div>
+      <p>$(a_n)$ 是 Cauchy 的，若對每個 $\varepsilon>0$ 存在 $N$ 使
+      $m,n \ge N \Rightarrow |a_m - a_n| < \varepsilon$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 中的 Cauchy 序列定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/UniformSpace/Cauchy.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/UniformSpace/Cauchy.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">CauchySeq</span> [<span class="bi">Preorder</span> β] (u : β → α) :=
+  <span class="bi">Cauchy</span> (atTop.map u)</code></pre>
+</details>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>收斂 $\Rightarrow$ Cauchy；</li>
+        <li>$\mathbb{R}$ 上 Cauchy $\Rightarrow$ 收斂（完备性！）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼 Cauchy 條件重要</div>
+      <p>因為它<strong>不提到極限</strong>：「項與項之間越來越接近」，
+      完全不需要知道極限是什麼。</p>
+      <p>這讓我們可以定義「$x$ 是某個 Cauchy 序列的極限」，
+      從而<strong>建造</strong>新的數（第 1 章的 Cauchy 序列完成）。
+      這是抽象的典型優點：先定義「什麼樣的東西算數」，
+      再證明它有我們想要的性質。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>有理數序列 $a_n$ 是 $\sqrt2$ 的逼近（$a_n = \lfloor 10^n\sqrt2\rfloor/10^n$），
+      在 $\mathbb{Q}$ 中它是 Cauchy 但不收斂；在 $\mathbb{R}$ 中它收斂到 $\sqrt2$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>4.5 濾子：一般化的極限 <span class="tag">連結</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">mathlib 的通用語言</div>
+      <p>mathlib 用 <code>Filter</code> 統一表達各種「趨近」：
+      序列極限、$x \to a$、$x \to \infty$、網路極限……</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 中的濾子定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Order/Filter/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Order/Filter/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Filter</span> (α : Type*) <span class="kw">where</span>
+  <span class="cm">/-- The set of sets that belong to the filter. -/</span>
+  <span class="bi">sets</span> : <span class="bi">Set</span> (<span class="bi">Set</span> α)
+  <span class="cm">/-- The set `Set.univ` belongs to any filter. -/</span>
+  <span class="bi">univ_sets</span> : <span class="bi">Set</span>.univ ∈ <span class="bi">sets</span>
+  <span class="cm">/-- If a set belongs to a filter, then its superset belongs to the filter as well. -/</span>
+  <span class="bi">sets_of_superset</span> {x y} : x ∈ <span class="bi">sets</span> → x ⊆ y → y ∈ <span class="bi">sets</span>
+  <span class="cm">/-- If two sets belong to a filter, then their intersection belongs to the filter as well. -/</span>
+  <span class="bi">inter_sets</span> {x y} : x ∈ <span class="bi">sets</span> → y ∈ <span class="bi">sets</span> → x ∩ y ∈ <span class="bi">sets</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：「最終」事件<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Order/Filter/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Order/Filter/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">protected</span> <span class="kw">def</span> <span class="bi">Eventually</span> (p : α → Prop) (f : <span class="bi">Filter</span> α) : Prop :=
+  { x | p x } ∈ f</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：趨近的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Order/Filter/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Order/Filter/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">Tendsto</span> (f : α → β) (l₁ : <span class="bi">Filter</span> α) (l₂ : <span class="bi">Filter</span> β) :=
+  l₁.<span class="bi">map</span> f ≤ l₂
+
+<span class="cm">/-- The inverse map of a filter. A set `s` belongs to `Filter.comap m f` if either of the following</span>
+equivalent conditions hold.
+
+<span class="num">1</span>. <span class="bi">There</span> exists a set `t ∈ f` such that `m ⁻¹' t ⊆ s`. <span class="bi">This</span> is used as a definition.
+<span class="num">2</span>. <span class="bi">The</span> set `kernImage m s = {y | ∀ x, m x = y → x ∈ s}` belongs to `f`, see `<span class="bi">Filter</span>.mem_comap'`.
+<span class="num">3</span>. <span class="bi">The</span> set `(m '' sᶜ)ᶜ` belongs to `f`, see `<span class="bi">Filter</span>.mem_comap_iff_compl` and
+   `<span class="bi">Filter</span>.compl_mem_comap`.
+-/</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼值得學</div>
+      <p>因為「$\lim_{x\to a} f(x) = L$」與「$f$ 在 $a$ 連續」在 Lean 裡
+      都是用濾子的語言寫的；第 5、6 章的所有定理都長成這個樣子。</p>
+      <p>而「在 $a$ 的某個去心鄰域內」這種「刪掉一個點」的操作，
+      用濾子的 <code>punctured</code> 與 <code>map</code> 可以統一表達。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>4.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>子序列收斂 $\Rightarrow$ 原序列收斂（同一極限）；反向不成立。</li>
+      <li><strong>聚點</strong> = 凝聚點；Bolzano–Weierstrass 給出有界序列必有聚點。</li>
+      <li><strong>對角線論證</strong>：逐座標收斂。</li>
+      <li><strong>Cauchy 判準</strong>：不提極限的收斂性；是完备性的核心表述。</li>
+      <li>mathlib 用 <code>Filter</code> 統一所有極限語言。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch03.html"><span class="lbl">← 第 3 章</span>序列的極限</a>
+<a class="next" href="ch05.html"><span class="lbl">第 5 章 →</span>連續性</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>實數的兩個面</a>
+<a href="ch02.html"><span class="n">02</span>序與誤差估計</a>
+<a href="ch03.html"><span class="n">03</span>序列的極限</a>
+<a href="ch04.html" class="active"><span class="n">04</span>子序列與聚點</a>
+<a href="ch05.html"><span class="n">05</span>連續性</a>
+<a href="ch06.html"><span class="n">06</span>極值與介值定理</a>
+<a href="ch07.html"><span class="n">07</span>導數</a>
+<a href="ch08.html"><span class="n">08</span>中值定理族</a>
+<a href="ch09.html"><span class="n">09</span>級數與冪級數</a>
+<a href="ch10.html"><span class="n">10</span>exp 與 log</a>
+<a href="ch11.html"><span class="n">11</span>三角函數</a>
+<a href="ch12.html"><span class="n">12</span>一致收斂</a>
+<a href="ch13.html"><span class="n">13</span>Stone–Weierstrass 與 Arzelà–Ascoli</a>
+<a href="ch14.html"><span class="n">14</span>附錄：Gamma、Bessel、Zeta</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

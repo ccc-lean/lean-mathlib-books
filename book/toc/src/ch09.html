@@ -1,0 +1,82 @@
+<section class="sec" id="s1">
+  <h2>9.1 可判定與可枚舉 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">兩種「能算」的意義。</p>
+
+    <div class="box def">
+      <div class="hd">定義（可判定、可枚舉）</div>
+      <p>語言 $L$ 可判定，若存在總函數判斷 $w\in L$；
+      可枚舉（RE），若存在程序能<strong>逐個列出</strong> $L$ 的成員，
+      且保證最後會列出。</p>
+    </div>
+
+    {{lean:computable_pred|對照：可判定謂詞的形式化}}
+
+    {{lean:re_pred|對照：可枚舉謂詞的形式化}}
+
+    <div class="box note">
+      <div class="hd">關鍵差別</div>
+      <p>可枚舉的機器在「是」時停機並接受，
+      在「否」時可能永不停機；
+      可判定則兩種情況都必須停機。</p>
+      <p>幾乎所有直覺上「可以寫程式檢查」的問題都是可判定的；
+      停止問題（第 10 章）是可枚舉但不可判定的典型。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>9.2 判定性與可枚舉性的關係 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:computable_iff|對照：可判定、可枚舉與補集可枚舉的等價關係}}
+
+    <div class="box note">
+      <div class="hd">三個等價</div>
+      <p>$L$ 可判定 $\iff$ $L$ 可枚舉且 $\overline{L}$ 可枚舉。</p>
+      <p>直觀：若兩邊都能列舉，就可以「同時跑兩台機器」，
+      誰先輸出誰就贏——這是並行化的經典技巧。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">可計算函數</div>
+      <p>圖靈機自然地計算部分函數；
+      總函數（總是停機且有值）才是「可計算函數」的通常含義。
+      部分函數的理論更自然，因為它承認「可能停不下來」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>9.3 圖靈可計算函數 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:partrec|對照：部分遞迴函數——圖靈可計算函數的標準定義}}
+
+    <div class="box note">
+      <div class="hd">遞迴的兩種版本</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>原始遞迴</strong>（primrec）：基本函數 + 代入 + 原始遞迴；</li>
+        <li><strong>部分遞迴</strong>（partrec）：允許使用自身作為原語——
+          對應「程式可以呼叫自己」。</li>
+      </ul>
+      <p>差一點就是不可判定性的深淵（第 12 章的 Ackermann 函數正是分界線）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">編碼的作用再現在這裡</div>
+      <p>有了編碼，「程式」本身變成一個自然數，
+      於是「這個程式在輸入 $n$ 上會停嗎？」就是一個自然問題——
+      這為下一章的停止問題鋪路。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>9.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>可判定：兩種輸入都停機；可枚舉：只保證在成員時停機。</li>
+      <li>可判定 $\iff$ 可枚舉且補集可枚舉。</li>
+      <li>原始遞迴 vs 部分遞迴：差別在於能否自我呼叫。</li>
+    </ul>
+  </div>
+</section>

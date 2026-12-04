@@ -1,0 +1,141 @@
+<section class="sec" id="s1">
+  <h2>3.1 線性獨立與生成 <span class="tag">定義</span></h2>
+  <div class="body">
+    <p class="lead">我們要用「最少的零件」描述整個空間。</p>
+
+    <div class="box def">
+      <div class="hd">定義</div>
+      <ul style="margin:.2rem 0 0">
+        <li>一組向量 $(v_1,\dots,v_k)$ 是<strong>線性獨立</strong>的，若
+          $\sum a_i v_i = 0$ 只在所有 $a_i = 0$ 時成立；</li>
+        <li>它們<strong>生成</strong> $M$（即 $M = \operatorname{span}(v_1,\dots,v_k)$）若每個 $x \in M$
+          可寫成 $\sum a_i v_i$。</li>
+      </ul>
+    </div>
+
+    {{lean:lin_indep|對照：線性獨立的定義}}
+
+    <div class="box note">
+      <div class="hd">兩個極端</div>
+      <p>一個<strong>基</strong>（basis）既是獨立又生成 $M$。</p>
+      <ul style="margin:.2rem 0 0">
+        <li>獨立的向量「資訊量最大」：每個都能提供新的方向；</li>
+        <li>生成的向量「夠用」：足以重建整個空間。</li>
+      </ul>
+      <p>基是同時滿足兩者的最省配置。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$\mathbb{R}^3$ 的基</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$(e_1, e_2, e_3)$：標準基；</li>
+        <li>$(1,1,1), (0,1,0), (0,0,1)$：也是基；</li>
+        <li>$(1,0,0), (0,1,0), (1,1,0)$：<strong>不是</strong>基（不獨立，且只生成一個平面）。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>3.2 交換引理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（交換引理）</div>
+      <p>若 $(v_1,\dots,v_m)$ 獨立且 $(w_1,\dots,w_n)$ 生成，則 $m \le n$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">交換引理的意義</div>
+      <p>它說明：獨立的向量數不超過生成向量的數。
+      於是任何一個基的大小都相同——否則兩個基互相生成，
+      交換引理會給出 $m \le n$ 與 $n \le m$，迫使 $m = n$。</p>
+      <p>這個數就是<strong>維數</strong>，是向量空間的<strong>不變量</strong>：
+      它不依賴基的選擇。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">交換引理與 Steinitz 引理</div>
+      <p>Steinitz 交換引理是更強的版本：若 $v_1,\dots,v_m$ 獨立、
+      $w_1,\dots,w_n$ 生成，則存在<strong>子集</strong> $S \subseteq \{1,\dots,n\}$ 與
+      $\{1,\dots,m\}$ 的雙射 $\sigma$，使</p>
+      <div class="math-block">$$(v_1,\dots,v_m, w_{j_1},\dots,w_{j_r}) \text{ 仍然獨立}, \quad r = n - m$$</div>
+      <p>也就是說：可以從生成集中挑出一些，把獨立集「擴充」成長度 $n$ 的獨立集。
+      在 $n = m$ 時，這就給出了「任何兩個基可以互相用對方取代」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>3.3 基與座標 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（基的結構）</div>
+      <p>mathlib 用一個結構體 <code>Basis</code> 來記錄「有序的基」，
+      裡面包含基向量本身，以及它們的<strong>座標</strong>函數。</p>
+    </div>
+
+    {{lean:basis|對照：mathlib 的基結構}}
+
+    <div class="box note">
+      <div class="hd">為什麼要有「座標」那一半</div>
+      <p>因為有了基，每個向量 $x$ 就有唯一座標 $\sum x_i v_i$。
+      把 $x$ 換成座標列向量，就是把「幾何問題」變成「代數問題」——
+      這正是第 4 章矩陣的由來。</p>
+      <p>數學上，「基 + 座標映射」是一個雙射 $M \cong R^n$，
+      這使得「有限維向量空間」的分類問題變成：「找出所有 $n$ 維向量空間，
+      它們彼此同構」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>3.4 維數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（finrank）</div>
+      <p>若 $M$ 有有限基，$\operatorname{finrank} M$ 定義為基的大小。</p>
+    </div>
+
+    {{lean:finrank|對照：有限秩的定義}}
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>維數不依賴基的選擇；</li>
+        <li>若 $M, N$ 同構，則 $\dim M = \dim N$；</li>
+        <li>$\dim M + \dim N = \dim(M \oplus N)$。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\dim\mathbb{R}^n = n$；</li>
+        <li>$\dim \mathbb{R}[x]_{\le n} = n+1$（次數 $\le n$ 的多項式）；</li>
+        <li>$\dim M_{m\times n}(\mathbb{R}) = mn$；</li>
+        <li>$\dim \mathbb{R}[x] = \infty$（無有限基）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">維數 0 的向量空間</div>
+      <p>只有一個元素（零）的向量空間記為 $0$。
+      它的基是空集，維數是 $0$。
+      很多定理都把 $0$ 當作「退化情形」單獨說明，
+      這是因為 $0$ 在數學裡扮演的角色就像「空集合」——
+      它是所有結構的「零點」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>3.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li><strong>基</strong> = 獨立 + 生成；<strong>維數</strong> = 基的大小，是不變量。</li>
+      <li><strong>交換引理</strong>：獨立的個數 $\le$ 生成的個數 $\Rightarrow$ 所有基等長。</li>
+      <li>Steinitz 交換引理給出更細的交換結構。</li>
+      <li>有了基與座標，$M \cong R^n$：幾何問題化為代數問題。</li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,228 @@
+<section class="sec" id="s1">
+  <h2>5.1 格林定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">第一個定理：把邊界上的資訊與區域內部的資訊互相轉換。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（格林定理，平面情形）</div>
+      <p>設 $D\subseteq\mathbb{R}^2$ 是有界區域，$\partial D$ 分段光滑並取<strong>逆時針</strong>定向，
+      $P,Q$ 在閉鄰域上連續且有連續偏導數。則</p>
+      <div class="math-block">$$\oint_{\partial D} P\,dx + Q\,dy
+        = \iint_D \left(\frac{\partial Q}{\partial x}-\frac{\partial P}{\partial y}\right)\,dx\,dy .$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明（分部積分 + 抵消）</div>
+      <p>第一步，把 $D$ 分割成有限多個「標準形」區域：
+      每一塊的下界是 $x$ 的函數 $g_1(x)$、上界是 $g_2(x)$（第一型），
+      或左界是 $y$ 的函數 $h_1(y)$、右界是 $h_2(y)$（第二型）。
+      這總是可行的：沿著邊界與若干輔助直線切即可。</p>
+      <p>第二步，在第一型區域 $D_i = \{(x,y): g_1(x)\le y\le g_2(x)\}$ 上計算：</p>
+      <div class="math-block">$$\iint_{D_i}\frac{\partial Q}{\partial x}\,dx\,dy
+        = \int \left(\int_{g_1(x)}^{g_2(x)}\frac{\partial Q(x,y)}{\partial x}\,dy\right)dx
+        = \int\Big(Q(x,g_2(x))g_2'(x) - Q(x,g_1(x))g_1'(x)\Big)dx .$$</div>
+      <p>這裡用了「對 $x$ 分部積分」：內部對 $y$ 積分給出 $Q$，
+      外層對 $x$ 積分時把 $\partial_x Q$ 消掉，
+      邊界項 $Q\,dy$ 以「參數化曲線 $y=g_i(x)$」的形式出現 ✓。</p>
+      <p>同理，$\iint_{D_i}\frac{\partial P}{\partial y}\,dx\,dy$ 在把積分次序交換
+      （用 Fubini）後，對 $y$ 分部積分，得到邊界項 $P\,dx$。</p>
+      <p>第三步，把所有區域的等式相加。
+      <strong>內部邊界項互相抵消</strong>：兩塊相鄰區域的公共邊，
+      在其中一塊是「上邊界」、在另一塊是「下邊界」，
+      方向相反且參數化相反，故兩項相消。
+      只有最外層的邊界留下，其方向正是 $\partial D$ 的逆時針定向 ✓。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">兩個特例值得記住</div>
+      <ul style="margin:.2rem 0 0">
+        <li>若 $Q\equiv0$、$P\equiv p$，則 $\oint_{\partial D}p\,dx = -\iint_D \partial_y p\,dx\,dy$；
+          這是「邊界上的水平分量 = 內部垂直導數的負值」。</li>
+        <li>若 $P=0$、$Q=q$，則 $\oint_{\partial D}q\,dy = \iint_D \partial_x q\,dx\,dy$。</li>
+      </ul>
+      <p>它們是「分部積分的區域版本」，在第 8 章的格林恆等式裡會再次出現。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>5.2 高斯定理（散度定理） <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（高斯定理）</div>
+      <p>設 $V\subseteq\mathbb{R}^3$ 是有界區域，$\partial V$ 分段光滑並取<strong>外法向</strong>，
+      $X$ 是 $C^1$ 向量場。則</p>
+      <div class="math-block">$$\iint_{\partial V} X\cdot n\,dS = \iiint_V (\nabla\cdot X)\,dV .$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明（用格林定理逐層做）</div>
+      <p>把 $V$ 水平切片：對每個 $z$，令 $D_z = \{(x,y) : (x,y,z)\in V\}$。
+      則 $\partial V$ 由三部分組成：
+      上蓋 $z=z_{\max}$、下蓋 $z=z_{\min}$、以及「側面」
+      $\partial_h V$（$z$ 介於兩者之間的邊界）。</p>
+      <p>在三維寫 $X = (X^1,X^2,X^3)$。對第三個分量用格林定理（在每個切片 $D_z$ 上）：
+      $$\iint_{\partial D_z} X^3\,dy = \iint_{D_z}\frac{\partial X^3}{\partial x}\,dx\,dy .$$</div>
+      <p>把這個等式看作「$D_z$ 上的格林定理」再對 $z$ 積分：
+      細節上要把 $X^3$ 在 $z$ 上的依賴記為 $X^3(x,y,z)$，
+      左邊是沿著「$D_z$ 的邊界」的線積分（在 $xy$ 平面上），
+      右邊是 $\iint_V \partial_x X^3\,dV$。</p>
+      <p>把三個分量都這樣做並相加，得到</p>
+      <div class="math-block">$$\iiint_V(\partial_1X^1+\partial_2X^2+\partial_3X^3)\,dV
+        = \iint_{\text{三個投影的邊界}}\!\!\text{（對應的平面上的 }X^i\text{ 的線積分）}.$$</div>
+      <p>而右邊的三部分，正是 $\partial V$ 上的通量：
+      側面部分給出 $X^1$ 與 $X^2$ 的貢獻，上下蓋給出 $X^3$ 的貢獻
+      （在上下蓋上，法向是 $\pm\mathbf{e}_3$，法向分量的符號由上下蓋的正反決定）✓。</p>
+      <p><strong>嚴謹性</strong>：實際證明需要 $V$ 有 nicer 的描述（例如由有限多個
+      「$z$ 方向的柱體」拼成），一般情形可先對「nice」的區域證明，
+      再用連續性與逼近推廣到一般情形。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">直覺：源的總量 = 流出的總量</div>
+      <p>散度 $\nabla\cdot X$ 在一點的值是「該點附近每單位體積的淨流出率」。
+      把整個區域加總，右邊是「區域內所有源的總強度」，
+      左邊是「穿過邊界的淨流量」。兩者必須相等——
+      否則流會憑空出現或消失。</p>
+      <p>這是<strong>守恆律</strong>的第一個例子，也是第 10 章連續性方程的原型。</p>
+    </div>
+
+    {{lean:divergence_1d|對照：mathlib 的散度定理（一維形式：Leibniz 規則）}}
+    {{lean:divergence_2d|對照：mathlib 的散度定理（二維乘積形式）}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>5.3 斯托克斯定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（斯托克斯定理）</div>
+      <p>設 $S$ 是定向的光滑曲面，$\partial S$ 取相容的邊界定向，
+      $X$ 是 $C^1$ 向量場。則</p>
+      <div class="math-block">$$\oint_{\partial S} X\cdot d r = \iint_S (\nabla\times X)\cdot n\,dS .$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明（投影 + 格林定理）</div>
+      <p>把 $S$ 投影到三個座標平面。寫 $X=(X^1,X^2,X^3)$，
+      $n = (n^1,n^2,n^3)$，則</p>
+      <div class="math-block">$$(\nabla\times X)\cdot n
+        = \left(\partial_2X^3-\partial_3X^2\right)n^1
+        + \left(\partial_3X^1-\partial_1X^3\right)n^2
+        + \left(\partial_1X^2-\partial_2X^1\right)n^3 .$$</div>
+      <p>考慮第一項。把 $S$ 投影到 $xy$ 平面，得到區域 $D$（可能重複覆蓋，
+      這由定向的符號自動處理）。
+      投影的Jacobian 是 $n^3$，所以</p>
+      <div class="math-block">$$\iint_S \left(\partial_2X^3-\partial_3X^2\right)n^1\,dS
+        = \iint_D \left(\partial_2X^3-\partial_3X^2\right)\,dx\,dy .$$</div>
+      <p>而在平面上用格林定理（取 $P = -X^3$，$Q = X^2$）：</p>
+      <div class="math-block">$$\iint_D \left(\frac{\partial X^2}{\partial x}-\frac{\partial(-X^3)}{\partial y}\right)dx\,dy
+        = \oint_{\partial D}\left(-X^3\,dx + X^2\,dy\right),$$</div>
+      <p>右邊正是 $X$ 沿著 $\partial S$ 在 $xy$ 平面上的投影上的線積分的第一個分量。
+      把三個分量加起來，投影的邊界 $\partial D$ 剛好拼成 $\partial S$ 的投影，
+      得到 $\oint_{\partial S} X\cdot dr$ ✓。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">相容的邊界定向是什麼意思</div>
+      <p>若 $S$ 的定向由參數化 $(u,v)$ 給出（法向 $r_u\times r_v$），
+      則 $\partial S$ 的定向由「邊界參數化使得 $S$ 在左邊」的規則決定
+      （對 $xy$ 平面上的區域，這就是逆時針）。</p>
+      <p>若搞錯方向，定理兩邊會差一個負號——
+      這是使用這些定理時最常見的錯誤來源。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>5.4 格林恆等式 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（第一、第二格林恆等式）</div>
+      <p>設 $V$ 有界，$\partial V$ 分段光滑，$u,v\in C^2(\overline V)$。則</p>
+      <div class="math-block">$$\iiint_V \left(u\,\Delta v - v\,\Delta u\right)dV
+        = \iint_{\partial V}\left(u\,\frac{\partial v}{\partial n}-v\,\frac{\partial u}{\partial n}\right)dS
+        \qquad\text{（第二格林恆等式）}$$</div>
+      <p>$$\iiint_V u\,\Delta v\,dV
+        = \iint_{\partial V}u\,\frac{\partial v}{\partial n}\,dS - \iiint_V \nabla u\cdot\nabla v\,dV
+        \qquad\text{（第一格林恆等式）}$$</div>
+      <p>其中 $\frac{\partial u}{\partial n} = \nabla u\cdot n$ 為法向導數。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明</div>
+      <p>由乘積律展開：</p>
+      <div class="math-block">$$u\Delta v - v\Delta u = \nabla\cdot(u\nabla v - v\nabla u),$$</div>
+      <p>因為 $\nabla\cdot(u\nabla v) = u\Delta v + \nabla u\cdot\nabla v$，
+      $\nabla\cdot(v\nabla u) = v\Delta u + \nabla v\cdot\nabla u$，
+      兩者的交叉項相消 ✓。</p>
+      <p>對上式用高斯定理即得第二格林恆等式：
+      $\iiint_V\nabla\cdot W = \iint_{\partial V}W\cdot n$，
+      其中 $W = u\nabla v - v\nabla u$，
+      而 $W\cdot n = u\,\partial_n v - v\,\partial_n u$ ✓。</p>
+      <p>第一格林恆等式只需對 $\nabla\cdot(u\nabla v)$ 用高斯定理：
+      $\iiint_V u\Delta v + \iiint_V \nabla u\cdot\nabla v = \iint_{\partial V}u\,\partial_n v$ ✓。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">格林恆等式的用處</div>
+      <ul style="margin:.2rem 0 0">
+        <li>把「解偏微分方程」變成「解積分方程」；
+          第 8 章的格林函數就是用第二格林恆等式構造的。</li>
+        <li>推出分部積分的區域版本（第一格林恆等式取 $v=x^i$）。</li>
+        <li>用於證明解的唯一性：若 $u$ 滿足 $\Delta u = 0$ 且邊界值為零，
+          則取 $v=u$ 得 $\int_V|\nabla u|^2 = 0$，故 $u$ 為常數。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>5.5 物理意義與陷阱 <span class="tag">總結</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">三個定理的物理讀法</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>格林</strong>：平面上，一個「局部旋轉」的總和 = 邊界上的總環量。</li>
+        <li><strong>斯托克斯</strong>：曲面上，一個「局部旋轉」的總和 = 邊界上的總環量。</li>
+        <li><strong>高斯</strong>：區域內「源的總量」= 邊界上的淨流出。</li>
+      </ul>
+      <p>三者都是「局部微分資訊 $\longleftrightarrow$ 全域邊界資訊」的轉換，
+      這也是為什麼它們是<strong>守恆律</strong>的數學表達。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱：方向搞反</div>
+      <p>三個定理的右邊都是「邊界」，方向必須相容：
+      平面區域取逆時針、封閉曲面取外法向、曲面邊界按「曲面在左」規則。
+      忘記這一點會得到差一個負號的錯誤結果。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱：把「向量場」與「形式」搞混</div>
+      <p>在 ℝ³ 中，向量場與 2-形式可以互相轉換（用體積形式），
+      所以向量微積分與微分形式的語言看起來一樣。
+      但在一般維數（或一般流形）上就不行了：
+      「旋度」只在 $n=3$ 有定義，而微分形式則在任意維數都有（第 6 章）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>5.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li><strong>格林定理</strong>：$\oint_{\partial D}P\,dx+Q\,dy=\iint_D(\partial_xQ-\partial_yP)$；
+          證明 = 分部積分 + 內部邊界抵消。</li>
+        <li><strong>高斯定理</strong>：$\iint_{\partial V}X\cdot n\,dS=\iiint_V\nabla\cdot X\,dV$；
+          證明 = 切片 + 格林定理。</li>
+        <li><strong>斯托克斯定理</strong>：$\oint_{\partial S}X\cdot dr=\iint_S(\nabla\times X)\cdot n\,dS$；
+          證明 = 投影 + 格林定理。</li>
+        <li><strong>格林恆等式</strong>：$\int_V(u\Delta v-v\Delta u)=\int_{\partial V}(u\partial_nv-v\partial_nu)$。</li>
+        <li>三者都是「局部微分 $\leftrightarrow$ 全域邊界」的轉換，即守恆律。</li>
+      </ul>
+    </div>
+  </div>
+</section>

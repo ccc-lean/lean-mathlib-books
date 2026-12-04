@@ -1,0 +1,90 @@
+<section class="sec" id="s1">
+  <h2>2.1 可分離方程 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把 $y$ 與 $t$ 分到兩邊，各自積分。</p>
+
+    <div class="box def">
+      <div class="hd">定義（可分離）</div>
+      <p>$y'=f(t)g(y)$ 可分離。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">解法</div>
+      <p>若 $g(y)\neq0$：</p>
+      <div class="math-block">$$\int\frac{dy}{g(y)}=\int f(t)\,dt+C$$</div>
+      <p>注意：$g(y_0)=0$ 的常數解必須<strong>另外</strong>檢查——
+      在除以 $g(y)$ 的過程中它們被弄丟了。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$y'=y(1-y)$（邏輯斯方程）</div>
+      <p>分離後 $\frac{dy}{y(1-y)}=dt$，部分分式分解得
+      $\ln\frac{y}{1-y}=t+C$，即</p>
+      <div class="math-block">$$y(t)=\frac{1}{1+Ce^{-t}}$$</div>
+      <p>這就是 S 形曲線——族群成長、傳染病擴散、費米–狄拉克分布都用它。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>2.2 一階線性方程 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（一階線性）</div>
+      <p>$y'+p(t)y=q(t)$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">積分因子</div>
+      <p>兩邊乘上 $\mu(t)=e^{\int p}$，左邊就變成導數：</p>
+      <div class="math-block">$$\frac{d}{dt}\big(\mu(t)y(t)\big)=\mu(t)q(t)$$</div>
+      <p>所以</p>
+      <div class="math-block">$$y(t)=e^{-\int p}\Big(C+\int e^{\int p}q\Big)$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這個技巧如此通用</div>
+      <p>它把線性方程「變成」可分離方程。
+      線性方程的解空間是二維的（兩個任意常數），
+      且疊加原理成立——這是線性性的定義。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：RL 電路</div>
+      <p>$L\frac{dI}{dt}+RI=V(t)$，其中 $L$ 是電感、$R$ 是電阻。
+      這是一階線性方程；$R/L$ 控制「充放電的時間常數」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>2.3 存在但無法寫出的情形 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">有些方程只能「隱式」表示</div>
+      <p>分離變數後的積分 $\int\frac{dy}{g(y)}$ 有時沒有初等函數表示。
+      這時解寫成隱式形式，仍是有效答案。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">求解順序的建議</div>
+      <ol style="margin:.2rem 0 0">
+        <li>先看是否可分離；</li>
+        <li>再試齊次方程 $y'=F(y/x)$（令 $y=vx$ 可化為可分離）；</li>
+        <li>再試一階線性；</li>
+        <li>都不行就考慮數值方法（第 13 章）或定性分析（第 8 章）。</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>2.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>可分離：除以 $g(y)$ 後兩邊積分；別忘記常數解。</li>
+      <li>一階線性：乘積分因子 $e^{\int p}$。</li>
+      <li>解不出初等函數並不代表沒解。</li>
+    </ul>
+  </div>
+</section>

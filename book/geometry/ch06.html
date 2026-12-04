@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 6 章　座標幾何 — 幾何學</title>
+<meta name="description" content="直線、圓、拋物線的方程；距離與內積。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">幾何學</a></h1>
+  <span class="sub">第 6 章　座標幾何</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch06.html">第 6 章</a>
+  <a class="btn" href="ch05.html">← 上章</a>
+  <a class="btn" href="ch07.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>6.1 點與座標 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把幾何問題變成代數問題的第一步：給每個點一個座標。</p>
+
+    <div class="box note">
+      <div class="hd">mathlib 的歐氏空間</div>
+      <p><code>EuclideanSpace 𝕜 n</code> 是 $\mathbb{R}^n$（或 $\mathbb{C}^n$）
+      上的歐氏幾何：它有內積、距離、角度。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：歐氏空間的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/InnerProductSpace/PiL2.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/InnerProductSpace/PiL2.lean</a></summary>
+<pre class="lean"><code><span class="kw">abbrev</span> <span class="bi">EuclideanSpace</span> (𝕜 : Type*) (n : Type*) : Type _ :=
+  <span class="bi">PiLp</span> <span class="num">2</span> <span class="kw">fun</span> _ : n =&gt; 𝕜</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：內積的類別<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/InnerProductSpace/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/InnerProductSpace/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Inner</span> (𝕜 <span class="bi">E</span> : Type*) <span class="kw">where</span>
+  <span class="cm">/-- The inner product function. -/</span>
+  <span class="bi">inner</span> (𝕜) : <span class="bi">E</span> → <span class="bi">E</span> → 𝕜
+
+export <span class="bi">Inner</span> (<span class="bi">inner</span>)</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">內積一次解決三件事</div>
+      <ul style="margin:.2rem 0 0">
+        <li>距離：$\|x-y\| = \sqrt{\langle x-y, x-y\rangle}$；</li>
+        <li>角度：$\cos\theta = \frac{\langle x,y\rangle}{\|x\|\|y\|}$；</li>
+        <li>垂直：$\langle x,y\rangle=0$。</li>
+      </ul>
+      <p>這就是「幾何 = 內積 + 線性代數」的精確含義。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>6.2 直線與方程 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（各種表示）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>直線：$p + t v$（$t\in\mathbb{R}$，$v\ne0$）；</li>
+        <li>一般式：$ax+by+c=0$；</li>
+        <li>法向量形式：$n\cdot x = d$。</li>
+      </ul>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（兩直線的關係）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>平行 $\iff$ 方向向量成比例 $\iff$ 法向量成比例；</li>
+        <li>垂直 $\iff$ 方向向量正交 $\iff$ 法向量正交；</li>
+        <li>交點：解聯立方程組（第 4 冊《線性代數》第 6 章）。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：到直線的距離</div>
+      <p>直線 $n\cdot x = d$ 上的一點 $p$，
+      到直線的距離是 $\frac{|n\cdot p - d|}{\|n\|}$。</p>
+      <p>證明：距離是沿法向量方向的投影長度。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>6.3 圓與二次曲線 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義</div>
+      <ul style="margin:.2rem 0 0">
+        <li>圓：$x^2+y^2 = r^2$（中心在原點）；</li>
+        <li>一般圓：$(x-h)^2+(y-k)^2=r^2$；</li>
+        <li>拋物線：$y=ax^2$。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：過三點的圓</div>
+      <p>設圓方程 $x^2+y^2+Dx+Ey+F=0$，
+      代入三個點得到三元一次方程組——唯一解（若三點不共線）。</p>
+      <p>這是「幾何 ⇔ 線性代數」最乾淨的例子之一。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">複平面與幾何</div>
+      <p>複數 $z=x+iy$ 把平面變成複平面，
+      乘以 $e^{i\theta}$ 就是旋轉，加上 $c$ 就是平移，
+      乘以 $r$ 就是伸縮。</p>
+      <p>所以所有「相似變換」都是 $z\mapsto az+b$（$a\ne0$）——
+      這是第 3 冊《代數學》與幾何的交會。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：複數型別<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Basic/Complex/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Basic/Complex/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Complex</span> : Type <span class="kw">where</span>
+  <span class="cm">/-- The real part of a complex number. -/</span>
+  <span class="bi">re</span> : ℝ
+  <span class="cm">/-- The imaginary part of a complex number. -/</span>
+  <span class="bi">im</span> : ℝ
+
+@[inherit_doc] notation <span class="str">"ℂ"</span> =&gt; <span class="bi">Complex</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：複數的模長<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Norm.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Norm.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">abs_re_le_norm</span> (z : ℂ) : |z.re| ≤ ‖z‖ := <span class="kw">by</span>
+  <span class="kw">rw</span> [mul_self_le_mul_self_iff (abs_nonneg z.re) (<span class="bi">Complex</span>.<span class="bi">norm_nonneg</span> _), abs_mul_abs_self,
+    <span class="bi">norm_mul_self_eq_normSq</span>]
+  <span class="kw">apply</span> re_sq_le_normSq</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：複數的模長平方<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Norm.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Norm.lean</a></summary>
+<pre class="lean"><code>lemma normSq_eq_norm_sq (z : ℂ) : normSq z = ‖z‖ ^ <span class="num">2</span> := <span class="kw">by</span>
+  <span class="kw">simp</span> [<span class="bi">norm_def</span>, sq, <span class="bi">Real</span>.mul_self_sqrt (normSq_nonneg _)]</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>6.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>內積同時給出距離、角度與垂直。</li>
+      <li>直線的三種表示；平行、垂直、距離。</li>
+      <li>過三點的圓 = 解三元一次方程組。</li>
+      <li>複平面：相似變換 = $z\mapsto az+b$。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch05.html"><span class="lbl">← 第 5 章</span>面積</a>
+<a class="next" href="ch07.html"><span class="lbl">第 7 章 →</span>圓錐曲線</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>歐氏幾何的公理</a>
+<a href="ch02.html"><span class="n">02</span>三角形與全等</a>
+<a href="ch03.html"><span class="n">03</span>相似與比例</a>
+<a href="ch04.html"><span class="n">04</span>圓與角</a>
+<a href="ch05.html"><span class="n">05</span>面積</a>
+<a href="ch06.html" class="active"><span class="n">06</span>座標幾何</a>
+<a href="ch07.html"><span class="n">07</span>圓錐曲線</a>
+<a href="ch08.html"><span class="n">08</span>向量幾何</a>
+<a href="ch09.html"><span class="n">09</span>仿射幾何</a>
+<a href="ch10.html"><span class="n">10</span>射影幾何</a>
+<a href="ch11.html"><span class="n">11</span>非歐幾何</a>
+<a href="ch12.html"><span class="n">12</span>附錄：黎曼幾何導論</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

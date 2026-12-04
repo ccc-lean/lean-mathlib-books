@@ -1,0 +1,91 @@
+<section class="sec" id="s1">
+  <h2>3.1 泵引理 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">正則語言的「長字串裡有重複」性質。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（泵引理）</div>
+      <p>若 $L$ 正則，則存在常數 $n$，使每個 $|w|\ge n$ 的 $w\in L$
+      都可寫成 $w=xyz$，其中 $|xy|\le n$、$|y|>0$，且 $xy^kz\in L$ 對所有 $k\ge0$。</p>
+    </div>
+
+    {{lean:dfa_pumping|對照：泵引理的 Lean 版本}}
+
+    <div class="box note">
+      <div class="hd">直覺</div>
+      <p>跑自動機時，若讀了 $n+1$ 個字仍沒停，
+      必經過 $n+1$ 個狀態，於是某個狀態被重複進入。
+      這個「迴圈」可以重複任意多次，也可完全不重複。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">泵引理只給必要條件</div>
+      <p>證明「不正則」很好用（找到一個字串，泵不動它）；
+      但證明「正則」不行——必須真的構造自動機。
+      這是初學者最常犯的錯誤。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>3.2 自動機的代數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">三種構造</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>聯集</strong>：兩台機器並排跑，任一台接受就接受 → 乘積自動機；</li>
+        <li><strong>交集</strong>：兩台都接受才接受 → 乘積自動機；</li>
+        <li><strong>補集</strong>：把接受狀態與拒絕狀態對調。</li>
+      </ul>
+    </div>
+
+    {{lean:dfa_union|對照：並集——乘積自動機}}
+
+    {{lean:dfa_compl|對照：補集——交換接受與拒絕狀態}}
+
+    <div class="box note">
+      <div class="hd">為什麼要有這些運算</div>
+      <p>因為它們讓我們能<strong>構造</strong>正則語言：
+      從少數基本自動機出發，用並、連接（下一章）、克星拼出新的。
+      這就把「哪些語言正則」變成一個代數問題。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$L=\{w : w\text{ 含有 }ab\}$</div>
+      <p>「包含 $ab$」正則（記住上一個字是否為 $a$），
+      「不以 $ab$ 結尾」也正則（補集），
+      「$ab$ 出現偶數次」則是前兩者的乘積自動機。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>3.3 決定性與非決定性 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">DFA 的侷限在哪裡</div>
+      <p>DFA 每一步的下一狀態是<strong>唯一</strong>的。
+      但很多自然問題「下一步有好幾種可能」——
+      例如正則表達式的匹配需要同時嘗試多條路。
+      NFA 就是把這件事正式化（第 5 章）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">克林定理</div>
+      <p>DFA 與 NFA 接受同一批語言。
+      也就是說「多岔路」不增加能力，只增加描述的方便。
+      這是第 5 章的主題。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>3.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>泵引理是必要條件，只用於證明「不正則」。</li>
+      <li>並／交／補可構造正則語言（乘積自動機）。</li>
+      <li>DFA 與 NFA 能力相同（克林定理）。</li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>附錄 B　進階主題與文獻 — 微分幾何</title>
+<meta name="description" content="概形、纖維叢、示性類、辛幾何與延伸閱讀。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">微分幾何</a></h1>
+  <span class="sub">附錄 B　進階主題與文獻</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="appB.html">附錄 B</a>
+  <a class="btn" href="appA.html">← 上章</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>B.1 概形：把函數層換成環層 <span class="tag">進階</span></h2>
+  <div class="body">
+    <p class="lead">流形是「局部像 $\mathbb{R}^n$」；概形是「局部像 $\operatorname{Spec} A$」。</p>
+
+    <div class="box def">
+      <div class="hd">定義（概形）</div>
+      <p>概形（scheme）$(X, T)$ 由拓撲空間 $X$ 與 $X$ 上的<strong>層</strong>
+      $T$（每個開集指定一個環 $T(U)$，並給出限制映射）組成，
+      滿足：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>局部性：$X$ 有由 $\operatorname{Spec} A$ 組成的開覆蓋，且層的限制同構；</li>
+        <li>粘著：若 $f,g : A \to B$ 在每個 $p \in \operatorname{Spec}B$ 的鄰域上相等，
+          則 $f = g$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼概形是「正確」的對象</div>
+      <ul style="margin:.2rem 0 0">
+        <li>流形只能描述「沒有奇點」的空間；概形能描述帶奇點的代數簇
+          （例如 $y^2 = x^3$ 在原點的尖點）。</li>
+        <li>概形把「幾何對象」變成「環的范畴論對象」，
+          使代數幾何可以用代數方法研究。</li>
+        <li>概形的切空間、切叢、微分形式的理論與流形幾乎相同——
+          本書第 2～6 章的內容在概形上基本照抄，只是把
+          $\mathbb{R}^n$ 換成 $\operatorname{Spec} A$。</li>
+      </ul>
+      <p>與本系列的《代數學》呼應：概形是「代數幾何」與「微分幾何」的合流點。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>B.2 纖維叢與示性類 <span class="tag">進階</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（纖維叢）</div>
+      <p>纖維叢 $p : E \to B$ 是局部平凡的映射：每個 $b$ 有鄰域 $U$ 與同胚
+      $p^{-1}(U) \cong U\times F$（$F$ 是纖維），且這些同胚在交疊處相容於纖維的固定自同構群。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">切叢是第一個例子</div>
+      <p>第 2 章的切叢 $TM \to M$ 是一個秩 $n$ 的向量叢；
+      第 7 章的 $\nabla$ 把它升級成<strong>連接</strong>，
+      而連接又讓我們談「沿路徑的平行移動」——
+      平行移動給出從 $T_pM$ 到 $T_qM$ 的同構，這就是<strong>holonomy</strong>。</p>
+      <p>holonomy 群是通往示性類理論的入口：
+      對一個球面叢 $\pi : E \to B$，沿閉合路徑的平行移動給出
+      $GL(n)$ 的表示，而其<strong>同倫類</strong>由向量叢的特徵類分類。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Stiefel–Whitney 類與 Pontryagin 類</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>Stiefel–Whitney 類</strong> $w_i \in H^i(M;\mathbb{Z}/2)$：
+          編碼向量叢的<strong>拓撲</strong>資訊，與「$M$ 上有沒有 nowhere-zero 向量場」這類問題有關。</li>
+        <li><strong>Pontryagin 類</strong> $p_i \in H^{4i}(M;\mathbb{Z})$：
+          編碼<strong>幾何</strong>資訊；Bonnet–Chern 定理（第 9 章）
+          把 $p_1$ 與曲率聯繫起來。</li>
+        <li><strong>Euler 類</strong>：奇維叢的特徵類，與 Gauss–Bonnet 定理同源。</li>
+      </ul>
+      <p>它們的存在說明：<strong>曲率是幾何量，示性類是拓撲量，而它們之間有精確的對應</strong>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>B.3 辛幾何 <span class="tag">進階</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（辛形式）</div>
+      <p>流形上的 <strong>2-形式</strong> $\omega$ 是<strong>閉</strong>的（$d\omega = 0$）
+      且<strong>非退化</strong>的，稱為辛形式。
+      這樣的 $(M,\omega)$ 稱為辛流形。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Hamilton 向量場</div>
+      <p>辛形式給出每個函數 $f$ 對應的向量場 $X_f$，定義為
+      $$\omega(X_f, \cdot) = -df.$$</div>
+      <p>它滿足兩個優美的恆等式：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>反變換性：$\omega(X_f, X_g) = \{f,g\}$（Poisson 括號）；</li>
+        <li>守恆：$\{f, X_f g\} = X_f g$。</li>
+      </ul>
+      <p>Hamilton 流的體積守恆來自 $\operatorname{div} X_f = 0$：
+      由辛性，$\iota_{X_f}\omega = -df$ 是閉的，故 $\iota_{X_f}d\omega = d(\iota_{X_f}\omega)$，
+      而 $d\omega = 0$ 蘊含 $\mathcal{L}_{X_f}\omega = 0$，
+      再由 Cartan 公式得收縮與微分可交換，故 $\operatorname{div}X_f = 0$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼辛幾何與黎曼幾何不同</div>
+      <p>黎曼幾何是「每點一個正定二次型」，可以拿來量長度；
+      辛幾何是「每點一個反對稱 2-形式」，<strong>不能</strong>量長度，
+      但能定義「體積」（$\omega^n/n!$）與相空間的結構。
+      物理中的哈密頓力學正是辛幾何：相空間 $(q,p)$ 上的標準辛形式
+      $\sum dq^i\wedge dp_i$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>B.4 荷蘭多夫定理 <span class="tag">進階</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">定理（荷蘭多夫）</div>
+      <p>在每點附近給定一個<strong>局部對稱</strong>度量的黎曼流形，
+      必然來自一個（全局的）黎曼流形與一個等距作用。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「局部對稱」的意義</div>
+      <p>度量 $g$ 稱為<strong>局部對稱</strong>，若其曲率張量在每點的某個鄰域內為常數。
+      等價地，切平行移動在局部上是等距變換。</p>
+      <p>荷蘭多夫定理的深處在於：<strong>局部</strong>的對稱性必須能「拼成」
+      <strong>全局</strong>的對稱群。這個「局部 → 全局」的原理
+      在微分幾何裡反覆出現（第 6 章的 de Rham 定理、第 9 章的 Stokes 定理、
+      第 5 章的 Lie 第三定理都是同一主題的不同版本）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>B.5 延伸閱讀 <span class="tag">書目</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">標準教材</div>
+      <ul style="margin:.2rem 0 0">
+        <li>John M. Lee, <em>Introduction to Smooth Manifolds</em>：最常用本科教材；
+          例子多、圖清楚，對「為什麼要這樣定義」講得好。</li>
+        <li>Manfredo do Carmo, <em>Differential Geometry of Curves and Surfaces</em>：
+          曲面的曲率理論（Gauss 方程）的經典處理。</li>
+        <li>Ivan N. Sergeev, <em>Lectures on Differential Geometry</em>：
+          流形的代數風格處理，接近「幾何學家的幾何」。</li>
+        <li>Trujillo, <em>Introduction to Lie Groups and Lie Algebras</em>：
+          Lie 群部分最實用。</li>
+        <li>Donaldson &amp; Kronheimer, <em>Geometry of Four-Manifolds</em>：
+          進入四維幾何的標準參考。</li>
+        <li>Michael Spivak, <em>Calculus on Manifolds</em>：
+          短小精悍，把「流形上的微積分」講到骨子裡；是很多幾何學家的啟蒙書。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">進階主題</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>幾何分析</strong>：Sternberg 的線性化定理、Moser 的穩定性定理；</li>
+        <li><strong>Ricci 流</strong>：Hamilton 的程序；用曲率的演化控制拓扑；</li>
+        <li><strong>最小曲面</strong>：Euler–Lagrange 方程、Willmore 曲面；</li>
+        <li><strong>整體分析</strong>：Bochner 技巧、Sobolev 不等式、Yamabe 問題；</li>
+        <li><strong>指標定理</strong>：Atiyah–Singer 定理把 K 理論與示性類聯繫起來。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>B.6 全書回顧：一張依賴圖 <span class="tag">總結</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">各章的邏輯位置</div>
+      <ul style="margin:.2rem 0 0">
+        <li>第 1 章：流形、光滑結構、座標無關性。</li>
+        <li>第 2 章：切空間（導子／曲線／等價類）、微分、鏈式法則、反函數定理。</li>
+        <li>第 3 章：張量、外代數、微分形式、變換律。</li>
+        <li>第 4 章：向量場、積分曲線、Lie bracket。</li>
+        <li>第 5 章：Lie 群、Lie 代數、指數映射、BCH。</li>
+        <li>第 6 章：外微分、de Rham 複形與 de Rham 定理。</li>
+        <li>第 7 章：黎曼度量、仿射連接、Levi–Civita、測地線。</li>
+        <li>第 8 章：曲率、Gauss 方程、Bonnet–Myers。</li>
+        <li>第 9 章：形式積分、Stokes 定理、Gauss–Bonnet。</li>
+        <li>第 10 章：Laplace–Beltrami、最大值原理、熱流。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一句話總結全書</div>
+      <p>把流形局部化成一堆歐氏空間，然後研究那些<strong>在換圖下不變</strong>的量：
+      切向量（第 2 章）、張量（第 3 章）、向量場（第 4 章）、微分形式（第 6 章）。
+      加上度量後，就得到曲率（第 7、8 章）；
+      而 Stokes 定理告訴我們，這些局部不變的量如何決定整體的拓撲（第 9 章）。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：帶範圍的光滑性（邊界與子流形）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Geometry/Manifold/ContMDiff/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Geometry/Manifold/ContMDiff/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">ContMDiffWithinAt</span> (n : ℕ∞ω) (f : <span class="bi">M</span> → <span class="bi">M'</span>) (s : <span class="bi">Set</span> <span class="bi">M</span>) (x : <span class="bi">M</span>) :=
+  <span class="bi">LiftPropWithinAt</span> (<span class="bi">ContDiffWithinAtProp</span> <span class="bi">I</span> <span class="bi">I'</span> n) f s x</code></pre>
+</details>
+    <details class="lean">
+<summary>對照：Lebesgue 積分（再次）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Integral/Bochner/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Integral/Bochner/Basic.lean</a></summary>
+<pre class="lean"><code>@[no_expose] <span class="kw">def</span> <span class="bi">integral</span> {_ : <span class="bi">MeasurableSpace</span> α} (μ : <span class="bi">Measure</span> α) (f : α → <span class="bi">G</span>) : <span class="bi">G</span> :=
+  <span class="kw">if</span> _ : <span class="bi">CompleteSpace</span> <span class="bi">G</span> <span class="kw">then</span>
+    <span class="kw">if</span> hf : <span class="bi">Integrable</span> f μ <span class="kw">then</span> <span class="bi">L1</span>.<span class="bi">integral</span> (hf.toL1 f) <span class="kw">else</span> <span class="num">0</span>
+  <span class="kw">else</span> <span class="num">0</span></code></pre>
+</details>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="appA.html"><span class="lbl">← 附錄 A</span>mathlib 微分幾何 API 導覽</a>
+<a class="next" href="index.html"><span class="lbl">讀完了 →</span>回到本書目錄</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>流形：局部歐氏化</a>
+<a href="ch02.html"><span class="n">02</span>切空間與微分</a>
+<a href="ch03.html"><span class="n">03</span>張量與外代數</a>
+<a href="ch04.html"><span class="n">04</span>向量場與 Lie bracket</a>
+<a href="ch05.html"><span class="n">05</span>Lie 群與 Lie 代數</a>
+<a href="ch06.html"><span class="n">06</span>de Rham 複形</a>
+<a href="ch07.html"><span class="n">07</span>黎曼幾何</a>
+<a href="ch08.html"><span class="n">08</span>曲率</a>
+<a href="ch09.html"><span class="n">09</span>Stokes 與 Gauss–Bonnet</a>
+<a href="ch10.html"><span class="n">10</span>曲面上的分析</a>
+<a href="appA.html"><span class="n">A</span>mathlib 微分幾何 API 導覽</a>
+<a href="appB.html" class="active"><span class="n">B</span>進階主題與文獻</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

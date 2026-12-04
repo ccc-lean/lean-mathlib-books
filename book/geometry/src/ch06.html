@@ -1,0 +1,104 @@
+<section class="sec" id="s1">
+  <h2>6.1 點與座標 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把幾何問題變成代數問題的第一步：給每個點一個座標。</p>
+
+    <div class="box note">
+      <div class="hd">mathlib 的歐氏空間</div>
+      <p><code>EuclideanSpace 𝕜 n</code> 是 $\mathbb{R}^n$（或 $\mathbb{C}^n$）
+      上的歐氏幾何：它有內積、距離、角度。</p>
+    </div>
+
+    {{lean:euclidean|對照：歐氏空間的定義}}
+
+    {{lean:inner|對照：內積的類別}}
+
+    <div class="box note">
+      <div class="hd">內積一次解決三件事</div>
+      <ul style="margin:.2rem 0 0">
+        <li>距離：$\|x-y\| = \sqrt{\langle x-y, x-y\rangle}$；</li>
+        <li>角度：$\cos\theta = \frac{\langle x,y\rangle}{\|x\|\|y\|}$；</li>
+        <li>垂直：$\langle x,y\rangle=0$。</li>
+      </ul>
+      <p>這就是「幾何 = 內積 + 線性代數」的精確含義。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>6.2 直線與方程 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（各種表示）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>直線：$p + t v$（$t\in\mathbb{R}$，$v\ne0$）；</li>
+        <li>一般式：$ax+by+c=0$；</li>
+        <li>法向量形式：$n\cdot x = d$。</li>
+      </ul>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（兩直線的關係）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>平行 $\iff$ 方向向量成比例 $\iff$ 法向量成比例；</li>
+        <li>垂直 $\iff$ 方向向量正交 $\iff$ 法向量正交；</li>
+        <li>交點：解聯立方程組（第 4 冊《線性代數》第 6 章）。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：到直線的距離</div>
+      <p>直線 $n\cdot x = d$ 上的一點 $p$，
+      到直線的距離是 $\frac{|n\cdot p - d|}{\|n\|}$。</p>
+      <p>證明：距離是沿法向量方向的投影長度。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>6.3 圓與二次曲線 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義</div>
+      <ul style="margin:.2rem 0 0">
+        <li>圓：$x^2+y^2 = r^2$（中心在原點）；</li>
+        <li>一般圓：$(x-h)^2+(y-k)^2=r^2$；</li>
+        <li>拋物線：$y=ax^2$。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：過三點的圓</div>
+      <p>設圓方程 $x^2+y^2+Dx+Ey+F=0$，
+      代入三個點得到三元一次方程組——唯一解（若三點不共線）。</p>
+      <p>這是「幾何 ⇔ 線性代數」最乾淨的例子之一。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">複平面與幾何</div>
+      <p>複數 $z=x+iy$ 把平面變成複平面，
+      乘以 $e^{i\theta}$ 就是旋轉，加上 $c$ 就是平移，
+      乘以 $r$ 就是伸縮。</p>
+      <p>所以所有「相似變換」都是 $z\mapsto az+b$（$a\ne0$）——
+      這是第 3 冊《代數學》與幾何的交會。</p>
+    </div>
+
+    {{lean:complex|對照：複數型別}}
+
+    {{lean:abs_complex|對照：複數的模長}}
+
+    {{lean:complex_norm|對照：複數的模長平方}}
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>6.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>內積同時給出距離、角度與垂直。</li>
+      <li>直線的三種表示；平行、垂直、距離。</li>
+      <li>過三點的圓 = 解三元一次方程組。</li>
+      <li>複平面：相似變換 = $z\mapsto az+b$。</li>
+    </ul>
+  </div>
+</section>

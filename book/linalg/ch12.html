@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 12 章　范數與壓縮算子 — 線性代數</title>
+<meta name="description" content="有限維范數等價性、緊算子與 Schauder 基。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">線性代數</a></h1>
+  <span class="sub">第 12 章　范數與壓縮算子</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch12.html">第 12 章</a>
+  <a class="btn" href="ch11.html">← 上章</a>
+  <a class="btn" href="ch13.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>12.1 有限維范數的等價性 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">有限維空間上，所有范數「看起來都差不多」。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（范數等價）</div>
+      <p>若 $V$ 有限維且 $\|\cdot\|_1, \|\cdot\|_2$ 是兩個范數，則存在 $c, C > 0$ 使</p>
+      <div class="math-block">$$c\|v\|_1 \le \|v\|_2 \le C\|v\|_1 \quad \forall v \in V$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這件事重要</div>
+      <p>因為它讓「連續性」「可逆性」等性質<strong>不依賴范數的選擇</strong>。
+      於是我們可以自由地選一個方便的范數來做計算，
+      算完再轉回去。</p>
+      <p>但更重要的是它的反面：<strong>無窮維時失敗</strong>。
+      這就是第 11 冊《泛函分析》的主題——
+      無窮維空間上，不同范數給出不同的拓撲（甚至不同的完备性）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$\mathbb{R}^n$ 上的兩個范數</div>
+      <p>$\|x\|_\infty = \max|x_i|$ 與 $\|x\|_2 = \sqrt{\sum x_i^2}$，
+      關係是 $\|x\|_\infty \le \|x\|_2 \le \sqrt n\,\|x\|_\infty$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>12.2 壓縮算子 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（壓縮算子）</div>
+      <p>$T : V \to V$ 是<strong>壓縮</strong>的，若 $\|Tx\| \le \|x\|$ 對所有 $x$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>正交投影：壓縮（且 $\|Px\| \le \|x\|$）；</li>
+        <li>酉算子（$T^*T = I$）：等距；</li>
+        <li>希爾伯特–施midt 算子（$\sum \|Te_i\|^2 < \infty$）：緊算子。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">有限維的關鍵結論</div>
+      <p>在有限維，<strong>每個</strong>算子都是緊算子：
+      單位球是緊的，而連續映射把緊集映成緊集。</p>
+      <p>這就是有限維與無限維的根本差別之一：
+      在無窮維，單位球<strong>不</strong>緊，
+      所以存在非緊算子，而 Fredholm 理論（第 11 冊）才成為獨立的主題。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>12.3 Schauder 基 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（Schauder 基）</div>
+      <p>有序組 $(e_n)$ 是 Banach 空間 $V$ 的 Schauder 基，若每個 $x$ 有唯一展開
+      $x = \sum_{n=1}^\infty a_n e_n$（無範數收斂），且 $x = \lim_{N} \sum_{n\le N} a_n e_n$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼「基」在無窮維是難題</div>
+      <p>有限維的 Hamel 基只需要有限和；Schauder 基允許無窮和，
+      所以必須保證<strong>收斂</strong>。</p>
+      <p>最著名的例子：$L^2[0,1]$ 的 Fourier 基、
+      $C[0,1]$ 的 Weierstrass 多項式逼近（第 5 冊《分析學》）。
+      事實上，每個 separable 的 Banach 空間都有 Schauder 基
+      （Baire 定理的應用）——這是第 5 冊第 13 章的主題。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">Hamel 基 vs Schauder 基</div>
+      <p><strong>Hamel 基</strong>：每個元素是<strong>有限</strong>線性組合。
+      這是純代數概念，在無窮維時無法寫出展開式。</p>
+      <p><strong>Schauder 基</strong>：允許無窮和，但要求範數收斂。
+      這是分析概念。</p>
+      <p>第 11 冊《泛函分析》會明確區分這兩者。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>12.4 有限維的預習 <span class="tag">回顧</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">一張對照表</div>
+      <ul style="margin:.2rem 0 0">
+        <li>有限維：單位球緊 → 所有算子緊 → 特徵值問題「好解」；</li>
+        <li>無窮維：單位球不緊 → 緊算子非平凡 → 需要 Fredholm、Schauder 基等工具。</li>
+      </ul>
+      <p>這條分界線是整個線性代數與泛函分析的分水嶺。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>12.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>有限維：所有范數等價 → 拓撲與分析性質不依賴范數。</li>
+      <li>有限維：所有算子緊；無窮維不然（單位球不緊）。</li>
+      <li><strong>Schauder 基</strong>：無窮和的展開；Hamel 基 vs Schauder 基要分清。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch11.html"><span class="lbl">← 第 11 章</span>雙線性形式與對偶</a>
+<a class="next" href="ch13.html"><span class="lbl">第 13 章 →</span>Jordan 與奇異值分解</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>向量空間與模</a>
+<a href="ch02.html"><span class="n">02</span>線性映射</a>
+<a href="ch03.html"><span class="n">03</span>基與維數</a>
+<a href="ch04.html"><span class="n">04</span>矩陣</a>
+<a href="ch05.html"><span class="n">05</span>行列式</a>
+<a href="ch06.html"><span class="n">06</span>秩與線性方程組</a>
+<a href="ch07.html"><span class="n">07</span>特徵多項式與特徵值</a>
+<a href="ch08.html"><span class="n">08</span>對角化與最小多項式</a>
+<a href="ch09.html"><span class="n">09</span>內積空間</a>
+<a href="ch10.html"><span class="n">10</span>正交化與分解</a>
+<a href="ch11.html"><span class="n">11</span>雙線性形式與對偶</a>
+<a href="ch12.html" class="active"><span class="n">12</span>范數與壓縮算子</a>
+<a href="ch13.html"><span class="n">13</span>Jordan 與奇異值分解</a>
+<a href="ch14.html"><span class="n">14</span>無限維線性代數預覽</a>
+<a href="ch15.html"><span class="n">15</span>附錄：張量與外積</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 10 章　曲面上的分析 — 微分幾何</title>
+<meta name="description" content="拉普拉斯–貝爾特拉米算子、調和函數、最大值原理與熱流。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">微分幾何</a></h1>
+  <span class="sub">第 10 章　曲面上的分析</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch10.html">第 10 章</a>
+  <a class="btn" href="ch09.html">← 上章</a>
+  <a class="btn" href="appA.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>10.1 Laplace–Beltrami 算子 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">在曲面上，「拉普拉斯算子」不再是 $\sum_i \partial_i^2$；它是度量決定的算子 $\Delta_g$。</p>
+
+    <div class="box def">
+      <div class="hd">定義（拉普拉斯–貝爾特拉米算子）</div>
+      <p>設 $(M,g)$ 是黎曼流形。對光滑函數 $f$，定義</p>
+      <div class="math-block">$$\Delta_g f := \operatorname{div}_g(\operatorname{grad}_g f) = \operatorname{tr}_g(\nabla^2 f),$$</div>
+      <p>其中 $\operatorname{grad}_g f$ 由 $g(\operatorname{grad}f, \cdot) = df$ 唯一決定，
+      $\operatorname{div}_g$ 是相對於 $g$ 的散度。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">座標公式</div>
+      <p>設 $g_{ij}$ 是度量的分量，$g^{ij}$ 是其逆矩陣，$|g| := \det(g_{ij})$。則</p>
+      <div class="math-block">$$\Delta_g f = \frac{1}{\sqrt{|g|}}\sum_{i,j}\frac{\partial}{\partial x^i}
+        \left(\sqrt{|g|}\,g^{ij}\frac{\partial f}{\partial x^j}\right).$$</div>
+      <p>在歐氏空間（$g_{ij} = \delta_{ij}$）這就是通常的拉普拉斯算子 $\sum_i\partial_i^2$；
+      在一般坐標下多了「$\sqrt{|g|}$」因子，這正是<strong>體積</strong>的影響。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：球面</div>
+      <p>球面 $S^2$ 上用球面座標 $(\theta,\varphi)$（$\theta$ 極角、$\varphi$ 方位角），
+      $g = d\theta^2 + \sin^2\theta\,d\varphi^2$，
+      $\sqrt{|g|} = \sin\theta$，$g^{\theta\theta} = 1$、$g^{\varphi\varphi} = \sin^{-2}\theta$。代入：</p>
+      <div class="math-block">$$\Delta_{S^2} f = \frac1{\sin\theta}\left[
+        \frac{\partial}{\partial\theta}\left(\sin\theta\,\frac{\partial f}{\partial\theta}\right)
+        + \frac{\partial}{\partial\varphi}\left(\frac{1}{\sin\theta}\frac{\partial f}{\partial\varphi}\right)\right]
+        = f'' + \cot\theta\, f' + \frac{1}{\sin^2\theta}f''_{\varphi}.$$</div>
+      <p>注意球面座標是奇異的（極點處 $\sin\theta = 0$），
+      但算子本身是光滑的——這說明<strong>算子的表達依賴座標，本質不依賴</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">座標無關性的證明</div>
+      <p>$\Delta_g f$ 的定義只用 $\nabla$、$\operatorname{grad}$、$\operatorname{div}$，
+      而這些都由 $(M,g)$ 與（局部）標準化決定，故是內在的。
+      另一個論證：$\Delta_g f = \operatorname{tr}_g(\operatorname{Hess} f)$，
+      而 Hessian 只依賴連接；再由 $\nabla$ 的相容性，
+      $\operatorname{tr}_g(\operatorname{Hess}f) = \operatorname{tr}(\nabla^2 f)$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>10.2 調和函數與最大值原理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（調和函數）</div>
+      <p>$f$ 在 $M$ 上調和（harmonic）若 $\Delta_g f = 0$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（弱最大值原理）</div>
+      <p>設 $M$ 是連通的黎曼流形，$f$ 調和且在 $M$ 上有最大值。
+      則 $f$ 是常數。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明（用平均性質）</div>
+      <p>關鍵是<strong>平均值性質</strong>：若 $f$ 調和且 $B$ 是一個小 geodesic ball，
+      則 $f$ 在球心的值等於 $f$ 在球面上的平均值：</p>
+      <div class="math-block">$$f(p) = \frac{1}{|\partial B|}\int_{\partial B}f\,dA \qquad (p \in B \text{ 為球心}).$$</div>
+      <p>這是平均值原理的局部版本，可由 Laplace–Beltrami 算子的定義直接算出
+      （在球面座標中 $\Delta f$ 的展開恰給出這個等式）。</p>
+      <p>現在設 $f$ 在 $p_0$ 處取到最大值 $M_f$。取一個小 geodesic ball
+      $B$ 包含 $p_0$ 且閉包在 $M$ 內。由平均值性質，$f(p_0)$ 是 $f$ 在 $\partial B$ 上的平均值，
+      而每個 $f(x)\ (x\in\partial B)$ 都 $\le M_f = f(p_0)$。
+      所以平均值等於最大值，只能是每個點都取到 $M_f$（否則平均值嚴格小於最大值）。
+      故 $f \equiv M_f$ 在 $\partial B$ 上成立。</p>
+      <p>把 $B$ 縮小並重複，得到 $f$ 在一個開集上為常數；
+      再由 $f$ 的局部方程 $f(x) = f(p_0) + df_{p_0}(x-p_0) + O(|x-p_0|^2)$
+      可知在整個 $M$ 上為常數（因為 $df_{p_0} = 0$，且常數解的局部性給出連通性上的推廣）。$\square$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">強最大值原理</div>
+      <p>若 $f$ 在開集 $\Omega$ 上調和、連續到閉包，且在 $\Omega$ 內部某點達到最大值，
+      則 $f$ 在 $\Omega$ 上為常數。
+      這在 Dirichlet 問題中扮演核心角色：解的唯一性由此保證。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：歐氏空間中的導數（局部公式的原型）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Calculus/FDeriv/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Calculus/FDeriv/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">HasFDerivAt</span> (f : <span class="bi">E</span> → <span class="bi">F</span>) (f' : <span class="bi">E</span> →<span class="bi">L</span>[𝕜] <span class="bi">F</span>) (x : <span class="bi">E</span>) :=
+  <span class="bi">HasFDerivAtFilter</span> f f' (𝓝 x ×ˢ pure x)</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>10.3 熱流 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（熱方程）</div>
+      <p>熱流是依賴時間 $t$ 的函數 $u : M\times[0,T) \to \mathbb{R}$ 滿足</p>
+      <div class="math-block">$$\frac{\partial u}{\partial t} = \Delta_g u .$$</div>
+      <p>初值問題：給定 $u(\cdot,0) = u_0$，求 $u$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">能量方法</div>
+      <p>在緊緻黎曼流形 $(M,g)$ 上，定義能量</p>
+      <div class="math-block">$$E(t) := \frac12\int_M |\nabla u(\cdot,t)|^2\,\mathrm{vol}.$$</div>
+      <p>用 $\partial_t u = \Delta u$ 與 $\int_M \Delta u \cdot u = -\int_M|\nabla u|^2$ 得</p>
+      <div class="math-block">$$\frac{dE}{dt} = -\int_M|\Delta u|^2\,\mathrm{vol} \le 0.$$</div>
+      <p>所以能量單調遞減，這是解的唯一性與穩定性的來源。
+      對具體的邊界條件（Dirichlet / Neumann）也可用同樣方法證明唯一性。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼曲面上的熱流有實際意義</div>
+      <p>熱流是「熱擴散」的最自然模型。若曲面的某些區域溫度較高，
+      熱量會沿曲面擴散；長期的行為由 Laplace–貝爾特拉米算子的譜決定。
+      例如在圓形邊界的圓盤上，熱流的解由 Bessel 函數展開。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>10.4 比較原理與曲率的影響 <span class="tag">工具</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">比較原理</div>
+      <p>若 $u,v$ 滿足熱方程且在初始時刻 $u_0 \le v_0$，
+      則對所有 $t \ge 0$ 有 $u \le v$。
+      證明用極值原理（對 $v-u$ 應用，並注意 $\partial_t(v-u) = \Delta(v-u)$）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">曲率怎麼影響 heat kernel</div>
+      <p>熱核 $p_t(x,y)$ 滿足 $p_t \sim (4\pi t)^{-n/2}e^{-d(x,y)^2/4t}$ 當 $t\to 0$；
+      在球面上可精確計算（用球面 Bessel 函數）：
+      $$p_t(x,y) = \sum_{k\ge0}\frac{2k+1}{4\pi}\,e^{-k(k+1)t}\,U_k(\cos d(x,y)),$$</div>
+      <p>其中 $U_k$ 是 Chebyshev 多項式第二類。
+      這顯示曲率（透過 Laplace 球面特徵值 $k(k+1)$）直接出現在熱核中。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一個漂亮的對照</div>
+      <p>在閉黎曼流形上，$\Delta_g$ 是<strong>負半定</strong>的（$\int \Delta f\cdot f = -\int|\nabla f|^2$），
+      所以熱方程是「朝著平衡發展」。
+      而在帶邊界的流形上，這個符號取決於邊界條件的選擇——
+      這是 elliptic 算子理論中「符號」的來源，也是數值分析中
+      「離散化後矩陣的正定性」問題的源頭。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>10.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>$\Delta_g f = \operatorname{div}_g(\operatorname{grad}_g f)$，座標無關；座標公式含 $\sqrt{|g|}$。</li>
+        <li>平均值性質 $\Rightarrow$ 弱/強最大值原理 $\Rightarrow$ Dirichlet 問題唯一性。</li>
+        <li>熱流 $\partial_t u = \Delta_g u$；能量單調遞減 $\frac{dE}{dt} = -\int|\Delta u|^2$。</li>
+        <li>比較原理；熱核顯示曲率直接出現在長時間行為中。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch09.html"><span class="lbl">← 第 9 章</span>Stokes 與 Gauss–Bonnet</a>
+<a class="next" href="appA.html"><span class="lbl">附錄 A →</span>mathlib 微分幾何 API 導覽</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>流形：局部歐氏化</a>
+<a href="ch02.html"><span class="n">02</span>切空間與微分</a>
+<a href="ch03.html"><span class="n">03</span>張量與外代數</a>
+<a href="ch04.html"><span class="n">04</span>向量場與 Lie bracket</a>
+<a href="ch05.html"><span class="n">05</span>Lie 群與 Lie 代數</a>
+<a href="ch06.html"><span class="n">06</span>de Rham 複形</a>
+<a href="ch07.html"><span class="n">07</span>黎曼幾何</a>
+<a href="ch08.html"><span class="n">08</span>曲率</a>
+<a href="ch09.html"><span class="n">09</span>Stokes 與 Gauss–Bonnet</a>
+<a href="ch10.html" class="active"><span class="n">10</span>曲面上的分析</a>
+<a href="appA.html"><span class="n">A</span>mathlib 微分幾何 API 導覽</a>
+<a href="appB.html"><span class="n">B</span>進階主題與文獻</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

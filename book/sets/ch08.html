@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 8 章　基數與 Cantor 對角線法 — 集合論：從集合代數到 Cantor 定理</title>
+<meta name="description" content="數不完：冪集永遠比原集合大">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">集合論：從集合代數到 Cantor 定理</a></h1>
+  <span class="sub">第 8 章　基數與 Cantor 對角線法</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch08.html">第 8 章</a>
+  <a class="btn" href="ch07.html">← 上章</a>
+  <a class="btn" href="ch09.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>8.1 等勢：兩個集合「一樣大」 <span class="tag">定義</span></h2>
+  <div class="body">
+    <p class="lead">「一樣大」的意思是：存在一個一一對應。</p>
+
+    <div class="box def">
+      <div class="hd">定義（等勢）</div>
+      <p>若存在雙射 $f : A \to B$，則稱 $A$ 與 $B$ <strong>等勢</strong>，
+      記作 $|A| = |B|$。這個共同的「大小」叫 $A$ 的<strong>基數</strong>。</p>
+    </div>
+
+    <p>Lean 裡，基數被定義成「等勢類」的<strong>商</strong>：</p>
+
+    <details class="lean">
+<summary>對照：基數是等勢類的商<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/SetTheory/Cardinal/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/SetTheory/Cardinal/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">Cardinal</span> : Type (u + <span class="num">1</span>) :=
+  <span class="bi">Quotient</span> <span class="bi">Cardinal</span>.isEquivalent</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：取一個集合的基數<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/SetTheory/Cardinal/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/SetTheory/Cardinal/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">mk</span> : Type u → <span class="bi">Cardinal</span> :=
+  <span class="bi">Quotient</span>.mk'
+
+@[inherit_doc]</code></pre>
+</details>
+
+    <p>看這個定義：<code>Cardinal</code> 是一個<strong>類型</strong>，
+    由「等價關係的商」構造而成。而 <code>Cardinal.mk</code> 把一個集合
+    送進它的基數類。這正是第 4 章的「商」的應用——
+    「等勢」是一個等價關係，基數就是它的商集。</p>
+
+    <div class="box note">
+      <div class="hd">這個定義裡藏著選擇公理</div>
+      <p>要讓「基數」成為一個<strong>類型</strong>（而不是一個類），
+      我們需要能對每個集合「挑一個代表元」——
+      這正是選擇公理。沒有它，基數就只能是一個類，不能被當成物件使用。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>8.2 Cantor–Bernstein 定理 <span class="tag">定理</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Cantor–Schröder–Bernstein）</div>
+      <p>若存在單射 $f : A \to B$ 與單射 $g : B \to A$，則存在雙射 $A \to B$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Cantor–Schröder–Bernstein 定理<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/SetTheory/Cardinal/SchroederBernstein.lean" target="_blank" rel="noopener">mathlib/Mathlib/SetTheory/Cardinal/SchroederBernstein.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">schroeder_bernstein</span> {f : α → β} {g : β → α} (hf : <span class="bi">Function</span>.<span class="bi">Injective</span> f)
+    (hg : <span class="bi">Function</span>.<span class="bi">Injective</span> g) : ∃ h : α → β, <span class="bi">Bijective</span> h := <span class="kw">by</span>
+  obtain ⟨f, hf, _⟩ := <span class="bi">schroeder_bernstein_of_rel</span> hf hg (<span class="kw">fun</span> x y ↦ True) (<span class="kw">by</span> <span class="kw">simp</span>) (<span class="kw">by</span> <span class="kw">simp</span>)
+  <span class="kw">exact</span> ⟨f, hf⟩</code></pre>
+</details>
+
+    <p>這個定理的意義是：我們不必<strong>直接構造</strong>雙射，
+    只要能各自造出<strong>單射</strong>就夠了。這在實務上方便得多：
+    證明 $\mathbb{Q}$ 與 $\mathbb{Z}$ 等勢時，構造單射比構造雙射容易。</p>
+
+    <div class="box ex">
+      <div class="hd">例子：$\mathbb{Q}$ 與 $\mathbb{Z}$ 等勢</div>
+      <p>單射 $\mathbb{Q} \to \mathbb{N}$：把有理數寫成最簡分數 $a/b$，
+    編碼成 $2^{|a|}(2b-1)$ 之類的自然數（小心處理符號）。</p>
+    <p>單射 $\mathbb{N} \to \mathbb{Q}$：$n \mapsto n$。</p>
+    <p>由 Cantor–Bernstein，兩者等勢。於是「可數」的定義
+    「與 $\mathbb{N}$ 等勢」可以用單射來刻畫。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>8.3 Cantor 對角線法 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">沒有比「所有集合的集合」更大的集合。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（Cantor 定理）</div>
+      <p>對任何集合 $A$：$|A| < |\mathcal{P}(A)|$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Cantor 定理<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/SetTheory/Cardinal/Order.lean" target="_blank" rel="noopener">mathlib/Mathlib/SetTheory/Cardinal/Order.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">cantor</span> (a : <span class="bi">Cardinal</span>.{u}) : a &lt; <span class="num">2</span> ^ a := <span class="kw">by</span>
+  <span class="kw">induction</span> a using <span class="bi">Cardinal</span>.inductionOn <span class="kw">with</span> | _ α
+  <span class="kw">rw</span> [← <span class="bi">mk_set</span>]
+  <span class="kw">refine</span> ⟨⟨⟨singleton, <span class="kw">fun</span> a b =&gt; singleton_eq_singleton_iff.<span class="num">1</span>⟩⟩, ?_⟩
+  rintro ⟨⟨f, hf⟩⟩
+  <span class="kw">exact</span> cantor_injective f hf</code></pre>
+</details>
+
+    <p>我們來看這個證明的核心想法——<strong>對角線法</strong>。</p>
+
+    <h3>對角線法的直觀</h3>
+
+    <p>假設我們能把 $\mathcal{P}(\mathbb{N})$ 的所有元素列成一個表
+    （每一列是一個子集，每一行是「是否包含 $n$」）：</p>
+
+    <div class="math-block">$$
+\begin{array}{c|ccccc}
+ & 0 & 1 & 2 & 3 & \cdots \\ \hline
+A_0 & \checkmark & & & \checkmark & \cdots \\
+A_1 & & \checkmark & & & \cdots \\
+A_2 & & & \checkmark & \checkmark & \cdots \\
+A_3 & \checkmark & \checkmark & & & \cdots \\
+\vdots & & & & & \ddots
+\end{array}$$</div>
+
+    <p>現在構造一個新集合 $D$：它的第 $n$ 個元素<strong>屬於</strong> $D$
+    當且僅當 $n \notin A_n$——也就是把對角線上的記號全部<strong>翻轉</strong>。</p>
+
+    <p>那麼 $D$ 是表裡的哪一列？</p>
+    <ul>
+      <li>若 $D = A_k$，則看第 $k$ 個位置：$k \in D \iff k \notin A_k = D$，
+        矛盾。</li>
+      <li>所以 $D$ 不在表裡——但 $D$ 明明是 $\mathbb{N}$ 的子集！矛盾。</li>
+    </ul>
+
+    <div class="box note">
+      <div class="hd">這個論證的美妙之處</div>
+      <p>它只用了<strong>有限</strong>的一點資訊（每一列的一個位置），
+      卻證明了「任何列表都不完整」。</p>
+      <p>更深的版本（Cantor 定理的證明，見 snippet）用同樣的想法處理任意集合 $A$：
+      假設有雙射 $f : A \to \mathcal{P}(A)$，
+      令 $D = \{a \in A \mid a \notin f(a)\}$，則 $D$ 不等於任何 $f(a)$——
+      同樣的矛盾。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">為什麼這個定理是「集合論的引擎」</div>
+      <p>因為它說明：<strong>冪集永遠比原集合大</strong>。
+      於是有了嚴格的層次：$\mathbb{N} \subset \mathcal{P}(\mathbb{N}) \subset \mathcal{P}^2(\mathbb{N}) \subset \cdots$，
+      每一層都嚴格更大，永遠沒有「最大的那一層」。</p>
+      <p>這正是第 10 章「類別」的動機，也是為什麼「所有集合的集合」不可能存在。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>8.4 可數與不可數 <span class="tag">應用</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（可數）</div>
+      <p>集合 $A$ 稱為<strong>可數</strong>（countable），若它與 $\mathbb{N}$ 的某個子集等勢；
+      若與 $\mathbb{N}$ 等勢，則稱為<strong>可數無窮</strong>。</p>
+    </div>
+
+    <p>「可數」的定義裡有一個漂亮的等價：</p>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>$A$ 可數 $\iff$ 存在單射 $A \to \mathbb{N}$。</p>
+    </div>
+
+    <p>「可數」這個詞有點誤導：它包含「有限」的情況。
+    在 Lean 裡這件事被分成兩個概念：
+    <code>Set.Finite</code>（有限）與 <code>Set.Countable</code>（可數或有限）。</p>
+
+    <details class="lean">
+<summary>對照：集合的「基數」（以擴充自然數表示）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/Set/Card.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/Set/Card.lean</a></summary>
+<pre class="lean"><code><span class="kw">noncomputable</span> <span class="kw">def</span> <span class="bi">encard</span> (s : <span class="bi">Set</span> α) : ℕ∞ := <span class="bi">ENat</span>.card s
+
+@[<span class="kw">simp</span>] <span class="kw">theorem</span> <span class="bi">encard_univ</span> (α : Type*) :
+    <span class="bi">encard</span> (univ : <span class="bi">Set</span> α) = <span class="bi">ENat</span>.card α := <span class="kw">by</span>
+  <span class="kw">rw</span> [<span class="bi">encard</span>, <span class="bi">ENat</span>.card_congr (<span class="bi">Equiv</span>.<span class="bi">Set</span>.univ α)]
+
+@[<span class="kw">simp</span>] <span class="kw">theorem</span> <span class="bi">_root_</span>.<span class="bi">ENat</span>.card_coe_set_eq (s : <span class="bi">Set</span> α) : <span class="bi">ENat</span>.card s = s.<span class="bi">encard</span> := <span class="kw">rfl</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">用 $\mathbb{N}_\infty$ 表示基數</div>
+      <p><code>Set.encard</code> 把集合的基數塞進「擴充自然數」
+      $\mathbb{N}_\infty = \mathbb{N} \cup \{\infty\}$：有限集合得到具體數字，
+      無限集合一律得到 $\infty$。</p>
+      <p>所以 <code>encard</code> 能分辨「有限」與「無限」，
+      但不能分辨不同的無限集——要分辨它們，需要完整的基數（第 9 章）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：可數集之間的雙射</div>
+      <p>$\mathbb{N} \cong \mathbb{N} \setminus \{0\}$：$n \mapsto n+1$。</p>
+      <p>$\mathbb{N} \cong \mathbb{N} \times \mathbb{N}$：Cantor 配對函數
+      $(m,n) \mapsto \frac{(m+n)(m+n+1)}{2} + n$。</p>
+      <p>$\mathbb{N} \cong 2^{\mathbb{N}}$（二進位小數）？<strong>不</strong>——
+      由 Cantor 定理，$2^{\aleph_0} > \aleph_0$。這是第 11 章的主題。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>8.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li><strong>等勢</strong>：存在雙射；<strong>基數</strong>是等勢類的商。</li>
+      <li>把基數建成一個「型別」需要選擇公理。</li>
+      <li><strong>Cantor–Bernstein</strong>：兩個方向的單射就足夠了。</li>
+      <li><strong>Cantor 定理</strong> $|A| < |\mathcal{P}(A)|$：對角線法的威力。</li>
+      <li>「可數」包含有限；<code>Set.encard</code> 只分得出有限與無限。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch07.html"><span class="lbl">← 第 7 章</span>序數與超限歸納</a>
+<a class="next" href="ch09.html"><span class="lbl">第 9 章 →</span>基數算術</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>集合與外延公理</a>
+<a href="ch02.html"><span class="n">02</span>集合代數</a>
+<a href="ch03.html"><span class="n">03</span>笛卡兒積與函數</a>
+<a href="ch04.html"><span class="n">04</span>等價關係與商</a>
+<a href="ch05.html"><span class="n">05</span>偏序、全序與格</a>
+<a href="ch06.html"><span class="n">06</span>選擇公理與 Zorn 引理</a>
+<a href="ch07.html"><span class="n">07</span>序數與超限歸納</a>
+<a href="ch08.html" class="active"><span class="n">08</span>基數與 Cantor 對角線法</a>
+<a href="ch09.html"><span class="n">09</span>基數算術</a>
+<a href="ch10.html"><span class="n">10</span>ZF 公理與 rank</a>
+<a href="ch11.html"><span class="n">11</span>連續性假設與獨立性</a>
+<a href="ch12.html"><span class="n">12</span>附錄：從集合到類別</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

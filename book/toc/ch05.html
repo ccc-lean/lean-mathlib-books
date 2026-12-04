@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 5 章　非確定性自動機 — 計算理論</title>
+<meta name="description" content="NFA、ε-NFA、子集構造與能力等價。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">計算理論</a></h1>
+  <span class="sub">第 5 章　非確定性自動機</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch05.html">第 5 章</a>
+  <a class="btn" href="ch04.html">← 上章</a>
+  <a class="btn" href="ch06.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>5.1 非確定性自動機 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">每一步可以同時嘗試多條路。</p>
+
+    <div class="box def">
+      <div class="hd">定義（NFA）</div>
+      <p>轉移函數變成 $\delta:Q\times\Sigma\to\mathcal{P}(Q)$：
+      讀一個字後可能到達<strong>一組</strong>狀態。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：NFA 的結構定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Computability/NFA.lean" target="_blank" rel="noopener">mathlib/Mathlib/Computability/NFA.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">NFA</span> (α : Type u) (σ : Type v) <span class="kw">where</span>
+  <span class="cm">/-- The NFA's transition function -/</span>
+  <span class="bi">step</span> : σ → α → <span class="bi">Set</span> σ
+  <span class="cm">/-- Set of starting states -/</span>
+  <span class="bi">start</span> : <span class="bi">Set</span> σ
+  <span class="cm">/-- Set of accepting states -/</span>
+  <span class="bi">accept</span> : <span class="bi">Set</span> σ</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">運行方式</div>
+      <p>維持「當前可能狀態的集合」；
+      每讀一個字，把集合按轉移函數「展開」；
+      最後集合與 $F$ 有交集就接受。</p>
+      <p>集合版本的做法，就是把 NFA 變成 DFA 的子集構造。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>5.2 子集構造與克林定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：子集構造——把狀態集合當成新 DFA 的狀態<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Computability/NFA.lean" target="_blank" rel="noopener">mathlib/Mathlib/Computability/NFA.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">toDFA</span> : <span class="bi">DFA</span> α (<span class="bi">Set</span> σ) <span class="kw">where</span>
+  <span class="bi">step</span> := <span class="bi">M</span>.<span class="bi">stepSet</span>
+  <span class="bi">start</span> := <span class="bi">M</span>.<span class="bi">start</span>
+  <span class="bi">accept</span> := { <span class="bi">S</span> | ∃ s ∈ <span class="bi">S</span>, s ∈ <span class="bi">M</span>.<span class="bi">accept</span> }
+
+@[<span class="kw">simp</span>]</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：子集構造保持語言不變<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Computability/NFA.lean" target="_blank" rel="noopener">mathlib/Mathlib/Computability/NFA.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">toDFA_correct</span> : <span class="bi">M</span>.<span class="bi">toDFA</span>.<span class="bi">accepts</span> = <span class="bi">M</span>.<span class="bi">accepts</span> := <span class="kw">by</span>
+  ext x
+  <span class="kw">rw</span> [<span class="bi">mem_accepts</span>, <span class="bi">DFA</span>.<span class="bi">mem_accepts</span>]
+  <span class="kw">constructor</span> &lt;;&gt; <span class="kw">exact</span> <span class="kw">fun</span> ⟨w, h2, h3⟩ =&gt; ⟨w, h3, h2⟩</code></pre>
+</details>
+
+    <div class="box thm">
+      <div class="hd">定理（克林定理）</div>
+      <p>DFA 與 NFA 接受的語言集合相同。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">兩種證明方向</div>
+      <ul style="margin:.2rem 0 0">
+        <li>NFA → DFA：子集構造（上圖）；</li>
+        <li>DFA → NFA：把每個 DFA 轉移視為 NFA 的單元素集合。</li>
+      </ul>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">代價</div>
+      <p>子集構造的狀態數可能達到 $2^{|Q|}$——
+      所以「NFA 更強」是描述上的方便，不是能力上的差別。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>5.3 $\varepsilon$-轉移 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：$\varepsilon$-NFA 的結構<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Computability/EpsilonNFA.lean" target="_blank" rel="noopener">mathlib/Mathlib/Computability/EpsilonNFA.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> ε<span class="bi">NFA</span> (α : Type u) (σ : Type v) <span class="kw">where</span>
+  <span class="cm">/-- Transition function. The automaton is rendered non-deterministic by this transition function</span>
+  returning `<span class="bi">Set</span> σ` (rather than `σ`), and ε-transitions are made possible <span class="kw">by</span> taking `Option α`
+  (rather than `α`). -/
+  <span class="bi">step</span> : σ → Option α → <span class="bi">Set</span> σ
+  <span class="cm">/-- Starting states. -/</span>
+  <span class="bi">start</span> : <span class="bi">Set</span> σ
+  <span class="cm">/-- Set of acceptance states. -/</span>
+  <span class="bi">accept</span> : <span class="bi">Set</span> σ</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">多了一種「不讀字」的轉移</div>
+      <p>$\varepsilon$-NFA 允許在沒有消耗輸入的情況下跳狀態，
+      這使得表達式到機器的構造更直接
+      （例如 $P^{*}$：不需要拆開表達式就能加回邊）。</p>
+      <p>代價是要做 $\varepsilon$-閉包：把所有能靠 $\varepsilon$ 到達的狀態一併納入。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">三種自動機的關係</div>
+      <p>DFA $\equiv$ NFA $\equiv$ $\varepsilon$-NFA $\equiv$ 正則表達式，
+      接受完全相同的語言集合。</p>
+      <p>這是「正則表達式 = 正則語言 = 有限自動機」三者的等價定理。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">反轉方向</div>
+      <p>每個正則語言都有 DFA。但正則語言<strong>不能</strong>表達
+      $\{a^nb^n\}$ 這類需要「無界記憶」的性質——
+      這是下一章 Myhill–Nerode 定理要精確刻畫的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>5.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>NFA 每步可同時在多個狀態；用集合描述。</li>
+      <li>子集構造把 NFA 變成等價 DFA（克林定理）。</li>
+      <li>$\varepsilon$-轉移讓構造更方便，能力不變。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch04.html"><span class="lbl">← 第 4 章</span>正則表達式</a>
+<a class="next" href="ch06.html"><span class="lbl">第 6 章 →</span>Myhill–Nerode 定理</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>語言、演算法與編碼</a>
+<a href="ch02.html"><span class="n">02</span>有限自動機</a>
+<a href="ch03.html"><span class="n">03</span>泵引理與自動機代數</a>
+<a href="ch04.html"><span class="n">04</span>正則表達式</a>
+<a href="ch05.html" class="active"><span class="n">05</span>非確定性自動機</a>
+<a href="ch06.html"><span class="n">06</span>Myhill–Nerode 定理</a>
+<a href="ch07.html"><span class="n">07</span>上下文無關文法</a>
+<a href="ch08.html"><span class="n">08</span>圖靈機</a>
+<a href="ch09.html"><span class="n">09</span>可判定與可枚舉</a>
+<a href="ch10.html"><span class="n">10</span>停止問題與 Rice 定理</a>
+<a href="ch11.html"><span class="n">11</span>歸約與圖靈度數</a>
+<a href="ch12.html"><span class="n">12</span>Ackermann 函數</a>
+<a href="ch13.html"><span class="n">13</span>複雜度與附錄</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

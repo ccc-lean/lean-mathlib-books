@@ -1,0 +1,206 @@
+<section class="sec" id="s1">
+  <h2>3.1 群階層 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">整棵代數樹的根是「幺半群」：有一個運算、一個單位元的結構。</p>
+
+    <div class="box note">
+      <div class="hd">mathlib 的群階層</div>
+      <div class="math-block">$$\texttt{AddMonoid} \;\to\; \texttt{Monoid} \;\to\; \texttt{Group} \;\to\; \texttt{CommGroup}$$
+      $$\texttt{Monoid} \;\to\; \texttt{CommMonoid} \;\to\; \texttt{CommGroup}$$</div>
+      <p>而「加法版」與「乘法版」是<strong>平行</strong>的兩套：
+      <code>AddCommMonoid</code>、<code>AddGroup</code>、<code>AddCommGroup</code>……
+      這不是冗餘，而是<strong>刻意的</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要分成加法版與乘法版</div>
+      <p>因為數學裡「加法」與「乘法」帶著不同的<strong>附加結構</strong>：
+      冪（<code>a ^ n</code>）是乘法特有的；
+      負號（<code>-a</code>）是加法特有的；
+      <code>n • a</code>（整數倍）在加法群上有意義，在乘法群上沒有意義。</p>
+      <p>而且數學家<strong>不允許</strong>把乘法群寫成加法群（雖然抽象上同構），
+      因為那會混淆「求和」與「求積」的記號語義。
+      Lean 用類別把這個約定固定下來。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「幺半群 + 冪」與「幺半群 + 作用」</div>
+      <p>mathlib 裡還有 <code>MonoidWithZero</code>、<code>Monoid.npow</code>（冪）、
+      <code>SMul</code>（作用）等等。
+      特別地，<code>Algebra R A</code> 表示「$R$ 作用在 $A$ 上且保持加法」，
+      而 <code>Monoid R</code> 的作用版本是 <code>MulAction</code>。</p>
+    </div>
+
+    {{lean:group_class|對照：<code>Group</code> 的定義（逆元 + 消去律）}}
+    {{lean:comm_group|對照：<code>CommGroup</code>（交換性用 mixin 風格表達）}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>3.2 環階層 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">mathlib 的環階層</div>
+      <div class="math-block">$$\texttt{NonUnitalNonAssocSemiring} \;\to\; \texttt{NonUnitalSemiring} \;\to\; \texttt{Semiring}$$
+      $$\texttt{Semiring} \;\to\; \texttt{Ring} \;\to\; \texttt{CommRing}$$
+      $$\texttt{NonUnitalSemiring} \;\to\; \texttt{NonUnitalRing} \;\to\; \texttt{Ring}$$</div>
+      <p>仔細看 <code>Semiring</code> 的定義：它繼承了<strong>四個</strong>類別
+      （<code>AddCommMonoid</code>、<code>MonoidWithZero</code>、
+      <code>NonUnitalSemiring</code>、<code>NonAssocSemiring</code>）。
+      這種看起來囉嗦的寫法，正是第 2.3 節「祖先只繼承一次」的實踐：
+      它保證每個「運算組合」都有唯一來源。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">整環不是繼承，而是組合</div>
+      <p>「整環」在 mathlib 裡是</p>
+      <div class="math-block">$$\texttt{CommRing} + \texttt{IsDomain}$$</div>
+      <p>其中 <code>IsDomain</code> 是一個 <code>Prop</code> 類別（mixin），
+      意思是「非平凡（$0\ne1$）且無零因子」。
+      這個設計的好處：<code>Field</code> <strong>不是</strong> <code>CommRing</code> 的子類，
+      因此兩者可以自由組合（<code>Field</code> 自動有 <code>IsDomain</code> 實例，
+      但你可以寫下 <code>CommRing R</code> + <code>IsDomain R</code> 而不必是域）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">數論裡的傳統命名的位置</div>
+      <p>「整環」在數論傳統裡往往包含「交換性」；
+      mathlib 把它拆成 <code>CommRing</code>（交換）與 <code>IsDomain</code>（無零因子），
+      正好對應數論中「整環（integral domain）」與「無零因子環（reduced ring）」的區分。</p>
+    </div>
+
+    {{lean:ring_class|對照：<code>Ring</code> 的定義（半環 + 負元）}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>3.3 域與「有理數的作用」 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">域的定義</div>
+      <p><code>Field</code> 繼承 <code>CommRing</code> 與 <code>DivisionRing</code>，
+      而 <code>DivisionRing</code> 給出非零元素的逆元。
+      它的文件註解裡有一段非常重要的說明：</p>
+      <div class="quote">「一個 <code>Field K</code> 實例包含映射
+      <code>ratCast : ℚ → K</code> 與 <code>qsmul</code>。
+      之所以需要這兩個欄位，是為了能定義 <code>Algebra ℚ K</code> 這個實例。」</div>
+      <p>這解釋了一個初學者常問的問題：為什麼 <code>Field</code> 裡有 <code>ratCast</code>
+      這種看起來「多餘」的欄位？因為 Lean 要能從一個域<strong>構造</strong>出
+      $\mathbb{Q}$ 在它上面的作用（<code>Algebra ℚ K</code>），
+      而不是假設它已經存在。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">同一個想法的另一個例子</div>
+      <p>在 <code>Module R V</code> 裡，欄位是 <code>smul : R → V → V</code>（作用）與
+      <code>algebraMap : R →+* V</code>（把 <code>R</code> 嵌入 <code>V</code> 的同態）。
+      有了 <code>algebraMap</code>，我們才能說「$V$ 上有 $R$ 的整數與有理數倍」，
+      也才能定義 <code>smul_eq_smul</code> 這類把作用與代數運算聯繫起來的引理。</p>
+    </div>
+
+    {{lean:field_class|對照：<code>Field</code> 的定義（含 <code>ratCast</code> 的理由）}}
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>3.4 兩套 API：同態與子結構 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">同態（映射）</div>
+      <p><code>MonoidHom G H</code>、<code>RingHom R S</code>、<code>AlgHom R S A B</code>……
+      它們是<strong>結構</strong>，因為一個同態需要<strong>給出</strong>映射本身。</p>
+      <p>mathlib 對同態類別有一整套系統：合成、恆等、零映射、限制到子結構、
+      以及 <code>MonoidHom.map_id</code> 這類「映射保持結構」的定理。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">子結構（資料）</div>
+      <p><code>Subgroup G</code>、<code>Subring R</code>、<code>Subring R</code>、<code>Ideal R</code>
+      都是<strong>結構</strong>：它們<strong>是</strong>「某個子群」這個<strong>資料</strong>，
+      而「某個子群」在 Lean 裡通常是「一個子集 + 它是子群的證明」。</p>
+      <p>這個區分帶來實用的 API：<code>Subgroup.map</code>（把子群送到子群）、
+      <code>Subgroup.comap</code>、<code>Subgroup.closure</code>（生成子群）、
+      <code>Subgroup.instSubgroupOfSubgroup</code>……</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「理想」的特殊性</div>
+      <p><code>Ideal R</code> 不是 <code>Subring R</code> 的子類型，而是一個<strong>獨立</strong>的類別：
+      它要求對 $R$ 的每個元素吸收（$r \cdot I \subseteq I$）。
+      數學上這是「子環 + 吸收性」，
+      Lean 把它定義成繼承 <code>Subring</code> 再加一個吸收條件——
+      兩種寫法都對，但獨立類別讓「理想」與「子環」在型別上就分開，
+      避免誤用。</p>
+    </div>
+
+    {{lean:subgroup|對照：<code>Subgroup</code>——子群是資料，不是類別}}
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>3.5 具體數：它們各站在哪 <span class="tag">例子</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">一張表</div>
+      <table style="width:100%;border-collapse:collapse;font-size:.94em">
+        <tr style="text-align:left;border-bottom:1px solid var(--line)">
+          <th style="padding:.3rem .4rem">類型</th>
+          <th style="padding:.3rem .4rem">具備</th>
+          <th style="padding:.3rem .4rem">缺少</th>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">$\mathbb{N}$</td>
+          <td style="padding:.3rem .4rem">CommMonoid、CommSemiring、整環</td>
+          <td style="padding:.3rem .4rem">環（無負元）、域</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">$\mathbb{Z}$</td>
+          <td style="padding:.3rem .4rem">CommRing、整環</td>
+          <td style="padding:.3rem .4rem">域（$\mathbb{Z}$ 有零因子？）不：有，但非域（$2$ 不可逆）</td>
+        </tr>
+        <tr style="border-bottom:1px solid line"></tr>
+        <tr>
+          <td style="padding:.3rem .4rem">$\mathbb{Q}$</td>
+          <td style="padding:.3rem .4rem">Field、整環</td>
+          <td style="padding:.3rem .4rem">—</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">$\mathbb{R}$</td>
+          <td style="padding:.3rem .4rem">Field、線性有序域、完备域</td>
+          <td style="padding:.3rem .4rem">—</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">$\mathbb{C}$</td>
+          <td style="padding:.3rem .4rem">Field、<strong>代數閉</strong></td>
+          <td style="padding:.3rem .4rem">有序（不可能）</td>
+        </tr>
+      </table>
+      <p>「$\mathbb{N}$ 不是環」這件事，在 Lean 裡是<strong>類型系統</strong>的事實：
+      <code>Nat</code> 沒有 <code>Ring</code> 實例（否則 $< 0 = 1$ 就會成立）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>3.6 陷阱與要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box warn">
+      <div class="hd">陷阱：以為 <code>Nat</code> 是 <code>Ring</code></div>
+      <p>在 Lean 裡 <code>Nat</code> 只有 <code>CommSemiring</code> 與 <code>CancelMonoidWithZero</code>，
+      沒有 <code>Ring</code>。寫 <code>[Ring ℕ]</code> 會直接失敗——
+      這是好事：它阻止我們證明「$\mathbb{N}$ 上的乘法有逆元」這種假命題。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>加法版與乘法版平行；「交換、分配」是條件（mixin），不是運算。</li>
+        <li><code>Semiring</code> 繼承四個類別，是為了讓祖先只繼承一次。</li>
+        <li>整環 = <code>CommRing</code> + <code>IsDomain</code>（<code>Prop</code> mixin）。</li>
+        <li><code>Field</code> 帶 <code>ratCast</code>，為了能構造 <code>Algebra ℚ K</code>。</li>
+        <li>同態是結構（要給映射），子群／理想也是結構（資料）。</li>
+        <li><code>ℕ</code> 不是環；類型系統替你守住這條界線。</li>
+      </ul>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,136 @@
+<section class="sec" id="s1">
+  <h2>12.1 偏導數 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把每個方向分開看。</p>
+
+    <div class="box def">
+      <div class="hd">定義（偏導數）</div>
+      <p>$$\frac{\partial f}{\partial x}(a,b) = \lim_{h\to0}\frac{f(a+h,b)-f(a,b)}{h}$$</div>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$f(x,y)=x^2y$</div>
+      <p>$f_x = 2xy$，$f_y = x^2$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">偏導數存在 $\nRightarrow$ 可微</div>
+      <p>經典反例：$f(x,y)=\frac{xy}{x^2+y^2}$（$(0,0)$ 處定為 $0$）。
+      沿 $y=x$ 的偏導數是 $\frac12$，沿 $y=-x$ 是 $-\frac12$，
+      但 $f$ 在 $(0,0)$ 不可微。</p>
+      <p>所以偏導數只是「各方向的一階資訊」，不足以描述函數。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>12.2 全微分與可微性 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（可微）</div>
+      <p>$f$ 在 $a$ 可微，若存在線性映射 $L$ 使
+      $f(a+h) = f(a) + L(h) + o(\|h\|)$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>若 $f$ 可微，則 $L(h) = f_x h_1 + f_y h_2$，
+      且 $f$ 的偏導數存在。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">梯度</div>
+      <p>$\nabla f = (f_x, f_y)$ 是那個線性映射的係數向量。
+      它是最陡上升的方向。</p>
+      <p>微積分基本定理的多元版本（方向導數的最大值）：
+      $D_{\mathbf u}f = \nabla f\cdot\mathbf u$，
+      所以最陡上升方向是 $\nabla f$ 本身，最大上升率是 $\|\nabla f\|$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$f(x,y)=x^2+y^2$</div>
+      <p>$\nabla f = (2x,2y)$，在 $(1,0)$ 處最陡上升方向是 $(1,0)$，
+      上升率 $2$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>12.3 方向導數與梯度 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（方向導數）</div>
+      <p>$D_{\mathbf u} f(a) = \lim_{h\to0^+}\frac{f(a+h\mathbf u)-f(a)}{h}$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>若 $f$ 可微，則 $D_{\mathbf u}f = \nabla f\cdot\mathbf u$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">等高線與梯度垂直</div>
+      <p>沿等高線移動，函數值不變，所以梯度與等高線的切向垂直。
+      這解釋了「梯度垂直於等高線」這個GIS與物理中的常見現象。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>12.4 Lagrange 乘數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Lagrange 乘數）</div>
+      <p>若 $f$ 在 $g=0$ 上有極值，且 $\nabla g\ne0$，則存在 $\lambda$ 使
+      $\nabla f = \lambda\nabla g$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：最大面積的矩形</div>
+      <p>周長 $2(x+y)=P$ 固定，最大化 $xy$。
+      $\nabla(xy)=(y,x)$，$\nabla(x+y)=(1,1)$，
+      所以 $(y,x)=\lambda(1,1)$ $\Rightarrow$ $x=y=P/4$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">幾何意義</div>
+      <p>最優點處，等高線（$f$ 的）與約束曲線（$g$ 的）相切——
+      否則沿約束曲線還能繼續改善 $f$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>12.5 向量與矩陣 <span class="tag">連結</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">線性代數的語言</div>
+      <p>多元微積分的「導數」是線性映射（第 4 冊《線性代數》第 8 章）：
+      <code>HasFDerivAt</code> 表達它。</p>
+    </div>
+
+    {{lean:has_fderiv|對照：Frechet 導數的定義}}
+
+    {{lean:mul_vec|對照：矩陣乘向量（線性映射的座標形式）}}
+
+    {{lean:cross|對照：叉積（垂直於兩個向量的方向）}}
+
+    <div class="box ex">
+      <div class="hd">例子：旋轉的雅可比</div>
+      <p>旋轉矩陣的行列式是 $1$，所以面積不變——
+      這是第 13 章換元公式的特例。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>12.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>偏導數存在 $\nRightarrow$ 可微；可微 $\Rightarrow$ 偏導數存在。</li>
+      <li>梯度給出最陡上升方向；等高線與梯度垂直。</li>
+      <li><strong>Lagrange 乘數</strong>：最優點處兩個梯度平行。</li>
+      <li>多元導數是線性映射（Frechet 導數）。</li>
+    </ul>
+  </div>
+</section>

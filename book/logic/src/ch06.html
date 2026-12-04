@@ -1,0 +1,226 @@
+<section class="sec" id="s1">
+  <h2>6.1 一階語言：符號與它們的元數 <span class="tag">定義</span></h2>
+  <div class="body">
+    <p class="lead">一階邏輯的「語言」只有兩種東西：函數符號與關係符號。</p>
+
+    <div class="box def">
+      <div class="hd">定義（一階語言）</div>
+      <p>一個<strong>語言</strong> $L$ 由兩個函數指定：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>對每個元數 $n$，一組 $n$ 元函數符號 $L.\mathit{Functions}(n)$；</li>
+        <li>對每個元數 $n$，一組 $n$ 元關係符號 $L.\mathit{Relations}(n)$。</li>
+      </ul>
+    </div>
+
+    <p>我們熟悉的幾個語言：</p>
+    <ul>
+      <li><strong>群論語言</strong>：一個二元函數符號（乘法）、一個一元函數符號（逆元）
+        ——恆等元由公理定義，所以不需要符號；</li>
+      <li><strong>域論語言</strong>：$+, \times$ 兩個二元函數符號；</li>
+      <li><strong>圖論語言</strong>：一個二元關係符號 $E$；</li>
+      <li><strong>算術語言</strong>：$+, \times$ 與一個一元關係符號 $<$。</li>
+    </ul>
+
+    {{lean:language|對照：mathlib 裡的一階語言}}
+
+    <div class="box note">
+      <div class="hd">為什麼語言裡沒有常數符號？</div>
+      <p>因為常數可以寫成零元函數，但更常見的做法是把它們當成
+      <strong>帶一個参数的謂詞</strong>：把「$c$ 這個元素」寫成
+      $\exists x\, (C(x) \wedge \cdots)$，其中 $C$ 是一元關係。
+      這是方便，不是必然。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">重要限制</div>
+      <p>一階語言<strong>沒有</strong>「對所有集合」的量詞。
+      我們只能對<strong>個體</strong>量化。這就是「一階」的由來，
+      也是它的力量的來源與侷限的來源：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>不能用一階語言表達「集合 $A$ 包含所有偶數」——因為 $A$ 是一個集合，
+          不是個體；</li>
+        <li>可以表達「每個偶數都有前驅」——因為偶數是個體。</li>
+      </ul>
+      <p>能表達「對所有集合」的是二階邏輯，它更強，但也更難（第 7 章會提到）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>6.2 公式：從項到句 <span class="tag">語法</span></h2>
+  <div class="body">
+    <p class="lead">項是「可以指稱對象」的東西，公式是「可以為真」的東西。</p>
+
+    <div class="box def">
+      <div class="hd">定義（項與公式）</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>項</strong>（term）：由變數與函數符號組成，例如
+          $f(x, g(y))$；</li>
+        <li><strong>公式</strong>（formula）：由以下幾種構成：
+          <ul>
+            <li>原子：$R(t_1,\dots,t_n)$ 或 $t_1 = t_2$；</li>
+            <li>否定 $\neg\varphi$；</li>
+            <li>合取 $\varphi \wedge \psi$、析取 $\varphi \vee \psi$；</li>
+            <li>蘊含 $\varphi \to \psi$；</li>
+            <li>量詞 $\forall x\, \varphi$、$\exists x\, \varphi$。</li>
+          </ul></li>
+      </ul>
+    </div>
+
+    <p>mathlib 選了一個非常<strong>精簡</strong>的基礎：只把
+    $\bot$、等式、關係、$\to$、$\forall$ 當基本構造子，
+    其餘全部用定義推導。看看它的公式型別：</p>
+
+    {{lean:bounded_formula|對照：mathlib 的公式歸納型}}
+
+    <p>注意「有界公式」這個設計：$BoundedFormula\ n$ 的意思是
+    「可以使用前 $n$ 個綁定變數的公式」。束縛變數用
+    <strong>de Bruijn 索引</strong>表示——「最近綁定的變數」記作 $0$，
+    「次近的」記作 $1$，如此類推。</p>
+
+    <div class="box note">
+      <div class="hd">為什麼用 de Bruijn 索引</div>
+      <p>如果用「名字」表示束縛變數（$\forall x\, \forall y\, P(x,y)$），
+      那麼「把 $\forall x$ 的作用域縮小」這種操作會需要小心地改名，
+    很容易出錯。用索引的話，作用域的縮小就是「刪掉最後一個束縛」，
+    而公式的相等性可以直接用歸納法定義。</p>
+      <p>這是電腦科學裡非常典型的一個取捨：<strong>把「名字」換成「位置」，
+      換來可計算性</strong>。</p>
+    </div>
+
+    {{lean:formula|對照：無界公式}}
+
+    <p>「無界公式」其實就是把「有界公式的束縛數視為 $0$」，
+    也就是完全不綁定任何變數的公式。</p>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>6.3 結構：給符號一個解釋 <span class="tag">語意</span></h2>
+  <div class="body">
+    <p class="lead">語法只是字串；要把字串變成「有真值」，需要一個解釋。</p>
+
+    <div class="box def">
+      <div class="hd">定義（結構、模型）</div>
+      <p>一個 $L$-<strong>結構</strong>（structure）$M$ 指定：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>一個非空集合 $|M|$，作為論域；</li>
+        <li>對每個 $n$ 元函數符號 $f$，一個實際的函數 $f^M : |M|^n \to |M|$；</li>
+        <li>對每個 $n$ 元關係符號 $R$，一個實際的關係 $R^M \subseteq |M|^n$。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>取群論語言 $L$，結構 $M = (\mathbb{Z}, +, -, 0)$：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>論域是整數；</li>
+        <li>二元函數符號 $\cdot$ 解釋成整數加法；</li>
+        <li>一元函數符號 ${}^{-}$ 解釋成整數取負。</li>
+      </ul>
+      <p>另一個例子：$L$ 是算術語言，$M = (\mathbb{N}, +, \times, <)$。</p>
+    </div>
+
+    <p>有了結構，「公式為真」就有意義了。這個解釋過程叫
+    <strong>實現</strong>（realization），記作 $M \vDash \varphi$。</p>
+
+    {{lean:realize|對照：公式的實現}}
+
+    <p>「實現」的定義是<strong>結構性</strong>的：看公式的最外層構造子，
+    遞迴地把子公式的實現組合起來。用幾句話說：</p>
+    <ul style="margin:.2rem 0 0">
+      <li>$M \vDash t_1 = t_2$ 若且唯若兩邊的項在同一個論域裡指同一個元素；</li>
+      <li>$M \vDash R(t_1,\dots,t_n)$ 若且唯若 $R^M$ 包含這些項的解釋；</li>
+      <li>$M \vDash \forall x\, \varphi$ 若且唯若對論域中的<strong>每個</strong>元素 $a$，
+        $M \vDash \varphi[x \mapsto a]$。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>6.4 句子、理論與模型 <span class="tag">定義</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（句子、理論）</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>句子</strong>（sentence）：沒有自由變數的公式；</li>
+        <li><strong>理論</strong>（theory）：句子的集合；</li>
+        <li>$M$ 是理論 $T$ 的<strong>模型</strong>，記作 $M \vDash T$，
+          若 $T$ 中<strong>每個</strong>句子都在 $M$ 中為真。</li>
+      </ul>
+    </div>
+
+    {{lean:sentence_realize|對照：句子的實現}}
+
+    {{lean:theory_model_iff|對照：模型的定義}}
+
+    <div class="box note">
+      <div class="hd">「模型」這個詞的兩種用法</div>
+      <p>在模型論裡，「模型」通常指<strong>結構</strong> $M$ 滿足某個理論 $T$；
+      對應的結構 $M$ 叫作 $T$ 的模型。寫法 $M \vDash T$ 就是
+      「$M$ 滿足 $T$」。</p>
+      <p>這裡的「滿足」是<strong>逐句</strong>的：$T$ 裡有多少句子，
+      就要檢查多少句。這在第 7 章會變得重要——因為有時「檢查所有句子」
+      是做不到的。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：群</div>
+      <p>令 $L$ 為群論語言，$T$ 為群的公理（結合律、有單位元、有逆元）。
+      則「$M \vDash T$」就是「$M$ 是一個群」。</p>
+      <p>同理，令 $T_{\mathrm{field}}$ 為域的公理，則 $M \vDash T_{\mathrm{field}}$
+      就是「$M$ 是一個域」。</p>
+      <p>所以：<strong>一個代數結構的公理化，就是把它寫成一階理論</strong>。
+      第 4 冊《代數學》的每一章，其實都在做這件事。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>6.5 前束範式 <span class="tag">技術</span></h2>
+  <div class="body">
+    <p class="lead">把量詞全部搬到最前面，公式就會好比較得多。</p>
+
+    <div class="box def">
+      <div class="hd">定義（前束範式）</div>
+      <p>公式<strong>前束</strong>（prenex），若它的形狀是</p>
+      <div class="math-block">$$Q_1 x_1\, Q_2 x_2\, \cdots\, Q_n x_n\, \psi$$</div>
+      <p>其中 $Q_i \in \{\forall, \exists\}$，而 $\psi$ 是<strong>不含量詞</strong>的公式
+      （量詞自由公式）。</p>
+    </div>
+
+    <p>為什麼要這樣？因為量詞位置會影響意思（$5.5$ 節的 $\exists\forall \neq \forall\exists$），
+    但前束範式讓我們把量詞「集中管理」，然後專心比較矩陣部分。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（前束範式存在性）</div>
+      <p>每個公式都等價於一個前束範式公式。</p>
+    </div>
+
+    <p>證明的想法：把否定推到裡面（德摩根律），把 $\to$ 換成 $\vee$ 與 $\neg$，
+    然後把量詞「推上去」——例如
+    $\forall x\,(\varphi(x) \wedge \psi(x)) \equiv \forall x\,(\varphi(x) \wedge \psi(x))$
+    這類整理，最後所有量詞都到最前面。</p>
+
+    <div class="box note">
+      <div class="hd">前束範式不唯一</div>
+      <p>注意前束範式只是「等價類裡的一個代表」，不是唯一的。
+      而且這個「代表」的選擇影響後續演算法的效率——
+      這在自動定理證明與 SAT 求解裡是實打實的工程問題。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>6.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>一階語言 = 函數符號 + 關係符號；一階的「一」指<strong>只能對個體量化</strong>。</li>
+      <li>項指稱對象，公式才有真值；mathlib 只把 $\bot$、等式、關係、$\to$、$\forall$ 當基本構造子。</li>
+      <li>束縛變數用 de Bruijn 索引表示：把「名字」換成「位置」，換來可計算性。</li>
+      <li><strong>結構</strong>給符號一個解釋；<strong>實現</strong>（Realize）把公式變成真假。</li>
+      <li>$M \vDash T$：$M$ 滿足理論 $T$。代數結構的公理化，就是寫成一階理論。</li>
+      <li><strong>前束範式</strong>把所有量詞搬到最前面，讓公式可以比較。</li>
+    </ul>
+  </div>
+</section>

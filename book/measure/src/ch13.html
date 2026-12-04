@@ -1,0 +1,100 @@
+<section class="sec" id="s1">
+  <h2>13.1 隨機變數 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">概率論就是「測度空間 + 某個函數」的別名。</p>
+
+    <div class="box def">
+      <div class="hd">定義（機率空間、隨機變數）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>機率空間 $(\Omega,\mathcal{F},\mathbb{P})$：$\mathbb{P}$ 是 $\mathbb{P}(\Omega)=1$ 的測度；</li>
+        <li>隨機變數 $X:\Omega\to\mathbb{R}$：$\mathbb{P}$-可測。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">事件</div>
+      <p>事件就是可測集合；事件的機率是其測度 $\mathbb{P}(A)\in[0,1]$。</p>
+    </div>
+
+    {{lean:measure|對照：測度結構——機率只是總質量為 1 的情形}}
+
+    <div class="box ex">
+      <div class="hd">例子：擲骰子</div>
+      <p>$\Omega=\{1,\dots,6\}$，$\mathcal{F}=\mathcal{P}(\Omega)$，
+      $\mathbb{P}(\{i\})=\frac16$——這是有限空間上的計數測度（乘以 $\frac16$）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>13.2 期望與機率 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（期望）</div>
+      <p>若 $X$ 可積，定義 $\mathbb{E}[X] = \int_\Omega X\,d\mathbb{P}$。</p>
+    </div>
+
+    {{lean:integral|對照：期望就是對機率測度的積分}}
+
+    <div class="box thm">
+      <div class="hd">定理（期望的兩條基本公式）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>對事件 $A$ 與 $X\ge0$：$\mathbb{E}[X\mathbf{1}_A] = \mathbb{E}[X\,;\,A]$；</li>
+        <li>若 $X\ge0$ 且 $\mathbb{E}[X]=1$，則 $\mathbb{P}(A)=\mathbb{E}[\mathbf{1}_A]$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">機率的加法公式</div>
+      <p>對互斥事件 $A_1,\dots,A_n$：</p>
+      <div class="math-block">$$\mathbb{P}\Big(\bigcup A_i\Big) = \sum_i \mathbb{P}(A_i)$$</div>
+      <p>這就是測度的可數可加性，只是換了名字。</p>
+    </div>
+
+    {{lean:integral_const|對照：常數函數的積分——期望等於常數乘以 $\mathbb{P}(\Omega)=1$}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>13.3 條件機率與獨立性 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（條件機率）</div>
+      <p>若 $\mathbb{P}(B)>0$：</p>
+      <div class="math-block">$$\mathbb{P}(A\mid B) = \frac{\mathbb{P}(A\cap B)}{\mathbb{P}(B)}$$</div>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（獨立）</div>
+      <p>事件 $A,B$ 獨立，若 $\mathbb{P}(A\cap B)=\mathbb{P}(A)\mathbb{P}(B)$；
+      推廣到 $\sigma$-代數與隨機變數。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼用 Radon–Nikodym 思考獨立性</div>
+      <p>對 $\mathbb{P}$ 而言，$B$ 上的條件測度 $\mathbb{P}(\cdot\mid B)$
+      是 $\mathbb{P}|_B$ 的正規化；
+      而 Radon–Nikodym（第 11 章）告訴我們：
+      條件機率的「密度」是 $\mathbf{1}_B/\mathbb{P}(B)$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：獨立性與乘積測度</div>
+      <p>若 $\Omega=\Omega_1\times\Omega_2$，且乘積上的測度是 $\mathbb{P}_1\times\mathbb{P}_2$，
+      則由 Fubini（第 9 章）得
+      $\mathbb{P}(A_1\times A_2)=\mathbb{P}_1(A_1)\mathbb{P}_2(A_2)$——即獨立。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>13.4 附錄要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>機率空間 = 總質量為 1 的測度空間；隨機變數 = 可測函數。</li>
+      <li>期望 = 對機率測度的積分；機率 = 指示函數的期望。</li>
+      <li>獨立性 = 乘積公式；Fubini 給出其測度論解釋。</li>
+    </ul>
+    <p>完整的機率論（極限定理、隨機過程、統計推論）見第 9 冊《機率統計》。</p>
+  </div>
+</section>

@@ -1,0 +1,91 @@
+<section class="sec" id="s1">
+  <h2>2.1 閉集與內部 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">開集的對偶是閉集；開集的最大內部與閉集的最小外包。</p>
+
+    <div class="box def">
+      <div class="hd">定義</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$A$ 閉，若 $X\setminus A$ 開；</li>
+        <li>$\mathrm{int}\,A$：包含於 $A$ 的最大開集；</li>
+        <li>$\overline A$：包含 $A$ 的最小閉集（閉包）；</li>
+        <li>$\partial A=\overline A\setminus\mathrm{int}\,A$：邊界。</li>
+      </ul>
+    </div>
+
+    {{lean:is_closed|對照：閉集的定義}}
+
+    {{lean:interior|對照：內部的定義}}
+
+    <div class="box note">
+      <div class="hd">對偶性</div>
+      <p>所有關於開集的敘述都有對偶版本：
+      $\mathrm{int}(X\setminus A)=X\setminus\overline A$，
+      $\overline{X\setminus A}=X\setminus\mathrm{int}A$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>2.2 閉包 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（閉包，兩種等價寫法）</div>
+      <div class="math-block">$$\overline A=\{x : \text{每個含 }x\text{ 的開集都與 }A\text{ 相交}\}$$</div>
+      <p>也就是 $x$ 是 $A$ 的「極限點或 $A$ 本身的點」。</p>
+    </div>
+
+    {{lean:closure|對照：閉包的定義}}
+
+    {{lean:frontier|對照：邊界的定義}}
+
+    <div class="box note">
+      <div class="hd">三種等價描述</div>
+      <ul style="margin:.2rem 0 0">
+        <li>最小閉集包含 $A$；</li>
+        <li>$x\in\overline A\iff$ 每個 $x$ 的開鄰域都與 $A$ 相交；</li>
+        <li>$x\in\overline A\iff$ 存在 $A$ 中的一列點趨近 $x$（在第一可數空間）。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$\mathbb{Q}$ 的閉包</div>
+      <p>$\overline{\mathbb{Q}}=\mathbb{R}$——有理數在每個開區間裡都出現。
+      而 $\overline{\mathbb{Z}}=\mathbb{Z}$（$\mathbb{Z}$ 是閉集）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>2.3 稠密與可數基 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（稠密）</div>
+      <p>$A$ 稠密於 $X$，若 $\overline A=X$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼稠密重要</div>
+      <p>若 $A$ 稠密，則連續函數在 $A$ 上的值決定了它 everywhere：
+      $f,g$ 連續且在 $A$ 上相等 $\Rightarrow$ 在 $X$ 上相等。</p>
+      <p>這讓我們可以「只在稠密子集上證明事情」——數學中最常用的技巧之一。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">基（basis）</div>
+      <p>$\mathcal{B}\subseteq\mathcal{T}$ 是基，若每個開集是基中元素的並。
+      「可數基」是很多重要定理的技術前提（第 9 章）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>2.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>閉集是開集的補；內部與閉包互為對偶。</li>
+      <li>閉包 = 最小閉超集 = 極限點的集合。</li>
+      <li>稠密子集上的資訊能決定連續函數的全部。</li>
+    </ul>
+  </div>
+</section>

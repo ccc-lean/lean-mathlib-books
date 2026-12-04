@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 12 章　複雜度與效能 — 程式與證明</title>
+<meta name="description" content="大 $O$ 敘述、計數引理與化簡器效能。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">程式與證明</a></h1>
+  <span class="sub">第 12 章　複雜度與效能</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch12.html">第 12 章</a>
+  <a class="btn" href="ch11.html">← 上章</a>
+  <a class="btn" href="ch13.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>12.1 複雜度即敘述 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「跑幾步」寫成一個不等式命題。</p>
+
+    <details class="lean">
+<summary>對照：計數與長度的關係——一個可證的複雜度敘述<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/List/Count.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/List/Count.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">count_lt_length_iff</span> {a : α} : l.count a &lt; l.length ↔ ∃ b ∈ l, b ≠ a := <span class="kw">by</span> <span class="kw">simp</span> [count]</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">兩種複雜度</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>時間</strong>：執行步數；</li>
+        <li><strong>空間</strong>：同時佔用的記憶體。</li>
+      </ul>
+      <p>兩者都要用「大 $O$」表達，且必須說明「對哪個參數」。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">在 Lean 裡如何寫</div>
+      <p>大 $O$ 通常寫成「存在常數 $C,k$ 使得對所有 $n$，
+      執行步數 $\le C\cdot n^k+k'$」。</p>
+      <p>麻煩在於：程式語言的步數模型（big-step 或 small-step）
+      與實際機器的差異。mathlib 目前沒有通用的大 $O$ 框架，
+      所以多數複雜度結果仍是敘述性的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>12.2 演算法分析需要的引理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：單射映射保持計數——計數引理的典型<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/List/Count.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/List/Count.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">count_map_of_injective</span> [<span class="bi">BEq</span> β] [<span class="bi">LawfulBEq</span> β] (l : List α) (f : α → β)
+    (hf : <span class="bi">Function</span>.<span class="bi">Injective</span> f) (x : α) : count (f x) (map f l) = count x l := <span class="kw">by</span>
+  <span class="kw">simp</span> only [count, countP_map]
+  unfold <span class="bi">Function</span>.comp
+  <span class="kw">simp</span> only [hf.beq_eq]</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">計數引理</div>
+      <p>單射 $f$ 給出 $\#f(A)=\#A$；雙射給出等式。
+      這是「用計數證明存在性」的形式化版本。</p>
+      <p>第 11 冊《數論》中「費馬小定理」的組合證明
+      就是「單射 + 計數」；第 9 冊《泛函分析》中
+      「正交基的完整性」也有類似結構。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">大 $O$ 運算與它們的陷阱</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$O(f)\cdot O(g)=O(fg)$（$f,g\ge0$）；</li>
+        <li>$O(f+g)=O(f)+O(g)$；</li>
+        <li>危險：$O(f\cdot g)\neq O(f)\cdot O(g)$ 對 $f-g$ 可能失效。</li>
+      </ul>
+      <p>最後一條是分析中「$O(1)$ 誤差在相減時爆炸」的經典教訓。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>12.3 效能與可讀性 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">在 Lean 裡效能的兩個來源</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>化簡器</strong>：<code>rfl</code>／<code>simp</code>
+          會把項歸約到骨頭；過度使用 <code>simp</code> 會讓證明變慢；</li>
+        <li><strong>類別字典</strong>：類別多態的執行期查找（第 4 章）。</li>
+      </ul>
+      <p><code>simp</code> 的提速手段：<code>simp only [...]</code> 限定重寫集、
+      <code>decide</code> 處理有限計算。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">常見效能陷阱</div>
+      <p>把大型 <code>simp</code> 呼叫放進迴圈；
+      用 <code>decide</code> 處理指數級的枚舉；
+      在大型資料結構上做重複的線性搜尋。
+      mathlib 的 <code>decide</code> 有資源上限，超過會失敗——
+      這是好的設計：寧可失敗也不要卡住。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>12.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>複雜度 = 關於步數的不等式命題；大 $O$ 運算有陷阱。</li>
+      <li>計數引理是演算法分析的基礎工具。</li>
+      <li>化簡器與字典傳遞是 Lean 的兩個效能熱點。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch11.html"><span class="lbl">← 第 11 章</span>證明風格與策略</a>
+<a class="next" href="ch13.html"><span class="lbl">第 13 章 →</span>附錄：資源與練習</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>型別是契約</a>
+<a href="ch02.html"><span class="n">02</span>歸納型與模式匹配</a>
+<a href="ch03.html"><span class="n">03</span>函數、遞迴與終止</a>
+<a href="ch04.html"><span class="n">04</span>型別類與多態</a>
+<a href="ch05.html"><span class="n">05</span>可判定性與執行</a>
+<a href="ch06.html"><span class="n">06</span>有限型與索引型</a>
+<a href="ch07.html"><span class="n">07</span>有限集合與多重集</a>
+<a href="ch08.html"><span class="n">08</span>等價與雙射</a>
+<a href="ch09.html"><span class="n">09</span>演算法與正確性證明</a>
+<a href="ch10.html"><span class="n">10</span>狀態、錯誤與副作用</a>
+<a href="ch11.html"><span class="n">11</span>證明風格與策略</a>
+<a href="ch12.html" class="active"><span class="n">12</span>複雜度與效能</a>
+<a href="ch13.html"><span class="n">13</span>附錄：資源與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

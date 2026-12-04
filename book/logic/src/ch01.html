@@ -1,0 +1,250 @@
+<section class="sec" id="s1">
+  <h2>1.1 邏輯在幹嘛 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">邏輯不是數學的一部分，它是數學的<strong>文法</strong>。</p>
+
+    <p>我們每寫下一個數學論證，其實都在做同一件事：從少數幾條前提出發，
+    依照固定的規則，推出新的命。所謂「對」，就是「依照規則推出來」；
+    所謂「錯」，就是「推不出來」。</p>
+
+    <p>這聽起來很無聊，但仔細想想：數學裡那些最深刻的事——無窮、無序、任意大的集合——
+    都不是靠「看圖」或「量一量」理解的，而是靠<strong>推理規則</strong>理解的。
+    邏輯就是這些規則的總和。</p>
+
+    <div class="box note">
+      <div class="hd">一個提醒</div>
+      <p>「邏輯」在日常語言裡常被當成「道理」講。我們這裡講的是更嚴格的意思：
+      研究<strong>推理形式</strong>的學問。它不告訴你結論是對的，
+      只告訴你「從這些前提，這個結論有沒有被保證」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>1.2 什麼是命題 <span class="tag">定義</span></h2>
+  <div class="body">
+    <p class="lead">命題是一個<strong>有真值</strong>的句子：它要嘛真，要嘛假，而且只有這兩種可能。</p>
+
+    <div class="box def">
+      <div class="hd">定義（命題，proposition）</div>
+      <p>一個句子 $p$ 稱為一個<strong>命題</strong>（proposition），如果它有真值：
+      要嘛為真（$\top$，true），要嘛為假（$\bot$，false）。</p>
+    </div>
+
+    <p>下面這些是命題：</p>
+    <ul>
+      <li>$2 + 2 = 4$；</li>
+      <li>「所有偶數都能被 $2$ 整除」；</li>
+      <li>「存在一個比 $\sqrt{2}$ 大的有理數」。</li>
+    </ul>
+    <p>下面這些<strong>不是</strong>命題：</p>
+    <ul>
+      <li>「$x + 1 = 3$」——這是一個<strong>條件</strong>，它的真假取於 $x$；</li>
+      <li>「這個三角形很美」——「美」沒有真假值；</li>
+      <li>「$x$ 是多少？」——那是問題，不是陳述。</li>
+    </ul>
+
+    <div class="box warn">
+      <div class="hd">常見誤解</div>
+      <p>「$2+2=4$ 是不是命題？」——在古典邏輯裡是。但要注意：
+      在<strong>直覺主義</strong>（intuitionism）裡，「$p \lor \neg p$」
+      這種「不考慮中間值」的命題需要<strong>額外的證明</strong>才能成立，
+      而不像古典邏輯那樣白送。整本書我們會在第 4 章正式碰到這件事。</p>
+    </div>
+
+    <h3>命題的兩種符號</h3>
+    <p>在書寫時，我們用變數 $p, q, r, \dots$ 代表命題本身。
+    這是邏輯學最重要的一個技巧：<strong>先把內容抽掉，只留下形式</strong>。</p>
+
+    <p>「$x$ 是偶數」和「$x$ 是奇數」是兩個完全不同的命題，
+    但它們在邏輯裡長得一模一樣：都是某個東西 $P(x)$。當我們討論
+    「$P$ 對 $x$ 的某個性質」時，具體內容已經不重要了。</p>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>1.3 連接詞：把命題接起來 <span class="tag">語言</span></h2>
+  <div class="body">
+    <p class="lead">三個連接詞就夠了：否定、合取、析取。</p>
+
+    <div class="box def">
+      <div class="hd">定義（否定、合取、析取）</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>否定</strong>（negation）$\neg p$：若 $p$ 為真則 $\neg p$ 為假，反之亦然。</li>
+        <li><strong>合取</strong>（conjunction）$p \wedge q$：$p$ 與 $q$ <em>都</em>為真時才為真。</li>
+        <li><strong>析取</strong>（disjunction）$p \vee q$：$p$ 或 $q$ <em>至少一個</em>為真時為真。</li>
+      </ul>
+    </div>
+
+    <p>「至少一個」這個說法很重要：$p \vee q$ <strong>允許兩者都真</strong>。
+    這在日常語言裡常被忽略（「或者」聽起來像互斥），但在數學裡
+    「$x = 1$ 或 $x = 2$」並沒有排除 $x$ 同時等於兩者（雖然在實數裡那不可能）。</p>
+
+    <h3>真值表</h3>
+    <p>每個連接詞的真值都可以用一張小表完全決定。表中 $T$ 表示真、$F$ 表示假。</p>
+
+    <div class="math-block">$$
+\begin{array}{c|c|c|c|c}
+p & q & \neg p & p \wedge q & p \vee q \\ \hline
+T & T & F & T & T \\
+T & F & F & F & T \\
+F & T & T & F & T \\
+F & F & T & F & F
+\end{array}$$</div>
+
+    <p>真值表是邏輯學的<strong>機械</strong>：任何用這些連接詞組成的句子，
+    只要列出所有可能情況，就能算出它的真值。第 4 章會說明，
+    這種「機械性」正是邏輯能被電腦接手的原因。</p>
+
+    <div class="box note">
+      <div class="hd">在 Lean 裡，這些連接詞是「資料結構」</div>
+      <p>Lean 把「合取」定義成一個<strong>結構</strong>（structure），
+      裡面有兩個欄位：一個是左邊的證明，一個是右邊的證明。
+      所以「證明 $p \wedge q$」在 Lean 裡其實是「給出兩份證明」。</p>
+    </div>
+
+    {{lean:and_def|對照：合取的定義}}
+
+    <p>而「析取」是<strong>歸納型</strong>（inductive）：它有兩個構造子，
+    分別對應「左邊為真」與「右邊為真」。這正好反映了它的語意：
+    要證明 $p \vee q$，你要嘛證明 $p$，要嘛證明 $q$——沒有第三種可能。</p>
+
+    {{lean:or_def|對照：析取的定義}}
+
+    <h3>兩個恆真的基本事實</h3>
+    <p>真值表立刻給出兩個我們幾乎天天用的等式：</p>
+
+    <div class="box thm">
+      <div class="hd">定理（真、假）</div>
+      <p>對任何命題 $p$：</p>
+      <div class="math-block">$$\top \wedge p \iff p, \qquad \bot \vee p \iff p.$$</div>
+    </div>
+
+    <p>Lean 把它寫成一條等式（而不是等價），因為在 Lean 的邏輯裡
+    命題本身是<strong>資料</strong>，可以拿來比較。</p>
+
+    {{lean:true_iff|對照：真與命題的等價}}
+
+    {{lean:false_iff|對照：假與命題的等價}}
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>1.4 蘊含：邏輯真正的主詞 <span class="tag">定義</span></h2>
+  <div class="body">
+    <p class="lead">前面三個連接詞只是「拼裝」，蘊含才是「推理」。</p>
+
+    <div class="box def">
+      <div class="hd">定義（蘊含、material implication）</div>
+      <p>命題 $p$ <strong>蘊含</strong>（implies）命題 $q$，記作 $p \to q$，
+      當且僅當：只要 $p$ 為真，$q$ 就為真。</p>
+    </div>
+
+    <p>用真值表寫出來只有一句話：$p \to q$ 為假，<strong>唯一</strong>的情形是
+    $p$ 為真而 $q$ 為假。</p>
+
+    <div class="math-block">$$
+\begin{array}{c|c|c}
+p & q & p \to q \\ \hline
+T & T & T \\
+T & F & F \\
+F & T & T \\
+F & F & T
+\end{array}$$</div>
+
+    <div class="box warn">
+      <div class="hd">常見誤解：蘊含不是「因果」</div>
+      <p>「$p \to q$」<strong>不</strong>表示 $p$ 造成 $q$。它只是說
+      「$p$ 成立時 $q$ 也成立」這個<strong>條件</strong>。事實上
+      「$2$ 是偶數 $\to$ $4$ 是偶數」為真，而「$2$ 是偶數 $\to$ $7$ 是奇數」
+      也為真（前提是假的，蘊含自動成立）。</p>
+      <p>所以在數學裡，證明 $p \to q$ 通常有兩種方式：</p>
+      <ol style="margin:.3rem 0 0">
+        <li>直接<strong>假設</strong> $p$，然後推出 $q$；</li>
+        <li>證明 $\neg p$，那麼蘊含自動成立（因為前提為假）。</li>
+      </ol>
+    </div>
+
+    <p>第二種方式聽起來像在偷懶，但它其實非常常用：當我們要證明一個<strong>充分條件</strong>
+    「只要 $p$ 就夠了」時，證明「$p$ 根本不可能發生」是合法的。</p>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>「如果 $n$ 是偶數，那麼 $n^2$ 是偶數。」</p>
+      <p>證明：假設 $n = 2k$，則 $n^2 = 4k^2 = 2(2k^2)$，是偶數。∎</p>
+      <p>注意這個證明用的是第一種方式（假設前提）。我們並沒有證明
+      「不是偶數的 $n$ 不存在」——那當然是假的。</p>
+    </div>
+
+    <h3>等價：兩個方向都要</h3>
+
+    <div class="box def">
+      <div class="hd">定義（等價）</div>
+      <p>$p$ 與 $q$ <strong>等價</strong>（equivalent），記作 $p \leftrightarrow q$，
+      當且僅當它們真值相同——也就是 $(p \to q) \wedge (q \to p)$。</p>
+    </div>
+
+    <p>在 Lean 裡，等價是<strong>兩個方向的證明組成的一個資料結構</strong>，
+    而且它還有更漂亮的性質：等價的命題<strong>彼此相等</strong>。</p>
+
+    {{lean:iff_def|對照：等價的定義}}
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>1.5 這本書要走的方向 <span class="tag">路線圖</span></h2>
+  <div class="body">
+    <p class="lead">從「一個句子」一路走到「一個可被電腦檢查的系統」。</p>
+
+    <div class="box note">
+      <div class="hd">第一段：把命題邏輯說清楚（第 2～4 章）</div>
+      <p>第 2 章處理否定、合取、析取的<strong>定律</strong>（德摩根律、雙重否定……）；
+      第 3 章處理蘊含，以及「證明」到底是什麼；
+      第 4 章處理等價、重言式與範式，並第一次提到<strong>排中律</strong>——
+      那條整本書只欠一條的公理。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">第二段：加入「變數」與「量詞」（第 5～7 章）</div>
+      <p>第 5 章引入謂詞與量詞，得到一門真正有內容的邏輯：一階邏輯。
+      第 6 章談<strong>語意</strong>——公式在什麼結構上為真；
+      第 7 章談可靠性與完全性，也就是「形式系統到底夠不夠用」這個大問題。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">第三段：形式化本身（第 8～10 章）</div>
+      <p>第 8 章說明命題與型別的對應（Curry–Howard 對應），
+      這是理解 Lean 的關鍵；第 9 章回到數學本身：Peano 公理與歸納法；
+      第 10 章則是全書的「Limits」：不可判定性說明形式化不是萬能藥，
+      但它確實改變了數學的做法。</p>
+    </div>
+
+    <pre class="mermaid">
+flowchart TD
+  S1["第 1 章　命題與真值"] --> S2["第 2 章　否定與連接詞"]
+  S2 --> S3["第 3 章　蘊含與證明"]
+  S3 --> S4["第 4 章　等價・重言式・範式<br/>（排中律登場）"]
+  S4 --> S5["第 5 章　謂詞與量詞"]
+  S5 --> S6["第 6 章　一階語意"]
+  S6 --> S7["第 7 章　可靠性與完全性"]
+  S7 --> S8["第 8 章　命題即型別"]
+  S8 --> S9["第 9 章　歸納法與自然數"]
+  S9 --> S10["第 10 章　形式化的極限"]
+    </pre>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>1.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li><strong>命題</strong>是有真值的句子；「有變數的句子」是條件，不是命題。</li>
+      <li>否定、合取、析取的真值完全由<strong>真值表</strong>決定，這就是它們「機械」的地方。</li>
+      <li>$p \vee q$ 允許兩者都真；日常語言的「或者」常被誤用成互斥。</li>
+      <li><strong>蘊含</strong> $p \to q$ 只在「$p$ 真而 $q$ 假」時為假；它與因果無關。</li>
+      <li>證明 $p \to q$ 的兩種方式：假設 $p$ 推 $q$；或證明 $\neg p$。</li>
+      <li><strong>等價</strong> $p \leftrightarrow q$ 是兩個方向的蘊含；在 Lean 裡等價的命題彼此相等。</li>
+      <li>全書路線：<strong>命題邏輯 → 謂詞邏輯 → 語意與完全性 → 形式化與它的極限</strong>。</li>
+    </ul>
+  </div>
+</section>

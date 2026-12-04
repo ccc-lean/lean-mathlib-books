@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 8 章　分析 II：測度論與積分 — mathlib</title>
+<meta name="description" content="測度、可測性、幾乎處處、Bochner 積分與 $L^p$ 空間。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">mathlib</a></h1>
+  <span class="sub">第 8 章　分析 II：測度論與積分</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch08.html">第 8 章</a>
+  <a class="btn" href="ch07.html">← 上章</a>
+  <a class="btn" href="ch09.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>8.1 測度空間 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">測度論把「長度、面積、體積」抽象成一個函數：把集合送到數字。</p>
+
+    <div class="box def">
+      <div class="hd">定義（測度空間的三件套）</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>MeasurableSpace α</code>：一個類別，帶「可測集」的族
+          <code>MeasurableSet : Set α → Prop</code>，滿足封閉律；</li>
+        <li><code>Measure α</code>：一個可測集上的函數 <code>μ</code>，
+          滿足 <code>μ ∅ = 0</code> 與可數可加性；</li>
+        <li><code>MeasureSpace α</code>：前兩者的組合。</li>
+      </ul>
+      <p>「可測空間」與「測度」分開，是一個重要的設計：
+      <strong>純拓撲的 Borel 結構不需要測度</strong>，
+      而同一個可測空間上可以有多個測度（Dirichlet 測度、Lebesgue 測度…）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Borel 測度空間</div>
+      <p>mathlib 對每個有拓撲的類型 $\alpha$ 提供 <code>borelSpace α</code>：
+      可測集 = Borel 集（由開集生成的 $\sigma$-代數）。
+      於是 <code>MeasureTheory.Measure.ofBorel</code> 等構造給出 Lebesgue 型測度。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：<code>MeasurableSet</code>——可測集的類別<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/MeasurableSpace/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/MeasurableSpace/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">MeasurableSet</span> [<span class="bi">MeasurableSpace</span> α] (s : <span class="bi">Set</span> α) : Prop :=
+  ‹<span class="bi">MeasurableSpace</span> α›.<span class="bi">MeasurableSet'</span> s</code></pre>
+</details>
+    <details class="lean">
+<summary>對照：<code>Measure</code>——可數可加的測度<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Measure/MeasureSpaceDef.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Measure/MeasureSpaceDef.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Measure</span> (α : Type*) [<span class="bi">MeasurableSpace</span> α] extends <span class="bi">OuterMeasure</span> α <span class="kw">where</span>
+  m_iUnion ⦃f : ℕ → <span class="bi">Set</span> α⦄ : (∀ i, <span class="bi">MeasurableSet</span> (f i)) → <span class="bi">Pairwise</span> (<span class="bi">Disjoint</span> on f) →
+    toOuterMeasure (⋃ i, f i) = ∑' i, toOuterMeasure (f i)
+  <span class="bi">trim_le</span> : toOuterMeasure.trim ≤ toOuterMeasure</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>8.2 可測函數與「幾乎處處」 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（<code>Measurable</code>）</div>
+      <p>函數 $f : \alpha \to \beta$ 是<strong>可測</strong>的，若對每個可測集 $s$，
+      $f^{-1}(s)$ 可測。與連續性一樣，這是「拉回封閉族」的定義。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「幾乎處處」是一個濾</div>
+      <p>「在 $\alpha$ 中幾乎處處」被實作成一個<strong>濾</strong>
+      <code>MeasureTheory.Measure.a.e.</code>：
+      它的元素是「零測集」的補集。
+      於是「$f = g$ 幾乎處處」可以寫成</p>
+      <div class="math-block">$$f = g \;\;[\texttt{MeasureTheory.Measure.a.e.}]$$</div>
+      <p>而「幾乎處處趨近」用 <code>MeasureTheory.Measure.a.e.\_tsub</code> 這類寫法。</p>
+      <p>把「幾乎處處」做成濾的好處：它與「趨近」、「最終」共用同一套基礎設施，
+      於是「幾乎處處連續 $\Rightarrow$ 等於某個連續函數」這類定理
+      可以用濾的語言統一地敘述。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：<code>Measurable</code>——可測函數的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/MeasurableSpace/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/MeasurableSpace/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">Measurable</span> [<span class="bi">MeasurableSpace</span> α] [<span class="bi">MeasurableSpace</span> β] (f : α → β) : Prop :=
+  ∀ ⦃t : <span class="bi">Set</span> β⦄, <span class="bi">MeasurableSet</span> t → <span class="bi">MeasurableSet</span> (f ⁻¹' t)
+
+add_aesop_rules safe tactic
+  (rule_sets := [<span class="bi">Measurable</span>])
+  (index := [target @<span class="bi">Measurable</span> ..])
+  (<span class="kw">by</span> fun_prop (disch := measurability))</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>8.3 積分 <span class="tag">核心</span></h2>
+  <div class="box def">
+      <div class="hd">定義（Bochner 積分）</div>
+      <p>mathlib 的 <code>∫ f ∂μ</code> 是 <strong>Bochner 積分</strong>：
+      對取值於 Banach 空間的「連續可測」函數，用級數
+      $\sum_n (\int f\,\mathbf{1}_{A_n})\,e_n$ 來定義。
+      優點：對無界函數同樣適用，並且與有限和的性質完全相容。</p>
+      <p>相關概念：<code>integrable f μ</code>（可積）、
+      <code>HasFiniteIntegral</code>、<code>Lp</code> 空間。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">積分與導數的關係</div>
+      <p>牛頓–萊布尼茨在 Lean 裡有多個版本：
+      最基本的是</p>
+      <div class="math-block">$$\int_a^b f'(x)\,dx = f(b)-f(a) \qquad
+        (\texttt{intervalIntegral.integral\_eq\_sub\_of\_hasDerivAt})$$</div>
+      <p>以及它的一般版本「積分對上界的導數 = 被積函數」。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：<code>integral</code>——Bochner 積分<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Integral/Bochner/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Integral/Bochner/Basic.lean</a></summary>
+<pre class="lean"><code>@[no_expose] <span class="kw">def</span> <span class="bi">integral</span> {_ : <span class="bi">MeasurableSpace</span> α} (μ : <span class="bi">Measure</span> α) (f : α → <span class="bi">G</span>) : <span class="bi">G</span> :=
+  <span class="kw">if</span> _ : <span class="bi">CompleteSpace</span> <span class="bi">G</span> <span class="kw">then</span>
+    <span class="kw">if</span> hf : <span class="bi">Integrable</span> f μ <span class="kw">then</span> <span class="bi">L1</span>.<span class="bi">integral</span> (hf.toL1 f) <span class="kw">else</span> <span class="num">0</span>
+  <span class="kw">else</span> <span class="num">0</span></code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>8.4 定理層級：測度論的火力 <span class="tag">導覽</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">四件大武器</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>Fubini / Tonelli</strong>（<code>integral_prod</code>）：
+          交換積分次序的合法性；</li>
+        <li><strong>換元定理</strong>（<code>MeasureTheory.Measure.changeVariable\_</code> 一族）：
+          帶 Jacobian 的積分變換；</li>
+        <li><strong>收斂定理</strong>：控制收斂定理（<code>integral\_tendsto\_dominated</code>）、
+          Fatou（<code>integral\_fatou</code>）、單調收斂（<code>integral\_monotone</code>）；</li>
+        <li><strong>Radon–Nikodym</strong>（<code>MeasureTheory.Measure.withDensity</code>、
+          <code>absolutelyContinuous</code>）：測度之間的轉換。</li>
+      </ul>
+      <p>這些定理是整個分析的基礎，也是本系列《測度論》與《機率統計》兩本書的內容。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">函數空間</div>
+      <p><code>Lp</code> 空間（<code>Lp</code>、<code>LpSpace</code>、
+      <code>Lp.inf</code>）、<code>ContinuousMap</code>、<code>MeasurableSet</code>……
+      mathlib 把它們視為<strong>拓撲向量空間</strong>，
+      因此自動獲得連續、緊緻等性質的討論。</p>
+      <p>例如「連續函數在 $L^p$ 中稠密」是 <code>ContDiffDense</code> 一類的定理；
+      而「$L^p$ 中的單位球在 $p>1$ 時是弱緊緻」是 Banach–Alaoglu 的後果。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>8.5 測度論的檔案地圖 <span class="tag">導覽</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd"><code>Mathlib/MeasureTheory/</code></div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>MeasurableSpace/</code>：可測空間、可測函數、Borel 空間；</li>
+        <li><code>Measure/</code>：測度、外測度、Carathéodory、Borel 測度、
+          體積（<code>Measure/Lebesgue/</code>）；</li>
+        <li><code>Integral/</code>：Bochner 積分、區間積分（<code>IntervalIntegral/</code>）、
+          曲線積分（<code>CurveIntegral/</code>）、散度定理（<code>DivergenceTheorem.lean</code>）；</li>
+        <li><code>Function/</code>：$L^p$ 空間、<code>Lp</code>；</li>
+        <li><code>Constructions/</code>：Borel 空間上的測度、完成的測度空間；</li>
+        <li><code>Covering/</code>、<code>Metric/</code>：覆蓋理論、度量化。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>8.6 陷阱與要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box warn">
+      <div class="hd">陷阱：把「幾乎處處」當成「處處」</div>
+      <p>在測度論裡，幾乎所有定理都只對「幾乎處處」成立。
+      mathlib 用 <code>Filter</code> 的寫法
+      （<code>[MeasureTheory.Measure.a.e.]</code>）把它標記出來，
+      使得你無法忽略它——因為前提裡就出現了這個濾。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱：以為可測性是連續性的「弱版」</div>
+      <p>可測性與連續性在不同的意義上：
+      可測性只要求拉回 Borel 集可測，
+      而連續性要求拉回<strong>開集</strong>開（更強）。
+      但可測函數幾乎處處可以修改成連續函數（在適當條件下），
+      這個「幾乎處處連續化」定理本身就是一個深刻結果。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li><code>MeasurableSpace</code> 與 <code>Measure</code> 分開；Borel 由拓撲生成。</li>
+        <li><code>Measurable</code> = 拉回可測；「幾乎處處」是一個<strong>濾</strong>。</li>
+        <li>積分是 Bochner 積分，適用於 Banach 值函數。</li>
+        <li>四件武器：Fubini、換元、收斂定理、Radon–Nikodym。</li>
+        <li>$L^p$ 空間是拓撲向量空間，因此自動獲得拓撲性質。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch07.html"><span class="lbl">← 第 7 章</span>分析 I：范數空間與微積分</a>
+<a class="next" href="ch09.html"><span class="lbl">第 9 章 →</span>幾何：歐氏空間與流形</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>全景：mathlib 是什麼</a>
+<a href="ch02.html"><span class="n">02</span>類別系統：數學的通用語</a>
+<a href="ch03.html"><span class="n">03</span>代數階層 I：群、環、域</a>
+<a href="ch04.html"><span class="n">04</span>代數階層 II：模、向量空間、序與格</a>
+<a href="ch05.html"><span class="n">05</span>邏輯與集合論：地基</a>
+<a href="ch06.html"><span class="n">06</span>拓撲的兩種語言</a>
+<a href="ch07.html"><span class="n">07</span>分析 I：范數空間與微積分</a>
+<a href="ch08.html" class="active"><span class="n">08</span>分析 II：測度論與積分</a>
+<a href="ch09.html"><span class="n">09</span>幾何：歐氏空間與流形</a>
+<a href="ch10.html"><span class="n">10</span>代數的深水區</a>
+<a href="ch11.html"><span class="n">11</span>資料、有限與組合</a>
+<a href="ch12.html"><span class="n">12</span>範疇論與策略</a>
+<a href="appA.html"><span class="n">A</span>mathlib 檔案地圖</a>
+<a href="appB.html"><span class="n">B</span>速查與陷阱</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

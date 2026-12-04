@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 7 章　Helmholtz 分解 — 向量微積分</title>
+<meta name="description" content="把向量場拆成梯度、無旋無散與諧波三部分；位勢的存在性。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">向量微積分</a></h1>
+  <span class="sub">第 7 章　Helmholtz 分解</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch07.html">第 7 章</a>
+  <a class="btn" href="ch06.html">← 上章</a>
+  <a class="btn" href="ch08.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>7.1 位勢 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">第一個問題：向量場 $X$ 能不能寫成 $\nabla\varphi$？這叫「$X$ 是否保守」。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（位勢的存在性）</div>
+      <p>設 $\Omega\subseteq\mathbb{R}^n$ 開且<strong>單連通</strong>，$X$ 是 $C^1$ 向量場。</p>
+      <ul style="margin:.2rem 0 0">
+        <li>(i) 若 $\nabla\times X = 0$（$n=3$；或 $n=2$ 的 $\partial_xQ=\partial_yP$），則存在 $\varphi$ 使 $X=\nabla\varphi$；</li>
+        <li>(ii) 位勢只差一個常數：若 $\nabla\varphi=\nabla\psi$ 則 $\varphi-\psi$ 是常數。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的骨架</div>
+      <p>(i) 對 $n=2$，$X=(P,Q)$。令
+      $$\varphi(x,y) = \int_{x_0}^x P(s,y_0)\,ds + \int_{y_0}^y Q(x,t)\,dt$$
+      （沿折線積分），用閉性 $\partial_xQ=\partial_yP$ 計算得
+      $\partial_x\varphi = P$、$\partial_y\varphi = Q$（第 6.4 節已做過）。</p>
+      <p>(ii) 由 $\nabla(\varphi-\psi)=0$ 得 $\partial_i(\varphi-\psi)=0$ 對所有 $i$，
+      故 $\varphi-\psi$ 在連通集上為常數 ✓。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱：單連通不能省</div>
+      <p>在 $\mathbb{R}^2\setminus\{0\}$ 上，$X = \frac{(-y,x)}{x^2+y^2}$ 滿足旋度為零，
+      但沒有位勢（沿單位圓的積分是 $2\pi$）。
+      幾何上的解釋：域有「洞」，位勢在繞洞一圈後會累積一個非零的增量，
+      與 $X\cdot dr = d\varphi$ 矛盾。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>7.2 Helmholtz 分解 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Helmholtz–Hodge 分解）</div>
+      <p>設 $\Omega\subseteq\mathbb{R}^3$ 是有界連通區域，$\partial\Omega$ 連通，
+      $X$ 是 $C^1$ 向量場。則存在唯一的分解</p>
+      <div class="math-block">$$X = \nabla\varphi + Y + Z ,$$</div>
+      <p>其中：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$Y$（諧波部分）：$\nabla\cdot Y = 0$，$\nabla\times Y = 0$，
+          $Y\cdot n = 0$ 於 $\partial\Omega$，且 $\iiint_\Omega Y\,dV = 0$；</li>
+        <li>$Z$（無旋無散部分）：$\nabla\cdot Z = 0$，$\nabla\times Z = 0$，
+          $Z\times n = 0$ 於 $\partial\Omega$；</li>
+        <li>$\varphi$ 滿足 Poisson 方程 $\Delta\varphi = \nabla\cdot X$，
+          連同 Neumann 型邊界條件 $\dfrac{\partial\varphi}{\partial n} = X\cdot n$
+          （並以 $\int_\Omega\varphi\,dV=0$ 正規化）。</li>
+      </ul>
+      <p>（另一個常見的版本用 Dirichlet 條件 $\varphi|_{\partial\Omega}=0$，
+      此時諧波部分 $Y$ 的邊界條件要相應改成 $Y\cdot n = X\cdot n$。）</p>
+      <p>在 $n=2$ 有類似的二維版本（此時沒有旋度條件的部分）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這個分解有用</div>
+      <p>它把一個一般的向量場拆成三種「物理上性質完全不同」的部分：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>$\nabla\varphi$</strong>：保守場，可以由<strong>標量位勢</strong>完全決定；
+          它對應「源與匯」。</li>
+        <li><strong>$Z$</strong>：既無旋又無散；在邊界上「滑過」；
+          它對應「環流」（如流體中的渦旋）。</li>
+        <li><strong>$Y$</strong>：諧波場；由區域的邊界形狀決定，
+          是「零模態」——這也是為什麼需要 $\iiint Y = 0$ 這個正規化條件。</li>
+      </ul>
+      <p>在電磁學裡，這個分解把電場分成「電荷產生的部分」與「磁場變化產生的部分」；
+      在流體力學裡，它把流速分成「位勢流」與「渦流」。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的骨架（三步）</div>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>第一步（取出散度）</strong>：解 Poisson 方程
+        $\Delta\varphi = \nabla\cdot X$（配邊界條件 $\partial_n\varphi = X\cdot n$，
+        並以 $\int_\Omega\varphi=0$ 正規化）。
+        令 $X_1 := X - \nabla\varphi$，則
+        $$\nabla\cdot X_1 = \nabla\cdot X - \Delta\varphi = 0,
+        \qquad X_1\cdot n = X\cdot n - \partial_n\varphi = 0 ,$$
+        即 $X_1$ 是<strong>無散</strong>且在邊界上「不外流」。</li>
+        <li><strong>第二步（取出旋度）</strong>：由 $\nabla\times\nabla\varphi = 0$ 得
+        $\nabla\times X_1 = \nabla\times X$。
+        在 $X_1$ 的每個環路（loop）上，記其環量。
+        這些環量由 $\nabla\times X$ 決定。
+        構造一個向量位勢 $A$（在適當的拓撲條件下存在）使
+        $\nabla\times A = \nabla\times X_1$，令 $X_2 := X_1 - A$，則
+        $\nabla\times X_2 = 0$。</li>
+        <li><strong>第三步（正交化）</strong>：$X_2$ 無旋。它可寫成
+        $X_2 = \nabla\psi + Z$，其中 $\psi$ 滿足 Laplace 方程
+        $\Delta\psi = \nabla\cdot X_2 = 0$（由第二步知 $\nabla\cdot X_2 = 0$，
+        故其散度已為零）並帶邊界條件使得 $Z = X_2-\nabla\psi$ 滿足
+        $\nabla\cdot Z = 0$ 與 $Z\times n = 0$；而 $Y := \nabla\psi$ 是諧波場，
+        再用 $\iiint Y = 0$ 正規化。</li>
+      </ol>
+      <p>每一步都用到「解一個 Poisson／Laplace 方程」——
+      這說明<strong>分解的門檻是線性偏微分方程的解存在性</strong>，
+      也是第 8 章格林函數的用武之地。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">與微分形式的對照</div>
+      <p>這個分解正是 <strong>Hodge 分解</strong>的向量場版本：
+      在 $\mathbb{R}^3$ 中，$1$-形式的 Hodge 分解是
+      $$X^\flat = d\varphi + \delta\beta + h$$</p>
+      <p>（$d$ 部分 = 恰的、$\delta$ 部分 = 餘恰的、$h$ = 諧波），
+      與上面的三項一一對應。
+      在一般的黎曼流形上也有 Hodge 分解，
+      它把「上同調」與「解方程」聯繫起來——
+      詳見本系列《微分幾何》專著與 Hodge 理論的文獻。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>7.3 邊界條件為什麼重要 <span class="tag">技術</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">Neumann 問題的可解性條件</div>
+      <p>若要解 $\Delta\varphi = g$ 並帶邊界條件 $\frac{\partial\varphi}{\partial n}=h$，
+      則必須有相容條件</p>
+      <div class="math-block">$$\int_\Omega g\,dV = \int_{\partial\Omega} h\,dS ,$$</div>
+      <p>這正是高斯定理：$\iiint_\Omega\Delta\varphi = \iint_{\partial\Omega}\partial_n\varphi$ ✓。</p>
+      <p>而且相容時解只差一個常數（$\Delta\varphi = 0$ 且 $\partial_n\varphi=0$ 的解是常數，
+      由第一格林恆等式：$\int|\nabla\varphi|^2=0$）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「零模態」是物理的</div>
+      <p>Neumann 問題的解差一個常數，對應物理上的「電位可以任意選零點」；
+      Helmholtz 分解中諧波部分的 $\iiint_\Omega Y = 0$ 條件，
+      對應物理上的「磁場在封閉區域中的總磁通可為零」這類整體約束。</p>
+      <p>這提醒我們：<strong>偏微分方程的解空間往往比直覺預期的大</strong>，
+      邊界條件與整體條件必須一起考慮。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：分部積分（格林恆等式的一維版本）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Integral/IntervalIntegral/IntegrationByParts.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Integral/IntervalIntegral/IntegrationByParts.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">integral_mul_deriv_eq_deriv_mul_of_hasDeriv_right</span>
+    (hu : <span class="bi">ContinuousOn</span> u [[a, b]]) (hv : <span class="bi">ContinuousOn</span> v [[a, b]])
+    (huu' : ∀ x ∈ <span class="bi">Ioo</span> (min a b) (max a b), <span class="bi">HasDerivWithinAt</span> u (u' x) (<span class="bi">Ioi</span> x) x)
+    (hvv' : ∀ x ∈ <span class="bi">Ioo</span> (min a b) (max a b), <span class="bi">HasDerivWithinAt</span> v (v' x) (<span class="bi">Ioi</span> x) x)
+    (hu' : <span class="bi">IntervalIntegrable</span> u' volume a b) (hv' : <span class="bi">IntervalIntegrable</span> v' volume a b) :
+    ∫ x <span class="kw">in</span> a..b, u x * v' x = u b * v b - u a * v a - ∫ x <span class="kw">in</span> a..b, u' x * v x := <span class="kw">by</span>
+  <span class="kw">rw</span> [← <span class="bi">integral_deriv_mul_eq_sub_of_hasDeriv_right</span> hu hv huu' hvv' hu' hv', ← integral_sub]
+  · simp_rw [add_sub_cancel_left]
+  · <span class="kw">exact</span> (hu'.mul_continuousOn hv).add (hv'.continuousOn_mul hu)
+  · <span class="kw">exact</span> hu'.mul_continuousOn hv</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>7.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>位勢存在性：單連通 + 旋度為零 $\Rightarrow$ 保守場；位勢只差常數。</li>
+        <li><strong>Helmholtz 分解</strong>：$X=\nabla\varphi+Y+Z$，
+          三部分分別對應「源」「環流」「邊界形狀」。</li>
+        <li>證明路徑 = 解 Poisson 方程（取出散度）+ 取向量位勢（取出旋度）+ Laplace 方程（正交化）。</li>
+        <li>邊界條件與相容條件（$\int g = \int h$）不可忽視；零模態需正規化。</li>
+        <li>這是 Hodge 分解的向量場版本。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch06.html"><span class="lbl">← 第 6 章</span>微分形式的統一</a>
+<a class="next" href="ch08.html"><span class="lbl">第 8 章 →</span>格林函數與基本解</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>向量與向量場</a>
+<a href="ch02.html"><span class="n">02</span>重積分與換元</a>
+<a href="ch03.html"><span class="n">03</span>曲線與曲面</a>
+<a href="ch04.html"><span class="n">04</span>線積分與面積分</a>
+<a href="ch05.html"><span class="n">05</span>三大定理</a>
+<a href="ch06.html"><span class="n">06</span>微分形式的統一</a>
+<a href="ch07.html" class="active"><span class="n">07</span>Helmholtz 分解</a>
+<a href="ch08.html"><span class="n">08</span>格林函數與基本解</a>
+<a href="ch09.html"><span class="n">09</span>曲線坐標系</a>
+<a href="ch10.html"><span class="n">10</span>物理應用</a>
+<a href="ch11.html"><span class="n">11</span>張量記號</a>
+<a href="appA.html"><span class="n">A</span>mathlib 向量微積分 API 導覽</a>
+<a href="appB.html"><span class="n">B</span>進階主題與文獻</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

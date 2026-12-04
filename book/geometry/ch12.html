@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 12 章　附錄：黎曼幾何導論 — 幾何學</title>
+<meta name="description" content="流形、切空間、度量與 Gauss–Bonnet。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">幾何學</a></h1>
+  <span class="sub">第 12 章　附錄：黎曼幾何導論</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch12.html">第 12 章</a>
+  <a class="btn" href="ch11.html">← 上章</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>12.1 流形 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「局部像歐氏空間、全域不一定」的空間稱為流形。</p>
+
+    <div class="box def">
+      <div class="hd">定義（流形）</div>
+      <p>$n$ 維流形是 Hausdorff 空間 $M$ 帶著一個 $n$ 維的局部座標結構：
+      每點有一個鄰域同胚於 $\mathbb{R}^n$ 的開集。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\mathbb{R}^n$、球面 $S^n$、環面 $\mathbb{T}^n$；</li>
+        <li>開區間 $(0,1)$ 與 $\mathbb{R}$ 局部同構（都像一維流形）；</li>
+        <li>射影平面 $\mathbb{RP}^2$；</li>
+        <li>「香蕉與圓環」的拓撲（第 11 冊《拓撲學》）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼用流形</div>
+      <p>因為物理空間常常是「局部平坦、全域彎曲」的：
+      地球表面在每個小區域都像平面，但全球是彎的。</p>
+      <p>流形讓我們同時用兩個工具：
+      局部用微積分（座標），全域用拓撲。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>12.2 切空間與微分 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（切向量、切空間）</div>
+      <p>$p$ 處的切向量是曲線 $\gamma : (-\varepsilon,\varepsilon)\to M$、
+      $\gamma(0)=p$ 的速度；所有切向量構成切空間 $T_pM$，
+      它是一個 $n$ 維向量空間。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">座標的獨立性</div>
+      <p>切空間的維數是 $n$，與座標無關；
+      但它的具體元素依賴座標基底。
+      這正是第 4 冊《線性代數》的故事：向量空間 + 基。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：球面的切平面</div>
+      <p>$S^2$ 在 $p=(0,0,1)$ 處的切平面是 $z=1$，
+      切向量 $(v_1,v_2,0)$ 滿足 $p\cdot v = 0$——垂直於半徑。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>12.3 度量與測地線 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（黎曼度量）</div>
+      <p>流形上的正定雙線性形式（每個切空間上），
+      光滑地依賴於位置。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（測地線）</div>
+      <p>測地線是「在流形上最直的曲線」：
+      速度是平行移動的。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Gauss–Bonnet）</div>
+      <p>對閉曲面 $M$：</p>
+      <div class="math-block">$$\int_M K\,dA = 2\pi\chi(M)$$</div>
+      <p>其中 $K$ 是高斯曲率，$\chi$ 是歐拉示性數。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Gauss–Bonnet 的深遠影響</div>
+      <p>它把「幾何」（曲率）與「拓撲」（示性數）聯繫起來：
+      曲率的總和只取決於整體形狀。</p>
+      <p>特別地：球面（$\chi=2$）總曲率 $4\pi$；
+      環面（$\chi=0$）總曲率 $0$——所以環面上必須有負曲率處（凹處）。</p>
+      <p>這是「幾何受拓撲制約」的第一個定理，
+      也是第 11 冊《拓撲學》與幾何交會的入口。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>12.4 本書回顧 <span class="tag">總結</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">幾何學的四個階段</div>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>歐氏幾何</strong>（第 1～5 章）：公理、全等、圓、面積；</li>
+        <li><strong>座標幾何</strong>（第 6～7 章）：把點變成數；</li>
+        <li><strong>向量與仿射、射影</strong>（第 8～10 章）：不同的「幾何結構」；</li>
+        <li><strong>非歐與黎曼</strong>（第 11～12 章）：公理的中立性與曲率。</li>
+      </ol>
+      <p>下一本《測度論》會處理「體積」在一般測度空間中的意義，
+      那是積分與機率的基礎。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>12.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>流形：局部像 $\mathbb{R}^n$；切空間是每點的 $n$ 維向量空間。</li>
+      <li>黎曼度量給出長度與測地線。</li>
+      <li><strong>Gauss–Bonnet</strong>：曲率積分 $=2\pi\chi$，幾何受拓撲制約。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch11.html"><span class="lbl">← 第 11 章</span>非歐幾何</a>
+<a class="next" href="index.html"><span class="lbl">讀完了 →</span>回到本書目錄</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>歐氏幾何的公理</a>
+<a href="ch02.html"><span class="n">02</span>三角形與全等</a>
+<a href="ch03.html"><span class="n">03</span>相似與比例</a>
+<a href="ch04.html"><span class="n">04</span>圓與角</a>
+<a href="ch05.html"><span class="n">05</span>面積</a>
+<a href="ch06.html"><span class="n">06</span>座標幾何</a>
+<a href="ch07.html"><span class="n">07</span>圓錐曲線</a>
+<a href="ch08.html"><span class="n">08</span>向量幾何</a>
+<a href="ch09.html"><span class="n">09</span>仿射幾何</a>
+<a href="ch10.html"><span class="n">10</span>射影幾何</a>
+<a href="ch11.html"><span class="n">11</span>非歐幾何</a>
+<a href="ch12.html" class="active"><span class="n">12</span>附錄：黎曼幾何導論</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

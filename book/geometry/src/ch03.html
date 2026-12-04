@@ -1,0 +1,92 @@
+<section class="sec" id="s1">
+  <h2>3.1 平行線截比定理 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">平行線把兩條截線切出同樣的比例。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（截比定理）</div>
+      <p>兩條平行線截兩條直線，所截出的線段成比例：
+      $\frac{AB}{CD} = \frac{AE}{CE}$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">座標證明</div>
+      <p>令兩條平行線為 $y=0$ 與 $y=1$，
+      兩條截線方向為 $(p,q)$ 與 $(r,s)$。</p>
+      <p>截線 $1$ 上的點參數化為 $(tp, tq)$，
+      截線 $2$ 上的點為 $(u + vr, u + vs)$。
+      平行條件保證兩線段的長度比等於參數比，
+      結論立即得到。</p>
+      <p>更漂亮的說法：平行線間的<strong>仿射投影</strong>是相似變換，
+      所以長度比保持不变（第 9 章）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>3.2 相似三角形的座標說法 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（相似）</div>
+      <p>兩三角形相似，若存在比例 $\lambda>0$ 與相似變換把一個送到另一個。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（座標判準）</div>
+      <p>兩三角形相似 $\iff$ 對應邊成比例 $\iff$ 對應角相等。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$3$-$4$-$5$ 三角形</div>
+      <p>直角三角形 $(0,0),(3,0),(0,4)$ 的邊長是 $3,4,5$。
+      任何與它相似的三角形都有邊長 $3k,4k,5k$。</p>
+      <p>這就是「3-4-5 是 $1:2:\sqrt5$ 的整數解」的意義——
+      勾股數的分類（第 12 冊《數論》）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Thales 定理與圓 <span class="tag">連結</span></div>
+      <p>「直角所對的弦是直徑」的逆定理正是 Thales 定理：
+      在以 $AB$ 為直徑的圓上，$\angle ACB = 90^\circ$。</p>
+      <p>座標證明：令圓心為原點、半徑 $r$，
+      $A=(r,0)$、$B=(-r,0)$、$C=(r\cos\theta, r\sin\theta)$，
+      則 $(A-C)\cdot(B-C) = r^2-r^2 = 0$，故垂直。✓</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>3.3 重心與比例分配 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（重心）</div>
+      <p>三角形三條中線交於一點，且該點把每條中線按 $2:1$ 分。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">座標計算</div>
+      <p>設 $A,B,C$ 為三點。重心 $G = \frac{A+B+C}{3}$。</p>
+      <p>驗證在中線上：$G = \frac13A + \frac23 M$，其中 $M=\frac{B+C}{2}$ 是 $BC$ 的中點。
+      所以 $AG:GM = 2:1$。✓</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">更一般的分割定理</div>
+      <p>若 $P$ 在 $BC$ 上且 $BP:PC = m:n$，則
+      $P = \frac{nB + mC}{m+n}$。</p>
+      <p>這個「加權平均」的公式是第 12 冊《機率統計》中期望的幾何意義，
+      也是物理中「質心」公式的來源。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>3.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>平行線截比定理 = 仿射投影保持比例。</li>
+      <li>相似的座標判準；Thales 定理用內積證明。</li>
+      <li>重心 $G=(A+B+C)/3$；一般的加權分割公式。</li>
+    </ul>
+  </div>
+</section>

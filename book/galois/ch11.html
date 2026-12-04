@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 11 章　有限域與無窮伽瑪瓦 — 伽瑪瓦理論</title>
+<meta name="description" content="有限域上的循環 Galois 群、Frobenius，以及 Krull 拓撲。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">伽瑪瓦理論</a></h1>
+  <span class="sub">第 11 章　有限域與無窮伽瑪瓦</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch11.html">第 11 章</a>
+  <a class="btn" href="ch10.html">← 上章</a>
+  <a class="btn" href="appA.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>11.1 有限域上的伽瑪瓦理論 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">有限域是 Galois 理論最乾淨的實驗室：它的 Galois 群永遠是循環群。</p>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>設 $K$ 是有 $q = p^n$ 個元素的域（$p$ 為質數），$L$ 是 $K$ 的有限擴張。
+      則 $L$ 是 $K$ 的 Galois 擴張，且</p>
+      <div class="math-block">$$\operatorname{Gal}(L/K) \text{ 是 } m = [L:K] \text{ 階的循環群}
+        \;\cong\; (\mathbb{Z}/m\mathbb{Z}),$$</div>
+      <p>其中 $m = [L:K]$。特別地，$|\operatorname{Gal}(L/K)| = [L:K] = m$，
+      而且 Galois 群由 Frobenius 自同構生成。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的骨架</div>
+      <p><strong>(1) 存在性與唯一性</strong>：對每個質數 $p$ 與 $n \ge 1$，
+      存在唯一的（到同構）有 $p^n$ 個元素的域，記 $\mathbb{F}_{p^n}$。
+      構造：$\mathbb{F}_p = \mathbb{Z}/p\mathbb{Z}$，然後 $\mathbb{F}_{p^n}$
+      是 $x^{p^n} - x$ 在 $\mathbb{F}_p$ 上的分裂域（第 11.2 節給出另一種構造）。</p>
+      <p><strong>(2) 一切有限擴張都是 Galois 的</strong>：任何有限域上的有限擴張
+      $L/K$ 都是 $x^{q^m}-x$（$m = [L:K]$）的分裂域。理由：$L$ 中有 $q^m$ 個元素，
+      每個都滿足 $x^{q^m} = x$（ Lagrange 定理：$L^\times$ 有 $q^m-1$ 個元素，
+      故 $a^{q^m-1} = 1$；$a = 0$ 時顯然）。而 $x^{q^m}-x$ 的導數是 $-1$，
+      故它無重根，次數 $q^m$ 正好等於 $L$ 的大小，故 $L$ 恰是它的根集。
+      這就給出分裂域 ✓，從而 Galois ✓（特徵 $p$ 下可分性由導數 $-1$ 保證）。</p>
+      <p><strong>(3) 群是循環的</strong>：$L^\times$ 是 $q^m - 1$ 階的循環群（有限域的乘法群是循環的，
+      這是標準定理）。把 $\sigma \in \operatorname{Gal}(L/K)$ 限制到 $L^\times$ 上，
+      這給出單射 $\operatorname{Gal}(L/K) \hookrightarrow L^\times$
+      （因為 $\sigma$ 由 $\sigma(1)=1$ 與 $\sigma|_{L^\times}$ 決定）。
+      故 $\operatorname{Gal}(L/K)$ 是 $L^\times$ 的子群，因此是循環群。
+      再由 Artin 引理（第 3.4 節）$|\operatorname{Gal}(L/K)| = [L:K] = m$，
+      所以</p>
+      <div class="math-block">$$\operatorname{Gal}(L/K) \cong (\mathbb{Z}/m\mathbb{Z})\quad\text{（}m\text{ 階循環群）}.$$</div>
+      <p><strong>不要與 $(\mathbb{Z}/m\mathbb{Z})^\times$ 混淆</strong>：後者出現在
+      「$m$ 次單位根所在的擴張」的 Galois 群上（見第 11.3 節），
+      它的階是 $\varphi(m)$；而 $\operatorname{Gal}(\mathbb{F}_{q^m}/\mathbb{F}_q)$ 的階是 $m$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\operatorname{Gal}(\mathbb{F}_4/\mathbb{F}_2) \cong (\mathbb{Z}/2\mathbb{Z}) = \{1\}$；
+          這與「$\mathbb{F}_4/\mathbb{F}_2$ 是二次擴張」一致：$x^2+x+1$ 在 $\mathbb{F}_2$ 上不可約。</li>
+        <li>$\operatorname{Gal}(\mathbb{F}_8/\mathbb{F}_2) \cong (\mathbb{Z}/3\mathbb{Z}) \cong C_3$。</li>
+        <li>$\operatorname{Gal}(\mathbb{F}_{p^n}/\mathbb{F}_p) \cong (\mathbb{Z}/n\mathbb{Z})$；
+          特別地它是 $n$ 階的。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>11.2 Frobenius 自同構 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（Frobenius）</div>
+      <p>若 $K$ 是有 $q$ 個元素的域，映射 $\mathrm{Frob}_q : K \to K$，$x \mapsto x^q$，
+      是 $K$ 的自同構（因為 $(xy)^q = x^qy^q$、$(x+y)^q = x^q+y^q$——後者用到 $q$ 是質數冪；
+      單射性由 $x^q = y^q \Rightarrow x = y$）。</p>
+      <p>若 $L/K$ 是有限擴張且 $[L:K] = m$，則 $\mathrm{Frob}_q$ 限制到 $L$ 上仍是自同構，
+      且其階整除 $m$；這就是 $\operatorname{Gal}(L/K)$ 的<strong>生成元</strong>。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Frobenius 生成）</div>
+      <p>設 $L/K$ 有限擴張，$K$ 有 $q$ 個元素，$m = [L:K]$。則
+      $$\operatorname{Gal}(L/K) = \langle \mathrm{Frob}_q|_L \rangle \cong (\mathbb{Z}/m\mathbb{Z}),$$</div>
+      <p>且 $\mathrm{Frob}_q$ 在 $L$ 上的階恰為 $m$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的想法</div>
+      <p>$\mathrm{Frob}_q$ 作用在 $L$ 上：若 $\sigma \in \operatorname{Gal}(L/K)$，
+      則 $\sigma(x)^q = \sigma(x^q)$（因為 $q$ 是 $K$ 中的元素），故
+      $\mathrm{Frob}_q$ 與 $\operatorname{Gal}(L/K)$ 可交換。因此 $\mathrm{Frob}_q|_L$
+      落在 $\operatorname{Gal}(L/K)$ 的中心。</p>
+      <p>關鍵事實：$\mathrm{Frob}_q$ 在 $L$ 上的軌道大小 = $[L:K(\mathrm{Frob}_q)]$，
+      而 $\langle\mathrm{Frob}_q|_L\rangle$ 的階等於軌道大小；
+      又 Galois 群是循環群（上一節），其唯一的子群有唯一的生成元，
+      故 $\mathrm{Frob}_q|_L$ 必是生成元。</p>
+      <p>於是「求 $\mathbb{F}_{q^m}/\mathbb{F}_q$ 的 Galois 群」這件事，
+      變成「求 $q$ 在 $(\mathbb{Z}/m\mathbb{Z})$ 中的階」——
+      這是純粹的模運算。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$\mathbb{F}_{p^2}/\mathbb{F}_p$</div>
+      <p>$m = 2$，故 $\operatorname{Gal}(\mathbb{F}_{p^2}/\mathbb{F}_p) \cong (\mathbb{Z}/2\mathbb{Z}) \cong C_2$，
+      生成元是 $\mathrm{Frob}_p : x \mapsto x^p$。它的階是 $2$：
+      對所有 $x \in \mathbb{F}_{p^2}$ 有 $x^{p^2} = x$，故 $\mathrm{Frob}_p^2 = \mathrm{id}$；
+      而 $\mathrm{Frob}_p \neq \mathrm{id}$（否則 $\mathbb{F}_{p^2}$ 的乘法群會是 $p$ 階的，
+      與 $|L^\times| = p^2-1$ 矛盾）。所以 $\mathrm{Frob}_p$ 交換 $\mathbb{F}_{p^2}$ 的兩個
+      非零元素 $a$ 與 $-a$（以 $x^2+x+a$ 型不可約二次式的兩根來看最清楚）。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：有限域是某個多項式的分裂域<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/FieldTheory/Finite/GaloisField.lean" target="_blank" rel="noopener">mathlib/Mathlib/FieldTheory/Finite/GaloisField.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">_root_</span>.<span class="bi">FiniteField</span>.isSplittingField_of_card_eq (h : <span class="bi">Fintype</span>.<span class="bi">card</span> <span class="bi">K</span> = p ^ n) :
+    <span class="bi">IsSplittingField</span> (<span class="bi">ZMod</span> p) <span class="bi">K</span> (<span class="bi">X</span> ^ p ^ n - <span class="bi">X</span>) :=
+  h ▸ <span class="bi">FiniteField</span>.isSplittingField_sub <span class="bi">K</span> (<span class="bi">ZMod</span> p)</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>11.3 有限域上的 Kummer 理論 <span class="tag">連接</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">$n$ 次單位根何時存在</div>
+      <p>$\mathbb{F}_q^\times$ 是階 $q-1$ 的循環群，故 $\mu_n \subseteq \mathbb{F}_q$
+      當且僅當 $n \mid q-1$。此時由 Kummer 理論（第 10 章），
+      $x^n - a$（$a\in\mathbb{F}_q^\times$）的分裂域是 $\mathbb{F}_{q^d}$，
+      其中 $d$ 是使 $a$ 成為 $n$ 次方的最小正整數（$d \mid n$），
+      而 Galois 群是 $(\mathbb{Z}/d\mathbb{Z})$（$d$ 階循環群）。</p>
+      <p>這裡有個漂亮的特例：$\operatorname{Gal}(\mathbb{F}_{q^n}/\mathbb{F}_q) \cong (\mathbb{Z}/n\mathbb{Z})$，
+      它作用在 $\mu_n \subset \mathbb{F}_{q^n}$ 上的方式正是
+      $(\mathbb{Z}/n\mathbb{Z}) \to (\mathbb{Z}/n\mathbb{Z})^\times$，
+      $k \mapsto q^k$。所以 $(\mathbb{Z}/n\mathbb{Z})^\times$ 描述的是
+      「單位根上的作用」，而不是 Galois 群本身。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一個具體例子</div>
+      <p>取 $q = 2$。$\mathbb{F}_2^\times = \{1\}$，故 $\mu_3 \not\subseteq \mathbb{F}_2$，
+      於是 $x^3-1 = (x-1)(x^2+x+1)$ 在 $\mathbb{F}_2$ 上不可約部分為 $x^2+x+1$，
+      其分裂域是 $\mathbb{F}_4$：[$\mathbb{F}_4:\mathbb{F}_2$] = 2，
+      Galois 群是 $(\mathbb{Z}/2\mathbb{Z})^\times = \{1\}$（平凡），符合「$x^3-1$ 的根都在
+      $\mathbb{F}_4$ 中」✓。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>11.4 無窮伽瑪瓦理論與 Krull 拓撲 <span class="tag">進階</span></h2>
+  <div class="body">
+    <p>第 4 章的伽瑪瓦對應假設 $L/K$ 有限。當 $K^{\mathrm{alg}}/K$ 是無窮擴張時，
+    對應還在，但目標改變了：</p>
+
+    <div class="box def">
+      <div class="hd">定義（Krull 拓撲）</div>
+      <p>設 $L/k$ 是 Galois 擴張（可能無窮）。$G = \operatorname{Gal}(L/k)$ 上定義
+      <strong>Krull 拓撲</strong>：它的基本開集是固定有限擴張的子群</p>
+      <div class="math-block">$$U_M = \operatorname{Gal}(L/M),\qquad M \text{ 是 } k \text{ 的有限中間域}.$$</div>
+      <p>這些 $U_M$ 是 $G$ 的<strong>開</strong>子群；它們的交集是 $G$ 的恆等鄰域。
+      換言之：$G$ 上的基本開集由「在某個有限 Galois 擴張上為恆等」這個條件給出。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（無窮伽瑪瓦基本定理）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>(i) 中間域 $M$ $\leftrightarrow$ <strong>閉</strong>子群 $H \le G$，互為逆映射
+          （$M \mapsto \operatorname{Gal}(L/M)$，$H \mapsto L^H$）；</li>
+        <li>(ii) $M$ 對 $k$ 是 Galois 的 $\iff \operatorname{Gal}(L/M)$ 是 $G$ 中的<strong>正規閉</strong>子群；</li>
+        <li>(iii) $M/k$ 是<strong>有限</strong> Galois 擴張 $\iff \operatorname{Gal}(L/M)$ 是<strong>開</strong>子群。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼是「閉」而不是任意子群</div>
+      <p>在有限情形，所有子群都是閉的，所以看不出差別。在無窮情形，
+      只有<strong>閉</strong>子群才會被固定域的映射Recover：
+      $\operatorname{Gal}(L/L^H) = H$ 只在 $H$ 閉時成立。
+      直觀理由：$H$ 是閉的 $\iff$ 它包含了某個開子群 $\operatorname{Gal}(L/M)$（$M$ 有限），
+      $\iff$ 它「由有限多的資訊決定」。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">絕對 Galois 群</div>
+      <p>取 $K^{\mathrm{alg}}$ 為 $K$ 的一個代數閉包，則
+      $$G_K := \operatorname{Gal}(K^{\mathrm{alg}}/K)$$ 稱為 $K$ 的<strong>絕對 Galois 群</strong>。
+      它是<strong>profinite</strong> 群（compact、totally disconnected 的拓撲群），
+      其開子群對應 $K$ 的有限 Galois 擴張。</p>
+      <p>例如 $\operatorname{Gal}(\overline{\mathbb{F}_p}/\mathbb{F}_p) \cong \widehat{\mathbb{Z}}$
+      （在 Krull 拓撲下，因為 Frobenius 生成），而
+      $G_{\mathbb{R}} \cong C_2$（因為 $\overline{\mathbb{R}} = \mathbb{C}$）。
+      至於 $G_{\mathbb{Q}}$：它的<strong>循環子擴張</strong>部分
+      （即 $\mathbb{Q}^{\mathrm{cycl}}=\mathbb{Q}(\mu_\infty)$ 上的 Galois 群）是
+      $\widehat{\mathbb{Z}}^\times$，但 $G_{\mathbb{Q}}$ 本身遠比它大。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：無窮情形的固定域–子群對應（閉子群）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/FieldTheory/Galois/Infinite.lean" target="_blank" rel="noopener">mathlib/Mathlib/FieldTheory/Galois/Infinite.lean</a></summary>
+<pre class="lean"><code>lemma fixedField_fixingSubgroup (<span class="bi">L</span> : <span class="bi">IntermediateField</span> k <span class="bi">K</span>) [<span class="bi">IsGalois</span> k <span class="bi">K</span>] :
+    <span class="bi">IntermediateField</span>.fixedField <span class="bi">L</span>.fixingSubgroup = <span class="bi">L</span> := <span class="kw">by</span>
+  <span class="kw">apply</span> le_antisymm
+  · <span class="kw">intro</span> x hx
+    <span class="kw">rw</span> [<span class="bi">IntermediateField</span>.mem_fixedField_iff] <span class="kw">at</span> hx
+    <span class="kw">have</span> mem : x ∈ (adjoin <span class="bi">L</span> {x}).toIntermediateField := subset_adjoin _ _ <span class="kw">rfl</span>
+    <span class="kw">have</span> : <span class="bi">IntermediateField</span>.fixedField (⊤ : <span class="bi">Subgroup</span> ((adjoin <span class="bi">L</span> {x}) ≃ₐ[<span class="bi">L</span>] (adjoin <span class="bi">L</span> {x}))) = ⊥ :=
+      (<span class="bi">IsGalois</span>.tfae.out <span class="num">1</span> <span class="num">2</span>).mp (<span class="kw">by</span> infer_instance)
+    <span class="kw">have</span> : ⟨x, mem⟩ ∈ (⊥ : <span class="bi">IntermediateField</span> <span class="bi">L</span> (adjoin <span class="bi">L</span> {x})) := <span class="kw">by</span>
+      <span class="kw">rw</span> [← <span class="kw">this</span>, <span class="bi">IntermediateField</span>.mem_fixedField_iff]
+      <span class="kw">intro</span> f _
+      rcases restrictNormalHom_surjective <span class="bi">K</span> f <span class="kw">with</span> ⟨σ, hσ⟩
+      <span class="kw">apply</span> <span class="bi">Subtype</span>.val_injective
+      <span class="kw">rw</span> [← hσ, restrictNormalHom_apply (adjoin <span class="bi">L</span> {x}).toIntermediateField σ ⟨x, mem⟩]
+      <span class="kw">have</span> := hx ((<span class="bi">IntermediateField</span>.fixingSubgroupEquiv <span class="bi">L</span>).symm σ)
+      simpa only [<span class="bi">SetLike</span>.coe_mem, true_implies]
+    rcases <span class="bi">IntermediateField</span>.mem_bot.mp <span class="kw">this</span> <span class="kw">with</span> ⟨y, hy⟩
+    obtain ⟨<span class="kw">rfl</span>⟩ : y = x := congrArg <span class="bi">Subtype</span>.val hy
+    <span class="kw">exact</span> y.property
+  · <span class="kw">exact</span> (<span class="bi">IntermediateField</span>.le_fixedField_iff_le_fixingSubgroup <span class="bi">L</span>.fixingSubgroup <span class="bi">L</span>).mpr le_rfl</code></pre>
+</details>
+    <details class="lean">
+<summary>對照：絕對 Galois 群<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/FieldTheory/AbsoluteGaloisGroup.lean" target="_blank" rel="noopener">mathlib/Mathlib/FieldTheory/AbsoluteGaloisGroup.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">absoluteGaloisGroup</span> := <span class="bi">AlgebraicClosure</span> <span class="bi">K</span> ≃ₐ[<span class="bi">K</span>] <span class="bi">AlgebraicClosure</span> <span class="bi">K</span>
+deriving <span class="bi">Group</span>, <span class="bi">TopologicalSpace</span>, <span class="bi">IsTopologicalGroup</span>
+
+<span class="cm">/-- `absoluteGaloisGroup` is a topological space with the Krull topology. -/</span>
+add_decl_doc instTopologicalSpaceAbsoluteGaloisGroup
+
+local notation <span class="str">"G_K"</span> =&gt; <span class="bi">absoluteGaloisGroup</span></code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>11.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>有限域上的一切擴張都是 Galois 的；$\operatorname{Gal} \cong (\mathbb{Z}/m\mathbb{Z})^\times$ 循環。</li>
+      <li>Frobenius $x \mapsto x^q$ 生成 Galois 群。</li>
+      <li>有限域的 Kummer 理論：$\mu_n$ 存在 $\iff n \mid q-1$。</li>
+      <li>無窮伽瑪瓦理論：Krull 拓撲；中間域 $\leftrightarrow$ <strong>閉</strong>子群。</li>
+      <li>有限 Galois 中間域 $\leftrightarrow$ <strong>開</strong>子群。</li>
+      <li>絕對 Galois 群是 profinite 群。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch10.html"><span class="lbl">← 第 10 章</span>函數域與 Kummer 理論</a>
+<a class="next" href="appA.html"><span class="lbl">附錄 A →</span>mathlib 伽瑪瓦 API 導覽</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>伽瑪瓦的問題</a>
+<a href="ch02.html"><span class="n">02</span>域與擴張</a>
+<a href="ch03.html"><span class="n">03</span>可分性與分裂域</a>
+<a href="ch04.html"><span class="n">04</span>伽瑪瓦對應</a>
+<a href="ch05.html"><span class="n">05</span>可解群</a>
+<a href="ch06.html"><span class="n">06</span>準可解性定理</a>
+<a href="ch07.html"><span class="n">07</span>Abel–Ruffini</a>
+<a href="ch08.html"><span class="n">08</span>三次與四次方程</a>
+<a href="ch09.html"><span class="n">09</span>伽瑪瓦群是置換群</a>
+<a href="ch10.html"><span class="n">10</span>函數域與 Kummer 理論</a>
+<a href="ch11.html" class="active"><span class="n">11</span>有限域與無窮伽瑪瓦</a>
+<a href="appA.html"><span class="n">A</span>mathlib 伽瑪瓦 API 導覽</a>
+<a href="appB.html"><span class="n">B</span>進階主題與文獻</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,138 @@
+<section class="sec" id="s1">
+  <h2>10.1 測地線與平行移動 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">把雙曲平面看成一個黎曼曲面，曲率是 $-1$；本節把公理化的內容與黎曼幾何對起來。</p>
+
+    <div class="box def">
+      <div class="hd">定義（雙曲平面的黎曼結構）</div>
+      <p>取龐加萊圓盤的面積元</p>
+      <div class="math-block">$$dA = \frac{4}{(1-|z|^2)^2}dx\,dy ,$$</div>
+      <p>把它看成一個 2 維黎曼流形（度量由 $ds^2 = \frac{4(dx^2+dy^2)}{(1-|z|^2)^2}$ 給出）。
+      則：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>雙曲直線 $=$ 測地線；</li>
+        <li>曲率常數 $K \equiv -1$；</li>
+        <li>Gauss–Bonnet 給出面積公式 $\mathrm{Area}=\pi-(\alpha+\beta+\gamma)$（第 7.3 節）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">平行移動的幾何意義</div>
+      <p>在歐氏平面，沿測地線平行移動向量，方向不變；
+      在雙曲平面，沿測地線平行移動向量，方向會<strong>轉動</strong>，
+      轉動的速率正比於該測地線兩側的曲率面積（Gauss  引理 / 平行移動定理）：
+      向量相對於測地線轉過的角度 $= -\int K\,dA$。</p>
+      <p>這就是第 1.2 節那個「繞一圈回來向量變了」的現象的定量版本：
+      在閉曲線上繞一圈，向量轉過的角度等於所圍面積的高斯–博內公式。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>10.2 Busemann 函數與理想邊界 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（Busemann 函數）</div>
+      <p>固定一條從 $p$ 出發的測地線 $\gamma : [0,\infty)\to\mathbb{H}^2$，
+      定義函數</p>
+      <div class="math-block">$$b_\gamma(x) := \lim_{t\to\infty}\bigl(d(\gamma(t),x) - t\bigr).$$</div>
+      <p>極限存在（這是雙曲平面的一個基本性質），
+      而且 $b_\gamma$ 沿 $\gamma$ 嚴格遞增、沿垂直於 $\gamma$ 的方向不變。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">理想邊界</div>
+      <p>對每個方向（由一條從 $p$ 出發的測地線代表），取 $t\to\infty$ 的極限點，
+      就得到「圓盤邊界 $\partial\mathbb{D}$」。
+      更精確地：理想邊界是 $\mathbb{R}^2$ 的<strong>一點緊化</strong>，
+      或等價地，邊界是「從 $p$ 出發的測地線的方向」的集合。</p>
+      <p>Busemann 函數把邊界編碼成一個有序集：
+      兩個理想點 $\xi\neq\xi'$ 有一個「次序」——
+      $\xi < \xi'$ 若沿 $\xi$ 方向的射線在 $\xi'$ 方向的射線之前。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：Busemann 函數在上半平面</div>
+      <p>取 $\gamma(t) = (0, e^t)$（沿虛軸向上）。
+      對 $z = x+iy$，可以算出</p>
+      <div class="math-block">$$b_\gamma(z) = -\log y .$$</div>
+      <p>驗證：$d(\gamma(t), z) = 2\operatorname{arsinh}\frac{|z - ie^t|}{2\sqrt{e^t y}}$，
+      當 $t\to\infty$ 時 $\frac{|z-ie^t|}{2\sqrt{e^t y}} \approx \frac{e^t}{2 e^{t/2}\sqrt y} = \frac{e^{t/2}}{2\sqrt y}$，
+      故 $d \approx 2\cdot (t/2 - \log 2 + \log\frac{1}{2\sqrt y}\cdot 2)$，
+      整理得 $d - t \to -\log y$ ✓。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>10.3 體積比較 <span class="tag">工具</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Bishop–Gromov 比較定理的特例）</div>
+      <p>在雙曲平面中，以 $p$ 為中心、半徑 $R$ 的雙曲圓，其內部面積為</p>
+      <div class="math-block">$$\mathrm{Area}(B(p,R)) = 2\pi\bigl(\cosh R - 1\bigr) .$$</div>
+      <p>圓周長為 $2\pi\sinh R$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明</div>
+      <p>用極座標：在龐加萊圓盤中，以 $0$ 為中心，
+      指數映射把 $(\rho,\theta)$ 送到 $z = \tanh(\rho/2)e^{i\theta}$，
+      其微分把長度元變成 $\sinh\rho\,d\rho\,d\theta$。於是</p>
+      <div class="math-block">$$\mathrm{Area} = \int_0^{2\pi}\int_0^R \sinh\rho\,d\rho\,d\theta
+        = 2\pi(\cosh R - 1),\qquad
+        \mathrm{Length} = \int_0^{2\pi}\sinh R\,d\theta = 2\pi\sinh R .$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">與歐氏的對比</div>
+      <p>歐氏平面中，半徑 $R$ 的圓面積 $=\pi R^2$；
+      雙曲平面中 $=\ 2\pi(\cosh R-1) \approx \pi R^2 + \frac{\pi R^4}{12}$——
+      對小 $R$ 幾乎一樣，但對大 $R$，雙曲的圓「增長得慢」：
+      圓周長 $\sim 2\pi\sinh R$ 是<strong>指數</strong>增長，
+      而半徑只以<strong>對數</strong>速度增加。</p>
+      <p>這是雙曲幾何最反直覺的現象之一：
+      <strong>周長增長的速度遠快於半徑</strong>。
+      它在現實世界裡也出現：高速公路的通行時間、
+      種群分布、演化論中的「性擇頻率」等現象都有雙曲幾何的影子。</p>
+    </div>
+
+    {{lean:upper_half_plane_cosh_half_dist|對照：$\cosh(d/2)$ 公式（距離計算的原子）}}
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>10.4 雙曲幾何的「工具箱」 <span class="tag">總覽</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">已經建立的工具</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>圓盤模型</strong>：把雙曲平面變成可計算的座標問題；</li>
+        <li><strong>雙曲三角公式</strong>：$\cosh c=\cosh a\cosh b-\sinh a\sinh b\cos\gamma$；</li>
+        <li><strong>Busemann 函數</strong>：把「邊界方向」變成可計算的函數；</li>
+        <li><strong>曲率 $-1$</strong>：把雙曲平面放進黎曼幾何的框架（第 7 章的《微分幾何》專著）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">與本系列其他書的接口</div>
+      <ul style="margin:.2rem 0 0">
+        <li>《微分幾何》第 7–8 章：曲率、Gauss–Bonnet 是本章面積公式的來源；</li>
+        <li>《代數學》第 3–4 章：$\mathrm{PSL}(2,\mathbb{R})$ 與群作用；</li>
+        <li>《分析學》：Busemann 函數的極限計算用到 $\operatorname{arsinh}$ 與 $\log$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>雙曲平面 $=$ 曲率 $-1$ 的黎曼曲面；直線 $=$ 測地線。</li>
+        <li>平行移動使向量轉動，轉角 $=-\int K\,dA$。</li>
+        <li>Busemann 函數把理想邊界編碼成有序集；上半平面的例子是 $-\log y$。</li>
+        <li>面積 $2\pi(\cosh R-1)$、周長 $2\pi\sinh R$：周長以指數增長。</li>
+      </ul>
+    </div>
+
+    {{lean:upper_half_plane_dist_coe_center_sq|對照：雙曲圓心的距離平方公式}}
+  </div>
+</section>

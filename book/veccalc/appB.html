@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>附錄 B　進階主題與文獻 — 向量微積分</title>
+<meta name="description" content="變分法與最小作用原理、卷積定理、留數與層析成像。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">向量微積分</a></h1>
+  <span class="sub">附錄 B　進階主題與文獻</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="appB.html">附錄 B</a>
+  <a class="btn" href="appA.html">← 上章</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>B.1 變分法與最小作用原理 <span class="tag">進階</span></h2>
+  <div class="body">
+    <p class="lead">向量微積分不只解方程，它也解「在所有曲線中找最優的那一條」。</p>
+
+    <div class="box def">
+      <div class="hd">定義（作用量與 Euler–Lagrange 方程）</div>
+      <p>給定 Lagrangian $L(x,\dot x,t)$，作用量</p>
+      <div class="math-block">$$S[\gamma] = \int_{t_0}^{t_1} L(\gamma(t),\dot\gamma(t),t)\,dt$$</div>
+      <p>取其<b>駐值</b>（extremize）$\gamma$ 滿足 Euler–Lagrange 方程</p>
+      <div class="math-block">$$\frac{d}{dt}\frac{\partial L}{\partial\dot x}-\frac{\partial L}{\partial x} = 0 .$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">變分怎麼「變成」Euler–Lagrange 方程</div>
+      <p>取變分 $\gamma_\varepsilon = \gamma+\varepsilon\eta$（$\eta$ 為任意測試曲線，
+      在端點處為零），則</p>
+      <div class="math-block">$$\left.\frac{d}{d\varepsilon}\right|_{\varepsilon=0}S[\gamma_\varepsilon]
+        = \int\left(\frac{\partial L}{\partial x}\eta + \frac{\partial L}{\partial\dot x}\dot\eta\right)dt
+        = \int\left(\frac{\partial L}{\partial x}-\frac{d}{dt}\frac{\partial L}{\partial\dot x}\right)\eta\,dt ,$$</div>
+      <p>最後一步是<strong>分部積分</strong>（邊界項因 $\eta$ 在端點為零而消失）。
+      對所有 $\eta$ 成立 $\iff$ 括號內恆為零 ✓。</p>
+      <p>這說明一件事：<strong>變分法是「分部積分的連續版本」</strong>，
+      而分部積分正是向量微積分的基本工具。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">物理意義</div>
+      <p>力學的最小作用原理說：真實軌跡使作用量取駐值。
+      這個「積分的駐值 $\Rightarrow$ 微分方程」的模板，
+      在量子力學裡以<strong>路徑積分</strong>的形式回來
+      （$\int e^{iS/\hbar}\,D\gamma$），
+      也是弦論、Feynman 圖的語言基礎。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>B.2 變換變量與雅可比 <span class="tag">進階</span></h2>
+  <div class="box note">
+      <div class="hd">一點體積的變化</div>
+      <p>考慮 $n$ 維空間中的小體積 $dV$。若用一組「變換」$x^i = x^i(u^1,\dots,u^n)$
+      重新描述，則</p>
+      <div class="math-block">$$dV = \left|\det\frac{\partial x}{\partial u}\right|du^1\cdots du^n .$$</div>
+      <p>這正是第 2.2 節換元定理的「局部版本」；
+      它在理論物理裡稱為 <strong>Jacobian 行列式</strong>。</p>
+      <p>一個漂亮的例子：<strong>Liouville 定理</strong>——
+      在相空間 $(q,p)$ 中，辛映射（保持 $dq^i\wedge dp_i$）保持體積；
+      而哈密頓流是辛映射，所以相空間體積守恆。
+      這是統計力學裡「微觀可逆性」的第一個表徵。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>B.3 卷積定理與 Green 函數的另一個面孔 <span class="tag">進階</span></h2>
+  <div class="box note">
+      <div class="hd">卷積與基本解</div>
+      <p>在 ℝⁿ 上，把方程 $\Delta u = f$ 寫成 $u = \Phi * f$（卷積），
+      其中 $\Phi$ 是基本解。形式上</p>
+      <div class="math-block">$$\widehat{u}(\xi) = -\frac{1}{|\xi|^2}\widehat{f}(\xi)$$</div>
+      <p>（用 Fourier 變換把微分方程變成代數方程）。
+      這就是「格林函數 = 基本解 + 邊界修正」在頻率域的說法：
+      Dirichlet 格林函數是 $\Phi(x-y)$ 加上一個修正項，使它在邊界上消失
+      ——第 8.3 節的映像法正是這個修正項的具體構造。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">層析成像：Radon 變換</div>
+      <p>醫療影像的 CT 原理：測量物體在每個方向上的<strong>投影</strong>（即線積分），
+      再由投影重建物體。
+      用格林函數語言：投影資料是 $f$ 與直線方向的 delta 函數的卷積，
+      而 Radon 變換的反演公式可以寫成對格林函數的積分。</p>
+      <p>這說明向量微積分的工具（線積分、格林函數、格林恆等式）
+      在醫學與工業上有直接用途。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>B.4 延伸閱讀 <span class="tag">書目</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">標準教材</div>
+      <ul style="margin:.2rem 0 0">
+        <li>Michael Spivak, <em>Vector Analysis</em>（1965）：
+          以「形式」與「線性代數」處理向量微積分的最高水準著作；
+          第 6 章的形式化觀點幾乎就是從這裡來的。</li>
+        <li>Marshak &amp; Merchant, <em>Vector Calculus</em>：
+          物理取向、例子豐富。</li>
+        <li>Hubbard &amp; Hubbard, <em>Vector Calculus, Linear Algebra, and Differential Forms</em>：
+          最接近本書的組織方式（微分形式 + 格林函數）。</li>
+        <li>Frank Jones, <em>Lebesgue Integration on Euclidean Space</em>：
+          把 Fubini、換元定理、格林函數放在測度論的框架裡，銜接 mathlib。</li>
+        <li>Evans, <em>Partial Differential Equations</em>：
+          第 2 章（分布與基本解）與第 6 章（格林函數）是向量微積分的專業延伸。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">進階主題</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>微分形式的數值分析</strong>：有限元素法其實是把 Stokes 定理「弱化」後離散化；
+          弱形式正是「只要求 $d\omega$ 對偶於零」。</li>
+        <li><strong>de Rham 上同調與 Hodge 理論</strong>：見本系列《微分幾何》專著附錄 B。</li>
+        <li><strong>四維情形</strong>：$d\omega = 0$ 與 $\delta\omega = 0$ 在四維是 Maxwell 方程；
+          $F$ 是 $2$-形式，$dF=0$、$d*F=J$。</li>
+        <li><strong>幾何測度論</strong>：把「面積」推廣到任意維度與奇異集合。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>B.5 全書回顧 <span class="tag">總結</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">各章的邏輯位置</div>
+      <ul style="margin:.2rem 0 0">
+        <li>第 1 章：向量場與四個微分算子。</li>
+        <li>第 2 章：重積分、Fubini、換元定理與 Jacobian。</li>
+        <li>第 3 章：曲線與曲面的參數化、弧長、曲率、面積元與定向。</li>
+        <li>第 4 章：線積分與面積分（功、環量、通量）。</li>
+        <li>第 5 章：格林、斯托克斯、高斯定理與格林恆等式。</li>
+        <li>第 6 章：微分形式的統一、廣義 Stokes、Poincaré 引理。</li>
+        <li>第 7 章：Helmholtz 分解與位勢。</li>
+        <li>第 8 章：格林函數、基本解、映像法。</li>
+        <li>第 9 章：柱坐標與球坐標。</li>
+        <li>第 10 章：連續性方程、Maxwell 方程與電位方程。</li>
+        <li>第 11 章：Einstein 求和、$\delta$ 與 $\varepsilon$、Maxwell 的指標形式。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一句話總結全書</div>
+      <p>向量微積分是<strong>邊界上的資訊與內部資訊之間的翻譯器</strong>：
+      格林定理把平面上邊界的環量翻譯成內部的旋度，
+      斯托克斯定理把曲面上的旋度翻譯成邊界的環量，
+      高斯定理把區域內的散度翻譯成邊界的通量；
+      而微分形式說明：<strong>這三件事是同一件事</strong>。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：球體體積（基本解常數）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Measure/Lebesgue/VolumeOfBalls.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Measure/Lebesgue/VolumeOfBalls.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">volume_ball</span> (x : <span class="bi">EuclideanSpace</span> ℝ ι) (r : ℝ) :
+    volume (<span class="bi">Metric</span>.ball x r) = (.ofReal r) ^ card ι *
+      .ofReal (√π ^ card ι / <span class="bi">Gamma</span> (card ι / <span class="num">2</span> + <span class="num">1</span>)) := <span class="kw">by</span>
+  obtain hr | hr := le_total r <span class="num">0</span>
+  · <span class="kw">rw</span> [<span class="bi">Metric</span>.ball_eq_empty.mpr hr, measure_empty, ← zero_eq_ofReal.mpr hr, zero_pow card_ne_zero,
+      zero_mul]
+  · suffices volume (<span class="bi">Metric</span>.ball (<span class="num">0</span> : <span class="bi">EuclideanSpace</span> ℝ ι) <span class="num">1</span>) =
+        .ofReal (√π ^ card ι / <span class="bi">Gamma</span> (card ι / <span class="num">2</span> + <span class="num">1</span>)) <span class="kw">by</span>
+      <span class="kw">rw</span> [<span class="bi">Measure</span>.addHaar_ball _ _ hr, <span class="kw">this</span>, ofReal_pow hr, finrank_euclideanSpace]
+    <span class="kw">rw</span> [← (<span class="bi">PiLp</span>.volume_preserving_toLp ι).measure_preimage
+      measurableSet_ball.nullMeasurableSet]
+    <span class="kw">simp</span> only [<span class="bi">Set</span>.preimage, ball_zero_eq _ zero_le_one, one_pow, <span class="bi">Set</span>.mem_ofPred_eq]
+    convert! volume_sum_rpow_lt_one ι one_le_two using <span class="num">4</span>
+    · <span class="kw">simp</span> [sq_abs]
+    · <span class="kw">rw</span> [<span class="bi">Gamma_add_one</span> (<span class="kw">by</span> <span class="kw">simp</span>), <span class="bi">Gamma_one_half_eq</span>, ← mul_assoc, mul_div_cancel₀ _
+        two_ne_zero, one_mul]</code></pre>
+</details>
+    <details class="lean">
+<summary>對照：Fubini 定理（再訪）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Integral/Prod.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Integral/Prod.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">integral_prod</span> (f : α × β → <span class="bi">E</span>) (hf : <span class="bi">Integrable</span> f (μ.prod ν)) :
+    ∫ z, f z ∂μ.prod ν = ∫ x, ∫ y, f (x, y) ∂ν ∂μ := <span class="kw">by</span>
+  by_cases hE : <span class="bi">CompleteSpace</span> <span class="bi">E</span>; swap; · <span class="kw">simp</span> only [integral_of_not_completeSpace hE]
+  revert f
+  <span class="kw">apply</span> <span class="bi">Integrable</span>.<span class="kw">induction</span>
+  · <span class="kw">intro</span> c s hs h2s
+    simp_rw [integral_indicator hs, ← indicator_comp_right, <span class="bi">Function</span>.comp_def,
+      integral_indicator (measurable_prodMk_left hs), setIntegral_const, integral_smul_const,
+      measureReal_def,
+      integral_toReal (measurable_measure_prodMk_left hs).aemeasurable
+        (ae_measure_lt_top hs h2s.ne)]
+    <span class="kw">rw</span> [<span class="bi">Measure</span>.prod_apply hs]
+  · rintro f g - i_f i_g hf hg
+    simp_rw [integral_add' i_f i_g, <span class="bi">integral_integral_add'</span> i_f i_g, hf, hg]
+  · <span class="kw">exact</span> isClosed_eq continuous_integral <span class="bi">continuous_integral_integral</span>
+  · rintro f g hfg - hf; convert hf using <span class="num">1</span>
+    · <span class="kw">exact</span> integral_congr_ae hfg.symm
+    · <span class="kw">apply</span> integral_congr_ae
+      filter_upwards [ae_ae_of_ae_prod hfg] <span class="kw">with</span> x hfgx using integral_congr_ae (ae_eq_symm hfgx)</code></pre>
+</details>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="appA.html"><span class="lbl">← 附錄 A</span>mathlib 向量微積分 API 導覽</a>
+<a class="next" href="index.html"><span class="lbl">讀完了 →</span>回到本書目錄</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>向量與向量場</a>
+<a href="ch02.html"><span class="n">02</span>重積分與換元</a>
+<a href="ch03.html"><span class="n">03</span>曲線與曲面</a>
+<a href="ch04.html"><span class="n">04</span>線積分與面積分</a>
+<a href="ch05.html"><span class="n">05</span>三大定理</a>
+<a href="ch06.html"><span class="n">06</span>微分形式的統一</a>
+<a href="ch07.html"><span class="n">07</span>Helmholtz 分解</a>
+<a href="ch08.html"><span class="n">08</span>格林函數與基本解</a>
+<a href="ch09.html"><span class="n">09</span>曲線坐標系</a>
+<a href="ch10.html"><span class="n">10</span>物理應用</a>
+<a href="ch11.html"><span class="n">11</span>張量記號</a>
+<a href="appA.html"><span class="n">A</span>mathlib 向量微積分 API 導覽</a>
+<a href="appB.html" class="active"><span class="n">B</span>進階主題與文獻</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

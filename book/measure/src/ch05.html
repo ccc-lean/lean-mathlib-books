@@ -1,0 +1,81 @@
+<section class="sec" id="s1">
+  <h2>5.1 Riemann 積分的侷限 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">Riemann 積分靠「分割區間、取上下和」，優雅但脆弱。</p>
+
+    <div class="box note">
+      <div class="hd">Riemann 方法</div>
+      <p>對 $[a,b]$ 上的有界 $f$：取分割 $P$，定義上下 Darboux 和
+      $U(f,P)$、$L(f,P)$，若上和下和的差 $\to 0$ 就說可積。</p>
+      <p>這套方法要求<strong>連續</strong>或幾乎沒有跳躍點的函數。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">致命缺陷</div>
+      <ul style="margin:.2rem 0 0">
+        <li>Dirichlet 函數（有理點為 1、無理點為 0）在任何區間上上下和之差都是 1，不可積；</li>
+        <li>可測性概念完全沒被提及——我們無法區分「不可積」與「沒有 Lebesgue 積分」；</li>
+        <li>處處不連續的函数無法處理。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>5.2 Lebesgue 積分取代它 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">Lebesgue 的想法</div>
+      <p>不要先想「怎麼切區間」，而是想「值落在某個範圍內的點佔多少」：</p>
+      <div class="math-block">$$\int f \, d\mu = \int_{\mathbb{R}} \mu\bigl(f^{-1}((-\infty,t])\bigr)\,dt$$</div>
+      <p>先在<strong>值域</strong>上做分割，再回到定義域用測度計算。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">兩種積分的關係</div>
+      <ul style="margin:.2rem 0 0">
+        <li>Riemann 可積 $\Rightarrow$ Lebesgue 可積，且兩者數值相同；</li>
+        <li>反之不成立：Dirichlet 函數 Lebesgue 可積（值為 0），Riemann 不可積。</li>
+      </ul>
+      <p>Lebesgue 積分是嚴格更強、更靈活、也更「基礎」的工具。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：可列集上的積分</div>
+      <p>若 $f = \sum_n a_n \mathbf{1}_{\{x_n\}}$，其中 $\{x_n\}$ 可數，
+      則 $\int f\,d\lambda = \sum_n a_n$（絕對收斂時）。</p>
+      <p>這是「離散和」的連續版本，也是第 6 冊《數論》中級數與互動的橋樑。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>5.3 為什麼 Riemann 仍然是重要的 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">兩者互補</div>
+      <ul style="margin:.2rem 0 0">
+        <li>Riemann 積分給出可<strong>計算</strong>的公式（牛頓-萊布尼茨，第 7 冊《微積分》第 10 章）；</li>
+        <li>Lebesgue 積分給出可<strong>推廣</strong>的框架（無界函數、無限測度空間、逐點收斂交換）；</li>
+        <li>兩者在 Riemann 可積情形一致，所以可以在需要時放心互換。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Henstock–Kurzweil 積分</div>
+      <p>還有一個介於兩者之間的積分，它能積「條件收斂」的級數
+      （如 $\sum (-1)^n/n$），在分析中是重要的補充。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>5.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Riemann 積分：靠分割區間，只對「好」的函數有效。</li>
+      <li>Lebesgue 積分：在值域分割，用測度計算，嚴格更強。</li>
+      <li>Riemann 可積 $\Rightarrow$ Lebesgue 可積且相等。</li>
+    </ul>
+  </div>
+</section>

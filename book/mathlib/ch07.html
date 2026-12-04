@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 7 章　分析 I：范數空間與微積分 — mathlib</title>
+<meta name="description" content="NormedSpace、連續線性映射、導數與光滑性。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">mathlib</a></h1>
+  <span class="sub">第 7 章　分析 I：范數空間與微積分</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch07.html">第 7 章</a>
+  <a class="btn" href="ch06.html">← 上章</a>
+  <a class="btn" href="ch08.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>7.1 范數空間：先有度量，再有向量 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">分析學的第一個物件是「帶距離的加法群」，然後才是「帶向量結構的空間」。</p>
+
+    <div class="box def">
+      <div class="hd">定義（<code>NormedAddCommGroup</code> 與 <code>NormedSpace</code>）</div>
+      <p><code>NormedAddCommGroup E</code>：一個交換加法群，帶一個範數
+      <code>norm : E → ℝ</code>，滿足正定性與三角不等式；
+      其距離定義為 $d(x,y) = \|x-y\|$。</p>
+      <p><code>NormedSpace R E</code>：<code>NormedAddCommGroup E</code> 加上
+      <code>Algebra R E</code>，並要求</p>
+      <div class="math-block">$$\|r \cdot x\| = \|r\| \cdot \|x\| \qquad (r \in R, x \in E).$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼分成兩層</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>先群</strong>：加法群 + 範數就足以談「連續」「極限」「完备性」，
+          與有沒有向量結構無關。於是「$\mathbb{R}$ 上的連續函數」這類概念
+          不需要任何線性代數。</li>
+        <li><strong>後空間</strong>：加上標量作用後，才能談線性映射、基、維數。</li>
+      </ul>
+      <p>這個分層也解釋了為什麼 <code>ContinuousLinearMap</code> 需要
+      <code>NormedSpace</code>：連續性需要度量，度量需要範數，範數需要群。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：<code>NormedSpace</code>——范數 + 標量作用<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Normed/Module/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Normed/Module/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">NormedSpace</span> (𝕜 : Type*) (<span class="bi">E</span> : Type*) [<span class="bi">NormedField</span> 𝕜] [<span class="bi">SeminormedAddCommGroup</span> <span class="bi">E</span>]
+    extends <span class="bi">Module</span> 𝕜 <span class="bi">E</span> <span class="kw">where</span>
+  <span class="kw">protected</span> <span class="bi">norm_smul_le</span> : ∀ (a : 𝕜) (b : <span class="bi">E</span>), ‖a • b‖ ≤ ‖a‖ * ‖b‖
+
+<span class="kw">attribute</span> [inherit_doc <span class="bi">NormedSpace</span>] <span class="bi">NormedSpace</span>.<span class="bi">norm_smul_le</span></code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>7.2 連續線性映射 <span class="tag">核心</span></h2>
+  <div class="box def">
+      <div class="hd">定義（<code>ContinuousLinearMap</code>）</div>
+      <p>「連續的線性映射」被<strong>打包</strong>成一個結構：
+      底層是一個 <code>LinearMap</code>，外加連續性證明。
+      它的運算（合成、加法、scalar 作用）在類別層面定義。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">打包的好處</div>
+      <ul style="margin:.2rem 0 0">
+        <li>可以直接寫 <code>ContinuousLinearMap ℝ E E'</code> 作為定理的主語，
+          而不是「$\forall f : E →ₗ[ℝ] E', \mathrm{Continuous}\ f \to \dots$」；</li>
+        <li>它自帶「連續」資訊，於是合成定理不需要再提連續性；
+          這對「算子代數」特別重要（合成運算子連續是有意義的命題）。</li>
+        <li>範數 $\lVert f\rVert := \sup_{\|x\|\le1}\|f(x)\|$ 可以被證明是有限且達成。</li>
+      </ul>
+      <p>類似的打包還有 <code>LinearMap</code>、<code>LinearEquiv</code>、
+      <code>AddMonoidHom</code>、<code>RingHom</code>、<code>AlgHom</code>……
+      這是 mathlib 的風格：<strong>把「有結構的映射」當成一等公民</strong>。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：<code>ContinuousLinearMap</code>——連續線性映射的打包<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/Algebra/Module/ContinuousLinearMap/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/Algebra/Module/ContinuousLinearMap/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">ContinuousLinearMap</span> {<span class="bi">R</span> : Type*} {<span class="bi">S</span> : Type*} [<span class="bi">Semiring</span> <span class="bi">R</span>] [<span class="bi">Semiring</span> <span class="bi">S</span>] (σ : <span class="bi">R</span> →+* <span class="bi">S</span>)
+    (<span class="bi">M</span> : Type*) [<span class="bi">TopologicalSpace</span> <span class="bi">M</span>] [<span class="bi">AddCommMonoid</span> <span class="bi">M</span>] (<span class="bi">M</span>₂ : Type*) [<span class="bi">TopologicalSpace</span> <span class="bi">M</span>₂]
+    [<span class="bi">AddCommMonoid</span> <span class="bi">M</span>₂] [<span class="bi">Module</span> <span class="bi">R</span> <span class="bi">M</span>] [<span class="bi">Module</span> <span class="bi">S</span> <span class="bi">M</span>₂] extends <span class="bi">M</span> →ₛₗ[σ] <span class="bi">M</span>₂ <span class="kw">where</span>
+  <span class="bi">cont</span> : <span class="bi">Continuous</span> <span class="bi">toFun</span> := <span class="kw">by</span>
+    first | fun_prop | eta_expand; dsimp; fun_prop | skip
+
+<span class="kw">attribute</span> [inherit_doc <span class="bi">ContinuousLinearMap</span>] <span class="bi">ContinuousLinearMap</span>.<span class="bi">cont</span>
+
+@[inherit_doc]</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>7.3 導數與光滑性 <span class="tag">核心</span></h2>
+  <div class="box note">
+      <div class="hd">兩個層次：逐點與整體</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>HasDerivAt f x f'</code>：在<strong>一點</strong>可微，微分恰為 $f'$；
+          這是「唯一線性近似」的精確版本（第 2 章的 <code>HasFDerivAt</code> 的多變數版）。</li>
+        <li><code>HasMFDerivAt</code>、<code>MDifferentiableAt</code>：流形上的對應物。</li>
+        <li><code>ContDiff n f</code>：$n$ 階連續可微——「整體」的光滑性。</li>
+      </ul>
+      <p>兩者的分工：逐點的版本適合做局部推理（泰勒展開、鏈式法則），
+      整體的版本適合做結構性陳述（插值不等式、函數空間）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「階」的無窮版本</div>
+      <p><code>ContDiff ℝ ∞ f</code> 表示「每個有限階都光滑」。
+      mathlib 還有 <code>ContDiffWithinAt</code>（帶範圍）、
+      <code>ContDiffAt</code>（逐點），
+      以及 <code>WithLp</code> 之類的「$p$-可微」變體（對 $p\ne1$ 的 Sobolev 空間）。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：<code>HasDerivAt</code>——「微分恰為此」的結構<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Calculus/Deriv/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Calculus/Deriv/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">HasDerivAt</span> (f : 𝕜 → <span class="bi">F</span>) (f' : <span class="bi">F</span>) (x : 𝕜) :=
+  <span class="bi">HasDerivAtFilter</span> f f' (𝓝 x ×ˢ pure x)
+
+<span class="cm">/-- `f` has the derivative `f'` at the point `x` in the sense of strict differentiability.</span>
+
+<span class="bi">That</span> is, `f y - f z = (y - z) • f' + o(y - z)` as `y, z → x`. -/</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>7.4 L-space 與 E-space <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">兩種風格的微積分</div>
+      <p>mathlib 的分析裡有兩套並行的記號，歷史上有「L-space」（Lebesgue 風格）
+      與「E-space」（Euclidean 風格）之分，今天已融合但痕跡仍在：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>E-space</strong>：<code>Continuous f</code>、<code>ContinuousAt</code>、
+          <code>HasFDerivAt</code>、<code>IsOpen</code>……
+          特色是「每個量都有自己的前綴」。</li>
+        <li><strong>L-space</strong>：<code>MeasurableSet</code>、<code>a.e.</code>、
+          <code>integral</code>……特色是「一切以測度論為背景」。</li>
+      </ul>
+      <p>兩者的橋樑是 <code>Filter</code>：<code>Continuous</code> 與
+      <code>MeasureTheory.Measure.a.e.</code> 都能用濾表達，
+      於是「幾乎處處」的陳述可以與「連續」的陳述互相轉換。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">數學上的對應</div>
+      <p>「$\epsilon$–$\delta$」與「序列準則」的等價，在一般拓撲空間裡<strong>不成立</strong>
+      （需要第一可數性）；在度量空間裡成立。
+      mathlib 把這個差別寫成類別
+      <code>FirstCountableTopology</code>、<code>SecondCountableTopology</code>，
+      並在 <code>Topology/Instances/ENNReal.lean</code> 等處為標準空間提供實例。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>7.5 分析的檔案地圖 <span class="tag">導覽</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd"><code>Mathlib/Analysis/</code> 的分區</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>Calculus/</code>：導數、積分（<code>Deriv/</code>、<code>FDeriv/</code>、
+          <code>ContDiff/</code>、<code>MeanValue.lean</code>、<code>ImplicitFunction/</code>）；</li>
+        <li><code>Normed/</code>：范數空間、賦值（<code>Normed/</code>、<code>Module/</code>）、
+          巴拿赫空間；</li>
+        <li><code>InnerProductSpace/</code>：內積空間、希爾伯特空間、傅立葉分析；</li>
+        <li><code>SpecialFunctions/</code>：Γ 函數、Bessel、多項式（Hurwitz、Legendre…）；</li>
+        <li><code>Asymptotics/</code>：漸近展開；</li>
+        <li><code>Complex/</code>：複數與上半平面（含<strong>雙曲度量</strong>）；</li>
+        <li><code>Distribution/</code>：分佈理論（Dirac δ、函數空間上的作用）；</li>
+        <li><code>Calculus/Deriv.lean</code> 等：<code>Deriv</code> 的各種版本。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>7.6 陷阱與要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box warn">
+      <div class="hd">陷阱：連續 ≠ 可微</div>
+      <p>mathlib 把它們分成兩個類別（<code>Continuous</code> 與 <code>HasDerivAt</code>），
+      所以「連續函數可微」這種錯誤會直接編譯失敗。
+      這是類別系統的又一項好處：<strong>把錯誤擋在型別層面</strong>。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱：連續線性映射的「有界性」是免費的</div>
+      <p>在有限維空間上，任何線性映射都連續；但在一般的範數空間上，
+      線性映射可能不連續（例如 $\mathbb{R}^{\mathbb{N}}$ 上的某些算子）。
+      mathlib 的定理 <code>LinearMap.continuous_of_finiteDimensional</code>
+      說明有限維時自動連續。
+      寫定理時若要「任意線性映射」，就要小心加上這個假設。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li><code>NormedAddCommGroup</code>（群 + 範數）→ <code>NormedSpace</code>（加標量作用）。</li>
+        <li>連續線性映射被打包成結構，自帶連續性資訊。</li>
+        <li>逐點（<code>HasDerivAt</code>）與整體（<code>ContDiff</code>）的分工。</li>
+        <li>L-space 與 E-space 兩套記號，橋樑是 <code>Filter</code>。</li>
+        <li>類別系統把「連續卻不可微」這類錯誤擋在編譯期。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch06.html"><span class="lbl">← 第 6 章</span>拓撲的兩種語言</a>
+<a class="next" href="ch08.html"><span class="lbl">第 8 章 →</span>分析 II：測度論與積分</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>全景：mathlib 是什麼</a>
+<a href="ch02.html"><span class="n">02</span>類別系統：數學的通用語</a>
+<a href="ch03.html"><span class="n">03</span>代數階層 I：群、環、域</a>
+<a href="ch04.html"><span class="n">04</span>代數階層 II：模、向量空間、序與格</a>
+<a href="ch05.html"><span class="n">05</span>邏輯與集合論：地基</a>
+<a href="ch06.html"><span class="n">06</span>拓撲的兩種語言</a>
+<a href="ch07.html" class="active"><span class="n">07</span>分析 I：范數空間與微積分</a>
+<a href="ch08.html"><span class="n">08</span>分析 II：測度論與積分</a>
+<a href="ch09.html"><span class="n">09</span>幾何：歐氏空間與流形</a>
+<a href="ch10.html"><span class="n">10</span>代數的深水區</a>
+<a href="ch11.html"><span class="n">11</span>資料、有限與組合</a>
+<a href="ch12.html"><span class="n">12</span>範疇論與策略</a>
+<a href="appA.html"><span class="n">A</span>mathlib 檔案地圖</a>
+<a href="appB.html"><span class="n">B</span>速查與陷阱</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

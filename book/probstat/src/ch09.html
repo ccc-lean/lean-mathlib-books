@@ -1,0 +1,84 @@
+<section class="sec" id="s1">
+  <h2>9.1 弱大數定律 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">大量獨立的微小擾動，平均值會穩定在某個數。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（弱大數定律, Khinchin）</div>
+      <p>若 $X_1,X_2,\dots$ 獨立同分布且 $\mathbb{E}|X_1|<\infty$，則</p>
+      <div class="math-block">$$\frac{1}{n}\sum_{i=1}^n X_i \xrightarrow{\mathbb{P}} \mathbb{E}[X_1]$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Chebyshev 的簡單版本</div>
+      <p>不需要獨立同分布，只要「均值與方差存在且一致」即可：
+      若 $\mathbb{E}X_i=\mu$、$\mathrm{Var}(X_i)\le \sigma^2$，則</p>
+      <div class="math-block">$$\mathbb{P}\Big(\Big|\tfrac1n\sum X_i-\mu\Big|>\varepsilon\Big)\le\frac{\sigma^2}{n\varepsilon^2}$$</div>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：估圓周率</div>
+      <p>在單位圓內均勻取點 $(X_i,Y_i)$，用 $\frac{\pi}{4}\approx\frac{1}{n}\sum\sqrt{X_i^2+Y_i^2}$
+      估計圓周率——誤差按 $1/\sqrt n$ 衰減（CLT 給出的速率）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>9.2 強大數定律 <span class="tag">核心</span></h2>
+  <div class="box thm">
+      <div class="hd">定理（Kolmogorov 強大數定律）</div>
+      <p>若 $X_i$ 獨立同分布且 $\mathbb{E}|X_1|<\infty$，則</p>
+      <div class="math-block">$$\frac{1}{n}\sum_{i=1}^n X_i \to \mathbb{E}[X_1] \quad \text{幾乎必然}$$</div>
+    </div>
+
+    {{lean:strong_law|對照：強大數定律的形式化}}
+
+    <div class="box note">
+      <div class="hd">「幾乎必然」比「依概率」強</div>
+      <p>依概率收斂只說「壞事件的機率趨於 0」；
+      幾乎必然收斂說「壞事件最終完全不再發生」。
+      樣本空間的觀點：走一條「典型路徑」，平均值的確收斂。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>9.3 Borel–Cantelli <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Borel–Cantelli 引理）</div>
+      <p>設 $A_n$ 是事件。若 $\sum_n \mathbb{P}(A_n)<\infty$，則
+      $\mathbb{P}(\limsup A_n)=0$（只發生有限次）。</p>
+      <p>若 $\{A_n\}$ 相互獨立，則即使 $\sum_n\mathbb{P}(A_n)=\infty$，
+      也有 $\mathbb{P}(\limsup A_n)=1$（發生無限多次）。</p>
+    </div>
+
+    {{lean:borel_cantelli|對照：獨立事件列的 Borel–Cantelli 定理}}
+
+    <div class="box ex">
+      <div class="hd">例子：無窮多個獨立事件的直覺</div>
+      <p>若每一步成功的機率是 $1/2$，則成功次數幾乎必然無限——
+      因為 $\sum 1/2=\infty$ 且獨立。</p>
+      <p>對比：若事件互相依賴（如同一直擲同一枚硬幣），
+      $\sum \mathbb{P}(A_n)=\infty$ 也不代表發生無限多次。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">大數定律的哲學</div>
+      <p>大數定律是「頻率解釋」的嚴格版本：
+      機率不是對「未知」的無知，而是對重複實驗中長期比例的客觀描述。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>9.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>弱大數：平均值依概率收斂到期望。</li>
+      <li>強大數：幾乎必然收斂（i.i.d. 且 $\mathbb{E}|X|<\infty$）。</li>
+      <li>Borel–Cantelli：$\sum\mathbb{P}(A_n)<\infty$ $\Rightarrow$ 只發生有限次。</li>
+    </ul>
+  </div>
+</section>

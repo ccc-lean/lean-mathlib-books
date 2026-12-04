@@ -1,0 +1,93 @@
+<section class="sec" id="s1">
+  <h2>11.1 交互式證明 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把證明切成小步，交給電腦檢查每一步。</p>
+
+    {{lean:tactic_example|對照：一個最小的 tactic 證明——由假設直接得到結論}}
+
+    <div class="box note">
+      <div class="hd">兩種風格</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>項模式</strong>（term mode）：直接寫證明項，
+          適合短引理與需要精確控制的场合；</li>
+        <li><strong>策略模式</strong>（tactic mode）：用 <code>intro</code>、
+          <code>apply</code>、<code>cases</code>、<code>induction</code>、
+          <code>simpa</code> 等指令逐步建構證明。</li>
+      </ul>
+      <p>兩者可以自由混用：<code>by</code> 後面可以接項，也可以接策略。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">tactic 的本質</div>
+      <p>每個 tactic 是一個從「證明狀態」到「證明狀態」的轉換函數：
+      它讀取當前目標與假設，產生新的目標與假設。
+      所以 tactic 程式本身是 meta 語言的程式，
+      可以被组合、被測試。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>11.2 常見策略與它們的邏輯 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:tactic_example2|對照：用策略把等式的傳遞性拆開}}
+
+    <div class="box note">
+      <div class="hd">策略與邏輯規則一一對應</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>intro</code> $\Rightarrow$ 蘊含規則；</li>
+        <li><code>apply h</code> 蘊含規則的逆向（把目標交給 <code>h</code>）；</li>
+        <li><code>exact h</code> 完整理（直接給出證明）；</li>
+        <li><code>cases</code> 排中律＋同一律（拆解一個值）；</li>
+        <li><code>induction</code> 歸納原理；</li>
+        <li><code>rcases h with ⟨a, b⟩</code> 蘊含律的建構方向。</li>
+      </ul>
+      <p>所以「學 tactic」就是學「用邏輯規則組裝證明」——
+      第 1 冊《邏輯學》的自然演算法在這裡變成操作手冊。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">由上而下 vs 由下而上</div>
+      <p><code>apply</code> 是由上而下：從目標出發找引理；
+      <code>exact</code> 是由下而上：手裡有引理直接給。
+      實務上交替使用：先 <code>apply</code> 拆目標，
+      再 <code>exact</code>／<code>apply</code> 補細節。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>11.3 除錯與重構 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">讓電腦診斷你</div>
+      <p>當 tactic 失敗時，Lean 會顯示「目標狀態」：
+      目前要證明什麼、已知什麼。
+      讀懂目標狀態是 Lean 技能的核心。</p>
+      <p>常用手法：
+      <code>trace_state</code> 印出狀態、
+      <code>set_option trace.Meta.Tactic.simp.rewrite true</code>
+      追蹤化簡、
+      <code>show</code> 把目標改寫成更好處理的形式。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">不要硬湊</div>
+      <p>若一個引理無法套用，往往是<strong>命題寫法</strong>不同
+      （蘊含方向、隱含引理、記號差異），而不是引理錯了。
+      先把目標改寫成引理的形狀（<code>rw</code>、<code>show</code>、
+      <code>have</code>）通常比換引理有效。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>11.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>term 模式與 tactic 模式可混用。</li>
+      <li>每個 tactic 對應一條邏輯規則。</li>
+      <li>讀懂目標狀態是核心技能；多改寫、少硬湊。</li>
+    </ul>
+  </div>
+</section>

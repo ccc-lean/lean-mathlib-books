@@ -1,0 +1,185 @@
+<section class="sec" id="s1">
+  <h2>2.1 集合的四個基本運算 <span class="tag">定義</span></h2>
+  <div class="body">
+    <p class="lead">四個運算，四個直覺，兩兩對偶。</p>
+
+    <div class="box def">
+      <div class="hd">定義（並、交、差、補）</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>並集</strong> $A \cup B = \{x \mid x \in A \text{ 或 } x \in B\}$；</li>
+        <li><strong>交集</strong> $A \cap B = \{x \mid x \in A \text{ 且 } x \in B\}$；</li>
+        <li><strong>差集</strong> $A \setminus B = \{x \mid x \in A \text{ 且 } x \notin B\}$；</li>
+        <li><strong>補集</strong> $A^{c} = \{x \mid x \notin A\}$（相對於全集 $X$）。</li>
+      </ul>
+    </div>
+
+    <p>它們在 Lean 裡就是最直白的定義——用謂詞寫出來，然後由外延公理保證唯一。</p>
+
+    {{lean:set_union|對照：並集的定義}}
+
+    {{lean:set_inter|對照：交集的定義}}
+
+    {{lean:set_compl|對照：補集的定義}}
+
+    <div class="box note">
+      <div class="hd">德摩根律又出現了</div>
+      <p>$(A \cup B)^c = A^c \cap B^c$ 與 $(A \cap B)^c = A^c \cup B^c$，
+      正是第 1 冊《邏輯》第 2 章的德摩根律，只是換成集合的語言。</p>
+      <p>這不是巧合：集合的並與交，就是命題的「或」與「且」，
+      而否定「穿過去」時兩者互換——完全一樣的結構。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>2.2 集合代數的定律 <span class="tag">定理</span></h2>
+  <div class="body">
+    <p class="lead">集合的運算構成一個<strong>布林代數</strong>。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（基本定律）</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>交換律</strong>：$A \cup B = B \cup A$，$A \cap B = B \cap A$；</li>
+        <li><strong>結合律</strong>：$(A \cup B) \cup C = A \cup (B \cup C)$，交集同理；</li>
+        <li><strong>分配律</strong>：$A \cap (B \cup C) = (A \cap B) \cup (A \cap C)$；</li>
+        <li><strong>吸收律</strong>：$A \cup (A \cap B) = A$；</li>
+        <li><strong>德摩根律</strong>：$(A \cup B)^c = A^c \cap B^c$。</li>
+      </ul>
+    </div>
+
+    <p>其中分配律有兩個方向：交對並分配，並也對交分配。</p>
+
+    {{lean:union_assoc|對照：並集的結合律}}
+
+    {{lean:inter_comm|對照：交集的交換律}}
+
+    <div class="box ex">
+      <div class="hd">例子：化簡一個集合表達式</h3>
+      <p>化簡 $(A \cup B) \cap (B \cup C)$：</p>
+      <div class="math-block">$$
+\begin{aligned}
+(A \cup B) \cap (B \cup C)
+&= (A \cap (B \cup C)) \cup (B \cap (B \cup C)) \\
+&= (A \cap B) \cup (A \cap C) \cup B \\
+&= B \cup (A \cap C).
+\end{aligned}$$</div>
+      <p>用到分配律兩次、吸收律一次，最後一步用 $B \cup (B \cap (\cdots))$ 型態的吸收。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">這就是「標準形」策略</div>
+      <p>第 1 冊《邏輯》第 4 章講過的「把公式整理成 DNF／CNF 再比較」，
+      在集合代數裡就是「把集合表達式整理成某個標準形再比較」。</p>
+      <p>更好的是：在布林代數裡，兩個表達式相等<strong>可以機械地判定</strong>——
+      把兩邊都化成析取範式（DNF）再比。這是 SAT 求解器的核心想法。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>2.3 冪集 <span class="tag">運算</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（冪集）</div>
+      <p>$\mathcal{P}(A) = \{B \mid B \subseteq A\}$，即 $A$ 的一切子集所成的集合。</p>
+    </div>
+
+    <p>冪集把集合論和邏輯直接接上了：</p>
+
+    <div class="box thm">
+      <div class="hd">定理（亞里士多德原理）</div>
+      <p>若 $A$ 有 $n$ 個元素，則 $\mathcal{P}(A)$ 有 $2^n$ 個元素。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>$\mathcal{P}(\{1,2\}) = \{\varnothing, \{1\}, \{2\}, \{1,2\}\}$，共 $4 = 2^2$ 個。</p>
+      <p>關鍵想法是：每個元素有「選」或「不選」兩種可能，
+      所以 $n$ 個元素給出 $2^n$ 種選法。這是第 8 章 Cantor 對角線法的起點：
+      <strong>冪集永遠比原集合大</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">冪集與邏輯的對應</div>
+      <p>子集 $B \subseteq A$ 與 $A$ 上的<strong>特徵函數</strong>
+      $\chi_B : A \to \{0,1\}$ 一一對應。
+      於是 $\mathcal{P}(A) \cong \{0,1\}^A$，也就是「從 $A$ 到兩個元素的函數」。</p>
+      <p>這個觀察在第 8 章會大放異彩：$|\mathcal{P}(A)| = 2^{|A|}$，
+      而 Cantor 定理說 $2^{|A|} > |A|$——「所有真值指派」的數量永遠超過命題的數量。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>2.4 對偶性 <span class="tag">結構</span></h2>
+  <div class="body">
+    <p class="lead">集合代數裡有一個漂亮的對稱：把所有運算對調。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（對偶原理）</div>
+      <p>把集合代數中的每個 $A$ 換成 $A^c$、$\cup$ 換成 $\cap$、
+      $\subseteq$ 換成 $\supseteq$，任何成立的等式仍然成立。</p>
+    </div>
+
+    <p>例如：$A \cup (B \cap C) = (A \cup B) \cap (A \cup C)$ 對偶後得到
+    $A^c \cap (B^c \cup C^c) = (A^c \cap B^c) \cup (A^c \cap C^c)$，
+    正是德摩根律加上分配律。</p>
+
+    <div class="box note">
+      <div class="hd">這是「對偶」在數學裡的第一課</div>
+      <p>第 1 冊《邏輯》第 5.4 節的對偶原理是同一件事：
+      否定與量詞的對調。第 4 冊《代數學》談伽瑪瓦理論時，
+      對偶性會以更華麗的形式再出現一次。</p>
+      <p>對偶性的好處是<strong>省一半功</strong>：證明一個定理，
+      自動得到它的對偶。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>2.5 集合代數在 Lean 裡怎麼用 <span class="tag">實務</span></h2>
+  <div class="body">
+    <p>因為所有集合等式都可以用「外延 + 逐個元素」的方式證明，
+    Lean 裡的集合運算幾乎都是「自動完成」的：</p>
+
+    <div class="box note">
+      <div class="hd">兩個實用技巧</div>
+      <ol style="margin:.2rem 0 0">
+        <li><code>rfl</code>：如果兩個集合在定義上就一樣（例如
+          <code>rfl : A ∩ B = A ∩ B</code>），可以直接收工。</li>
+        <li><code>ext x</code>：把「兩個集合相等」變成「對每個 $x$，
+          成員關係相同」，然後 <code>simp</code> 通常就能解決。
+          這是 <code>Set.ext</code> 被標成 <code>ext</code> 的原因。</li>
+      </ol>
+    </div>
+
+    <p>例如，證明「$A \subseteq B \Rightarrow A \cap C \subseteq B \cap C$」
+    在 Lean 裡大致是：</p>
+
+    <div class="math-block">$$\texttt{intro h x hx}; \qquad \texttt{exact ⟨h x.1, hx.2⟩}$$</div>
+
+    <p>這裡沒有任何「集合理論的機關」，只有兩條最基本的事實：
+    蘊含的引入，以及合取的構造。</p>
+
+    <div class="box note">
+      <div class="hd">這是全書的母題</div>
+      <p>集合論的所有「定理」，在 Lean 裡往往都退化成一堆
+      <strong>合取引入</strong>與<strong>蘊含引入</strong>。
+      這是第 1 冊《邏輯》第 8 章 Curry–Howard 對應的直接後果：
+      集合運算不過是邏輯運算的「具體化」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>2.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>四個運算：並、交、差、補；<strong>德摩根律</strong>是它們的靈魂。</li>
+      <li>集合代數是<strong>布林代數</strong>：交換、結合、分配、吸收、德摩根。</li>
+      <li>冪集的元素個數是 $2^{|A|}$（亞里士多德原理），這是 Cantor 對角線法的起點。</li>
+      <li><strong>對偶原理</strong>：把每個集合取補、每個運算對調，定理仍然成立。</li>
+      <li>集合等式可用「外延 + 逐元素」機械地證明——在 Lean 裡通常是 <code>ext</code> + <code>simp</code>。</li>
+    </ul>
+  </div>
+</section>

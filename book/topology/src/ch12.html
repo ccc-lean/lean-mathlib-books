@@ -1,0 +1,107 @@
+<section class="sec" id="s1">
+  <h2>12.1 同倫 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「連續變形」本身變成可以研究的物件。</p>
+
+    <div class="box def">
+      <div class="hd">定義（同倫）</div>
+      <p>$f,g : X\to Y$ 同倫，若存在連續的 $H : X\times[0,1]\to Y$，
+      使 $H(x,0)=f(x)$、$H(x,1)=g(x)$。</p>
+    </div>
+
+    {{lean:homotopy|對照：同倫的結構}}
+
+    <div class="box note">
+      <div class="hd">直覺</div>
+      <p>$H$ 是「把 $f$ 慢慢變成 $g$」的動畫。
+      兩條路徑同倫，代表它們可以用連續變形互相變換——
+      這比「同端點」更弱（因為可以中途離開端點再回來）。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（同倫的基本性質）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>同倫是等價關係；</li>
+        <li>若 $f\simeq g$ 且 $F$ 連續，則 $F\circ f\simeq F\circ g$；</li>
+        <li>若 $f_0\simeq f_1$、$g_0\simeq g_1$，則 $(f_0,g_0)\simeq(f_1,g_1)$（乘積）。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>12.2 基本群 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（基本群）</div>
+      <p>以 $x_0$ 為基點的<strong>道路同倫類</strong>（從 $x_0$ 到 $x_0$ 的路徑，
+      模去定端點同倫）構成一個群 $\pi_1(X,x_0)$：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>乘法 = 路徑的拼接；</li>
+        <li>單位元 = 常數路徑；</li>
+        <li>逆 = 反向路徑。</li>
+      </ul>
+    </div>
+
+    {{lean:fundamental_group|對照：基本群的定義}}
+
+    <div class="box note">
+      <div class="hd">為什麼要有「定端點同倫」</div>
+      <p>如果允許中途離開基點，拼接就不再相容——
+      兩條路的「連接處」會對不上。
+      固定端點保證拼接的結合律成立。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$\pi_1(\mathbb{R}^n)=0$（$n\ge2$）</div>
+      <p>平面上所有閉路都能縮成一點：可以繞過障礙物。
+      但在 $\mathbb{R}$ 上不行——一條閉路無法縮成一點，
+      所以 $\pi_1(\mathbb{R})\cong\mathbb{Z}$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>12.3 基本群的不變量 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">它告訴我們什麼</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\pi_1$ 是同胚不變量；</li>
+        <li>非平凡基本群 $\Rightarrow$ 空間不能被縮成一點（不可壓縮）；</li>
+        <li>對 $n\ge2$，$\pi_1(S^n)=0$，$S^1$ 例外；</li>
+        <li>基本群非平凡 $\Rightarrow$ 空間不是單純的。</li>
+      </ul>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（基本群是同胚不變量）</div>
+      <p>若 $f:X\to Y$ 是同胚且把 $x_0$ 映到 $y_0$，則 $f_*:\pi_1(X,x_0)\to\pi_1(Y,y_0)$ 是同構。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">這就是「打洞」的形式化</div>
+      <p>第 1 章的甜甜圈例子：
+      $\pi_1(T^2)\cong\mathbb{Z}^2$（兩個獨立的方向），
+      而 $\pi_1(S^2)=0$。
+      洞的數目被基本群「偵測」出來了。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">不要過度期待</div>
+      <p>基本群相同<strong>不</strong>保證空間同胚。
+      它只是一個不變量：不同的基本群保證不同胚，相同的可能仍不同。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>12.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>同倫 = 連續變形；基本群 = 定端點道路同倫類的群。</li>
+      <li>$\pi_1$ 是同胚不變量；非平凡 $\pi_1$ 表示不可壓縮。</li>
+      <li>平面與一維的對比顯示「洞」的威力。</li>
+    </ul>
+  </div>
+</section>

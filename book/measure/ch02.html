@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 2 章　σ-代數 — 測度論</title>
+<meta name="description" content="可測集合族、Borel σ-代數與生成的 σ-代數。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">測度論</a></h1>
+  <span class="sub">第 2 章　σ-代數</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch02.html">第 2 章</a>
+  <a class="btn" href="ch01.html">← 上章</a>
+  <a class="btn" href="ch03.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>2.1 集合族 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">我們要挑出一族「可以討論大小」的集合。</p>
+
+    <div class="box def">
+      <div class="hd">定義（$\sigma$-代數）</div>
+      <p>$\mathcal{M}\subseteq \mathcal{P}(X)$ 是 $\sigma$-代數，若：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$X\in\mathcal{M}$；</li>
+        <li>$A\in\mathcal{M} \Rightarrow A^c\in\mathcal{M}$；</li>
+        <li>$A_n\in\mathcal{M} \Rightarrow \bigcup_n A_n\in\mathcal{M}$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">最小性</div>
+      <p>$\sigma$-代數對上述三種運算封閉。
+      所以「包含某族集合的最小 $\sigma$-代數」是有意義的：
+      它記作 $\sigma(A_1,A_2,\dots)$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$X$ 的所有子集</div>
+      <p>$\mathcal{P}(X)$ 本身是 $\sigma$-代數——最大的那個。
+      它的問題是：測度在它上面通常無法定義得有趣。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：可數集與餘集</div>
+      <p>$\mathcal{M} = \{A \subseteq X : A \text{ 可數或 } A^c \text{ 可數}\}$ 是 $\sigma$-代數。</p>
+      <p>驗證：可數集的並仍可數（可數個可數集的並可數，第 2 冊《集合論》）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>2.2 Borel $\sigma$-代數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（Borel $\sigma$-代數）</div>
+      <p>$X$ 有拓撲時，$\mathcal{B}(X)$ 是包含所有開集的最小 $\sigma$-代數。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼開集特別重要</div>
+      <p>因為連續函數把開集映成開集（這是同胚的定義）。
+      所以「可測函數」與「連續函數」能好好相處：
+      可測函數的極限仍可測，連續函數一定可測。</p>
+      <p>這就是為什麼機率理論（第 9 冊）在 $\mathbb{R}$ 上預設用 Borel $\sigma$-代數。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：可測集合的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/MeasurableSpace/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/MeasurableSpace/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">MeasurableSet</span> [<span class="bi">MeasurableSpace</span> α] (s : <span class="bi">Set</span> α) : Prop :=
+  ‹<span class="bi">MeasurableSpace</span> α›.<span class="bi">MeasurableSet'</span> s</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">可測空間</div>
+      <p>「可測空間」$(X,\mathcal{M})$ 只是把 $\sigma$-代數放在一起；
+      拓撲空間 $(X,\tau)$ 對應 Borel $\sigma$-代數 $\mathcal{B}(X)$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：可測空間的結構<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/MeasurableSpace/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/MeasurableSpace/Defs.lean</a></summary>
+<pre class="lean"><code>@[<span class="kw">class</span>, wikidata <span class="bi">Q3058218</span>] <span class="kw">structure</span> <span class="bi">MeasurableSpace</span> (α : Type*) <span class="kw">where</span>
+  <span class="cm">/-- Predicate saying that a given set is measurable. Use `MeasurableSet` in the root namespace</span>
+  instead. -/
+  <span class="bi">MeasurableSet'</span> : <span class="bi">Set</span> α → Prop
+  <span class="cm">/-- The empty set is a measurable set. Use `MeasurableSet.empty` instead. -/</span>
+  <span class="bi">measurableSet_empty</span> : <span class="bi">MeasurableSet'</span> ∅
+  <span class="cm">/-- The complement of a measurable set is a measurable set. Use `MeasurableSet.compl` instead. -/</span>
+  <span class="bi">measurableSet_compl</span> : ∀ s, <span class="bi">MeasurableSet'</span> s → <span class="bi">MeasurableSet'</span> sᶜ
+  <span class="cm">/-- The union of a sequence of measurable sets is a measurable set. Use a more general</span>
+  `<span class="bi">MeasurableSet</span>.iUnion` instead. -/
+  <span class="bi">measurableSet_iUnion</span> : ∀ f : ℕ → <span class="bi">Set</span> α, (∀ i, <span class="bi">MeasurableSet'</span> (f i)) → <span class="bi">MeasurableSet'</span> (⋃ i, f i)</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>2.3 生成的 $\sigma$-代數 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">如何描述 $\sigma(A_1,\dots)$</div>
+      <p>用「生成元」的語言：$\mathcal{M}$ 由 $A_i$ 生成，
+      若每個成員都能用可數次操作（並、補）從 $A_i$ 得到。</p>
+      <p>在 Lean 裡有 <code>MeasurableSpace.closure</code> 之類的結構，
+      表示「最小的生成 $\sigma$-代數」。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$(0,1)$ 生成的 $\sigma$-代數</div>
+      <p>它就是 $\mathcal{B}((0,1))$：因為單點集可以用可數次開集操作得到，
+      進而所有 Borel 集都在其中。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">「可數生成」很重要</div>
+      <p>在標準 Borel 空間上，可測函數是由可數個生成元決定的，
+      這使得「所有可測函數」有適當的大小，不會大到不可處理。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>2.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>$\sigma$-代數：含 $X$、對補與可數並封閉。</li>
+      <li>Borel $\sigma$-代數 = 包含所有開集的最小者；與連續函數相容。</li>
+      <li>$\sigma(A_1,\dots)$ 是「最小的生成 $\sigma$-代數」。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch01.html"><span class="lbl">← 第 1 章</span>為什麼要測度</a>
+<a class="next" href="ch03.html"><span class="lbl">第 3 章 →</span>Carathéodory 可測性</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>為什麼要測度</a>
+<a href="ch02.html" class="active"><span class="n">02</span>σ-代數</a>
+<a href="ch03.html"><span class="n">03</span>Carathéodory 可測性</a>
+<a href="ch04.html"><span class="n">04</span>Lebesgue 測度</a>
+<a href="ch05.html"><span class="n">05</span>Riemann 與 Lebesgue 積分</a>
+<a href="ch06.html"><span class="n">06</span>可測函數</a>
+<a href="ch07.html"><span class="n">07</span>Lebesgue 積分</a>
+<a href="ch08.html"><span class="n">08</span>收斂定理與 $L^p$</a>
+<a href="ch09.html"><span class="n">09</span>乘積測度與 Fubini</a>
+<a href="ch10.html"><span class="n">10</span>複測度</a>
+<a href="ch11.html"><span class="n">11</span>Radon–Nikodym 定理</a>
+<a href="ch12.html"><span class="n">12</span>測度與對偶</a>
+<a href="ch13.html"><span class="n">13</span>附錄：機率基礎</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

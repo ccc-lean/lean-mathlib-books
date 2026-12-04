@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 2 章　範數空間 — 泛函分析與傅立葉</title>
+<meta name="description" content="范數、收斂、連續、Banach 空間與等價范數。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">泛函分析與傅立葉</a></h1>
+  <span class="sub">第 2 章　範數空間</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch02.html">第 2 章</a>
+  <a class="btn" href="ch01.html">← 上章</a>
+  <a class="btn" href="ch03.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>2.1 范數 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">沒有長度概念，就無法談誤差與收斂。</p>
+
+    <div class="box def">
+      <div class="hd">定義（范數）</div>
+      <p>向量空間 $V$ 上的函數 $\|\cdot\|:V\to[0,\infty)$ 是范數，若：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$\|x\|=0\iff x=0$；</li>
+        <li>$\|ax\|=|a|\|x\|$；</li>
+        <li>$\|x+y\|\le\|x\|+\|y\|$。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：范數的類別<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Normed/Group/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Normed/Group/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Norm</span> (<span class="bi">E</span> : Type*) <span class="kw">where</span>
+  <span class="cm">/-- the `ℝ`-valued norm function. -/</span>
+  <span class="bi">norm</span> : <span class="bi">E</span> → ℝ</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：賦範數空間的類別<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Normed/Module/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Normed/Module/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">NormedSpace</span> (𝕜 : Type*) (<span class="bi">E</span> : Type*) [<span class="bi">NormedField</span> 𝕜] [<span class="bi">SeminormedAddCommGroup</span> <span class="bi">E</span>]
+    extends <span class="bi">Module</span> 𝕜 <span class="bi">E</span> <span class="kw">where</span>
+  <span class="kw">protected</span> <span class="bi">norm_smul_le</span> : ∀ (a : 𝕜) (b : <span class="bi">E</span>), ‖a • b‖ ≤ ‖a‖ * ‖b‖
+
+<span class="kw">attribute</span> [inherit_doc <span class="bi">NormedSpace</span>] <span class="bi">NormedSpace</span>.<span class="bi">norm_smul_le</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">范數 vs. 絕對值</div>
+      <p>在 $\mathbb{R}$ 上，范數就是絕對值。
+      在 $\mathbb{R}^n$ 上，是歐氏長度。
+      在 $C(K)$（$K$ 緊緻）上，是 $\|f\|_\infty=\max|f|$。</p>
+      <p>在 $L^p$ 上，是 $\|f\|_p=(\int|f|^p)^{1/p}$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>2.2 收斂與連續 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$x_n\to x$（範數收斂）若 $\|x_n-x\|\to0$；</li>
+        <li>$f:V\to W$ 連續若 $\|f(x)-f(y)\|\le\varepsilon$ 當 $\|x-y\|$ 夠小；</li>
+        <li>$V$ 完备（Banach 空間）若每個 Cauchy 序列都收斂。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">線性映射的連續性</div>
+      <p>線性映射 $T:V\to W$ 連續 $\iff$ 存在 $C$ 使 $\|Tx\|\le C\|x\|$——
+      這叫「有界」。線性映射的連續性遠比一般映射容易刻畫，
+      這是線性結構帶來的最大紅利。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：連續線性映射的結構<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/Algebra/Module/ContinuousLinearMap/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/Algebra/Module/ContinuousLinearMap/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">ContinuousLinearMap</span> {<span class="bi">R</span> : Type*} {<span class="bi">S</span> : Type*} [<span class="bi">Semiring</span> <span class="bi">R</span>] [<span class="bi">Semiring</span> <span class="bi">S</span>] (σ : <span class="bi">R</span> →+* <span class="bi">S</span>)
+    (<span class="bi">M</span> : Type*) [<span class="bi">TopologicalSpace</span> <span class="bi">M</span>] [<span class="bi">AddCommMonoid</span> <span class="bi">M</span>] (<span class="bi">M</span>₂ : Type*) [<span class="bi">TopologicalSpace</span> <span class="bi">M</span>₂]
+    [<span class="bi">AddCommMonoid</span> <span class="bi">M</span>₂] [<span class="bi">Module</span> <span class="bi">R</span> <span class="bi">M</span>] [<span class="bi">Module</span> <span class="bi">S</span> <span class="bi">M</span>₂] extends <span class="bi">M</span> →ₛₗ[σ] <span class="bi">M</span>₂ <span class="kw">where</span>
+  <span class="bi">cont</span> : <span class="bi">Continuous</span> <span class="bi">toFun</span> := <span class="kw">by</span>
+    first | fun_prop | eta_expand; dsimp; fun_prop | skip
+
+<span class="kw">attribute</span> [inherit_doc <span class="bi">ContinuousLinearMap</span>] <span class="bi">ContinuousLinearMap</span>.<span class="bi">cont</span>
+
+@[inherit_doc]</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>2.3 等價范數 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（等價范數）</div>
+      <p>兩個范數 $\|\cdot\|_1,\|\cdot\|_2$ 等價，若存在 $c,C>0$：
+      $c\|x\|_1\le\|x\|_2\le C\|x\|_1$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這很重要</div>
+      <p>等價范數給出<strong>相同</strong>的拓撲，因此相同的連續映射、
+      相同的收斂、相同的完备性。</p>
+      <p>所以「選哪個范數」是美學問題，不是本質問題——
+      只要它們等價。這個自由度讓我們能挑最有用的那個。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：有限維空間</div>
+      <p>在有限維向量空間上，所有范數都等價（這是個不平凡的定理）。
+      因此有限維線性代數的拓撲永遠是同一個，沒有意外。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">無限維空間則不然</div>
+      <p>在無限維空間上存在不等價的范數——
+      這是「無限維 phenomena」的根源，也是後面許多定理的源頭。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>2.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>范數 = 絕對值的推廣；賦範數空間 = 帶長度的向量空間。</li>
+      <li>線性映射連續 $\iff$ 有界。</li>
+      <li>等價范數給出相同拓撲；有限維時所有范數等價。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch01.html"><span class="lbl">← 第 1 章</span>從 $L^p$ 出發</a>
+<a class="next" href="ch03.html"><span class="lbl">第 3 章 →</span>三大定理</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>從 $L^p$ 出發</a>
+<a href="ch02.html" class="active"><span class="n">02</span>範數空間</a>
+<a href="ch03.html"><span class="n">03</span>三大定理</a>
+<a href="ch04.html"><span class="n">04</span>弱收斂</a>
+<a href="ch05.html"><span class="n">05</span>Hahn–Banach 定理</a>
+<a href="ch06.html"><span class="n">06</span>對偶空間</a>
+<a href="ch07.html"><span class="n">07</span>Hilbert 空間</a>
+<a href="ch08.html"><span class="n">08</span>正交基與 Parseval</a>
+<a href="ch09.html"><span class="n">09</span>傅立葉級數</a>
+<a href="ch10.html"><span class="n">10</span>傅立葉變換</a>
+<a href="ch11.html"><span class="n">11</span>譜論導論</a>
+<a href="ch12.html"><span class="n">12</span>緊算子與 Fredholm 理論</a>
+<a href="ch13.html"><span class="n">13</span>附錄 A：分布理論</a>
+<a href="ch14.html"><span class="n">14</span>附錄 B：無界算子</a>
+<a href="ch15.html"><span class="n">15</span>附錄 C：Banach–Alaoglu 與弱* 緊性</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

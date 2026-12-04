@@ -1,0 +1,124 @@
+<section class="sec" id="s1">
+  <h2>2.1 極限的兩種語言 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">「$x$ 趨近 $a$」有兩種說法，它們等價但用途不同。</p>
+
+    <div class="box def">
+      <div class="hd">定義（$\varepsilon$–$\delta$）</div>
+      <p>$\lim_{x\to a}f(x) = L$：對每個 $\varepsilon>0$ 存在 $\delta>0$ 使
+      $0<|x-a|<\delta \Rightarrow |f(x)-L|<\varepsilon$。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（序貫）</div>
+      <p>若每個 $x_n\to a$（$x_n \ne a$）都有 $f(x_n)\to L$，則 $\lim_{x\to a}f(x)=L$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">兩種語言的分工</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\varepsilon$–$\delta$：用來<strong>證明</strong>極限存在與求值；</li>
+        <li>序貫：用來<strong>反駁</strong>（構造一個壞序列）與理解直覺。</li>
+      </ul>
+      <p>例如要說明 $\lim_{x\to0}\frac{\sin x}{x}=1$ 不成立，
+      只要找一個 $x_n\to0$ 使 $\sin x_n/x_n$ 不趨近 $1$ 即可。</p>
+    </div>
+
+    {{lean:metric|對照：度量空間——「接近」的精確意義}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>2.2 無窮小 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（無窮小）</div>
+      <p>$f(x)$ 在 $x\to a$ 時是無窮小，若 $\lim_{x\to a}f(x)=0$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（有限個無窮小的和與積）</div>
+      <p>有限個無窮小的和是無窮小；兩個無窮小的積是無窮小。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「$\infty\cdot 0$」的教訓</div>
+      <p>不能說「$\lim x\cdot 0 = 0$」，因為 $\frac1x \to 0$ 但 $x\cdot\frac1x = 1$。</p>
+      <p>關鍵在於：只有<strong>有限個</strong>無窮小的和與積才保證是無窮小。
+      無窮個無窮小相加可能不收斂（$\sum 1/n$ 發散）。</p>
+      <p>這就是為什麼計算極限時要小心：把極限「搬進」表達式需要謹慎。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$\lim_{x\to0}\frac{\sin x - x}{x^3}$</div>
+      <p>分子是三階無窮小，分母是三階無窮小，比值是有限非零值 $-\frac16$。
+      這說明「無窮小相除」要看「階數」，不能只看「都是 0」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>2.3 夾擠定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（夾擠定理）</div>
+      <p>若 $g(x)\le f(x)\le h(x)$（$x\to a$）且
+      $\lim g = \lim h = L$，則 $\lim f = L$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">經典例子：$\lim_{x\to0}\frac{\sin x}{x}=1$</div>
+      <p>對 $0<x<\frac\pi2$：</p>
+      <div class="math-block">$$\sin x < x < \tan x \qquad\Longrightarrow\qquad
+        \cos x < \frac{\sin x}{x} < 1$$</div>
+      <p>兩端都趨近 $1$，所以中間也趨近 $1$。</p>
+      <p>這個結果是「弧度制」的意義所在：
+      在弧度制下，弧長 $x$ 與正弦值之比趨近 $1$，
+      所以「弧長 = 角度」的說法才精確。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">夾擠的威力</div>
+      <p>它讓我們能用「已知」的極限夾出未知的極限。
+      很多極限的計算都靠它——例如
+      $\lim (1+1/n)^n = e$ 的證明，就是把
+      $(1+1/n)^n$ 夾在兩個已知收斂的序列之間。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>2.4 濾子語言 <span class="tag">形式化</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">「最終」與「趨近」</div>
+      <p>$\varepsilon$–$\delta$ 定義的核心是「對充分接近 $a$ 的 $x$」——
+      這在 Lean 裡用<strong>濾子</strong>表達。</p>
+    </div>
+
+    {{lean:filter|對照：濾子的定義}}
+
+    {{lean:eventually|對照：「最終」事件}}
+
+    {{lean:tendsto|對照：趨近的定義}}
+
+    <div class="box note">
+      <div class="hd">為什麼值得學</div>
+      <p>因為「刪掉一點的鄰域」（$\lim_{x\to a}$ 與 $f(a)$ 無關）
+      用濾子的運算 <code>map</code> + <code>punctured</code> 就能精確表達。</p>
+      <p>第 11 冊《拓撲學》會把這套語言發揚光大。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>2.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>$\varepsilon$–$\delta$ 與序貫定義等價：一個用來證明，一個用來反駁。</li>
+      <li>無窮小：只有有限個的和與積保持無窮小；「$\infty\cdot0$」是危險的。</li>
+      <li><strong>夾擠定理</strong>用已知極限夾出未知極限。</li>
+      <li>Lean 用濾子表達「趨近」。</li>
+    </ul>
+  </div>
+</section>

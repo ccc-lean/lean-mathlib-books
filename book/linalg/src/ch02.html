@@ -1,0 +1,132 @@
+<section class="sec" id="s1">
+  <h2>2.1 線性映射 <span class="tag">定義</span></h2>
+  <div class="body">
+    <p class="lead">線性映射是同時尊重加法與倍率的映射。</p>
+
+    <div class="box def">
+      <div class="hd">定義（$R$-線性映射）</div>
+      <p>映射 $f : M \to N$ 是 $R$-線性的，若對所有 $x, y \in M$、$r \in R$：</p>
+      <div class="math-block">$$f(x + y) = f(x) + f(y), \qquad f(r \cdot x) = r \cdot f(x)$$</div>
+    </div>
+
+    {{lean:linear_map|對照：mathlib 的線性映射結構}}
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\mathbb{R}^n \to \mathbb{R}^m$ 的矩陣乘法：線性；</li>
+        <li>求導 $D : \mathbb{R}[x] \to \mathbb{R}[x]$：線性；</li>
+        <li>積分 $I : C[0,1] \to \mathbb{R}$：線性；</li>
+        <li>平移 $x \mapsto x + v$：<strong>不</strong>線性（$f(0) = v \ne 0$）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">線性映射由基決定</div>
+      <p>若 $f$ 在某個基 $\{e_i\}$ 上的值已知，那麼 $f$ 就完全確定了：
+      因為每個 $x = \sum x_i e_i$，所以 $f(x) = \sum x_i f(e_i)$。</p>
+      <p>這是「有限維線性代數」所有算法的根源：
+      把問題降維成「對每個基向量做同樣的事」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>2.2 核與像 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>核</strong> $\ker f = \{x \mid f(x) = 0\}$；</li>
+        <li><strong>像</strong> $\operatorname{im} f = f[M]$。</li>
+      </ul>
+    </div>
+
+    {{lean:ker|對照：線性映射的核}}
+
+    {{lean:range|對照：線性映射的像}}
+
+    <div class="box thm">
+      <div class="hd">定理（第一同定理）</div>
+      <p>存在唯一的同構 $M/\ker f \cong \operatorname{im} f$，使合成 $\pi \circ f$ 等於它。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">和第 3 冊《代數學》完全平行</div>
+      <p>那裡是「群同態 $\Rightarrow$ 商群同構」，這裡是「線性映射 $\Rightarrow$ 商模同構」。
+      同構的證明方式也一樣：定義 $\bar f(x + \ker f) = f(x)$，
+      再驗證它是良定義的線性同構。</p>
+      <p>這就是抽象的報酬：一份技巧用十次。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>2.3 秩–零度定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（秩–零度）</div>
+      <p>若 $M$ 有限維且 $f : M \to N$ 線性，則</p>
+      <div class="math-block">$$\dim M = \dim\ker f + \dim \operatorname{im} f$$</div>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：一個三元方程組</div>
+      <p>設 $f : \mathbb{R}^3 \to \mathbb{R}^2$ 線性。若 $\dim\ker f = 1$，
+      則 $\dim\operatorname{im} f = 2$，因此 $f$ 是滿射；
+      反過來，若像的維數是 $1$，則核的維數是 $2$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這個定理如此基本</div>
+      <p>它把「解的空間有多大」和「答案的空間有多大」連接起來。
+      線性方程組的解集是仿射空間 $x_0 + \ker f$，
+      所以解的個數（連續情形下是「自由度」）完全由核的維數決定。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>2.4 線性同構 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（線性同構）</div>
+      <p>線性映射 $f : M \to N$ 是<strong>同構</strong>，若存在線性映射 $g : N \to M$
+      使 $g \circ f = \mathrm{id}_M$ 且 $f \circ g = \mathrm{id}_N$。</p>
+    </div>
+
+    {{lean:linear_equiv|對照：線性同構的結構}}
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>$f : M \to N$ 是同構 $\iff$ $f$ 是單射 $\iff$ $f$ 是滿射
+      $\iff$ $\dim\ker f = 0$（有限維）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>$(x, y) \mapsto (x + y, x - y)$ 是 $\mathbb{R}^2 \to \mathbb{R}^2$ 的同構，
+      逆映射是 $(u, v) \mapsto ((u+v)/2, (u-v)/2)$。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">無限維要小心</div>
+      <p>在有限維，單射 $\iff$ 滿射 $\iff$ 同構。
+      在無限維則<strong>失敗</strong>：單射映射 $\mathbb{R}^{\mathbb{N}} \to \mathbb{R}^{\mathbb{N}}$
+      $(x_0,x_1,\dots)\mapsto (0,x_0,x_1,\dots)$ 單射但不是滿射。</p>
+      <p>第 14 章會回到這件事：無限維線性代數有本质不同的味道。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>2.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li><strong>線性映射</strong>尊重加法與倍率；由基上的值完全決定。</li>
+      <li><strong>核</strong>與<strong>像</strong>是兩個子模；第一同定理給出 $M/\ker f \cong \operatorname{im} f$。</li>
+      <li><strong>秩–零度定理</strong>：$\dim M = \dim\ker f + \dim\operatorname{im} f$。</li>
+      <li>有限維時「單射 $\iff$ 滿射 $\iff$ 同構」；無限維時失敗。</li>
+    </ul>
+  </div>
+</section>

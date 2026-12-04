@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 3 章　連續映射 — 拓撲學</title>
+<meta name="description" content="逆像刻畫、局部連續與同胚。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">拓撲學</a></h1>
+  <span class="sub">第 3 章　連續映射</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch03.html">第 3 章</a>
+  <a class="btn" href="ch02.html">← 上章</a>
+  <a class="btn" href="ch04.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>3.1 連續的定義 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">連續 = 開集的逆像是開的。</p>
+
+    <div class="box def">
+      <div class="hd">定義（連續）</div>
+      <p>$f : X\to Y$ 連續，若每個開集 $U\subseteq Y$ 的逆像 $f^{-1}(U)$ 在 $X$ 中開。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：連續的結構定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/Defs/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/Defs/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Continuous</span> (f : <span class="bi">X</span> → <span class="bi">Y</span>) : Prop <span class="kw">where</span>
+  <span class="cm">/-- The preimage of an open set under a continuous function is an open set. Use `IsOpen.preimage`</span>
+  instead. -/
+  <span class="bi">isOpen_preimage</span> : ∀ s, <span class="bi">IsOpen</span> s → <span class="bi">IsOpen</span> (f ⁻¹' s)</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">等價刻畫</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$f$ 連續 $\iff$ 每個閉集的逆像是閉集；</li>
+        <li>$\iff$ 對每個 $x$，$f(x)\in\overline{f(U)}$ 對每個含 $x$ 的開鄰域 $U$ 成立；</li>
+        <li>$\iff$ $x\in\overline A\Rightarrow f(x)\in\overline{f(A)}$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼用「逆像」而不是「像」</div>
+      <p>因為逆像保留結構：連續函數把閉集映成閉集（當 $Y$ 是 Hausdorff 時），
+      但把開集映成開集只在「開映射」時成立。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>3.2 局部連續性與同胚 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$f$ 在 $A\subseteq X$ 上連續（$\mathrm{ContinuousOn}$），
+          若 $f$ 的限制 $f|_A : A\to Y$ 連續（$A$ 取子空間拓撲）；</li>
+        <li>$f$ 是<strong>同胚</strong>，若它連續且逆映射也連續。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：集合上的連續性<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/Defs/Filter.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/Defs/Filter.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">ContinuousOn</span> (f : <span class="bi">X</span> → <span class="bi">Y</span>) (s : <span class="bi">Set</span> <span class="bi">X</span>) : Prop :=
+  ∀ x ∈ s, <span class="bi">ContinuousWithinAt</span> f s x
+
+<span class="cm">/-- `x` specializes to `y` (notation: `x ⤳ y`) if either of the following equivalent properties</span>
+hold:
+
+* `𝓝 x ≤ 𝓝 y`; <span class="kw">this</span> property is used as the definition;
+* `pure x ≤ 𝓝 y`; <span class="kw">in</span> other words, any neighbourhood of `y` contains `x`;
+* `y ∈ closure {x}`;
+* `closure {y} ⊆ closure {x}`;
+* for any closed set `s` we <span class="kw">have</span> `x ∈ s → y ∈ s`;
+* for any <span class="kw">open</span> set `s` we <span class="kw">have</span> `y ∈ s → x ∈ s`;
+* `y` is a cluster point of the filter `pure x = 𝓟 {x}`.
+
+<span class="bi">This</span> relation defines a `<span class="bi">Preorder</span>` on `<span class="bi">X</span>`. <span class="bi">If</span> `<span class="bi">X</span>` is a <span class="bi">T</span>₀ space, <span class="kw">then</span> <span class="kw">this</span> `<span class="bi">Preorder</span>` is a
+`<span class="bi">PartialOrder</span>`. <span class="bi">If</span> `<span class="bi">X</span>` is a <span class="bi">T</span>₁ space, <span class="kw">then</span> <span class="kw">this</span> `<span class="bi">PartialOrder</span>` is trivial: `x ⤳ y ↔ x = y`. -/</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：同胚的結構<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/Homeomorph/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/Homeomorph/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Homeomorph</span> (<span class="bi">X</span> : Type*) (<span class="bi">Y</span> : Type*) [<span class="bi">TopologicalSpace</span> <span class="bi">X</span>] [<span class="bi">TopologicalSpace</span> <span class="bi">Y</span>]
+    extends <span class="bi">X</span> ≃ <span class="bi">Y</span> <span class="kw">where</span>
+  <span class="cm">/-- The forward map of a homeomorphism is a continuous function. -/</span>
+  <span class="bi">continuous_toFun</span> : <span class="bi">Continuous</span> toFun := <span class="kw">by</span>
+    first | fun_prop | eta_expand; dsimp; fun_prop | skip
+  <span class="cm">/-- The inverse map of a homeomorphism is a continuous function. -/</span>
+  <span class="bi">continuous_invFun</span> : <span class="bi">Continuous</span> invFun := <span class="kw">by</span>
+    first | fun_prop | eta_expand; dsimp; fun_prop | skip
+
+@[inherit_doc]</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">同胚 = 拓撲的同構</div>
+      <p>兩個空間同胚 $\iff$ 它們的拓撲結構「只差一個重新命名」。
+      拓撲學的所有不變量都是同胚不變的。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$S^1$ 與 $\mathbb{R}$ 的一個片段</div>
+      <p>$\mathbb{R}/\mathbb{Z}\cong S^1$；把 $\mathbb{R}$ 沿整數「捲」成圓。
+      這個觀察在第 13 章（覆蓋空間）會再次出現。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>3.3 連續性的保留 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（連續性在各種構造下保留）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>連續函數的複合連續；</li>
+        <li>連續函數在子集上的限制連續；</li>
+        <li>兩個連續函數的乘積、和、絕對值連續；</li>
+        <li>連續函數把連通集映成連通集（第 5 章）；</li>
+        <li>緊緻集的連續像仍緊緻（第 6 章）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一致連續是更強的要求</div>
+      <p>連續：每個 $x$ 有自己的 $\delta$；
+      一致連續：$\delta$ 只依賴 $\varepsilon$。
+      在緊緻域上，連續 $\Rightarrow$ 一致連續（第 6 章 Heine–Borel）。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">逆連續函數不必連續</div>
+      <p>$f:[0,2\pi)\to S^1$ 連續，但不可延拓到 $[0,2\pi]$——
+      逆映射 $S^1\to[0,2\pi)$ 就不連續。
+      這提醒我們：連續性不是雙向的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>3.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>連續 = 開集逆像開；閉集版本等價。</li>
+      <li>同胚 = 連續且逆連續，是拓撲的同構。</li>
+      <li>連續性對複合、限制、運算保持；逆映射不保證連續。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch02.html"><span class="lbl">← 第 2 章</span>開集與閉集</a>
+<a class="next" href="ch04.html"><span class="lbl">第 4 章 →</span>子空間、乘積、粘合</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>拓撲的動機</a>
+<a href="ch02.html"><span class="n">02</span>開集與閉集</a>
+<a href="ch03.html" class="active"><span class="n">03</span>連續映射</a>
+<a href="ch04.html"><span class="n">04</span>子空間、乘積、粘合</a>
+<a href="ch05.html"><span class="n">05</span>連通性</a>
+<a href="ch06.html"><span class="n">06</span>緊緻性</a>
+<a href="ch07.html"><span class="n">07</span>Hausdorff、規則、正規</a>
+<a href="ch08.html"><span class="n">08</span>度量空間</a>
+<a href="ch09.html"><span class="n">09</span>序列空間與第一可數性</a>
+<a href="ch10.html"><span class="n">10</span>局部性質與覆蓋</a>
+<a href="ch11.html"><span class="n">11</span>選擇公理與 Tychonoff 定理</a>
+<a href="ch12.html"><span class="n">12</span>基本群與同倫</a>
+<a href="ch13.html"><span class="n">13</span>附錄：覆蓋空間與 Euler 示性數</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

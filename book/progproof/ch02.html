@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 2 章　歸納型與模式匹配 — 程式與證明</title>
+<meta name="description" content="Option、List、Sum 與索引型 Fin。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">程式與證明</a></h1>
+  <span class="sub">第 2 章　歸納型與模式匹配</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch02.html">第 2 章</a>
+  <a class="btn" href="ch01.html">← 上章</a>
+  <a class="btn" href="ch03.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>2.1 歸納型 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">用「有哪些情況」定義資料。</p>
+
+    <div class="box def">
+      <div class="hd">定義（歸納型）</div>
+      <p>一個型別由有限個構造子（constructor）定義；
+      每個值必是某個構造子的結果。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Option 型——兩個構造子 none 與 some<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<pre class="lean"><code><span class="bi">inductive</span> <span class="bi">Option</span> (α : Type u) <span class="kw">where</span>
+  <span class="cm">/-- No value. -/</span>
+  | none : <span class="bi">Option</span> α
+  <span class="cm">/-- Some value of type `α`. -/</span>
+  | some (<span class="bi">val</span> : α) : <span class="bi">Option</span> α
+
+<span class="kw">attribute</span> [unbox] <span class="bi">Option</span>
+
+export <span class="bi">Option</span> (none some)</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：List 型——nil 與 cons<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<pre class="lean"><code><span class="bi">inductive</span> <span class="bi">List</span> (α : Type u) <span class="kw">where</span>
+  <span class="cm">/-- The empty list, usually written `[]`. -/</span>
+  | nil : <span class="bi">List</span> α
+  <span class="cm">/--</span>
+  <span class="bi">The</span> list whose first element is `head`, <span class="kw">where</span> `tail` is the rest of the list.
+  <span class="bi">Usually</span> written `head :: tail`.
+  -/
+  | cons (head : α) (tail : <span class="bi">List</span> α) : <span class="bi">List</span> α</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：Sum 型——左右兩個分支<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
+<pre class="lean"><code>inductive <span class="bi">Sum</span> (α : Type u) (β : Type v) <span class="kw">where</span>
+  <span class="cm">/-- Left injection into the sum type `α ⊕ β`. -/</span>
+  | inl (val : α) : <span class="bi">Sum</span> α β
+  <span class="cm">/-- Right injection into the sum type `α ⊕ β`. -/</span>
+  | inr (val : β) : <span class="bi">Sum</span> α β
+
+@[inherit_doc] infixr:<span class="num">30</span> <span class="str">" ⊕ "</span> =&gt; <span class="bi">Sum</span>
+
+<span class="cm">/--</span>
+<span class="bi">The</span> disjoint <span class="bi">union</span> of arbitrary sorts `α` `β`, or `α ⊕' β`.
+
+<span class="bi">It</span> differs <span class="kw">from</span> `α ⊕ β` <span class="kw">in</span> that it allows `α` and `β` to <span class="kw">have</span> arbitrary sorts `Sort u` and `Sort v`,
+instead of restricting them to `Type u` and `Type v`. <span class="bi">This</span> means that it can be used <span class="kw">in</span> situations
+<span class="kw">where</span> one side is a proposition, like `True ⊕' <span class="bi">Nat</span>`. <span class="bi">However</span>, the resulting <span class="kw">universe</span> level
+constraints are often more difficult to solve than those that result <span class="kw">from</span> `<span class="bi">Sum</span>`.
+-/
+inductive <span class="bi">PSum</span> (α : Sort u) (β : Sort v) <span class="kw">where</span>
+  <span class="cm">/-- Left injection into the sum type `α ⊕' β`.-/</span>
+  | inl (val : α) : <span class="bi">PSum</span> α β
+  <span class="cm">/-- Right injection into the sum type `α ⊕' β`. -/</span>
+  | inr (val : β) : <span class="bi">PSum</span> α β
+
+@[inherit_doc] infixr:<span class="num">30</span> <span class="str">" ⊕' "</span> =&gt; <span class="bi">PSum</span>
+
+<span class="cm">/--</span>
+<span class="bi">If</span> the left type <span class="kw">in</span> a sum is inhabited <span class="kw">then</span> the sum is inhabited.
+
+<span class="bi">This</span> is not an <span class="kw">instance</span> to avoid non-canonical instances when both the left and right types are
+inhabited.
+-/
+@[reducible] <span class="kw">def</span> <span class="bi">PSum</span>.inhabitedLeft {α β} [<span class="bi">Inhabited</span> α] : <span class="bi">Inhabited</span> (<span class="bi">PSum</span> α β) := ⟨<span class="bi">PSum</span>.inl <span class="bi">default</span>⟩
+
+<span class="cm">/--</span>
+<span class="bi">If</span> the right type <span class="kw">in</span> a sum is inhabited <span class="kw">then</span> the sum is inhabited.
+
+<span class="bi">This</span> is not an <span class="kw">instance</span> to avoid non-canonical instances when both the left and right types are
+inhabited.
+-/
+@[reducible] <span class="kw">def</span> <span class="bi">PSum</span>.inhabitedRight {α β} [<span class="bi">Inhabited</span> β] : <span class="bi">Inhabited</span> (<span class="bi">PSum</span> α β) := ⟨<span class="bi">PSum</span>.inr <span class="bi">default</span>⟩</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼用歸納型而不是其他定義</div>
+      <p>歸納型給出兩樣東西：
+      <strong>建構</strong>（用構造子造值）與
+      <strong>分析</strong>（用 <code>cases</code> 把值拆開）。
+      這兩件事互補，於是程式與歸納證明共享同一套結構。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>2.2 模式匹配 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">拆開一個值</div>
+      <p>對 $\texttt{Option}\,\alpha$ 的值做模式匹配：
+      沒有值時走一支，有值時走另一支並取出行容。
+      對 $\texttt{List}\,\alpha$：空串一支，非空串取頭與尾。</p>
+      <p>編譯器（更準確說，Lean's elaborator）會檢查
+      <strong>所有</strong>構造子都被處理到——
+      漏掉一支就是錯誤。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">窮盡性檢查的價值</div>
+      <p>在多型語言裡，漏掉一個 case 是常見 bug；
+      在 Lean 裡它是編譯錯誤。</p>
+      <p>更深一層：$cases$ 在邏輯上就是「結構歸納原理」——
+      對歸納型證明命題時，把它拆成每個構造子一個子命題。
+      第 13 冊《邏輯學》的歸納原理在這裡以程式語言的形式回歸。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：長度</div>
+      <p><code>def len : List α → Nat</code>
+      <code>| [] => 0</code> <code>| _ :: xs => len xs + 1</code>。</p>
+      <p>注意 <code>len</code> 的回傳型別與輸入無關——但我們仍能證明
+      <code>len xs ≤ xs.length</code> 這類性質（第 12 章）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>2.3 索引型別 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：Fin 型——「小於 n 的自然數」，帶有索引<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Fin</span> (n : <span class="bi">Nat</span>) <span class="kw">where</span>
+  <span class="cm">/-- Creates a `Fin n` from `i : Nat` and a proof that `i &lt; n`. -/</span>
+  <span class="bi">mk</span> ::
+  <span class="cm">/--</span>
+  <span class="bi">The</span> number that is strictly less than `n`.
+
+  `<span class="bi">Fin</span>.<span class="bi">val</span>` is a coercion, so any `<span class="bi">Fin</span> n` can be used <span class="kw">in</span> a position <span class="kw">where</span> a `<span class="bi">Nat</span>` is expected.
+  -/
+  <span class="bi">val</span>  : <span class="bi">Nat</span>
+  <span class="cm">/--</span>
+  <span class="bi">The</span> number `<span class="bi">val</span>` is strictly less than the bound `n`.
+  -/
+  <span class="bi">isLt</span> : <span class="bi">LT</span>.<span class="bi">lt</span> <span class="bi">val</span> n
+
+<span class="kw">attribute</span> [coe] <span class="bi">Fin</span>.<span class="bi">val</span>
+grind_pattern <span class="bi">Fin</span>.<span class="bi">isLt</span> =&gt; self.<span class="bi">val</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">Fin n 是什麼</div>
+      <p>$\{i // i < n\}$：自然數 $i$ 但證明 $i<n$。
+      它有兩個構造子：$0$（需要 $0<n$）與 $\text{succ}\,i$（需要 $i<n-1$）。</p>
+      <p>索引 $n$ 出現在型別裡，於是「長度為 $n$ 的向量」
+      的操作會自動要求 $n$ 的正確性。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">空型別的威力</div>
+      <p>$\texttt{Fin}\,0$ 沒有任何值。
+      因此「從 $\texttt{Fin}\,0$ 到 $\alpha$ 的函數」只有一個，
+      而且它對任何 $a$ 都給出 $a$ 的消去（ex falso）——
+      這在 Lean 裡是免費得到的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>2.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>歸納型 = 構造子的集合；建構與分析互補。</li>
+      <li>模式匹配必須窮盡——這同時是程式安全與歸納原理。</li>
+      <li>索引型別（Fin、Vector）把長度資訊放進型別。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch01.html"><span class="lbl">← 第 1 章</span>型別是契約</a>
+<a class="next" href="ch03.html"><span class="lbl">第 3 章 →</span>函數、遞迴與終止</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>型別是契約</a>
+<a href="ch02.html" class="active"><span class="n">02</span>歸納型與模式匹配</a>
+<a href="ch03.html"><span class="n">03</span>函數、遞迴與終止</a>
+<a href="ch04.html"><span class="n">04</span>型別類與多態</a>
+<a href="ch05.html"><span class="n">05</span>可判定性與執行</a>
+<a href="ch06.html"><span class="n">06</span>有限型與索引型</a>
+<a href="ch07.html"><span class="n">07</span>有限集合與多重集</a>
+<a href="ch08.html"><span class="n">08</span>等價與雙射</a>
+<a href="ch09.html"><span class="n">09</span>演算法與正確性證明</a>
+<a href="ch10.html"><span class="n">10</span>狀態、錯誤與副作用</a>
+<a href="ch11.html"><span class="n">11</span>證明風格與策略</a>
+<a href="ch12.html"><span class="n">12</span>複雜度與效能</a>
+<a href="ch13.html"><span class="n">13</span>附錄：資源與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

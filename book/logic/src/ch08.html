@@ -1,0 +1,243 @@
+<section class="sec" id="s1">
+  <h2>8.1 一個大膽的猜想 <span class="tag">直覺</span></h2>
+  <div class="body">
+    <p class="lead">也許「命題」與「型別」是同一個東西。</p>
+
+    <p>我們已經知道：</p>
+    <ul>
+      <li>「$p$ 成立」蘊含「$q$ 成立」——這像是一個「從 $p$ 到 $q$ 的函數」；</li>
+      <li>「$p$ 且 $q$」像是一個「把兩樣東西打包起來的構造」；</li>
+      <li>「對每個 $x$，$P(x)$ 成立」像是一個「接受 $x$、回傳證明」的函數。</li>
+    </ul>
+
+    <p>把這些比喻當真的，就得到 <strong>Curry–Howard 對應</strong>：
+    邏輯與程式語言之間的對應。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（Curry–Howard 對應）</div>
+      <p>存在一個把邏輯與型別系統互相轉換的對應，使得：</p>
+      <div class="math-block">$$
+\begin{array}{c|c}
+\text{邏輯} & \text{型別} \\ \hline
+\text{命題} & \text{型別} \\
+\text{證明} & \text{項（值）} \\
+p \to q & P \to Q \\
+p \wedge q & P \times Q \\
+p \vee q & P + Q \\
+\forall x\, P(x) & \Pi_{x : X}\, P(x) \\
+\exists x\, P(x) & \Sigma_{x : X}\, P(x)
+\end{array}$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這個對應「真的」</div>
+      <p>因為兩邊的<strong>推理規則一模一樣</strong>：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>邏輯：從 $p$ 與 $p \to q$ 得到 $q$（modus ponens）；</li>
+        <li>型別：給定值 $h : P$ 與函數 $f : P \to Q$，得到 $f\,h : Q$。</li>
+      </ul>
+      <p>「套用函數」與「應用蘊含」是同一個動作。
+      所以「有效推理」在兩邊都是同一個樹狀構造，
+      只是一邊我們讀它成「論證」，另一邊讀它成「程式」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>8.2 蘊含就是函數 <span class="tag">對應</span></h2>
+  <div class="body">
+    <p class="lead">這是最直接的一條對應，也是最有用的一條。</p>
+
+    <div class="box def">
+      <div class="hd">對應（蘊含與函數）</div>
+      <p>公式 $p \to q$ 對應型別 $P \to Q$。</p>
+      <p>特別地：<strong>證明 $p \to q$ 就是構造一個函數</strong>
+      $P \to Q$，也就是一段「吃進 $P$ 的證明、吐出 $Q$ 的證明」的程式。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>「對任何自然數 $n$，「$n$ 是偶數 $\Rightarrow$ $n^2$ 是偶數」」在 Lean 裡長這樣：</p>
+      <div class="math-block">$$\text{theorem even\_square\_even} \; (n : \mathbb{N}) : \; n \text{ 偶} \to n^2 \text{ 偶}$$</div>
+      <p>它是一個函數：輸入 $n$，再輸入「$n$ 是偶數」的證明，輸出「$n^2$ 是偶數」的證明。</p>
+    </div>
+
+    <p>這解釋了為什麼在 Lean 裡「證明一個蘊含」時，
+    常見的寫法是先 <code>intro h</code>（把蘊含的假設取出來），
+    然後對 $h$ 做各種事——那就是把函數的參數<strong>應用</strong>掉。</p>
+
+    <h3>最基本的函數</h3>
+
+    {{lean:function_id|對照：恆等函數 id}}
+
+    <div class="box note">
+      <div class="hd">「蘊含」的消去規則就是函數的應用</div>
+      <p>把邏輯的 $\to$ 換成型別的 $\to$ 之後，
+      所有推理規則都自動對上了：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><code>intro</code> ↦ 引入函數參數；</li>
+        <li><code>exact h</code> ↦ 回傳一個值；</li>
+        <li><code>apply h</code> ↦ 把目標型別「塞給」$h$。</li>
+      </ul>
+      <p>換句話說：<strong>寫 Lean 證明就是寫程式</strong>，
+      而「這個程式有沒有型別」就是「這個論證是否成立」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>8.3 合取、析取、量詞 <span class="tag">對應</span></h2>
+  <div class="body">
+    <p class="lead">剩下的連接詞也都有對應，而且對應得很自然。</p>
+
+    <div class="box thm">
+      <div class="hd">對應（其餘連接詞）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$p \wedge q$ ↔ $P \times Q$（積型別）：要構造它，給出兩樣東西；</li>
+        <li>$p \vee q$ ↔ $P + Q$（和型別）：要構造它，給出其中一邊並標明是哪邊；</li>
+        <li>$\forall x\, P(x)$ ↔ $\Pi_{x:X} P(x)$（Π 型）：一個吃進 $x$ 的函數；</li>
+        <li>$\exists x\, P(x)$ ↔ $\Sigma_{x:X} P(x)$（Σ 型）：一個把 $x$ 與證明一起給你的資料。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">和型別與「至少一個」的差別</div>
+      <p>在邏輯裡，$p \vee q$ 沒有說哪一邊為真；在型別裡，
+      $P + Q$ 的值<strong>必須</strong>說明自己是哪一邊（<code>inl</code> 或 <code>inr</code>）。
+      這就是「析取需要消除」這條規則的來源：
+      要從 $P + Q$ 得到結論，你必須<strong>分兩種情況</strong>處理。</p>
+      <p>在 Lean 裡寫 $p \vee q$ 的證明時，你必須決定給 <code>Or.inl</code> 還是
+      <code>Or.inr</code>——不能「兩邊都給」。這正是邏輯裡「析取要選一邊」的翻版。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$\exists$ 對應到 $\Sigma$</div>
+      <p>「存在一個自然數 $n$ 使 $P(n)$」在 Lean 裡是
+      <code>∃ n, P n</code>，它的底層是 $\Sigma$ 型別。
+      要<strong>使用</strong>這個存在性（把它「拆開」拿到那個 $n$），
+      你得先用 <code>obtain ⟨n, hn⟩ := h</code> 這類手法——
+      這在程式裡叫「從 dependent pair 取出兩部分」。</p>
+      <p>有趣的是：這個「取出」的動作在邏輯裡叫<strong>存在消去</strong>，
+      在數學裡則對應到「取那個 $n$ 來用」。同一件事，三種說法。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>8.4 等價就是同構 <span class="tag">對應</span></h2>
+  <div class="body">
+    <p class="lead">$p \leftrightarrow q$ 對應的不是「某種函數」，而是<strong>同構</strong>。</p>
+
+    <div class="box def">
+      <div class="hd">定義（等價 <code>Equiv</code>）</div>
+      <p>一個 <strong>等價</strong>（equivalence）$\alpha \simeq \beta$ 是一個
+      「可逆的函數」：它有逆函數，來回轉換得到原來的東西。</p>
+    </div>
+
+    {{lean:equiv_defs|對照：mathlib 的等價型別}}
+
+    <p>同構比單向的函數要求更多：它要求「兩邊其實是同一個東西，只是寫法不同」。
+    在邏輯裡，$p \leftrightarrow q$ 也是這個意思：它們<strong>可以互相轉換</strong>。</p>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>「加法和乘法都可以定義自然數上的遞迴函數」這類陳述，
+      在型別裡就是「存在一個等價」。</p>
+      <p>更实际的例子：<strong>有理數 $\mathbb{Q}$ 與 $\mathbb{Z} \times \mathbb{N}$</strong>
+      之間有同構（把有理數寫成最簡分數）。這個同構一旦寫出來，
+      「有理數上的加法」就變成「分母相乘、分子相加」，不需要另外定義。</p>
+    </div>
+
+    {{lean:equiv_symm|對照：等價可以取對稱}}
+
+    <div class="box note">
+      <div class="hd">命題的等價 vs 型別的等價</div>
+      <p>回到第 4 章：Lean 的 <code>propext</code> 說「等價的命題相等」。
+      在 Curry–Howard 的語言裡這句話變成：
+      <strong>「同構的命題是同一個命題」</strong>——
+      命題世界裡也有「相等」這個概念，而且它由同構決定。</p>
+      <p>這是個漂亮的收斂：邏輯與代數在這裡給出了同一個答案。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>8.5 證明無關性 <span class="tag">Lean 的選擇</span></h2>
+  <div class="body">
+    <p class="lead">Lean 相信：同一個命題的兩個證明，是<strong>同一個東西</strong>。</p>
+
+    {{lean:proof_irrel|對照：證明無關性}}
+
+    <p>在 Lean 裡 <code>Prop</code> 裡的所有證明都是<strong>互相相等</strong>的：
+    證明「$2+2=4$」的方法有千千萬萬種，但在 Lean 裡它們全都等於同一個證明。</p>
+
+    <div class="box def">
+      <div class="hd">定義（子單例）</div>
+      <p>型別 $\alpha$ 是<strong>子單例</strong>（subsingleton），若它至多有一個元素：
+      對任意 $a, b : \alpha$，都有 $a = b$。</p>
+    </div>
+
+    {{lean:subsingleton|對照：子單例類別}}
+
+    <div class="box note">
+      <div class="hd">為什麼要這樣</div>
+      <p>理由是實用的：數學家關心的是<strong>一個命題是否成立</strong>，
+      不是「用哪一種方式證明了它」。讓所有證明相等，
+      就能用普通的等式推理來處理它們——
+      特別是可以把證明塞進資料結構、把證明當作函數回傳。</p>
+      <p>典型的用法是：既然證明相等，就可以把
+      「某個證明」放進一個容器裡，然後在需要的時候取出來用，
+      而不必擔心取出來的證明和原本的那個「不是同一個」。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">這不是免费的</div>
+      <p>證明無關性是一條<strong>假設</strong>，不是定理。
+      在 Coq 與 Agda 裡，<code>Prop</code> 與 <code>Type</code> 是分開的：
+      命題的證明住在 <code>Prop</code>（可以證明無關），
+      而資料住在 <code>Type</code>（證明是有區別的）。
+      Lean 則把它們<strong>合併</strong>，代價是不能再用「安全性」區分兩者。</p>
+      <p>在實務上，這個取捨通常是划算的：Lean 的使用者幾乎不做
+      「從資料中抽取證明」的危險操作。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>8.6 這個對應帶來什麼 <span class="tag">回顧</span></h2>
+  <div class="body">
+    <ol style="margin:.2rem 0 0">
+      <li><strong>證明可以自動檢查</strong>：型別檢查器就是證明檢查器。</li>
+      <li><strong>命題可以計算</strong>：像「$p \wedge q$」這種東西不只是邏輯，
+        它是資料，可以在程式中被製造與銷毀。
+        這讓「邏輯程式」成為可能。</li>
+      <li><strong>邏輯錯誤會變成型別錯誤</strong>：忘了處理 $\vee$ 的某一邊，
+        或者用錯了量詞，都會在編譯期被抓到，而不是在論文裡被抓到。</li>
+      <li><strong>同一套基礎設施</strong>：程式語言的型別系統與邏輯的證明系統
+        共用同一套核心（Lean 的核心是 Lean 寫的）。</li>
+    </ol>
+
+    <div class="box note">
+      <div class="hd">下一章的伏筆</div>
+      <p>Curry–Howard 對應也解釋了為什麼 Lean 裡的<strong>資料型別</strong>
+      （結構、歸納型）與<strong>邏輯</strong>共用一套東西。
+      下一章談歸納法時，我們會看到數學歸納法其實也是一個「歸納型」的消去規則，
+      而歸納型同時也是程式設計裡最重要的工具之一。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s7">
+  <h2>8.7 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li><strong>Curry–Howard 對應</strong>：命題＝型別、證明＝項、蘊含＝函數。</li>
+      <li>兩邊的推理規則一樣，所以「有效論證」與「通過型別檢查的程式」是同一件事。</li>
+      <li>$\wedge \leftrightarrow \times$、$\vee \leftrightarrow +$、
+        $\forall \leftrightarrow \Pi$、$\exists \leftrightarrow \Sigma$。</li>
+      <li>和型別要求你<strong>選一邊</strong>，正是析取消除規則的來源。</li>
+      <li><strong>等價</strong>對應同構（可逆的映射）；命題的等價對應型別的等價。</li>
+      <li><strong>證明無關性</strong>是 Lean 的選擇：同一命題的兩個證明相等。</li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,97 @@
+<section class="sec" id="s1">
+  <h2>6.1 開覆蓋與緊緻性 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">「有限cover」是拓撲學最重要的概念之一。</p>
+
+    <div class="box def">
+      <div class="hd">定義（開覆蓋）</div>
+      <p>集合族 $\{U_i\}_{i\in I}$ 覆蓋 $X$，若 $X=\bigcup_i U_i$。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（緊緻）</div>
+      <p>$X$ 緊緻，若每個開覆蓋都有<strong>有限子覆蓋</strong>。</p>
+    </div>
+
+    {{lean:is_compact|對照：緊緻性的定義}}
+
+    {{lean:compact_space|對照：緊緻空間的類別}}
+
+    <div class="box note">
+      <div class="hd">直覺</div>
+      <p>無界或「無限大」的空間不可能緊緻：你可以一直加新的開集來覆蓋，
+      但永遠沒有有限個夠用。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>6.2 Heine–Borel 與性質 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Heine–Borel）</div>
+      <p>$A\subseteq\mathbb{R}^n$ 緊緻 $\iff$ $A$ 有界且閉。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼 Heine–Borel 重要</div>
+      <p>它是「把緊緻性換成初等條件」的橋樑：
+      極值定理（第 7 冊《微積分》第 6 章）用緊緻性，
+      而緊緻性在 $\mathbb{R}^n$ 就是「有界閉集」。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（緊緻的標準性質）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\mathbb{R}^n$ 的緊緻子集有最小上界與最大下界；</li>
+        <li>連續函數在緊緻集上取到最大最小值；</li>
+        <li>緊緻集的連續像緊緻；</li>
+        <li>緊緻集的閉子集緊緻；</li>
+        <li>有限個緊緻集的並緊緻。</li>
+      </ul>
+    </div>
+
+    {{lean:finite_subcover|對照：緊緻性的開覆蓋刻畫}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>6.3 緊緻性的後果 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Lebesgue 數引理）</div>
+      <p>若 $K$ 緊緻且 $\{U_i\}$ 是開覆蓋，則存在 $\delta>0$，
+      使得 $K$ 中任意兩點距離小於 $\delta$ 時，存在同一個 $U_i$ 同時包含它們。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一致連續性</div>
+      <p>緊緻空間上：連續 $\Rightarrow$ 一致連續。
+      這是分析中反覆使用的技術（第 5 冊《分析》第 8 章）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Lebesgue 覆蓋引理</div>
+      <p>在 $\mathbb{R}^n$ 上，任何用小球組成的有限或可數覆蓋，
+      都能細分成有限個直徑有界的覆蓋。
+      這是第 5 冊《分析》裡「有限開覆蓋」技巧的標準版本。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">非 Hausdorff 的陷阱</div>
+      <p>在一般拓撲空間中，緊緻集的閉子集仍緊緻這條可能需要 Hausdorff 條件。
+      分離公理（第 7 章）正是為了處理這類問題。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>6.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>緊緻 = 每個開覆蓋有有限子覆蓋。</li>
+      <li>Heine–Borel：有界閉集 $\Leftrightarrow$ 緊緻。</li>
+      <li>緊緻 $\Rightarrow$ 極值存在、一致連續、Lebesgue 數引理。</li>
+    </ul>
+  </div>
+</section>

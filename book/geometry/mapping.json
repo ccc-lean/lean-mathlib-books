@@ -1,0 +1,79 @@
+{
+  "real": {
+    "name": "Real"
+  },
+  "complex": {
+    "name": "Complex"
+  },
+  "euclidean": {
+    "name": "EuclideanSpace"
+  },
+  "inner": {
+    "name": "Inner"
+  },
+  "metric": {
+    "name": "MetricSpace"
+  },
+  "isometry": {
+    "file": "Mathlib/Analysis/Normed/Ring/Lemmas.lean",
+    "start": "^lemma RingHom\\.isometry"
+  },
+  "sphere": {
+    "name": "EuclideanGeometry.Sphere"
+  },
+  "angle": {
+    "name": "EuclideanGeometry.angle"
+  },
+  "affine_map": {
+    "name": "AffineMap"
+  },
+  "affine_equiv": {
+    "name": "AffineEquiv"
+  },
+  "matrix": {
+    "name": "Matrix"
+  },
+  "det": {
+    "name": "Matrix.det"
+  },
+  "dot": {
+    "name": "dotProduct"
+  },
+  "cross": {
+    "name": "crossProduct"
+  },
+  "vector3": {
+    "name": "Vector3"
+  },
+  "pi": {
+    "name": "Real.pi"
+  },
+  "sqrt": {
+    "name": "Real.sqrt"
+  },
+  "norm": {
+    "name": "norm"
+  },
+  "inv": {
+    "name": "core:inv"
+  },
+  "abs_complex": {
+    "file": "Mathlib/Analysis/Complex/Norm.lean",
+    "start": "^theorem abs_re_le_norm"
+  },
+  "complex_norm": {
+    "file": "Mathlib/Analysis/Complex/Norm.lean",
+    "start": "^lemma normSq_eq_norm_sq"
+  },
+  "sq_sqrt": {
+    "name": "Real.sq_sqrt"
+  },
+  "affine": {
+    "file": "Mathlib/Topology/Homotopy/Affine.lean",
+    "start": "^def affine \\(f g : C\\(X, E\\)\\)"
+  },
+  "projective": {
+    "file": "Mathlib/Algebra/Module/Projective.lean",
+    "start": "^class Module\\.Projective"
+  }
+}

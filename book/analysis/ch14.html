@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 14 章　附錄：Gamma、Bessel、Zeta — 分析學</title>
+<meta name="description" content="特殊函數的建構與性質。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">分析學</a></h1>
+  <span class="sub">第 14 章　附錄：Gamma、Bessel、Zeta</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch14.html">第 14 章</a>
+  <a class="btn" href="ch13.html">← 上章</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>14.1 Gamma 函數 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把階乘延伸到實數與複數。</p>
+
+    <div class="box def">
+      <div class="hd">定義（Euler 積分）</div>
+      <p>對 $\operatorname{Re} s > 0$：</p>
+      <div class="math-block">$$\Gamma(s) = \int_0^\infty t^{s-1}e^{-t}\,dt$$</div>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 中的 Gamma 函數<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/SpecialFunctions/Gamma/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/SpecialFunctions/Gamma/Basic.lean</a></summary>
+<pre class="lean"><code>@[irreducible, pp_nodot] <span class="kw">def</span> <span class="bi">Gamma</span> (s : ℂ) : ℂ :=
+  <span class="bi">GammaAux</span> ⌊<span class="num">1</span> - s.re⌋₊ s</code></pre>
+</details>
+
+    <div class="box thm">
+      <div class="hd">定理（遞迴關係）</div>
+      <p>$\Gamma(s+1) = s\Gamma(s)$，故對自然數 $n$：$\Gamma(n+1) = n!$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼遞迴關係重要</div>
+      <p>因為它讓我們把 Gamma 函數「降階」到 $(0,1]$ 上。
+      而在 $(0,1]$ 上，積分是有界的，可以做數值計算與級數展開。</p>
+      <p>$\Gamma(1/2) = \sqrt\pi$ 是最著名的特殊值
+      （用 $\int_0^\infty e^{-t^2}dt = \frac{\sqrt\pi}{2}$ 的高斯積分）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：Beta 函數</div>
+      <p>$B(x,y) = \int_0^1 t^{x-1}(1-t)^{y-1}dt = \frac{\Gamma(x)\Gamma(y)}{\Gamma(x+y)}$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>14.2 Bessel 函數 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（Bessel 函數）</div>
+      <p>$$J_\nu(z) = \sum_{k=0}^\infty \frac{(-1)^k}{k!\Gamma(k+\nu+1)}
+        \left(\frac z2\right)^{2k+\nu}$$</div>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Bessel 微分方程）</div>
+      <p>$J_\nu$ 滿足</p>
+      <div class="math-block">$$z^2 y'' + z y' + (z^2 - \nu^2)y = 0$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Bessel 函數從哪裡來</div>
+      <p>從極座標下的 Laplace 方程 $\Delta f = 0$ 來。
+      設 $f(r,\theta) = R(r)\Theta(\theta)$，分離變數後得到
+      角度部分 $e^{in\theta}$，徑向部分就是 Bessel 方程。</p>
+      <p>所以 Bessel 函數是「圓盤上的諧波」——
+      這是第 7 冊《幾何學》與第 11 冊《泛函分析》的交會處。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：圓膜的振動</div>
+      <p>圓形膜的振動模式正是 $J_n$ 函數；
+      零點 $j_{n,k}$ 給出共振頻率。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>14.3 Riemann Zeta 函數 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義</div>
+      <p>$$\zeta(s) = \sum_{n=1}^\infty \frac{1}{n^s} \quad (\operatorname{Re} s > 1)$$</div>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Euler 乘積）</div>
+      <p>$$\zeta(s) = \prod_{p \text{ 質數}} \frac{1}{1 - p^{-s}}$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這個公式如此重要</div>
+      <p>左邊是加法（對所有整數求和），右邊是乘法（只對質數）。
+      這個對應讓「整數的加法結構」與「質數的乘法結構」互相聯繫。</p>
+      <p>它也是第 12 冊《數論》的主線：
+      唯一分解定理（加法 → 乘法）的分析學版本。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>$\zeta(2) = \frac{\pi^2}{6}$（Euler）；
+      $\zeta(3)$ 是 Apéry 常數，沒有已知的初等 closed form——
+      這說明 $\zeta$ 的值蘊含了「深」的內容。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>14.4 本書回顧 <span class="tag">總結</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">分析學的邏輯結構</div>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>完备性</strong>（第 1 章）：提供「極限存在」與「上确界存在」。</li>
+        <li><strong>極限與連續</strong>（第 3～6 章）：極限的運算、連續函數的性質。</li>
+        <li><strong>導數</strong>（第 7～8 章）：局部線性化；中值定理提供「局部 ↔ 全局」的橋。</li>
+        <li><strong>級數</strong>（第 9 章）：無窮和的處理；一致收斂是關鍵概念。</li>
+        <li><strong>逼近</strong>（第 12～13 章）：多項式與三角多項式是最好的逼近工具。</li>
+      </ol>
+      <p>下一本《微積分》會把這些工具組裝成計算與建模的完整流程。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>14.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>$\Gamma(s+1)=s\Gamma(s)$，$\Gamma(n+1)=n!$；$\Gamma(1/2)=\sqrt\pi$。</li>
+      <li>Bessel 函數是圓盤上的諧波，滿足 Bessel 微分方程。</li>
+      <li>$\zeta(s) = \prod_p (1-p^{-s})^{-1}$：加法與乘法的橋。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch13.html"><span class="lbl">← 第 13 章</span>Stone–Weierstrass 與 Arzelà–Ascoli</a>
+<a class="next" href="index.html"><span class="lbl">讀完了 →</span>回到本書目錄</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>實數的兩個面</a>
+<a href="ch02.html"><span class="n">02</span>序與誤差估計</a>
+<a href="ch03.html"><span class="n">03</span>序列的極限</a>
+<a href="ch04.html"><span class="n">04</span>子序列與聚點</a>
+<a href="ch05.html"><span class="n">05</span>連續性</a>
+<a href="ch06.html"><span class="n">06</span>極值與介值定理</a>
+<a href="ch07.html"><span class="n">07</span>導數</a>
+<a href="ch08.html"><span class="n">08</span>中值定理族</a>
+<a href="ch09.html"><span class="n">09</span>級數與冪級數</a>
+<a href="ch10.html"><span class="n">10</span>exp 與 log</a>
+<a href="ch11.html"><span class="n">11</span>三角函數</a>
+<a href="ch12.html"><span class="n">12</span>一致收斂</a>
+<a href="ch13.html"><span class="n">13</span>Stone–Weierstrass 與 Arzelà–Ascoli</a>
+<a href="ch14.html" class="active"><span class="n">14</span>附錄：Gamma、Bessel、Zeta</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

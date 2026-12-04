@@ -1,0 +1,31 @@
+{
+  "title": "分析學",
+  "subtitle": "從極限到逼近定理",
+  "tagline": "只有一層需要完備性，其餘全是推論。",
+  "math": "$$\\forall\\varepsilon>0\\ \\exists N\\ \\forall n\\ge N:\\ |a_n-L|<\\varepsilon$$",
+  "desc": "實數的完備性、極限、連續、導數、級數與逼近定理。",
+  "leadin": "這是一本<strong>以數學為主體</strong>的分析學教科書。每一章先講清楚\n  「這個概念是什麼、為什麼這樣定義、定理怎麼來的」，然後在旁邊附上\n  <strong>同一件事的 Lean 形式化版本</strong>——那個版本是給想確認「這話到底對不對」的人看的，\n  <strong>預設收合起來，點一下才會出現</strong>。",
+  "keypoints": "第 1 章、第 3 章、第 6 章",
+  "features": [
+    "<strong>先直覺，後公理。</strong>每一個新概念都先給「為什麼會需要它」的動機，再給形式定義，然後才是例子與陷阱。",
+    "<strong>完備性是唯一的發電廠。</strong>全書反覆回到「哪一步用到了完備性」，讓讀者看清每個定理的真正依賴。",
+    "<strong>可驗證。</strong>所有 Lean 片段逐字取自 mathlib（<code>Mathlib/Topology/</code>、<code>Mathlib/Analysis/</code>、<code>Mathlib/Order/</code>）與 Lean 核心，並連回 GitHub 原始碼。"
+  ],
+  "foundation": "<p>本書只需要第 2 冊《集合論》的映射與等價關係，以及第 3 冊《代數學》的第 1～2 章（群、環的基本運算）。</p><p>第 2 章用到的「不等式估計」是全書的基本技巧；第 6 章的介值定理是往後微分學的基礎。</p>",
+  "chapters": [
+    ["ch01", "實數的兩個面", "Dedekind 切割與完备性的五種等價敘述、Archimedean 性質。"],
+    ["ch02", "序與誤差估計", "絕對值、有序域、區間與誤差分析的基本形狀。"],
+    ["ch03", "序列的極限", "ε–N 定義、極限運算律、單調有界定理、p-級數。"],
+    ["ch04", "子序列與聚點", "Bolzano–Weierstrass、對角線論證、Cauchy 判準、濾子。"],
+    ["ch05", "連續性", "ε–δ 定義、序貫判準、一致連續與極限的關係。"],
+    ["ch06", "極值與介值定理", "Weierstrass 極值定理、介值定理、Darboux 性質。"],
+    ["ch07", "導數", "差商極限、運算律、鏈式法則、隱函數求導。"],
+    ["ch08", "中值定理族", "Rolle、Lagrange、Cauchy、Taylor 餘項與凸性判準。"],
+    ["ch09", "級數與冪級數", "收斂判準、絕對收斂、M 測試與收斂半徑。"],
+    ["ch10", "exp 與 log", "指數的建構、對數、冪函數與複數分支問題。"],
+    ["ch11", "三角函數", "用微分方程定義 sin/cos、加法定理、極點與振盪模型。"],
+    ["ch12", "一致收斂", "一致收斂的判準與后果、Weierstrass 逼近定理。"],
+    ["ch13", "Stone–Weierstrass 與 Arzelà–Ascoli", "子代數稠密判準與等度連續判準。"],
+    ["ch14", "附錄：Gamma、Bessel、Zeta", "特殊函數的建構與性質。"]
+  ]
+}

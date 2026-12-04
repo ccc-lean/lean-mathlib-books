@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 7 章　唯一分解 — 代數學</title>
+<meta name="description" content="UFD 與分式域：分解的存在性與唯一性。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">代數學</a></h1>
+  <span class="sub">第 7 章　唯一分解</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch07.html">第 7 章</a>
+  <a class="btn" href="ch06.html">← 上章</a>
+  <a class="btn" href="ch08.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>7.1 整除性 <span class="tag">定義</span></h2>
+  <div class="body">
+    <p class="lead">整除性是環裡的「因數分解」的基礎。</p>
+
+    <div class="box def">
+      <div class="hd">定義（整除、相伴、不可約）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$a \mid b$ 若存在 $c$ 使 $b = ac$；</li>
+        <li>$a$ 與 $b$ <strong>相伴</strong>（associate）若 $a = ub$，其中 $u$ 是單位元；</li>
+        <li>非零非單位的 $a$ 是<strong>不可約</strong>若 $a = bc$ 則 $b$ 或 $c$ 是單位元。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「不可約」≠「不可分」</div>
+      <p>這兩個詞極易混淆，值得停下來說清楚。</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>不可約</strong>：不能再拆成兩個非平凡因子（是<strong>因子</strong>的性質）；</li>
+        <li><strong>不可分</strong>（inseparable）：不能在擴張中被拆開
+          （是<strong>多項式</strong>的性質，與 $f'(x) = 0$ 有關）。</li>
+      </ul>
+      <p>「不可約」純粹是乘法結構的事，不需要微分。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>7.2 唯一分解 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（唯一分解幺半群）</div>
+      <p>交換幺半群 $R$ 若滿足：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>存在性</strong>：任何非單位元都能分解成不可約元的乘積；</li>
+        <li><strong>唯一性</strong>：兩種分解在交換與消去下相同；</li>
+      </ul>
+      <p>則稱為<strong>唯一分解幺半群</strong>（UFM）。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：唯一分解幺半群的類別<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/RingTheory/UniqueFactorizationDomain/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/RingTheory/UniqueFactorizationDomain/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">UniqueFactorizationMonoid</span> (α : Type*) [<span class="bi">CommMonoidWithZero</span> α] : Prop
+    extends <span class="bi">IsCancelMulZero</span> α <span class="kw">where</span>
+  [toWellFounded : @<span class="bi">WellFounded</span> α <span class="bi">DvdNotUnit</span>]
+  <span class="kw">protected</span> <span class="bi">irreducible_iff_prime</span> : ∀ {a : α}, <span class="bi">Irreducible</span> a ↔ <span class="bi">Prime</span> a
+
+<span class="kw">attribute</span> [<span class="kw">instance</span> <span class="num">100</span>] <span class="bi">UniqueFactorizationMonoid</span>.toIsCancelMulZero
+<span class="kw">attribute</span> [<span class="kw">instance</span>] <span class="bi">UniqueFactorizationMonoid</span>.toWellFounded</code></pre>
+</details>
+
+    <div class="box thm">
+      <div class="hd">定理（UFD 的結構）</div>
+      <p>若 $R$ 是整環，則 $R$ 是 UFD $\iff$ $R$ 的每個非零非單位元可分解成不可約元，
+      且分解唯一（相差單位元與順序）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\mathbb{Z}$：UFD（算術基本定理）；</li>
+        <li>$k[x]$（$k$ 域）：UFD（第 6 章）；</li>
+        <li>$k[x,y]$（$k$ 域）：<strong>不是</strong> UFD；
+          反例：$x^2 - y^2 = (x-y)(x+y) = (x-y)(x+\zeta y)(x - \zeta y)$ 型式的無盡分解；</li>
+        <li>$\mathbb{Z}[\sqrt{-5}]$：<strong>不是</strong> UFD
+          （歷史上的著名反例：$6 = 2 \cdot 3 = (1+\sqrt{-5})(1-\sqrt{-5})$）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼 UFD 這麼重要</div>
+      <p>因為 UFD 讓「最大公因式」「最小公倍式」「因式分解」都變得<strong>良定義</strong>。
+      在一般的整環裡，兩種分解可能不同，「公因式」就有歧義。</p>
+      <p>更重要的是：UFD 讓我們能談「把一個元素<strong>唯一地</strong>寫成不可約元的指數組合」，
+      這使得「有多少個解」「某個元素有多少個因子」這類問題有了確切答案。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>7.3 不可約 vs 質數 <span class="tag">細節</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（質數）</div>
+      <p>非零非單位的 $p$ 是<strong>質數</strong>若 $p \mid ab$ 則 $p \mid a$ 或 $p \mid b$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">在 UFD 中兩者相同；在一般整環中不同</div>
+      <p>在 UFD（或 PID）中，不可約元必為質數。
+      但在一般整環裡（例如 $\mathbb{Z}[\sqrt{-5}]$），不可約元不一定是質數。</p>
+      <p>「質數」是比「不可約」<strong>強</strong>的性質：
+      不可約只談因子的分解，質數談的是它<strong>整除</strong>什麼。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>在 $\mathbb{Z}[\sqrt{-5}]$ 中，$2$ 是不可約的，但 $2 \mid (1+\sqrt{-5})(1-\sqrt{-5}) = 6$
+      卻不整除任何一個因子——所以 $2$ 不是質數。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">不要把「不可約」和「本原」混淆</div>
+      <p>在本原多項式環 $k[x_1,\dots,x_n]$ 中，$x_1$ 與 $x_2$ 都是<strong>本原</strong>（irreducible）
+      但<strong>不</strong>是<strong>相伴</strong>的——
+      因為它們的差 $x_1 - x_2$ 是不可約的單位元？</p>
+      <p>正確說法：在 $k[x_1,x_2]$ 中 $x_1$ 與 $x_2$ 都不可約，但
+      $x_1 + x_2$ 也不可約，且 $x_1$ 與 $x_2$ 不相伴。
+      這說明不可約性與「理想 $(x_1) \ne (x_2)$」是不同層次的事。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>7.4 分式域 <span class="tag">連結</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（分式域）</div>
+      <p>整環 $R$ 的<strong>分式域</strong>（field of fractions）
+      是把 $R$ 嵌入到一個域 $F$ 中，使得 $F$ 中每個元素都形如 $a/b$（$a,b \in R, b \ne 0$）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\mathrm{Frac}(\mathbb{Z}) = \mathbb{Q}$；</li>
+        <li>$\mathrm{Frac}(\mathbb{Z}[x]) = \mathbb{Q}(x)$：有理函數域；</li>
+        <li>$\mathrm{Frac}(\mathbb{Z}[\sqrt{-5}]) = \mathbb{Q}(\sqrt{-5})$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">分式域與 UFD</div>
+      <p>分式域是「把除法補回來」的地方。
+      有了分式域，「$a$ 與 $b$ 的比」有了意義，
+      而域上的代數（第 8 章）才得以展開。</p>
+      <p>在 Lean 裡，分式域由 <code>FractionRing</code> 與
+      <code>Frac</code> 表示，而<strong>域</strong>本身是 <code>Field</code> 類別
+      （第 8 章的主題）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>7.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li><strong>整除</strong>、<strong>相伴</strong>、<strong>不可約</strong>是三個核心詞。</li>
+      <li><strong>UFD</strong>：分解存在且唯一；$\mathbb{Z}$、$k[x]$ 是 UFD，$k[x,y]$ 不是。</li>
+      <li>不可約 ≠ 質數（後者更強）；在一般整環中兩者不同。</li>
+      <li><strong>分式域</strong>把除法補回來，是通向域的橋。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch06.html"><span class="lbl">← 第 6 章</span>多項式環</a>
+<a class="next" href="ch08.html"><span class="lbl">第 8 章 →</span>域與域擴張</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>半群與幺半群</a>
+<a href="ch02.html"><span class="n">02</span>群</a>
+<a href="ch03.html"><span class="n">03</span>同態、子群與商群</a>
+<a href="ch04.html"><span class="n">04</span>群的作用</a>
+<a href="ch05.html"><span class="n">05</span>環與理想</a>
+<a href="ch06.html"><span class="n">06</span>多項式環</a>
+<a href="ch07.html" class="active"><span class="n">07</span>唯一分解</a>
+<a href="ch08.html"><span class="n">08</span>域與域擴張</a>
+<a href="ch09.html"><span class="n">09</span>伽瑪瓦理論</a>
+<a href="ch10.html"><span class="n">10</span>有限群</a>
+<a href="ch11.html"><span class="n">11</span>對稱群與多面體</a>
+<a href="ch12.html"><span class="n">12</span>範疇論導論</a>
+<a href="ch13.html"><span class="n">13</span>結構的階層</a>
+<a href="ch14.html"><span class="n">14</span>有限域</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

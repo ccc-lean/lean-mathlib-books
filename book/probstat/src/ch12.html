@@ -1,0 +1,82 @@
+<section class="sec" id="s1">
+  <h2>12.1 抽樣模型 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">從母體抽樣，用樣本推測母體。</p>
+
+    <div class="box def">
+      <div class="hd">定義（簡單隨機抽樣）</div>
+      <p>母體有分布 $P$；抽 $n$ 個獨立同分布樣本 $X_1,\dots,X_n$，
+      觀察值 $x_1,\dots,x_n$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">抽樣分佈的結構</div>
+      <p>樣本均值 $\bar X = \frac1n\sum X_i$ 的分布是 $P$ 的 $n$ 重卷積再平移縮放：
+      $\bar X\sim \frac{1}{n}(X_1+\cdots+X_n)$。
+      這使 CLT（第 10 章）可以直接套用。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>12.2 充分統計量 <span class="tag">核心</span></h2>
+  <div class="box def">
+    <div class="hd">定義（充分統計量）</div>
+      <p>統計量 $T=T(X_1,\dots,X_n)$ 對母體分布族是<strong>充分</strong>的，若
+      $T$ 的分布不依賴母體參數 $\theta$，而條件於 $T$ 時，
+      樣本的分布也不依賴 $\theta$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼重要</div>
+      <p>充分統計量把資料「壓縮」成不含參數資訊的東西，
+      只保留與 $\theta$ 相關的部分。
+      Neyman–Fisher 因子化定理給出了判別方法：
+      若聯合密度可寫成 $g_\theta(T(x))h(x)$，則 $T$ 充分。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：Bernoulli 的充分統計量</div>
+      <p>抽 $n$ 個 Bernoulli$(p)$，則 $\sum X_i$ 是充分的（由因子化定理立得），
+      而且是 $n$ 個試驗的充分統計量——不管 $n$ 多大，資料只需記錄「成功幾次」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>12.3 估計量 <span class="tag">核心</span></h2>
+  <div class="box def">
+      <div class="hd">定義（無偏與 UMVU）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$T$ 是 $\theta$ 的<strong>無偏估計</strong>，若 $\mathbb{E}_\theta[T]=\theta$；</li>
+        <li>若 $T$ 無偏且對任何其他無偏估計 $S$ 都有 $\mathrm{Var}(T)\le\mathrm{Var}(S)$，
+          則 $T$ 是 <strong>UMVU</strong>（方差最小無偏估計）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Cramer–Rao 不等式</div>
+      <p>若密度族正則，則任何無偏估計的方差滿足</p>
+      <div class="math-block">$$\mathrm{Var}(T)\ge\frac{1}{n I(\theta)}$$</div>
+      <p>其中 $I(\theta)=\mathbb{E}[(\partial_\theta \log f)^2]$ 是 Fisher 資訊。
+      這說明「樣本量 $n$ 越大越好」的定量版本。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：抽樣比例</div>
+      <p>母體比例 $p$ 未知，$\hat p = \frac{1}{n}\sum X_i$ 無偏，
+      方差 $\frac{p(1-p)}{n}$；其漸近分佈由 CLT 給出。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>12.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>抽樣分佈 = 卷積，$\bar X$ 的極限由 CLT 決定。</li>
+      <li>充分統計量壓縮資料而不損失參數資訊。</li>
+      <li>UMVU 追求最小方差；Cramer–Rao 給出理論下界。</li>
+    </ul>
+  </div>
+</section>

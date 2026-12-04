@@ -1,0 +1,115 @@
+<section class="sec" id="s1">
+  <h2>8.1 向量幾何 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「點」與「方向」分開，是向量方法的起點。</p>
+
+    <div class="box note">
+      <div class="hd">兩種內積</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>點積</strong> $a\cdot b = a_1b_1 + a_2b_2$：給出投影與垂直；</li>
+        <li><strong>叉積</strong> $a\times b$：給出面積、方向與旋轉軸。</li>
+      </ul>
+    </div>
+
+    {{lean:dot|對照：點積}}
+
+    {{lean:cross|對照：叉積}}
+
+    {{lean:vector3|對照：三維向量}}
+
+    <div class="box note">
+      <div class="hd">在實數上計算</div>
+      <p>幾何的數字通常是實數；而平方根、平方等運算在實數上的行為
+      需要小心處理（例如 $\sqrt{x^2} = |x|$ 而非 $x$）。</p>
+    </div>
+
+    {{lean:real|對照：實數型別}}
+
+    {{lean:sqrt|對照：平方根}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>8.2 投影與分解 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（投影）</div>
+      <p>$b$ 在 $a$ 上的投影：$\operatorname{proj}_a b = \frac{a\cdot b}{\|a\|^2}a$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（正交分解）</div>
+      <p>任意 $b$ 可唯一分解為 $b = \operatorname{proj}_a b + b^\perp$，
+      其中 $b^\perp \perp a$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">分解 = 幾何的「正交化」</div>
+      <p>這個分解正是第 4 冊《線性代數》第 10 章 Gram–Schmidt 的一步。
+      幾何與線性代數在這裡完全一致。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$b=(3,4)$、$a=(1,0)$</div>
+      <p>$\operatorname{proj}_a b = 3(1,0) = (3,0)$，殘差 $(0,4)$。
+      這就是「把水平與垂直分量分開」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>8.3 力學與幾何的統一 <span class="tag">應用</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">力矩與角速度</div>
+      <p>力矩 $\tau = r\times F$；角動量 $L = r\times p$。</p>
+      <p>叉積把「位置」與「力」合成一個新的向量，
+      它的方向垂直於兩者所在的平面，模長等於「力臂 × 力」——
+      這正是力矩的定義。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：槓桿</div>
+      <p>槓桿平衡條件 $\tau_1 + \tau_2 = 0$，
+      即 $r_1\times F_1 = -r_2\times F_2$，
+      兩者方向相反（都在垂直紙面的方向上），
+      所以 $r_1F_1 = r_2F_2$——力矩平衡。✓</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">數學中的向量幾何</div>
+      <p>「向量幾何」不是只關於力學的。
+      它在微分幾何中描述曲線的切向量與曲率，
+      在線性代數中描述子空間的幾何，
+      在機器學習中描述資料的座標。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>8.4 逆與除法 <span class="tag">連結</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">「除以一個向量」</div>
+      <p>在向量空間裡沒有乘法逆元，但可以「除以一個數量」：
+      $v/c$ 是把 $v$ 縮放 $1/c$。</p>
+    </div>
+
+    {{lean:inv|對照：乘法逆元（純量倍數的逆）}}
+
+    {{lean:norm|對照：範數}}
+
+    {{lean:sq_sqrt|對照：平方根的平方等於原數}}
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>8.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>點積給投影與垂直；叉積給面積與旋轉軸。</li>
+      <li>正交分解是 Gram–Schmidt 的一步。</li>
+      <li>力矩 $\tau=r\times F$：物理學的幾何化。</li>
+    </ul>
+  </div>
+</section>

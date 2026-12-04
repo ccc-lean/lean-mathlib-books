@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 7 章　超越函數 — 微積分</title>
+<meta name="description" content="exp、log、sin、cos、tan、雙曲函數與微分方程。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">微積分</a></h1>
+  <span class="sub">第 7 章　超越函數</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch07.html">第 7 章</a>
+  <a class="btn" href="ch06.html">← 上章</a>
+  <a class="btn" href="ch08.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>7.1 指數與對數 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">超越函數不是「算出來的」，而是「定義出來的」。</p>
+
+    <div class="box def">
+      <div class="hd">定義（指數）</div>
+      <p>$e^x := \sum_{n=0}^\infty \frac{x^n}{n!}$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 中的實指數函數<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Exponential.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Exponential.lean</a></summary>
+<pre class="lean"><code>nonrec <span class="kw">def</span> <span class="bi">exp</span> (x : ℝ) : ℝ :=
+  (<span class="bi">exp</span> x).re</code></pre>
+</details>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$e^{x+y}=e^xe^y$、$e^0=1$、$e^1=e$；</li>
+        <li>$\frac{d}{dx}e^x = e^x$（逐項求導）；</li>
+        <li>$e^x>0$ 且嚴格遞增。</li>
+      </ul>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（對數）</div>
+      <p>$\log x$ 是 $e^x$ 的反函數（$x>0$）。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 中的實對數函數<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/SpecialFunctions/Log/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/SpecialFunctions/Log/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">noncomputable</span> <span class="kw">def</span> <span class="bi">log</span> (x : ℝ) : ℝ :=
+  <span class="kw">if</span> hx : x = <span class="num">0</span> <span class="kw">then</span> <span class="num">0</span> <span class="kw">else</span> expOrderIso.symm ⟨|x|, abs_pos.<span class="num">2</span> hx⟩</code></pre>
+</details>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>$(\log x)' = 1/x$，$\log(xy)=\log x+\log y$，$\log 1=0$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>7.2 三角函數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：正弦函數<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Trigonometric.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Trigonometric.lean</a></summary>
+<pre class="lean"><code>nonrec <span class="kw">def</span> <span class="bi">sin</span> (x : ℝ) : ℝ :=
+  (<span class="bi">sin</span> x).re
+
+<span class="cm">/-- The real cosine function, defined as the real part of the complex cosine -/</span>
+@[pp_nodot]
+nonrec <span class="kw">def</span> <span class="bi">cos</span> (x : ℝ) : ℝ :=
+  (<span class="bi">cos</span> x).re
+
+<span class="cm">/-- The real tangent function, defined as the real part of the complex tangent -/</span>
+@[pp_nodot]
+nonrec <span class="kw">def</span> <span class="bi">tan</span> (x : ℝ) : ℝ :=
+  (<span class="bi">tan</span> x).re
+
+<span class="cm">/-- The real cotangent function, defined as the real part of the complex cotangent -/</span>
+@[pp_nodot]
+nonrec <span class="kw">def</span> <span class="bi">cot</span> (x : ℝ) : ℝ :=
+  (<span class="bi">cot</span> x).re
+
+<span class="cm">/-- The real hyperbolic sine function, defined as the real part of the complex hyperbolic sine -/</span>
+@[pp_nodot]
+nonrec <span class="kw">def</span> <span class="bi">sinh</span> (x : ℝ) : ℝ :=
+  (<span class="bi">sinh</span> x).re
+
+<span class="cm">/-- The real hyperbolic cosine function, defined as the real part of the complex hyperbolic cosine</span>
+-/
+@[pp_nodot]
+nonrec <span class="kw">def</span> <span class="bi">cosh</span> (x : ℝ) : ℝ :=
+  (<span class="bi">cosh</span> x).re
+
+<span class="cm">/-- The real hyperbolic tangent function, defined as the real part of</span>
+the complex hyperbolic tangent -/
+@[pp_nodot]
+nonrec <span class="kw">def</span> <span class="bi">tanh</span> (x : ℝ) : ℝ :=
+  (<span class="bi">tanh</span> x).re
+
+<span class="cm">/-- The real hyperbolic cotangent function, defined as the real part of</span>
+the complex hyperbolic cotangent -/
+@[pp_nodot]
+nonrec <span class="kw">def</span> <span class="bi">coth</span> (x : ℝ) : ℝ :=
+  (<span class="bi">coth</span> x).re</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：餘弦函數<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Trigonometric.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Trigonometric.lean</a></summary>
+<pre class="lean"><code>nonrec <span class="kw">def</span> <span class="bi">cos</span> (x : ℝ) : ℝ :=
+  (<span class="bi">cos</span> x).re
+
+<span class="cm">/-- The real tangent function, defined as the real part of the complex tangent -/</span>
+@[pp_nodot]
+nonrec <span class="kw">def</span> <span class="bi">tan</span> (x : ℝ) : ℝ :=
+  (<span class="bi">tan</span> x).re
+
+<span class="cm">/-- The real cotangent function, defined as the real part of the complex cotangent -/</span>
+@[pp_nodot]
+nonrec <span class="kw">def</span> <span class="bi">cot</span> (x : ℝ) : ℝ :=
+  (<span class="bi">cot</span> x).re
+
+<span class="cm">/-- The real hyperbolic sine function, defined as the real part of the complex hyperbolic sine -/</span>
+@[pp_nodot]
+nonrec <span class="kw">def</span> <span class="bi">sinh</span> (x : ℝ) : ℝ :=
+  (<span class="bi">sinh</span> x).re
+
+<span class="cm">/-- The real hyperbolic cosine function, defined as the real part of the complex hyperbolic cosine</span>
+-/
+@[pp_nodot]
+nonrec <span class="kw">def</span> <span class="bi">cosh</span> (x : ℝ) : ℝ :=
+  (<span class="bi">cosh</span> x).re
+
+<span class="cm">/-- The real hyperbolic tangent function, defined as the real part of</span>
+the complex hyperbolic tangent -/
+@[pp_nodot]
+nonrec <span class="kw">def</span> <span class="bi">tanh</span> (x : ℝ) : ℝ :=
+  (<span class="bi">tanh</span> x).re
+
+<span class="cm">/-- The real hyperbolic cotangent function, defined as the real part of</span>
+the complex hyperbolic cotangent -/
+@[pp_nodot]
+nonrec <span class="kw">def</span> <span class="bi">coth</span> (x : ℝ) : ℝ :=
+  (<span class="bi">coth</span> x).re</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：正切函數<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Trigonometric.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Trigonometric.lean</a></summary>
+<pre class="lean"><code>nonrec <span class="kw">def</span> <span class="bi">tan</span> (x : ℝ) : ℝ :=
+  (<span class="bi">tan</span> x).re
+
+<span class="cm">/-- The real cotangent function, defined as the real part of the complex cotangent -/</span>
+@[pp_nodot]
+nonrec <span class="kw">def</span> <span class="bi">cot</span> (x : ℝ) : ℝ :=
+  (<span class="bi">cot</span> x).re
+
+<span class="cm">/-- The real hyperbolic sine function, defined as the real part of the complex hyperbolic sine -/</span>
+@[pp_nodot]
+nonrec <span class="kw">def</span> <span class="bi">sinh</span> (x : ℝ) : ℝ :=
+  (<span class="bi">sinh</span> x).re
+
+<span class="cm">/-- The real hyperbolic cosine function, defined as the real part of the complex hyperbolic cosine</span>
+-/
+@[pp_nodot]
+nonrec <span class="kw">def</span> <span class="bi">cosh</span> (x : ℝ) : ℝ :=
+  (<span class="bi">cosh</span> x).re
+
+<span class="cm">/-- The real hyperbolic tangent function, defined as the real part of</span>
+the complex hyperbolic tangent -/
+@[pp_nodot]
+nonrec <span class="kw">def</span> <span class="bi">tanh</span> (x : ℝ) : ℝ :=
+  (<span class="bi">tanh</span> x).re
+
+<span class="cm">/-- The real hyperbolic cotangent function, defined as the real part of</span>
+the complex hyperbolic cotangent -/
+@[pp_nodot]
+nonrec <span class="kw">def</span> <span class="bi">coth</span> (x : ℝ) : ℝ :=
+  (<span class="bi">coth</span> x).re</code></pre>
+</details>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$(\sin x)'=\cos x$、$(\cos x)'=-\sin x$、$(\tan x)'=1+\tan^2x$；</li>
+        <li>加法公式；$\sin^2+\cos^2=1$；週期 $2\pi$。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：圓周率 $\pi$ 的定義（弧長）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/SpecialFunctions/Trigonometric/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/SpecialFunctions/Trigonometric/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">protected</span> <span class="kw">noncomputable</span> <span class="kw">def</span> <span class="bi">pi</span> : ℝ :=
+  <span class="num">2</span> * <span class="bi">Classical</span>.choose <span class="bi">exists_cos_eq_zero</span>
+
+@[inherit_doc]</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼用弧度制</div>
+      <p>只有弧度制下 $\lim_{x\to0}\frac{\sin x}{x}=1$，
+      也只有弧度制下 $(\sin x)' = \cos x$ 成立（沒有比例因子）。
+      弧度制定義了「角度 = 弧長」，是自然的選擇。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">反三角函數</div>
+      <p>$\arcsin$、$\arccos$、$\arctan$ 是反函數；
+      它們的值域受限，所以要小心分支問題。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：反正弦函數<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/SpecialFunctions/Trigonometric/Inverse.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/SpecialFunctions/Trigonometric/Inverse.lean</a></summary>
+<pre class="lean"><code><span class="kw">noncomputable</span> <span class="kw">def</span> <span class="bi">arcsin</span> : ℝ → ℝ :=
+  <span class="bi">Subtype</span>.val ∘ <span class="bi">IccExtend</span> (neg_le_self zero_le_one) sinOrderIso.symm</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：反正切函數<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/SpecialFunctions/Trigonometric/Arctan.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/SpecialFunctions/Trigonometric/Arctan.lean</a></summary>
+<pre class="lean"><code><span class="kw">noncomputable</span> <span class="kw">def</span> <span class="bi">arctan</span> (x : ℝ) : ℝ :=
+  <span class="bi">tanOrderIso</span>.symm x
+
+@[<span class="kw">simp</span>]</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>7.3 雙曲函數 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義</div>
+      <p>$\sinh x = \frac{e^x - e^{-x}}2$，$\cosh x = \frac{e^x+e^{-x}}2$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：雙曲正弦函數<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Trigonometric.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Trigonometric.lean</a></summary>
+<pre class="lean"><code>nonrec <span class="kw">def</span> <span class="bi">sinh</span> (x : ℝ) : ℝ :=
+  (<span class="bi">sinh</span> x).re
+
+<span class="cm">/-- The real hyperbolic cosine function, defined as the real part of the complex hyperbolic cosine</span>
+-/
+@[pp_nodot]
+nonrec <span class="kw">def</span> <span class="bi">cosh</span> (x : ℝ) : ℝ :=
+  (<span class="bi">cosh</span> x).re
+
+<span class="cm">/-- The real hyperbolic tangent function, defined as the real part of</span>
+the complex hyperbolic tangent -/
+@[pp_nodot]
+nonrec <span class="kw">def</span> <span class="bi">tanh</span> (x : ℝ) : ℝ :=
+  (<span class="bi">tanh</span> x).re
+
+<span class="cm">/-- The real hyperbolic cotangent function, defined as the real part of</span>
+the complex hyperbolic cotangent -/
+@[pp_nodot]
+nonrec <span class="kw">def</span> <span class="bi">coth</span> (x : ℝ) : ℝ :=
+  (<span class="bi">coth</span> x).re</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：雙曲餘弦函數<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Trigonometric.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Trigonometric.lean</a></summary>
+<pre class="lean"><code>nonrec <span class="kw">def</span> <span class="bi">cosh</span> (x : ℝ) : ℝ :=
+  (<span class="bi">cosh</span> x).re
+
+<span class="cm">/-- The real hyperbolic tangent function, defined as the real part of</span>
+the complex hyperbolic tangent -/
+@[pp_nodot]
+nonrec <span class="kw">def</span> <span class="bi">tanh</span> (x : ℝ) : ℝ :=
+  (<span class="bi">tanh</span> x).re
+
+<span class="cm">/-- The real hyperbolic cotangent function, defined as the real part of</span>
+the complex hyperbolic cotangent -/
+@[pp_nodot]
+nonrec <span class="kw">def</span> <span class="bi">coth</span> (x : ℝ) : ℝ :=
+  (<span class="bi">coth</span> x).re</code></pre>
+</details>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>$(\sinh x)'=\cosh x$，$(\cosh x)'=\sinh x$，
+      且 $\cosh^2 x - \sinh^2 x = 1$（對應 $\cos^2+\sin^2=1$）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它們不是裝飾</div>
+      <p>$\cosh$ 出現在懸鏈線（catenary）方程、雙曲幾何（第 7 冊《幾何學》），
+      以及相對論的洛倫茲因子中。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>7.4 微分方程 <span class="tag">連結</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">指數函數的定義性方程</div>
+      <p>$y'=y$，$y(0)=1$ 的唯一解是 $y=e^x$。</p>
+      <p>這就是「指數增長」的數學表達：
+      增長率與存量成正比。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">人口模型</</div>
+      <p>$P'(t)=kP(t)$，$P(0)=P_0$ $\Rightarrow$ $P(t)=P_0e^{kt}$。</p>
+      <p>連同 $P'(t)=kP(t)(M-P(t))$（logistic），
+      這是第 9 冊《機率統計》隨機過程章節的連續對應。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>7.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>超越函數以微分方程或冪級數定義，再證明加法公式。</li>
+      <li>$e^x$、$\log x$、$\sin$、$\cos$、$\tan$ 及其導數。</li>
+      <li>弧度制是唯一使 $(\sin x)'=\cos x$ 成立的度量方式。</li>
+      <li>$\sinh,\cosh$ 是指數的「三角對應物」。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch06.html"><span class="lbl">← 第 6 章</span>極值與拐點</a>
+<a class="next" href="ch08.html"><span class="lbl">第 8 章 →</span>無窮級數</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>導數的直覺</a>
+<a href="ch02.html"><span class="n">02</span>極限的語言</a>
+<a href="ch03.html"><span class="n">03</span>連續</a>
+<a href="ch04.html"><span class="n">04</span>導數</a>
+<a href="ch05.html"><span class="n">05</span>中值定理</a>
+<a href="ch06.html"><span class="n">06</span>極值與拐點</a>
+<a href="ch07.html" class="active"><span class="n">07</span>超越函數</a>
+<a href="ch08.html"><span class="n">08</span>無窮級數</a>
+<a href="ch09.html"><span class="n">09</span>黎曼積分</a>
+<a href="ch10.html"><span class="n">10</span>反常積分與 Gamma</a>
+<a href="ch11.html"><span class="n">11</span>微積分基本定理</a>
+<a href="ch12.html"><span class="n">12</span>多元微積</a>
+<a href="ch13.html"><span class="n">13</span>多重積分與換元</a>
+<a href="ch14.html"><span class="n">14</span>附錄：格林與 Stokes</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

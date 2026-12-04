@@ -1,0 +1,81 @@
+<section class="sec" id="s1">
+  <h2>3.1 問題 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">求一個數同時滿足多個同餘條件。</p>
+
+    <div class="box def">
+      <div class="hd">定義（中國剩餘定理）</div>
+      <p>設 $m_1,\dots,m_k$ 兩兩互質。若 $a_i$ 給定，則同餘方程組</p>
+      <div class="math-block">$$x\equiv a_i\pmod{m_i}\quad(i=1,\dots,k)$$</div>
+      <p>在模 $M=m_1\cdots m_k$ 下有唯一解。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">直覺</div>
+      <p>想像一個時鐘：12 小時制與 60 分制可以同時滿足嗎？
+      可以，而且唯一（模 720）。CRT 說明：互質的模數把「時間資訊」完全分開，
+      各記各的，最後再合併。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>3.2 構造解 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">標準構造法</div>
+      <p>令 $M_i=M/m_i$，則 $\gcd(M_i,m_i)=1$，故存在 $t_i$ 使
+      $M_it_i\equiv1\pmod{m_i}$。取</p>
+      <div class="math-block">$$x=\sum_i a_iM_it_i$$</div>
+      <p>則 $x\equiv a_j\pmod{m_j}$ 對每個 $j$（其他項都含 $m_j$）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">唯一性</div>
+      <p>若 $x,y$ 都是解，則 $M\mid(x-y)$；
+      而 $|x-y|<M$（取標準代表元），所以 $x=y$。</p>
+    </div>
+
+    {{lean:crt_lt|對照：中國剩餘解的代表元範圍}}
+
+    {{lean:crt_unique|對照：中國剩餘解的唯一性}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>3.3 ZMod 與模運算 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">$\mathbb{Z}/n\mathbb{Z}$ 是一個環</div>
+      <p>加法、乘法都「模 $n$」良好定義。
+      這給出了「有限環」的具體模型。</p>
+    </div>
+
+    {{lean:zmod|對照：$\mathbb{Z}/n\mathbb{Z}$ 的定義}}
+
+    <div class="box note">
+      <div class="hd">當 $n$ 是質數時是域</div>
+      <p>若 $p$ 是質數，$\mathbb{Z}/p\mathbb{Z}$ 中每個非零元素都有逆元
+      （由 Bezout 恆等式）。這是有限域的最小模型。</p>
+      <p>第 3 冊《代數學》的有限域理論、第 9 冊《機率統計》的抽樣，
+      都建立在它上面。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：日曆問題</div>
+      <p>「某月某日是星期幾，同時滿足若干條件」是典型的 CRT 應用：
+      模 7、模 12、模 30 的組合，可用 CRT 一次算出。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>3.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>CRT：兩兩互質的模數 $\Rightarrow$ 解存在且唯一。</li>
+      <li>構造：$x=\sum a_iM_it_i$。</li>
+      <li>$\mathbb{Z}/n\mathbb{Z}$ 是環；$n$ 為質數時是域。</li>
+    </ul>
+  </div>
+</section>

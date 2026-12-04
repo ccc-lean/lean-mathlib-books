@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 4 章　Lebesgue 測度 — 測度論</title>
+<meta name="description" content="區間測度、平移不變性與 a.e. 等價。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">測度論</a></h1>
+  <span class="sub">第 4 章　Lebesgue 測度</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch04.html">第 4 章</a>
+  <a class="btn" href="ch03.html">← 上章</a>
+  <a class="btn" href="ch05.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>4.1 Lebesgue 測度的性質 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">Lebesgue 測度是「標準化」到區間長度的測度。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（Lebesgue 測度）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\lambda([a,b]) = b-a$；</li>
+        <li>可數可加性；</li>
+        <li>平移不變性：$\lambda(A+t) = \lambda(A)$；</li>
+        <li>單調性：$A\subseteq B \Rightarrow \lambda(A)\le\lambda(B)$；</li>
+        <li>連續性（從下方）：$A_n\uparrow A \Rightarrow \lambda(A_n)\to\lambda(A)$。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：區間的 Lebesgue 測度<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Measure/Lebesgue/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Measure/Lebesgue/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">volume_Icc</span> {a b : ℝ} : volume (<span class="bi">Icc</span> a b) = ofReal (b - a) := <span class="kw">by</span> <span class="kw">simp</span> [<span class="bi">volume_val</span>]
+
+@[<span class="kw">simp</span>]</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">「連續性」是什麼意思</div>
+      <p>兩種都重要：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>從下方連續</strong>：$A_n \uparrow A$（聯集遞增到 $A$）
+          $\Rightarrow$ $\lambda(A_n)\to\lambda(A)$；</li>
+        <li><strong>從上方連續</strong>：$A_n \downarrow A$（交集遞減到 $A$）
+          $\Rightarrow$ $\lambda(A_n)\to\lambda(A)$（要求 $\lambda(A_1)<\infty$）。</li>
+      </ul>
+      <p>這兩條是第 7 章積分理論的技術核心。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>4.2 分割、極限與等價 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">分割與加法</div>
+      <p>若 $[a,b] = \bigsqcup_n A_n$（不交可測），則 $\lambda(b-a)=\sum\lambda(A_n)$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（幾乎處處相等）</div>
+      <p>若 $\lambda(A\triangle B)=0$（對稱差為零測集），則稱 $A = B$ <strong>a.e.</strong>；
+      這是等價關係。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：可數集是零測集</div>
+      <p>有理數在 $\mathbb{R}$ 中可數，故 $\lambda(\mathbb{Q})=0$。</p>
+      <p>所以 $\mathbb{Q}$ 與 $\mathbb{R}\setminus\mathbb{Q}$ a.e. 相等——
+      儘管它們完全不同。這說明「a.e. 相等」是多麼弱的等同。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">零測集不是空集</div>
+      <p>有理數不是空集，但它「長度為零」。
+      這解釋了為什麼連續函數在零測集上可以很wild：
+      例如 $f(x)=\sin(1/x)$ 在 $x=0$ 處不連續，但 $0$ 只有零測度，
+      所以它幾乎處處連續。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>4.3 平移與限制測度 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">限制測度</div>
+      <p>把測度限制到子集 $s$ 上：$\mu|_{s}(A) = \mu(A\cap s)$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：限制測度的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Measure/Restrict.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Measure/Restrict.lean</a></summary>
+<pre class="lean"><code><span class="kw">noncomputable</span> <span class="kw">def</span> <span class="bi">restrict</span> {_m0 : <span class="bi">MeasurableSpace</span> α} (μ : <span class="bi">Measure</span> α) (s : <span class="bi">Set</span> α) : <span class="bi">Measure</span> α :=
+  <span class="bi">restrict</span>ₗ s μ
+
+@[<span class="kw">simp</span>]</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">平移</div>
+      <p>對平移 $t: A\mapsto A+t$，
+      $\lambda(A+t)=\lambda(A)$——這是 Lebesgue 測度相對於其他測度的關鍵特徵。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：測度在映射下的作用<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Measure/Map.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Measure/Map.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">map_apply</span> (hf : <span class="bi">Measurable</span> f) {s : <span class="bi">Set</span> β} (hs : <span class="bi">MeasurableSet</span> s) :
+    μ.<span class="bi">map</span> f s = μ (f ⁻¹' s) :=
+  <span class="bi">map_apply_of_aemeasurable</span> hf.aemeasurable hs</code></pre>
+</details>
+
+    <div class="box ex">
+      <div class="hd">例子：平移不變性的後果</div>
+      <p>由平移不變性可證：對任何可測 $A$ 與其平移 $A+t$，
+      若 $A\cap(A+t)$ 有正測度，則 $A$ 在某意義下「很滿」；
+      這在數論（第 12 冊）中有應用。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>4.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Lebesgue 測度：可數可加、平移不變、單調、連續。</li>
+      <li><strong>a.e. 相等</strong>是等價關係；可數集是零測集。</li>
+      <li>零測集非空——「幾乎所有點」才是正確的心智模型。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch03.html"><span class="lbl">← 第 3 章</span>Carathéodory 可測性</a>
+<a class="next" href="ch05.html"><span class="lbl">第 5 章 →</span>Riemann 與 Lebesgue 積分</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>為什麼要測度</a>
+<a href="ch02.html"><span class="n">02</span>σ-代數</a>
+<a href="ch03.html"><span class="n">03</span>Carathéodory 可測性</a>
+<a href="ch04.html" class="active"><span class="n">04</span>Lebesgue 測度</a>
+<a href="ch05.html"><span class="n">05</span>Riemann 與 Lebesgue 積分</a>
+<a href="ch06.html"><span class="n">06</span>可測函數</a>
+<a href="ch07.html"><span class="n">07</span>Lebesgue 積分</a>
+<a href="ch08.html"><span class="n">08</span>收斂定理與 $L^p$</a>
+<a href="ch09.html"><span class="n">09</span>乘積測度與 Fubini</a>
+<a href="ch10.html"><span class="n">10</span>複測度</a>
+<a href="ch11.html"><span class="n">11</span>Radon–Nikodym 定理</a>
+<a href="ch12.html"><span class="n">12</span>測度與對偶</a>
+<a href="ch13.html"><span class="n">13</span>附錄：機率基礎</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,200 @@
+<section class="sec" id="s1">
+  <h2>1.1 一個問題的形狀 <span class="tag">動機</span></h2>
+  <div class="body">
+    <p class="lead">伽瑪瓦理論處理的是同一個問題：<strong>用根式解多項式方程，需要什麼條件？</strong></p>
+
+    <p>「用根式解」的意思是這樣的：給定 $f \in k[x]$，存在一個由有理運算（加、減、乘、除）
+    與<strong>開方</strong>組成的有限運算鏈，得到 $f$ 的一個根。例如</p>
+
+    <div class="math-block">$$x^3 - 2 = 0 \qquad\Longrightarrow\qquad x = \sqrt[3]{2}.$$</div>
+
+    <p>這樣的「公式」在二次、三次、四次都存在（Cardano 1545、Ferrari 1540），
+    到了五次就出了問題。1824 年 Abel 證明了一般五次方程不能用根式解；
+    1830 年前後 Galois 給出了完整答案，而且答案的形式完全出乎意料：</p>
+
+    <div class="box note">
+      <div class="hd">伽瑪瓦定理（預告）</div>
+      <p>設 $f \in k[x]$ 不可約，$L$ 是 $f$ 在 $k$ 上的分裂域，$G = \operatorname{Gal}(L/k)$。
+      則 $f$ 可以用根式解出，<strong>當且僅當</strong> $G$ 是可解群（solvable group）。</p>
+      <p>而且 $G$ 可以「看見」：把它看成一群置換根的置換，
+      $G \le S_n$，$n = \deg f$。</p>
+    </div>
+
+    <p>注意這個陳述的形狀：左邊是一個<strong>代數的</strong>條件（能不能寫出鏈條），
+    右邊是一個<strong>群的</strong>條件（$G$ 有沒有某種「正常鏈」）。
+    兩者一個字都不像，卻永遠同時成立。這就是整本書要講清楚的事。</p>
+
+    <div class="box warn">
+      <div class="hd">不要誤讀「公式」</div>
+      <p>「五次方程沒有公式」說的是<strong>一般</strong>五次方程
+      $x^5 + ax^4 + bx^3 + cx^2 + dx + e$（$a,b,c,d,e$ 視為參數）沒有僅由這些參數
+      與根式組成的公式。個別的五次方程當然可能有漂亮的根，
+      例如 $x^5 - 5x + 12 = 0$ 的 Galois 群是可解的，因此仍可用根式解出。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>1.2 為什麼「公式」不可能一直存在 <span class="tag">直覺</span></h2>
+  <div class="body">
+    <p>在伽瑪瓦之前，人們對「為什麼會失敗」只有模糊的感覺。
+    我們可以給一個現代的、直覺性的解釋，它是理解全書的最好起點。</p>
+
+    <p>假設 $f$ 不可約、次數為 $n$，根為 $\alpha_1,\dots,\alpha_n$。
+    任何用有理運算與根式組成的公式，其結果必定是 $\alpha_1,\dots,\alpha_n$ 的
+    <strong>某個有理函數</strong>（有理係數的多項式之比）：
+    開方可以寫成「$n$ 次方根」，而 $n$ 次方根本身也是原根的有理函數
+    （用 Lagrange 展開式）。</p>
+
+    <p>所以問題變成：<strong>有理函數 $\varphi(\alpha_1,\dots,\alpha_n)$ 能不能取到每個 $\alpha_i$？</strong>
+    把根重新排列會把 $\varphi$ 換成別的有理函數。若原式對某個排列 $\sigma$ 給出 $\varphi_\sigma$，
+    而 $\varphi_\sigma \equiv \varphi$（作為有理函數恆等成立），那麼</p>
+
+    <div class="math-block">$$\varphi(\alpha_{\sigma(1)},\dots,\alpha_{\sigma(n)}) = \varphi(\alpha_1,\dots,\alpha_n)
+      \quad\forall \sigma \in S_n.$$</div>
+
+    <p>若 $\varphi$ 不是<strong>對稱</strong>的，這就不可能對所有 $\sigma$ 成立：
+    恆等式 $r_1 + r_2 = r_2 + r_1$ 迫使 $r_1 = r_2$，一般情形用 Vandermonde 行列式
+    就能看出「對稱有理函數由基本對稱式生成」。</p>
+
+    <div class="box note">
+      <div class="hd">一句話版本</div>
+      <p>公式必須對根的<strong>重新標號</strong>保持某種穩定性；而能穩定下來的，
+      恰好是那些被 Galois 群「看得見」的對稱——也就是遞迴的（solvable）部分。</p>
+    </div>
+
+    <p>Abel 與 Galois 的貢獻，就是把上面這段模糊的直覺變成了精確的定理：
+    把「對稱」翻譯成「自同構群」，把「可以逐步化簡」翻譯成「可解群」。</p>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>1.3 伽瑪瓦的兩個想法 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p>伽瑪瓦的洞見可以拆成兩半，兩半合起來才成為理論。</p>
+
+    <div class="box def">
+      <div class="hd">想法一：把「根」放進一個域</div>
+      <p>不要只考慮單個根 $\alpha$，而考慮把<strong>所有</strong>根都加進去所得到的域：</p>
+      <div class="math-block">$$L = k(\alpha_1,\dots,\alpha_n) \quad\text{（}f\text{ 在 }k\text{ 上的分裂域）}.$$</div>
+      <p>這樣一來，$f$ 的所有根都成了 $L$ 的元素，而 $L$ 裡的每個元素都由根唯一決定。
+      更重要的是：$k$ 上的每個<strong>域自同構</strong> $\sigma : L \to L$（即 $\sigma|_k = \mathrm{id}$）
+      都必須把根 permute 掉——因為 $\sigma(\alpha_i)$ 仍是 $f$ 的根。
+      於是有了自然的同態</p>
+      <div class="math-block">$$\operatorname{Gal}(L/k) \longrightarrow S_n,\qquad
+        \sigma \mapsto \bigl(i \mapsto \sigma(\alpha_i)\bigr).$$</div>
+      <p>這就是「根的置換群」的真正來源：它不是人為挑選的對稱群，
+      而是域的結構<strong>逼出來的</strong>。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">想法二：把「不變的東西」收起來</div>
+      <p>既然 $L$ 上有一群自同構 $\operatorname{Gal}(L/k)$，
+      那麼「被這群全都固定住的元素集合」就是一個子域：</p>
+      <div class="math-block">$$L^{\operatorname{Gal}(L/k)} = \{x \in L \mid \sigma(x) = x \ \forall \sigma \in \operatorname{Gal}(L/k)\}.$$</div>
+      <p>可以證明它<strong>恰好</strong>等於 $k$（當 $L/k$ 是有限可分擴張時）。
+      也就是說：$L$ 中「不帶任何新資訊」的部分就是 $k$，
+      而 $L/k$ 的全部資訊都藏在 $\operatorname{Gal}(L/k)$ 這個群裡。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">關鍵的兩次「翻譯」</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>第 1 次</strong>：多項式問題 $\longrightarrow$ 群問題。
+          對象：$f$ 與它的根；對應物：$\operatorname{Gal}(L/k)$。</li>
+        <li><strong>第 2 次</strong>：子域問題 $\longrightarrow$ 子群問題。
+          對象：$k \subseteq M \subseteq L$；對應物：$\operatorname{Gal}(L/M) \le \operatorname{Gal}(L/k)$。</li>
+      </ul>
+      <p>第 2 次翻譯（第 4 章）才真正產生威力：
+      於是「$L$ 有多少個二次子域？」變成「$\operatorname{Gal}(L/k)$ 有多少個指數 $2$ 的子群？」，
+      而後者由 Cauchy 定理立刻有答案。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>1.4 一個完整的小例子：$x^3-2$ <span class="tag">例子</span></h2>
+  <div class="body">
+    <p>我們從頭到尾算一次，作為全書的樣板。</p>
+
+    <p>令 $f = x^3 - 2 \in \mathbb{Q}[x]$，其根為 $\alpha = \sqrt[3]{2}$、
+    $\omega\alpha$、$\omega^2\alpha$，其中 $\omega = e^{2\pi i/3}$。
+    分裂域是</p>
+
+    <div class="math-block">$$L = \mathbb{Q}\bigl(\sqrt[3]{2},\ \omega\bigr) \subset \mathbb{C},$$</div>
+
+    <p>而且 $f$ 在 $\mathbb{Q}$ 上不可約（有理根檢驗：$\pm1,\pm2$ 都不是根），
+    故 $[L:\mathbb{Q}] = 6$：$[\mathbb{Q}(\sqrt[3]{2}):\mathbb{Q}] = 3$，
+    而 $\omega \notin \mathbb{Q}(\sqrt[3]{2}) \subset \mathbb{R}$，所以再乘 $2$。</p>
+
+    <p>現在算 $\operatorname{Gal}(L/\mathbb{Q})$。它是 $S_3$ 的子群，
+    又因為 $f$ 不可約，作用在根上是<strong>傳遞</strong>的；
+    傳遞子群有 $3$ 個或 $6$ 個元素。
+    判準可以用第 4 章的對應給出：$L$ 中恰有一個二次子域
+    （就是 $\mathbb{Q}(\omega) = \mathbb{Q}(\sqrt{-3})$），
+    因此 $\operatorname{Gal}(L/\mathbb{Q})$ 恰有一個指數 $2$ 的子群，
+    故 $|S_3| = 6$ 而不是 $3$。更直接的算法是：</p>
+
+    <ul style="margin:.2rem 0 0">
+      <li>存在 $\sigma$：$\sigma(\alpha) = \omega\alpha$（把 $\sqrt[3]{2}$ 送到 $\omega\sqrt[3]{2}$，合法）；</li>
+      <li>存在 $\tau$：$\tau(\alpha) = \alpha$，$\tau(\omega) = \omega^2$（複共軛）。</li>
+    </ul>
+
+    <p>兩者生成 $S_3$，所以 $\operatorname{Gal}(L/\mathbb{Q}) \cong S_3$。
+    而 $S_3$ 可解（導出群列 $S_3 \triangleright A_3 \triangleright \{1\}$），
+    因此 $x^3 - 2$ 可用根式解出——這正是 Cardano 公式。</p>
+
+    <div class="box ex">
+      <div class="hd">算例：三個根的具體形狀</div>
+      <p>Cardano 公式給出</p>
+      <div class="math-block">$$\sqrt[3]{2} = \sqrt[3]{\tfrac{-1+\sqrt{-3}}{2}} + \sqrt[3]{\tfrac{-1-\sqrt{-3}}{2}},$$</div>
+      <p>而 $[L:\mathbb{Q}] = 6$ 正是「多出來的 $\sqrt{-3}$」造成的：
+      求解一個三次方程，卻被迫進入二次擴張。
+      這個「被迫多走一步」的現象，就是 $S_3$ 這個非交換群的行為。</p>
+    </div>
+
+    <p>作為對照，mathlib 裡同樣的內容是「分裂域上的 Galois 群的大小等於次數」：
+    $L/\mathbb{Q}$ 的 Galois 群有 $6 = [\mathbb{Q}(\sqrt[3]{2},\omega):\mathbb{Q}]$ 個元素。</p>
+
+    {{lean:galois_card|對照：Galois 群的大小等於擴張的次數}}
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>1.5 五次方程的結局 <span class="tag">預告</span></h2>
+  <div class="body">
+    <p>同樣的計算套到一般五次方程上，答案變得殘酷。</p>
+
+    <p>一般五次方程的 Galois 群是 $S_5$（$S_5$ 不可約時 Galois 群是 $S_5$，
+    這是第 9 章的內容）。而 $S_5$ <strong>不可解</strong>：
+    $S_5$ 含有 $A_5$，而 $A_5$ 是<strong>單群</strong>（除了 $\{1\}$ 與自身沒有其他正規子群），
+    單群若不可解，就只能是交換的；但 $A_5$ 顯然不交換。</p>
+
+    <p>於是 Abel–Ruffini 定理在 mathlib 中只佔一行——
+    因為整個困難已經被吸收到「$S_5$ 不可解」這個群論事實裡了：</p>
+
+    {{lean:perm_not_solvable|對照：$S_5$ 不可解（Abel–Ruffini 的群論核心）}}
+
+    <div class="box note">
+      <div class="hd">這就是全書的寫照</div>
+      <p>「五次方程無解」不再是關於方程的陳述，而是關於<strong>群</strong>的陳述。
+      這是伽瑪瓦理論真正的意義：它把一個技術問題變成了結構問題，
+      而結構問題是可以逐個分類的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>1.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>問題：$f \in k[x]$ 能否用有理運算與開方解出？</li>
+      <li>Abel（1824）證明一般五次方程不行；Galois（1830）給出完整判準。</li>
+      <li><strong>伽瑪瓦定理</strong>：$f$ 可用根式解 $\iff \operatorname{Gal}(L/k)$ 可解，其中 $L$ 是分裂域。</li>
+      <li>兩個翻譯：多項式 $\to$ 群；子域 $\to$ 子群。</li>
+      <li>「根的置換群」是域自同構群，不是人為挑選的。</li>
+      <li>$x^3-2$ 的分裂域是 $\mathbb{Q}(\sqrt[3]{2},\omega)$，Galois 群為 $S_3$，可解。</li>
+      <li>一般五次方程的 Galois 群是 $S_5$；$A_5$ 單 $\Rightarrow$ $S_5$ 不可解。</li>
+    </ul>
+  </div>
+</section>

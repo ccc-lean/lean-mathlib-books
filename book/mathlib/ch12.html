@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 12 章　範疇論與策略 — mathlib</title>
+<meta name="description" content="Category、Functor、極限；以及如何閱讀與寫作 mathlib。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">mathlib</a></h1>
+  <span class="sub">第 12 章　範疇論與策略</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch12.html">第 12 章</a>
+  <a class="btn" href="ch11.html">← 上章</a>
+  <a class="btn" href="appA.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>12.1 範疇論：把「結構之間的映射」提升成一等公民 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（<code>Category</code>）</div>
+      <p>一個範疇由：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>一個型別 <code>Category C</code>（物件的類型）；</li>
+        <li><code>obj : C → Type</code>：物件；</li>
+        <li><code>Hom : Π a b : C, obj a → obj b → Type</code>：態射的類型；</li>
+        <li><code>id</code> 與 <code>comp</code>（滿足單位律與結合律）。</li>
+      </ul>
+      <p>它把「有向的、可以複合的映射」的最小資訊抽取出來。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要有範疇論</div>
+      <p>因為很多數學定理<strong>只</strong>依賴「有態射與複合」這件事。
+      例如「加法保持、乘法保持、同態的合成是同態」這句話
+      對群、環、模都成立——因為它們都是範疇。
+      有了範疇論，「把這類定理寫一次，套用到所有例子」就成為可能。</p>
+      <p>最著名的例子是<strong>米涅夫斯基定理</strong>（Yoneda 嵌入）：
+      每個範疇都嵌入到「箭頭範疇」裡去，
+      因此「一個物件由它的箭頭決定」。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：<code>Category</code>——物件與態射的最小資料<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Category/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Category/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Category</span> (obj : Type u) : Type max u (v + <span class="num">1</span>) extends <span class="bi">CategoryStruct</span>.{v} obj <span class="kw">where</span>
+  <span class="cm">/-- Identity morphisms are left identities for composition. -/</span>
+  <span class="bi">id_comp</span> : ∀ {<span class="bi">X</span> <span class="bi">Y</span> : obj} (f : <span class="bi">X</span> ⟶ <span class="bi">Y</span>), <span class="num">𝟙</span> <span class="bi">X</span> ≫ f = f := <span class="kw">by</span> cat_disch
+  <span class="cm">/-- Identity morphisms are right identities for composition. -/</span>
+  <span class="bi">comp_id</span> : ∀ {<span class="bi">X</span> <span class="bi">Y</span> : obj} (f : <span class="bi">X</span> ⟶ <span class="bi">Y</span>), f ≫ <span class="num">𝟙</span> <span class="bi">Y</span> = f := <span class="kw">by</span> cat_disch
+  <span class="cm">/-- Composition in a category is associative. -/</span>
+  <span class="bi">assoc</span> : ∀ {<span class="bi">W</span> <span class="bi">X</span> <span class="bi">Y</span> <span class="bi">Z</span> : obj} (f : <span class="bi">W</span> ⟶ <span class="bi">X</span>) (g : <span class="bi">X</span> ⟶ <span class="bi">Y</span>) (h : <span class="bi">Y</span> ⟶ <span class="bi">Z</span>), (f ≫ g) ≫ h = f ≫ g ≫ h := <span class="kw">by</span>
+    cat_disch
+
+<span class="kw">attribute</span> [to_dual existing (attr := <span class="kw">simp</span>, grind =) <span class="bi">id_comp</span>] <span class="bi">Category</span>.<span class="bi">comp_id</span>
+<span class="kw">attribute</span> [<span class="kw">simp</span>, grind _=_] <span class="bi">Category</span>.<span class="bi">assoc</span>
+
+to_dual_for <span class="bi">Category</span>.<span class="bi">assoc</span> := (self.<span class="bi">assoc</span> h g f).symm
+
+initialize_simps_projections <span class="bi">Category</span> (-<span class="bi">Hom</span>)
+
+to_dual_for <span class="bi">Category</span>.mk := {}
+
+<span class="kw">example</span> {<span class="bi">C</span>} [<span class="bi">Category</span> <span class="bi">C</span>] {<span class="bi">X</span> <span class="bi">Y</span> : <span class="bi">C</span>} (f : <span class="bi">X</span> ⟶ <span class="bi">Y</span>) : <span class="num">𝟙</span> <span class="bi">X</span> ≫ f = f := <span class="kw">by</span> <span class="kw">simp</span>
+<span class="kw">example</span> {<span class="bi">C</span>} [<span class="bi">Category</span> <span class="bi">C</span>] {<span class="bi">X</span> <span class="bi">Y</span> : <span class="bi">C</span>} (f : <span class="bi">X</span> ⟶ <span class="bi">Y</span>) : f ≫ <span class="num">𝟙</span> <span class="bi">Y</span> = f := <span class="kw">by</span> <span class="kw">simp</span></code></pre>
+</details>
+    <details class="lean">
+<summary>對照：<code>Functor</code>——範疇之間的映射<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Functor/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Functor/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Functor</span> (<span class="bi">C</span> : Type u₁) [<span class="bi">Category</span>.{v₁} <span class="bi">C</span>] (<span class="bi">D</span> : Type u₂) [<span class="bi">Category</span>.{v₂} <span class="bi">D</span>] :
+    Type max v₁ v₂ u₁ u₂ <span class="kw">where</span>
+  <span class="cm">/-- The action of a functor on objects. -/</span>
+  <span class="bi">obj</span> : <span class="bi">C</span> → <span class="bi">D</span>
+  <span class="cm">/-- The action of a functor on morphisms. -/</span>
+  <span class="bi">map</span> : ∀ {<span class="bi">X</span> <span class="bi">Y</span> : <span class="bi">C</span>}, (<span class="bi">X</span> ⟶ <span class="bi">Y</span>) → ((<span class="bi">obj</span> <span class="bi">X</span>) ⟶ (<span class="bi">obj</span> <span class="bi">Y</span>))
+  <span class="cm">/-- A functor preserves identity morphisms. -/</span>
+  <span class="bi">map_id</span> : ∀ <span class="bi">X</span> : <span class="bi">C</span>, <span class="bi">map</span> (<span class="num">𝟙</span> <span class="bi">X</span>) = <span class="num">𝟙</span> (<span class="bi">obj</span> <span class="bi">X</span>) := <span class="kw">by</span> cat_disch
+  <span class="cm">/-- A functor preserves composition. -/</span>
+  <span class="bi">map_comp</span> : ∀ {<span class="bi">X</span> <span class="bi">Y</span> <span class="bi">Z</span> : <span class="bi">C</span>} (f : <span class="bi">X</span> ⟶ <span class="bi">Y</span>) (g : <span class="bi">Y</span> ⟶ <span class="bi">Z</span>), <span class="bi">map</span> (f ≫ g) = <span class="bi">map</span> f ≫ <span class="bi">map</span> g := <span class="kw">by</span> cat_disch</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>12.2 範疇化的代數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd"><code>Mathlib/Algebra/Category/</code></div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>ModuleCat/</code>：模的範疇（向量空間、模、有限模）；</li>
+        <li><code>RingCat/</code>：環的範疇（含 <code>CommRingCat</code>）；</li>
+        <li><code>MonCat/</code>、<code>GroupCat/</code>：幺半群與群的範疇；</li>
+        <li><code>Algebra/</code>：代數結構的範疇。</li>
+      </ul>
+      <p>例如 <code>ModuleCat</code> 裡，
+      「自由模」是右伴随，「張量積」是餘積，「直積」是極限——
+      這些在線性代數裡是具體的構造，在範疇論裡是<strong>一般的存在性定理</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">更一般的層次</div>
+      <p><code>Mathlib/CategoryTheory/</code> 裡有：
+      極限與餘極限（<code>Limits/</code>、<code>Colimits/</code>）、
+      幺半範疇（<code>Monoidal/</code>）、幺半範疇上的餘範疇、
+      函子範疇（<code>Functor/</code>）、自然變換、
+      以及「範疇的範疇」<code>Cat</code>。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：<code>MonoidalCategory</code>——帶幺半結構的範疇<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Monoidal/Category.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Monoidal/Category.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">MonoidalCategory</span> (<span class="bi">C</span> : Type u) [𝒞 : <span class="bi">Category</span>.{v} <span class="bi">C</span>] extends <span class="bi">MonoidalCategoryStruct</span> <span class="bi">C</span> <span class="kw">where</span>
+  <span class="bi">tensorHom_def</span> {<span class="bi">X</span>₁ <span class="bi">Y</span>₁ <span class="bi">X</span>₂ <span class="bi">Y</span>₂ : <span class="bi">C</span>} (f : <span class="bi">X</span>₁ ⟶ <span class="bi">Y</span>₁) (g : <span class="bi">X</span>₂ ⟶ <span class="bi">Y</span>₂) :
+    f ⊗ₘ g = (f ▷ <span class="bi">X</span>₂) ≫ (<span class="bi">Y</span>₁ ◁ g) := <span class="kw">by</span>
+      cat_disch
+  <span class="cm">/-- Tensor product of identity maps is the identity: `𝟙 X₁ ⊗ₘ 𝟙 X₂ = 𝟙 (X₁ ⊗ X₂)` -/</span>
+  <span class="bi">id_tensorHom_id</span> : ∀ <span class="bi">X</span>₁ <span class="bi">X</span>₂ : <span class="bi">C</span>, <span class="num">𝟙</span> <span class="bi">X</span>₁ ⊗ₘ <span class="num">𝟙</span> <span class="bi">X</span>₂ = <span class="num">𝟙</span> (<span class="bi">X</span>₁ ⊗ <span class="bi">X</span>₂) := <span class="kw">by</span> cat_disch
+  <span class="cm">/--</span>
+  <span class="bi">Composition</span> of <span class="bi">tensor</span> products is <span class="bi">tensor</span> product of compositions:
+  `(f₁ ⊗ₘ f₂) ≫ (g₁ ⊗ₘ g₂) = (f₁ ≫ g₁) ⊗ₘ (f₂ ≫ g₂)`
+  -/
+  <span class="bi">tensorHom_comp_tensorHom</span> :
+    ∀ {<span class="bi">X</span>₁ <span class="bi">Y</span>₁ <span class="bi">Z</span>₁ <span class="bi">X</span>₂ <span class="bi">Y</span>₂ <span class="bi">Z</span>₂ : <span class="bi">C</span>} (f₁ : <span class="bi">X</span>₁ ⟶ <span class="bi">Y</span>₁) (f₂ : <span class="bi">X</span>₂ ⟶ <span class="bi">Y</span>₂) (g₁ : <span class="bi">Y</span>₁ ⟶ <span class="bi">Z</span>₁) (g₂ : <span class="bi">Y</span>₂ ⟶ <span class="bi">Z</span>₂),
+      (f₁ ⊗ₘ f₂) ≫ (g₁ ⊗ₘ g₂) = (f₁ ≫ g₁) ⊗ₘ (f₂ ≫ g₂) := <span class="kw">by</span>
+    cat_disch
+  <span class="bi">whiskerLeft_id</span> : ∀ (<span class="bi">X</span> <span class="bi">Y</span> : <span class="bi">C</span>), <span class="bi">X</span> ◁ <span class="num">𝟙</span> <span class="bi">Y</span> = <span class="num">𝟙</span> (<span class="bi">X</span> ⊗ <span class="bi">Y</span>) := <span class="kw">by</span>
+    cat_disch
+  <span class="bi">id_whiskerRight</span> : ∀ (<span class="bi">X</span> <span class="bi">Y</span> : <span class="bi">C</span>), <span class="num">𝟙</span> <span class="bi">X</span> ▷ <span class="bi">Y</span> = <span class="num">𝟙</span> (<span class="bi">X</span> ⊗ <span class="bi">Y</span>) := <span class="kw">by</span>
+    cat_disch
+  <span class="cm">/-- Naturality of the associator isomorphism: `(f₁ ⊗ₘ f₂) ⊗ₘ f₃ ≃ f₁ ⊗ₘ (f₂ ⊗ₘ f₃)` -/</span>
+  <span class="bi">associator_naturality</span> :
+    ∀ {<span class="bi">X</span>₁ <span class="bi">X</span>₂ <span class="bi">X</span>₃ <span class="bi">Y</span>₁ <span class="bi">Y</span>₂ <span class="bi">Y</span>₃ : <span class="bi">C</span>} (f₁ : <span class="bi">X</span>₁ ⟶ <span class="bi">Y</span>₁) (f₂ : <span class="bi">X</span>₂ ⟶ <span class="bi">Y</span>₂) (f₃ : <span class="bi">X</span>₃ ⟶ <span class="bi">Y</span>₃),
+      ((f₁ ⊗ₘ f₂) ⊗ₘ f₃) ≫ (α_ <span class="bi">Y</span>₁ <span class="bi">Y</span>₂ <span class="bi">Y</span>₃).<span class="bi">hom</span> = (α_ <span class="bi">X</span>₁ <span class="bi">X</span>₂ <span class="bi">X</span>₃).<span class="bi">hom</span> ≫ (f₁ ⊗ₘ (f₂ ⊗ₘ f₃)) := <span class="kw">by</span>
+    cat_disch
+  <span class="cm">/--</span>
+  <span class="bi">Naturality</span> of the left unitor, commutativity of `𝟙_ <span class="bi">C</span> ⊗ <span class="bi">X</span> ⟶ 𝟙_ <span class="bi">C</span> ⊗ <span class="bi">Y</span> ⟶ <span class="bi">Y</span>` and `𝟙_ <span class="bi">C</span> ⊗ <span class="bi">X</span> ⟶ <span class="bi">X</span> ⟶ <span class="bi">Y</span>`
+  -/
+  <span class="bi">leftUnitor_naturality</span> :
+    ∀ {<span class="bi">X</span> <span class="bi">Y</span> : <span class="bi">C</span>} (f : <span class="bi">X</span> ⟶ <span class="bi">Y</span>), 𝟙_ _ ◁ f ≫ (λ_ <span class="bi">Y</span>).<span class="bi">hom</span> = (λ_ <span class="bi">X</span>).<span class="bi">hom</span> ≫ f := <span class="kw">by</span>
+    cat_disch
+  <span class="cm">/--</span>
+  <span class="bi">Naturality</span> of the right unitor: commutativity of `<span class="bi">X</span> ⊗ 𝟙_ <span class="bi">C</span> ⟶ <span class="bi">Y</span> ⊗ 𝟙_ <span class="bi">C</span> ⟶ <span class="bi">Y</span>` and `<span class="bi">X</span> ⊗ 𝟙_ <span class="bi">C</span> ⟶ <span class="bi">X</span> ⟶ <span class="bi">Y</span>`
+  -/
+  <span class="bi">rightUnitor_naturality</span> :
+    ∀ {<span class="bi">X</span> <span class="bi">Y</span> : <span class="bi">C</span>} (f : <span class="bi">X</span> ⟶ <span class="bi">Y</span>), f ▷ 𝟙_ _ ≫ (ρ_ <span class="bi">Y</span>).<span class="bi">hom</span> = (ρ_ <span class="bi">X</span>).<span class="bi">hom</span> ≫ f := <span class="kw">by</span>
+    cat_disch
+  <span class="cm">/--</span>
+  <span class="bi">The</span> <span class="bi">pentagon</span> identity relating the isomorphism between `<span class="bi">X</span> ⊗ (<span class="bi">Y</span> ⊗ (<span class="bi">Z</span> ⊗ <span class="bi">W</span>))` and `((<span class="bi">X</span> ⊗ <span class="bi">Y</span>) ⊗ <span class="bi">Z</span>) ⊗ <span class="bi">W</span>`
+  -/
+  <span class="bi">pentagon</span> :
+    ∀ <span class="bi">W</span> <span class="bi">X</span> <span class="bi">Y</span> <span class="bi">Z</span> : <span class="bi">C</span>,
+      (α_ <span class="bi">W</span> <span class="bi">X</span> <span class="bi">Y</span>).<span class="bi">hom</span> ▷ <span class="bi">Z</span> ≫ (α_ <span class="bi">W</span> (<span class="bi">X</span> ⊗ <span class="bi">Y</span>) <span class="bi">Z</span>).<span class="bi">hom</span> ≫ <span class="bi">W</span> ◁ (α_ <span class="bi">X</span> <span class="bi">Y</span> <span class="bi">Z</span>).<span class="bi">hom</span> =
+        (α_ (<span class="bi">W</span> ⊗ <span class="bi">X</span>) <span class="bi">Y</span> <span class="bi">Z</span>).<span class="bi">hom</span> ≫ (α_ <span class="bi">W</span> <span class="bi">X</span> (<span class="bi">Y</span> ⊗ <span class="bi">Z</span>)).<span class="bi">hom</span> := <span class="kw">by</span>
+    cat_disch
+  <span class="cm">/--</span>
+  <span class="bi">The</span> identity relating the isomorphisms between `<span class="bi">X</span> ⊗ (𝟙_ <span class="bi">C</span> ⊗ <span class="bi">Y</span>)`, `(<span class="bi">X</span> ⊗ 𝟙_ <span class="bi">C</span>) ⊗ <span class="bi">Y</span>` and `<span class="bi">X</span> ⊗ <span class="bi">Y</span>`
+  -/
+  <span class="bi">triangle</span> :
+    ∀ <span class="bi">X</span> <span class="bi">Y</span> : <span class="bi">C</span>, (α_ <span class="bi">X</span> (𝟙_ _) <span class="bi">Y</span>).<span class="bi">hom</span> ≫ <span class="bi">X</span> ◁ (λ_ <span class="bi">Y</span>).<span class="bi">hom</span> = (ρ_ <span class="bi">X</span>).<span class="bi">hom</span> ▷ <span class="bi">Y</span> := <span class="kw">by</span>
+    cat_disch
+
+<span class="kw">attribute</span> [reassoc] <span class="bi">MonoidalCategory</span>.<span class="bi">tensorHom_def</span>
+<span class="kw">attribute</span> [reassoc, <span class="kw">simp</span>] <span class="bi">MonoidalCategory</span>.<span class="bi">whiskerLeft_id</span>
+<span class="kw">attribute</span> [reassoc, <span class="kw">simp</span>] <span class="bi">MonoidalCategory</span>.<span class="bi">id_whiskerRight</span>
+<span class="kw">attribute</span> [reassoc (attr := <span class="kw">simp</span>)] <span class="bi">MonoidalCategory</span>.<span class="bi">tensorHom_comp_tensorHom</span>
+<span class="kw">attribute</span> [reassoc] <span class="bi">MonoidalCategory</span>.<span class="bi">associator_naturality</span>
+<span class="kw">attribute</span> [reassoc] <span class="bi">MonoidalCategory</span>.<span class="bi">leftUnitor_naturality</span>
+<span class="kw">attribute</span> [reassoc] <span class="bi">MonoidalCategory</span>.<span class="bi">rightUnitor_naturality</span>
+<span class="kw">attribute</span> [reassoc (attr := <span class="kw">simp</span>)] <span class="bi">MonoidalCategory</span>.<span class="bi">pentagon</span>
+<span class="kw">attribute</span> [reassoc (attr := <span class="kw">simp</span>)] <span class="bi">MonoidalCategory</span>.<span class="bi">triangle</span></code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>12.3 策略一：怎麼找到 mathlib 裡已有的定理 <span class="tag">實務</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">五個工具</div>
+      <ol style="margin:.2rem 0 0">
+        <li><strong><code>#check</code></strong>：知道名字時最快。
+          <code>#check Finset.sum_comm</code> 直接給出型別與文件。</li>
+        <li><strong><code>#find</code></strong>：只知道部分名字時，
+          <code>#find</code> 會搜尋所有匹配的宣告。</li>
+        <li><strong>grep mathlib 原始碼</strong>：最有用的方法。
+          在 mathlib 的 checkout 目錄下
+          <code>grep -rn "theorem.*sum_comm" Mathlib/</code>
+          會同時給出檔案、行號與上下文。</li>
+        <li><strong>看模組文件</strong>：知道領域時，先看該領域主檔案的
+          <code>## Main results</code> 段落。</li>
+        <li><strong>線上文件</strong>：mathlib 的文件網站有全文搜尋，
+          並且每個定理都會連回原始碼。</li>
+      </ol>
+    </div>
+
+    <div class="box note">
+      <div class="hd">grep 的實用技巧</div>
+      <p>用<strong>結構性關鍵字</strong>而不是自然語言：
+      「定理叫什麼名字」幾乎不可能猜到，但「它在哪個檔案」可以猜：
+      群論在 <code>GroupTheory/</code>、拓撲在 <code>Topology/</code>、
+      測度論在 <code>MeasureTheory/</code>。</p>
+      <p>例如要找「關於有限集合上求和的定理」，
+      就 grep <code>namespace Finset</code> 或 <code>theorem.*sum_</code>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>12.4 策略二：怎麼寫出一個「好」的 mathlib 定理 <span class="tag">實務</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">一般化的階梯</div>
+      <p>寫定理時，總是問：「這個陳述需要多強的前提？」
+      mathlib 的慣例是<strong>往一般走，但不要走得太遠</strong>：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>能對 <code>Semiring</code> 說的就不要說 <code>Ring</code>；</li>
+        <li>能對 <code>Ring</code> 說的就不要說 <code>Field</code>；</li>
+        <li>能對任意 <code>CommRing R</code> 說的就不要說 <code>ℝ</code> 或 <code>ℚ</code>；</li>
+        <li>能對任意 <code>AddCommGroup</code> 說的就不要說 <code>ℤ</code>。</li>
+      </ul>
+      <p>但要小心：<strong>一般化有代價</strong>——
+      太一般時，陳述可能變成假命題（例如忘記 <code>0 ≠ 1</code>）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「mixin」是最佳武器</div>
+      <p>當你需要的性質不是「多一種運算」而是「多一個條件」時，
+      把它做成 <code>Prop</code> 類別。例如：
+      「$R$ 上的整除」寫成 <code>[CommRing R] [IsDomain R]</code>，
+      「有限維」寫成 <code>[FiniteDimensional R V]</code>，
+      「非平凡」寫成 <code>[Nontrivial R]</code>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">命名與文件</div>
+      <ul style="margin:.2rem 0 0">
+        <li>定理名要<strong>自我解說</strong>：
+          <code>Finset.sum_mul</code> 比 <code>sum_distrib</code> 好；</li>
+        <li>命名空間要對：<code>Finset</code>、<code>MeasureTheory</code>、
+          <code>IsGalois</code>；</li>
+        <li>每個定理用 <code>/-- ... -/</code> 寫一句話說明；
+          檔案用模組文件說明整體；</li>
+        <li>用 <code>@[to_additive]</code>、<code>@[simp]</code>、<code>@[nolint]</code>
+          這類屬性標註定理的行為。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>12.5 策略三：戰術的用法 <span class="tag">實務</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">常用組合</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>intro</code> / <code>rcases</code>：拆開 $\forall$ 與 $\exists$；
+          <code>rcases x with ⟨h1, h2⟩</code> 處理合取，<code>⟨a, rfl⟩</code> 處理存在性。</li>
+        <li><code>simp</code>：用「標記為 <code>[simp]</code> 的引理」化簡；
+          <code>simp only [...]</code> 控制範圍。</li>
+        <li><code>rw</code> / <code>calc</code>：改寫與分步推理。</li>
+        <li><code>ring</code> / <code>ring_nf</code>：多項式恆等式；
+          <code>linarith</code>：線性不等式；
+          <code>field_simp</code>：含除法的等式。</li>
+        <li><code>positivity</code>：證明非負性。</li>
+        <li><code>aesop</code>：自動找矛盾或拆解命題——好用但要控制
+          （<code>aesop</code> 太容易讓證明變得難以閱讀；mathlib 的慣例是
+          最後才用，或加註釋說明）。</li>
+        <li><code>norm_num</code>：數值目標。</li>
+        <li><code>exact?</code> / <code>apply?</code>：讓 Lean 猜。</li>
+      </ul>
+      <p>順序建議：先用 <code>intro</code>／<code>rcases</code> 拆結構，
+      再用 <code>rw</code>／<code>simp</code> 化簡，
+      然後 <code>ring</code>／<code>linarith</code> 收尾，最後才 <code>aesop</code>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>12.6 陷阱與要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box warn">
+      <div class="hd">陷阱：把 <code>aesop</code> 當萬能鑰匙</div>
+      <p>它能關掉許多目標，卻讓證明失去可讀性——
+      而可讀性是 mathlib 的核心要求。
+      一個好的實例會先嘗試具體引理，最後才讓 <code>aesop</code> 收尾。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱：過度一般化導致無法使用</div>
+      <p>有時「最一般」的定理其實<strong>沒有人能用</strong>
+      （因為使用者要重新假設一堆東西）。
+      mathlib 的實務是：先寫一般版本，若太彆扭就另寫一個專門版本，
+      並用註解說明兩者關係。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>範疇論把「有態射與複合」抽象出來，讓定理一次說很多。</li>
+        <li><code>Algebra/Category/</code> 把代數結構範疇化（極限＝具體構造）。</li>
+        <li>找定理：<code>#check</code>、<code>#find</code>、grep、模組文件、線上文件。</li>
+        <li>寫定理：能一般就一般，但用 mixin 保住條件；命名與文件要自我解說。</li>
+        <li>戰術順序：拆 → 化簡 → 代數 → 最後才 <code>aesop</code>。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch11.html"><span class="lbl">← 第 11 章</span>資料、有限與組合</a>
+<a class="next" href="appA.html"><span class="lbl">附錄 A →</span>mathlib 檔案地圖</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>全景：mathlib 是什麼</a>
+<a href="ch02.html"><span class="n">02</span>類別系統：數學的通用語</a>
+<a href="ch03.html"><span class="n">03</span>代數階層 I：群、環、域</a>
+<a href="ch04.html"><span class="n">04</span>代數階層 II：模、向量空間、序與格</a>
+<a href="ch05.html"><span class="n">05</span>邏輯與集合論：地基</a>
+<a href="ch06.html"><span class="n">06</span>拓撲的兩種語言</a>
+<a href="ch07.html"><span class="n">07</span>分析 I：范數空間與微積分</a>
+<a href="ch08.html"><span class="n">08</span>分析 II：測度論與積分</a>
+<a href="ch09.html"><span class="n">09</span>幾何：歐氏空間與流形</a>
+<a href="ch10.html"><span class="n">10</span>代數的深水區</a>
+<a href="ch11.html"><span class="n">11</span>資料、有限與組合</a>
+<a href="ch12.html" class="active"><span class="n">12</span>範疇論與策略</a>
+<a href="appA.html"><span class="n">A</span>mathlib 檔案地圖</a>
+<a href="appB.html"><span class="n">B</span>速查與陷阱</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

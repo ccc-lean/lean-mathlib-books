@@ -1,0 +1,90 @@
+<section class="sec" id="s1">
+  <h2>4.1 分布函數 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">用一個實值函數記錄整個分布。</p>
+
+    <div class="box def">
+      <div class="hd">定義（分布函數, CDF）</div>
+      <p>對隨機變數 $X$：</p>
+      <div class="math-block">$$F_X(t) = \mathbb{P}(X\le t)$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">CDF 的性質</div>
+      <ul style="margin:.2rem 0 0">
+        <li>單調不減：$t\le s\Rightarrow F_X(t)\le F_X(s)$；</li>
+        <li>右連續；</li>
+        <li>$\lim_{t\to-\infty}F_X(t)=0$，$\lim_{t\to+\infty}F_X(t)=1$；</li>
+        <li>$\mathbb{P}(a<X\le b)=F_X(b)-F_X(a)$。</li>
+      </ul>
+    </div>
+
+    {{lean:cdf|對照：mathlib 中的分布函數}}
+
+    <div class="box note">
+      <div class="hd">為什麼用 CDF 而不用密度</div>
+      <p>並非所有分布都有密度（離散分布就沒有）。
+      CDF 對<strong>所有</strong>分布都存在，是最普遍的工具。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>4.2 原子與連續部分 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（原子）</div>
+      <p>$t$ 是分布的原子，若 $\mathbb{P}(X=t)>0$。此時 CDF 在 $t$ 處有<strong>跳躍</strong>。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：Bernoulli 與常數變數</div>
+      <p>Bernoulli$(p)$：$\mathbb{P}(X=1)=p$，$\mathbb{P}(X=0)=1-p$，
+      CDF 形狀是階梯函數。</p>
+    </div>
+
+    {{lean:bernoulli|對照：Bernoulli 測度}}
+
+    <div class="box ex">
+      <div class="hd">例子：常態分布</div>
+      <p>$N(\mu,\sigma^2)$ 的 CDF 沒有封閉形式，但密度有：
+      $\frac{1}{\sigma\sqrt{2\pi}}e^{-(x-\mu)^2/(2\sigma^2)}$。</p>
+    </div>
+
+    {{lean:gaussian|對照：常態測度}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>4.3 常見分布族 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">幾個必須記住的</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>Bernoulli$(p)$</strong>：一次試驗的成功/失敗；</li>
+        <li><strong>Binomial$(n,p)$</strong>：$n$ 次獨立 Bernoulli 的成功次數；</li>
+        <li><strong>Poisson$(\lambda)$</strong>：稀有事件在單位時間內的次數；</li>
+        <li><strong>Uniform$(a,b)$</strong>：均勻分布；</li>
+        <li><strong>Exponential$(1/\lambda)$</strong>：等待時間，具無記憶性；</li>
+        <li><strong>Normal$(\mu,\sigma^2)$</strong>：大量獨立微小擾動之和的極限。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「指數分布是 Gamma 分布」</div>
+      <p>指數分布是 Gamma 族中形狀參數為 1 的特例；
+      Gamma 分布是若干個指數變數之和——這正是 CLT 的直覺（第 10 章）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>4.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>CDF $F_X(t)=\mathbb{P}(X\le t)$ 對所有分布都存在。</li>
+      <li>原子 $\Rightarrow$ CDF 跳躍；常態沒有原子。</li>
+      <li>常見分布：Bernoulli、Poisson、Uniform、Exponential、Normal。</li>
+    </ul>
+  </div>
+</section>

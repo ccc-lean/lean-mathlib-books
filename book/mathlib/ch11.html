@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 11 章　資料、有限與組合 — mathlib</title>
+<meta name="description" content="Finset、Fintype、Matrix、Cardinal 與「可計算」的風格。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">mathlib</a></h1>
+  <span class="sub">第 11 章　資料、有限與組合</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch11.html">第 11 章</a>
+  <a class="btn" href="ch10.html">← 上章</a>
+  <a class="btn" href="ch12.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>11.1 基礎數 <span class="tag">導覽</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">它們住在哪裡</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\mathbb{N}$：<code>Mathlib/Data/Nat/</code>——Peano 歸納的自然數，
+          帶序、格結構、算術；</li>
+        <li>$\mathbb{Z}$：<code>Mathlib/Data/Int/</code>——整數（含負號）與其模運算；</li>
+        <li>$\mathbb{Q}$：<code>Mathlib/Algebra/Module/Rat.lean</code>（有理數的正規化表示）；</li>
+        <li>$\mathbb{R}$：<code>Mathlib/Data/Real/</code>——Dedekind 切割的實數，
+          帶完备性（<code>CompleteLinearOrder</code>）與 <code>NNRat</code> 逼近；</li>
+        <li>$\mathbb{C}$：<code>Mathlib/Basic/Complex/</code>——複數與其代數。</li>
+      </ul>
+      <p>它們全都是<strong>類別的實例</strong>：
+      $\mathbb{R}$ 實例了 <code>LinearOrderedField</code>、<code>CompleteLinearOrder</code>、
+      <code>NormedSpace ℝ ℝ</code>、<code>MeasurableSpace</code>、<code>BorelSpace</code>……
+      所以所有關於「域」「有序域」「拓撲」的定理，自動對 $\mathbb{R}$ 成立。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一個哲學</div>
+      <p>「$\mathbb{R}$ 是什麼」在 mathlib 裡<strong>不是一個定義</strong>，
+      而是一連串<strong>性質</strong>的實例：
+      它是線性有序域、是 Dedekind 完备的、其上度量由 $x\mapsto |x|$ 給出、
+      它有 Lebesgue 測度……
+      這個取向的好處：任何只用到部分性質的定理，都可以在更一般的對象上成立。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>11.2 兩種「有限」 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（<code>Finset</code> 與 <code>Fintype</code>）</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>Finset α</code>：$\alpha$ 的一個<strong>有限子集</strong>，
+          帶「它是有限」的證明。它是<strong>資料</strong>，
+          因此可以比較、可以儲存其元素。</li>
+        <li><code>Fintype α</code>：<strong>類型</strong> $\alpha$ 本身是有限的。
+          它是<strong>類別</strong>（一個實例），提供 <code>Fintype.elems</code>：
+          列出全部元素的 <code>Finset</code>。</li>
+      </ul>
+      <p>這個區分對應數學上的區分：「有限集 $S$」與「在有限群 $G$ 上求和」。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">大運算子</div>
+      <p>有了 <code>Finset</code>，就有了：</p>
+      <div class="math-block">$$\sum_{x \in s} f(x), \qquad \prod_{x \in s} f(x), \qquad
+        \bigwedge_{x \in s} P(x), \qquad \bigvee_{x \in s} P(x)$$</div>
+      <p>它們的 API 極其豐富：
+      <code>Finset.sum_comm</code>（交換求和）、
+      <code>Finset.sum_mul</code>（分配律）、
+      <code>Finset.sum_range_succ</code>、<code>Finset.sum_le_sum</code>……
+      數學裡所有「對一個集合求和」的定理，都可以在此找到。</p>
+      <p>寫法：<code>∑ x in s, f x</code>、<code>∏ x in s, f x</code>。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：<code>Finset</code>——帶「有限」證明的子集（資料）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/Finset/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/Finset/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Finset</span> (α : Type*) <span class="kw">where</span>
+  <span class="cm">/-- The underlying multiset -/</span>
+  <span class="bi">val</span> : <span class="bi">Multiset</span> α
+  <span class="cm">/-- `val` contains no duplicates -/</span>
+  <span class="bi">nodup</span> : <span class="bi">Nodup</span> <span class="bi">val</span></code></pre>
+</details>
+    <details class="lean">
+<summary>對照：<code>Fintype</code>——「這個類型是有限的」（類別）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/Fintype/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/Fintype/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Fintype</span> (α : Type*) <span class="kw">where</span>
+  <span class="cm">/-- The `Finset` containing all elements of a `Fintype` -/</span>
+  <span class="bi">elems</span> : <span class="bi">Finset</span> α
+  <span class="cm">/-- A proof that `elems` contains every element of the type -/</span>
+  <span class="bi">complete</span> : ∀ x : α, x ∈ <span class="bi">elems</span></code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>11.3 矩陣與有限線性代數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（<code>Matrix m n R</code>）</div>
+      <p>矩陣是「從 $\texttt{Fin n} \to (\texttt{Fin m} \to R)$ 的函數」——
+      注意是用 <code>Fin</code>（有限類型）索引，而不是用 <code>Nat</code>。</p>
+      <p>這個定義的好處：矩陣天然是「有限」的，不需要額外假設，
+      而且 <code>Matrix.det</code>、<code>Matrix.mulVec</code>、
+      <code>Matrix.mul</code> 等運算有漂亮的類型。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：<code>Matrix</code>——用有限類型索引的矩陣<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/LinearAlgebra/Matrix/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/LinearAlgebra/Matrix/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">Matrix</span> (m : Type u) (n : Type u') (α : Type v) : Type max u u' v :=
+  m → n → α</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>11.4 可計算性：另一種風格 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">決策與計算</div>
+      <p>Lean 裡，許多有限問題是<strong>可計算</strong>的：
+      給定具體輸入，程式會真的算出答案。</p>
+      <ul style="margin:.2rem 0 0">
+        <li><code>decide</code>：用核心的決策程序證明命題；</li>
+        <li><code>native_decide</code>：用編譯後的原生程式求值（更快）；</li>
+        <li><code>rfl</code>、<code>norm_num</code>、<code>ring</code>、
+          <code>ring_nf</code>、<code>linarith</code>：代數與線性算術的自動化。</li>
+      </ul>
+      <p>例如「$1+2+\cdots+100 = 5050$」在 Lean 裡是</p>
+      <div class="math-block">$$\texttt{example} : \sum_{x \in \texttt{Finset.range} 101} x = 5050 \;\texttt{:= by norm\_num}$$</div>
+      <p>這種「可計算的定理」在數學上也有意義：
+      它們是<strong>有限</strong>的、可檢查的陳述。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「可計算」與「經典」的張力</div>
+      <p>用了 <code>Classical</code> 的定理通常<strong>不能</strong>被編譯成程式。
+      這是一個真實的取捨：有些數學陳述只能用選擇公理證明，
+      而它們就無法用 <code>decide</code> 檢查。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>11.5 組合與其他 <span class="tag">導覽</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd"><code>Mathlib/Combinatorics/</code></div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>Graph/</code>：圖論（<code>SimpleGraph</code>）、染色、哈密頓圈；</li>
+        <li><code>Species/</code>：物種（組合學的範疇論語言）；</li>
+        <li><code>Enumerative/</code>：計數（Burnside 引理、鴿籠原理）；</li>
+        <li><code>Designs/</code>、<code>Orthogonal/</code>：設計理論。</li>
+      </ul>
+      <p>另外 <code>Mathlib/Data/</code> 裡有 <code>Fin</code>、<code>Finmap</code>、
+      <code>Multiset</code>、<code>Seq</code>、<code>Bool</code>、<code>Prod</code>、
+      <code>Sigma</code>、<code>ZMod</code> 等基礎資料型別，
+      以及 <code>Mathlib/Data/Complex/</code>、<code>Mathlib/Data/Rat/</code> 等。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>11.6 陷阱與要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box warn">
+      <div class="hd">陷阱：<code>Finset</code> 與 <code>Fintype</code> 混用</div>
+      <p>「有限集 $S$」用 <code>Finset</code>；
+      「有限類型 $α$」用 <code>Fintype</code>。
+      定理寫成「對任意有限集 $S$」時應該用 <code>Finset</code> 作為參數；
+      寫成「對任意有限類型 $α$」時用 <code>Fintype</code> 前提。
+      混淆兩者會導致「求和的項數不對」。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱：大結構上的 <code>Decidable</code></div>
+      <p><code>decide</code> 會把整個命題展開成程式；
+      當資料很大時（例如 $\mathbb{R}$ 上的相等判斷）會非常慢甚至爆記憶體。
+      這時應該改用符號方法或專門的引理。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>基礎數不是「定義」，而是「一堆性質的實例」。</li>
+        <li><code>Finset</code>（有限子集，資料）與 <code>Fintype</code>（有限類型，類別）。</li>
+        <li>大運算子 $\sum$、$\prod$、$\bigwedge$、$\bigvee$ 及其 API。</li>
+        <li>矩陣用 <code>Fin</code> 索引，故天生有限。</li>
+        <li><code>decide</code>／<code>native_decide</code>：可計算的定理；與 <code>Classical</code> 互斥。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch10.html"><span class="lbl">← 第 10 章</span>代數的深水區</a>
+<a class="next" href="ch12.html"><span class="lbl">第 12 章 →</span>範疇論與策略</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>全景：mathlib 是什麼</a>
+<a href="ch02.html"><span class="n">02</span>類別系統：數學的通用語</a>
+<a href="ch03.html"><span class="n">03</span>代數階層 I：群、環、域</a>
+<a href="ch04.html"><span class="n">04</span>代數階層 II：模、向量空間、序與格</a>
+<a href="ch05.html"><span class="n">05</span>邏輯與集合論：地基</a>
+<a href="ch06.html"><span class="n">06</span>拓撲的兩種語言</a>
+<a href="ch07.html"><span class="n">07</span>分析 I：范數空間與微積分</a>
+<a href="ch08.html"><span class="n">08</span>分析 II：測度論與積分</a>
+<a href="ch09.html"><span class="n">09</span>幾何：歐氏空間與流形</a>
+<a href="ch10.html"><span class="n">10</span>代數的深水區</a>
+<a href="ch11.html" class="active"><span class="n">11</span>資料、有限與組合</a>
+<a href="ch12.html"><span class="n">12</span>範疇論與策略</a>
+<a href="appA.html"><span class="n">A</span>mathlib 檔案地圖</a>
+<a href="appB.html"><span class="n">B</span>速查與陷阱</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

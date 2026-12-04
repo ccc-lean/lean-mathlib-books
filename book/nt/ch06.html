@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 6 章　二次互反律 — 數論</title>
+<meta name="description" content="Gauss 引理、互反律與其應用。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">數論</a></h1>
+  <span class="sub">第 6 章　二次互反律</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch06.html">第 6 章</a>
+  <a class="btn" href="ch05.html">← 上章</a>
+  <a class="btn" href="ch07.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>6.1 互反律 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「$a$ 模 $p$ 的剩餘性」換成「$p$ 模 $a$ 的剩餘性」。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（二次互反律）</div>
+      <p>對互異的奇質數 $p,q$：</p>
+      <div class="math-block">$$\left(\frac{p}{q}\right)\left(\frac{q}{p}\right)=(-1)^{\frac{p-1}{2}\frac{q-1}{2}}$$</div>
+      <p>特別地：兩者都 $\equiv3\pmod4$ 時符號相反；
+      否則相同。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：二次互反律的形式化<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/NumberTheory/LegendreSymbol/QuadraticReciprocity.lean" target="_blank" rel="noopener">mathlib/Mathlib/NumberTheory/LegendreSymbol/QuadraticReciprocity.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">quadratic_reciprocity</span> (hp : p ≠ <span class="num">2</span>) (hq : q ≠ <span class="num">2</span>) (hpq : p ≠ q) :
+    legendreSym q p * legendreSym p q = (-<span class="num">1</span>) ^ (p / <span class="num">2</span> * (q / <span class="num">2</span>)) := <span class="kw">by</span>
+  <span class="kw">have</span> hp₁ := (<span class="bi">Prime</span>.eq_two_or_odd &lt;| @<span class="bi">Fact</span>.out p.<span class="bi">Prime</span> _).resolve_left hp
+  <span class="kw">have</span> hq₁ := (<span class="bi">Prime</span>.eq_two_or_odd &lt;| @<span class="bi">Fact</span>.out q.<span class="bi">Prime</span> _).resolve_left hq
+  <span class="kw">have</span> hq₂ : ringChar (<span class="bi">ZMod</span> q) ≠ <span class="num">2</span> := (ringChar_zmod_n q).substr hq
+  <span class="kw">have</span> h :=
+    quadraticChar_odd_prime ((ringChar_zmod_n p).substr hp) hq ((ringChar_zmod_n p).substr hpq)
+  <span class="kw">rw</span> [card p] <span class="kw">at</span> h
+  <span class="kw">have</span> nc : ∀ n r : ℕ, ((n : ℤ) : <span class="bi">ZMod</span> r) = n := <span class="kw">fun</span> n r =&gt; <span class="kw">by</span> norm_cast
+  <span class="kw">have</span> nc' : (((-<span class="num">1</span>) ^ (p / <span class="num">2</span>) : ℤ) : <span class="bi">ZMod</span> q) = (-<span class="num">1</span>) ^ (p / <span class="num">2</span>) := <span class="kw">by</span> norm_cast
+  <span class="kw">rw</span> [legendreSym, legendreSym, nc, nc, h, map_mul, mul_rotate', mul_comm (p / <span class="num">2</span>), ← pow_two,
+    quadraticChar_sq_one (prime_ne_zero q p hpq.symm), mul_one, pow_mul, χ₄_eq_neg_one_pow hp₁, nc',
+    map_pow, quadraticChar_neg_one hq₂, card q, χ₄_eq_neg_one_pow hq₁]</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>6.2 Gauss 引理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（Gauss 引理）</div>
+      <p>對互質的 $a,m$：令 $S$ 為滿足
+      $r\equiv ma\pmod m$ 且 $r$ 為絕對值 $\le m/2$ 的整數所成的集合，
+      則</p>
+      <div class="math-block">$$\left(\frac{a}{m}\right)=(-1)^{|S|}$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼 Gauss 引理重要</div>
+      <p>它把符號的值化為「計數問題」——
+      數一數有多少個倍數落在區間的中間。這可以用「格子點計數」
+      的幾何方法處理，而不必碰高深的群論。</p>
+      <p>互反律的證明正是用它，加上對格點對稱的計數。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">另一個證明路線</div>
+      <p>用 $p$-進展開與 Wilson 定理也可以證明互反律；
+      或者用第 7 章的二元型與類群（第 8 章）——
+      互反律在那些語言裡是「基本關係」的推論。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>6.3 應用 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box ex">
+      <div class="hd">例子：計算 $\left(\frac{2}{p}\right)$</div>
+      <p>由補充律直接得；或用 Gauss 引理數 $2,4,\dots,p-1$ 中「越過 $p/2$」的個數：
+      恰好是 $\lfloor(p^2-1)/8\rfloor$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$x^2\equiv2\pmod p$ 是否可解</div>
+      <p>用互反律把 $\left(\frac{2}{p}\right)$ 化為 $\left(\frac{p}{2}\right)$，
+      再用補充律——整個計算只需模運算。</p>
+      <p>這正是互反律的實用價值：把大模數的問題化為小模數的問題。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">歷史</div>
+      <p>互反律由 Gauss 於 1801 年發現，他說這個定理開啟了「新的探索領域」。
+      它是二次剩餘理論的核心，也推動了二次型理論（第 8 章）的發展。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>6.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>互反律交換分子分母；符號只依賴模 $4$ 類別。</li>
+      <li>Gauss 引理把符號化為計數問題。</li>
+      <li>實用意義：把大模數問題化為小模數問題。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch05.html"><span class="lbl">← 第 5 章</span>二次剩餘</a>
+<a class="next" href="ch07.html"><span class="lbl">第 7 章 →</span>原根與指標</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>整除與同餘</a>
+<a href="ch02.html"><span class="n">02</span>算術基本定理</a>
+<a href="ch03.html"><span class="n">03</span>中國剩餘定理</a>
+<a href="ch04.html"><span class="n">04</span>費馬小定理與乘法階</a>
+<a href="ch05.html"><span class="n">05</span>二次剩餘</a>
+<a href="ch06.html" class="active"><span class="n">06</span>二次互反律</a>
+<a href="ch07.html"><span class="n">07</span>原根與指標</a>
+<a href="ch08.html"><span class="n">08</span>二次型與類數</a>
+<a href="ch09.html"><span class="n">09</span>解析數論工具</a>
+<a href="ch10.html"><span class="n">10</span>Dirichlet 定理與解析方法</a>
+<a href="ch11.html"><span class="n">11</span>費馬大定理與 Wiles</a>
+<a href="ch12.html"><span class="n">12</span>附錄：$p$-進數與局部方法</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

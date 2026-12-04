@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 13 章　附錄：機率基礎 — 測度論</title>
+<meta name="description" content="隨機變數、期望、條件機率與獨立性。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">測度論</a></h1>
+  <span class="sub">第 13 章　附錄：機率基礎</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch13.html">第 13 章</a>
+  <a class="btn" href="ch12.html">← 上章</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>13.1 隨機變數 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">概率論就是「測度空間 + 某個函數」的別名。</p>
+
+    <div class="box def">
+      <div class="hd">定義（機率空間、隨機變數）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>機率空間 $(\Omega,\mathcal{F},\mathbb{P})$：$\mathbb{P}$ 是 $\mathbb{P}(\Omega)=1$ 的測度；</li>
+        <li>隨機變數 $X:\Omega\to\mathbb{R}$：$\mathbb{P}$-可測。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">事件</div>
+      <p>事件就是可測集合；事件的機率是其測度 $\mathbb{P}(A)\in[0,1]$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：測度結構——機率只是總質量為 1 的情形<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Measure/MeasureSpaceDef.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Measure/MeasureSpaceDef.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Measure</span> (α : Type*) [<span class="bi">MeasurableSpace</span> α] extends <span class="bi">OuterMeasure</span> α <span class="kw">where</span>
+  m_iUnion ⦃f : ℕ → <span class="bi">Set</span> α⦄ : (∀ i, <span class="bi">MeasurableSet</span> (f i)) → <span class="bi">Pairwise</span> (<span class="bi">Disjoint</span> on f) →
+    toOuterMeasure (⋃ i, f i) = ∑' i, toOuterMeasure (f i)
+  <span class="bi">trim_le</span> : toOuterMeasure.trim ≤ toOuterMeasure</code></pre>
+</details>
+
+    <div class="box ex">
+      <div class="hd">例子：擲骰子</div>
+      <p>$\Omega=\{1,\dots,6\}$，$\mathcal{F}=\mathcal{P}(\Omega)$，
+      $\mathbb{P}(\{i\})=\frac16$——這是有限空間上的計數測度（乘以 $\frac16$）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>13.2 期望與機率 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（期望）</div>
+      <p>若 $X$ 可積，定義 $\mathbb{E}[X] = \int_\Omega X\,d\mathbb{P}$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：期望就是對機率測度的積分<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Integral/Bochner/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Integral/Bochner/Basic.lean</a></summary>
+<pre class="lean"><code>@[no_expose] <span class="kw">def</span> <span class="bi">integral</span> {_ : <span class="bi">MeasurableSpace</span> α} (μ : <span class="bi">Measure</span> α) (f : α → <span class="bi">G</span>) : <span class="bi">G</span> :=
+  <span class="kw">if</span> _ : <span class="bi">CompleteSpace</span> <span class="bi">G</span> <span class="kw">then</span>
+    <span class="kw">if</span> hf : <span class="bi">Integrable</span> f μ <span class="kw">then</span> <span class="bi">L1</span>.<span class="bi">integral</span> (hf.toL1 f) <span class="kw">else</span> <span class="num">0</span>
+  <span class="kw">else</span> <span class="num">0</span></code></pre>
+</details>
+
+    <div class="box thm">
+      <div class="hd">定理（期望的兩條基本公式）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>對事件 $A$ 與 $X\ge0$：$\mathbb{E}[X\mathbf{1}_A] = \mathbb{E}[X\,;\,A]$；</li>
+        <li>若 $X\ge0$ 且 $\mathbb{E}[X]=1$，則 $\mathbb{P}(A)=\mathbb{E}[\mathbf{1}_A]$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">機率的加法公式</div>
+      <p>對互斥事件 $A_1,\dots,A_n$：</p>
+      <div class="math-block">$$\mathbb{P}\Big(\bigcup A_i\Big) = \sum_i \mathbb{P}(A_i)$$</div>
+      <p>這就是測度的可數可加性，只是換了名字。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：常數函數的積分——期望等於常數乘以 $\mathbb{P}(\Omega)=1$<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Integral/Bochner/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Integral/Bochner/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">integral_const_mul</span> {<span class="bi">L</span> : Type*} [<span class="bi">RCLike</span> <span class="bi">L</span>] (r : <span class="bi">L</span>) (f : α → <span class="bi">L</span>) :
+    ∫ a, r * f a ∂μ = r * ∫ a, f a ∂μ :=
+  <span class="bi">integral_smul</span> r f</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>13.3 條件機率與獨立性 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（條件機率）</div>
+      <p>若 $\mathbb{P}(B)>0$：</p>
+      <div class="math-block">$$\mathbb{P}(A\mid B) = \frac{\mathbb{P}(A\cap B)}{\mathbb{P}(B)}$$</div>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（獨立）</div>
+      <p>事件 $A,B$ 獨立，若 $\mathbb{P}(A\cap B)=\mathbb{P}(A)\mathbb{P}(B)$；
+      推廣到 $\sigma$-代數與隨機變數。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼用 Radon–Nikodym 思考獨立性</div>
+      <p>對 $\mathbb{P}$ 而言，$B$ 上的條件測度 $\mathbb{P}(\cdot\mid B)$
+      是 $\mathbb{P}|_B$ 的正規化；
+      而 Radon–Nikodym（第 11 章）告訴我們：
+      條件機率的「密度」是 $\mathbf{1}_B/\mathbb{P}(B)$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：獨立性與乘積測度</div>
+      <p>若 $\Omega=\Omega_1\times\Omega_2$，且乘積上的測度是 $\mathbb{P}_1\times\mathbb{P}_2$，
+      則由 Fubini（第 9 章）得
+      $\mathbb{P}(A_1\times A_2)=\mathbb{P}_1(A_1)\mathbb{P}_2(A_2)$——即獨立。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>13.4 附錄要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>機率空間 = 總質量為 1 的測度空間；隨機變數 = 可測函數。</li>
+      <li>期望 = 對機率測度的積分；機率 = 指示函數的期望。</li>
+      <li>獨立性 = 乘積公式；Fubini 給出其測度論解釋。</li>
+    </ul>
+    <p>完整的機率論（極限定理、隨機過程、統計推論）見第 9 冊《機率統計》。</p>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch12.html"><span class="lbl">← 第 12 章</span>測度與對偶</a>
+<a class="next" href="index.html"><span class="lbl">讀完了 →</span>回到本書目錄</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>為什麼要測度</a>
+<a href="ch02.html"><span class="n">02</span>σ-代數</a>
+<a href="ch03.html"><span class="n">03</span>Carathéodory 可測性</a>
+<a href="ch04.html"><span class="n">04</span>Lebesgue 測度</a>
+<a href="ch05.html"><span class="n">05</span>Riemann 與 Lebesgue 積分</a>
+<a href="ch06.html"><span class="n">06</span>可測函數</a>
+<a href="ch07.html"><span class="n">07</span>Lebesgue 積分</a>
+<a href="ch08.html"><span class="n">08</span>收斂定理與 $L^p$</a>
+<a href="ch09.html"><span class="n">09</span>乘積測度與 Fubini</a>
+<a href="ch10.html"><span class="n">10</span>複測度</a>
+<a href="ch11.html"><span class="n">11</span>Radon–Nikodym 定理</a>
+<a href="ch12.html"><span class="n">12</span>測度與對偶</a>
+<a href="ch13.html" class="active"><span class="n">13</span>附錄：機率基礎</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

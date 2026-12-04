@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 3 章　基與維數 — 線性代數</title>
+<meta name="description" content="交換引理：所有基等長，所以維數是不變量。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">線性代數</a></h1>
+  <span class="sub">第 3 章　基與維數</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch03.html">第 3 章</a>
+  <a class="btn" href="ch02.html">← 上章</a>
+  <a class="btn" href="ch04.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>3.1 線性獨立與生成 <span class="tag">定義</span></h2>
+  <div class="body">
+    <p class="lead">我們要用「最少的零件」描述整個空間。</p>
+
+    <div class="box def">
+      <div class="hd">定義</div>
+      <ul style="margin:.2rem 0 0">
+        <li>一組向量 $(v_1,\dots,v_k)$ 是<strong>線性獨立</strong>的，若
+          $\sum a_i v_i = 0$ 只在所有 $a_i = 0$ 時成立；</li>
+        <li>它們<strong>生成</strong> $M$（即 $M = \operatorname{span}(v_1,\dots,v_k)$）若每個 $x \in M$
+          可寫成 $\sum a_i v_i$。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：線性獨立的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/LinearAlgebra/LinearIndependent/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/LinearAlgebra/LinearIndependent/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">LinearIndependent</span> : Prop :=
+  <span class="bi">Injective</span> (<span class="bi">Finsupp</span>.linearCombination <span class="bi">R</span> v)</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">兩個極端</div>
+      <p>一個<strong>基</strong>（basis）既是獨立又生成 $M$。</p>
+      <ul style="margin:.2rem 0 0">
+        <li>獨立的向量「資訊量最大」：每個都能提供新的方向；</li>
+        <li>生成的向量「夠用」：足以重建整個空間。</li>
+      </ul>
+      <p>基是同時滿足兩者的最省配置。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$\mathbb{R}^3$ 的基</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$(e_1, e_2, e_3)$：標準基；</li>
+        <li>$(1,1,1), (0,1,0), (0,0,1)$：也是基；</li>
+        <li>$(1,0,0), (0,1,0), (1,1,0)$：<strong>不是</strong>基（不獨立，且只生成一個平面）。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>3.2 交換引理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（交換引理）</div>
+      <p>若 $(v_1,\dots,v_m)$ 獨立且 $(w_1,\dots,w_n)$ 生成，則 $m \le n$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">交換引理的意義</div>
+      <p>它說明：獨立的向量數不超過生成向量的數。
+      於是任何一個基的大小都相同——否則兩個基互相生成，
+      交換引理會給出 $m \le n$ 與 $n \le m$，迫使 $m = n$。</p>
+      <p>這個數就是<strong>維數</strong>，是向量空間的<strong>不變量</strong>：
+      它不依賴基的選擇。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">交換引理與 Steinitz 引理</div>
+      <p>Steinitz 交換引理是更強的版本：若 $v_1,\dots,v_m$ 獨立、
+      $w_1,\dots,w_n$ 生成，則存在<strong>子集</strong> $S \subseteq \{1,\dots,n\}$ 與
+      $\{1,\dots,m\}$ 的雙射 $\sigma$，使</p>
+      <div class="math-block">$$(v_1,\dots,v_m, w_{j_1},\dots,w_{j_r}) \text{ 仍然獨立}, \quad r = n - m$$</div>
+      <p>也就是說：可以從生成集中挑出一些，把獨立集「擴充」成長度 $n$ 的獨立集。
+      在 $n = m$ 時，這就給出了「任何兩個基可以互相用對方取代」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>3.3 基與座標 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（基的結構）</div>
+      <p>mathlib 用一個結構體 <code>Basis</code> 來記錄「有序的基」，
+      裡面包含基向量本身，以及它們的<strong>座標</strong>函數。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 的基結構<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/LinearAlgebra/Basis/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/LinearAlgebra/Basis/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Basis</span> <span class="kw">where</span>
+  <span class="cm">/-- `Basis.ofRepr` constructs a basis given an assignment of coordinates to each vector. -/</span>
+  <span class="bi">ofRepr</span> ::
+    <span class="cm">/-- `repr` is the linear equivalence sending a vector `x` to its coordinates:</span>
+    the `c`s such that `x = ∑ i, c i`. -/
+    repr : <span class="bi">M</span> ≃ₗ[<span class="bi">R</span>] ι →₀ <span class="bi">R</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼要有「座標」那一半</div>
+      <p>因為有了基，每個向量 $x$ 就有唯一座標 $\sum x_i v_i$。
+      把 $x$ 換成座標列向量，就是把「幾何問題」變成「代數問題」——
+      這正是第 4 章矩陣的由來。</p>
+      <p>數學上，「基 + 座標映射」是一個雙射 $M \cong R^n$，
+      這使得「有限維向量空間」的分類問題變成：「找出所有 $n$ 維向量空間，
+      它們彼此同構」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>3.4 維數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（finrank）</div>
+      <p>若 $M$ 有有限基，$\operatorname{finrank} M$ 定義為基的大小。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：有限秩的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/LinearAlgebra/Dimension/Finrank.lean" target="_blank" rel="noopener">mathlib/Mathlib/LinearAlgebra/Dimension/Finrank.lean</a></summary>
+<pre class="lean"><code><span class="kw">noncomputable</span> <span class="kw">def</span> <span class="bi">finrank</span> (<span class="bi">R</span> <span class="bi">M</span> : Type*) [<span class="bi">Semiring</span> <span class="bi">R</span>] [<span class="bi">AddCommMonoid</span> <span class="bi">M</span>] [<span class="bi">Module</span> <span class="bi">R</span> <span class="bi">M</span>] : ℕ :=
+  <span class="bi">Cardinal</span>.toNat (<span class="bi">Module</span>.rank <span class="bi">R</span> <span class="bi">M</span>)
+
+@[<span class="kw">simp</span>] <span class="kw">theorem</span> <span class="bi">finrank_subsingleton</span> [<span class="bi">Subsingleton</span> <span class="bi">R</span>] : <span class="bi">finrank</span> <span class="bi">R</span> <span class="bi">M</span> = <span class="num">1</span> := <span class="kw">by</span>
+  <span class="kw">rw</span> [<span class="bi">finrank</span>, rank_subsingleton, map_one]</code></pre>
+</details>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>維數不依賴基的選擇；</li>
+        <li>若 $M, N$ 同構，則 $\dim M = \dim N$；</li>
+        <li>$\dim M + \dim N = \dim(M \oplus N)$。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\dim\mathbb{R}^n = n$；</li>
+        <li>$\dim \mathbb{R}[x]_{\le n} = n+1$（次數 $\le n$ 的多項式）；</li>
+        <li>$\dim M_{m\times n}(\mathbb{R}) = mn$；</li>
+        <li>$\dim \mathbb{R}[x] = \infty$（無有限基）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">維數 0 的向量空間</div>
+      <p>只有一個元素（零）的向量空間記為 $0$。
+      它的基是空集，維數是 $0$。
+      很多定理都把 $0$ 當作「退化情形」單獨說明，
+      這是因為 $0$ 在數學裡扮演的角色就像「空集合」——
+      它是所有結構的「零點」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>3.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li><strong>基</strong> = 獨立 + 生成；<strong>維數</strong> = 基的大小，是不變量。</li>
+      <li><strong>交換引理</strong>：獨立的個數 $\le$ 生成的個數 $\Rightarrow$ 所有基等長。</li>
+      <li>Steinitz 交換引理給出更細的交換結構。</li>
+      <li>有了基與座標，$M \cong R^n$：幾何問題化為代數問題。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch02.html"><span class="lbl">← 第 2 章</span>線性映射</a>
+<a class="next" href="ch04.html"><span class="lbl">第 4 章 →</span>矩陣</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>向量空間與模</a>
+<a href="ch02.html"><span class="n">02</span>線性映射</a>
+<a href="ch03.html" class="active"><span class="n">03</span>基與維數</a>
+<a href="ch04.html"><span class="n">04</span>矩陣</a>
+<a href="ch05.html"><span class="n">05</span>行列式</a>
+<a href="ch06.html"><span class="n">06</span>秩與線性方程組</a>
+<a href="ch07.html"><span class="n">07</span>特徵多項式與特徵值</a>
+<a href="ch08.html"><span class="n">08</span>對角化與最小多項式</a>
+<a href="ch09.html"><span class="n">09</span>內積空間</a>
+<a href="ch10.html"><span class="n">10</span>正交化與分解</a>
+<a href="ch11.html"><span class="n">11</span>雙線性形式與對偶</a>
+<a href="ch12.html"><span class="n">12</span>范數與壓縮算子</a>
+<a href="ch13.html"><span class="n">13</span>Jordan 與奇異值分解</a>
+<a href="ch14.html"><span class="n">14</span>無限維線性代數預覽</a>
+<a href="ch15.html"><span class="n">15</span>附錄：張量與外積</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

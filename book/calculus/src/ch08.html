@@ -1,0 +1,94 @@
+<section class="sec" id="s1">
+  <h2>8.1 級數與收斂 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把無限多項加起來。</p>
+
+    <div class="box def">
+      <div class="hd">定義</div>
+      <p>$\sum a_n$ 收斂，若部分和 $s_N=\sum_{n\le N}a_n$ 收斂。</p>
+    </div>
+
+    {{lean:has_sum|對照：mathlib 中的可求和性}}
+
+    {{lean:summable|對照：mathlib 中的 Summable}}
+
+    <div class="box note">
+      <div class="hd">常用判準</div>
+      <ul style="margin:.2rem 0 0">
+        <li>比較判準、比值判準 $\lim|a_{n+1}/a_n|<1$、根值判準；</li>
+        <li>交錯級數判準（遞減趨零）；</li>
+        <li>絕對收斂 $\Rightarrow$ 收斂，且可任意重排。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>8.2 泰勒級數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（泰勒級數）</div>
+      <p>$$f(x) = \sum_{n=0}^\infty \frac{f^{(n)}(a)}{n!}(x-a)^n$$</div>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（收斂半徑）</div>
+      <p>存在 $R\in[0,\infty]$ 使 $|x-a|<R$ 時級數收斂到 $f(x)$，
+      $|x-a|>R$ 時發散。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">重要展開</div>
+      <div class="math-block">$$e^x = \sum_{n=0}^\infty\frac{x^n}{n!}, \qquad
+        \sin x = \sum_{n=0}^\infty (-1)^n\frac{x^{2n+1}}{(2n+1)!}, \qquad
+        \cos x = \sum_{n=0}^\infty (-1)^n\frac{x^{2n}}{(2n)!}$$</div>
+      <p>以及 $\log(1+x)=\sum_{n\ge1}(-1)^{n+1}\frac{x^n}{n}$（$|x|\le1$）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">泰勒級數的威力</div>
+      <p>它是「把超越函數變成多項式」的技術。
+      對 $|x-a|$ 較小，計算 $f(x)$ 只需幾項；
+      而且可以逐項求導、積分。</p>
+      <p>物理上，「$e^{i\hbar t/\hbar}$ 展開後取最低階」給出量子力學的半古典近似。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>8.3 $e$ 與 $\pi$ 的表示 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">一些著名的無窮表示</div>
+      <div class="math-block">$$e = \sum_{n=0}^\infty \frac{1}{n!} = 2.71828\ldots$$</div>
+      <div class="math-block">$$\frac{\pi}{4} = 1 - \frac13 + \frac15 - \frac17 + \cdots$$</div>
+      <div class="math-block">$$\zeta(2) = \sum_{n=1}^\infty\frac{1}{n^2} = \frac{\pi^2}{6}$$</div>
+      <p>最後一個等式（Euler）是數學史上最美麗的結果之一：
+      它把 $\pi$ 與一個純粹的算術級數聯繫起來。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">Wallis 乘積與 $\pi$</div>
+      <p>$$\frac{\pi}{2} = \prod_{n=1}^\infty \frac{(2n)^2}{(2n-1)(2n+1)}$$</p>
+      <p>這也是第 12 冊《數論》中 $\zeta(2)$ 計算的另一條路。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">數值計算的實務</div>
+      <p>泰勒級數在收斂半徑邊緣收斂很慢。
+      實務上常用「Argument reduction」（先用三角公式把角度縮小）
+      再用泰勒展開——這是現代數學函式庫的標準做法。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>8.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>級數收斂 $\iff$ 部分和收斂；各種判準。</li>
+      <li><strong>泰勒級數</strong>：把函數寫成冪級數，有收斂半徑。</li>
+      <li>$e$、$\sin$、$\cos$、$\log$ 的冪級數表示；$\zeta(2)=\pi^2/6$。</li>
+    </ul>
+  </div>
+</section>

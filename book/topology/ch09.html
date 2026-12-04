@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 9 章　序列空間與第一可數性 — 拓撲學</title>
+<meta name="description" content="第一/第二可數、可分離與權重。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">拓撲學</a></h1>
+  <span class="sub">第 9 章　序列空間與第一可數性</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch09.html">第 9 章</a>
+  <a class="btn" href="ch08.html">← 上章</a>
+  <a class="btn" href="ch10.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>9.1 第一可數性 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">一般空間不能只用序列描述極限。</p>
+
+    <div class="box def">
+      <div class="hd">定義（第一可數）</div>
+      <p>$X$ 第一可數，若每個點 $x$ 有一個可數的局部基
+      $\{U_n\}$：任何含 $x$ 的開鄰域都含某個 $U_n$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：第一可數性<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/Bases.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/Bases.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">_root_</span>.<span class="bi">FirstCountableTopology</span> : Prop <span class="kw">where</span>
+  <span class="cm">/-- The filter `𝓝 a` is countably generated for all points `a`. -/</span>
+  <span class="bi">nhds_generated_countable</span> : ∀ a : α, (𝓝 a).<span class="bi">IsCountablyGenerated</span>
+
+<span class="kw">attribute</span> [<span class="kw">instance</span>] <span class="bi">FirstCountableTopology</span>.<span class="bi">nhds_generated_countable</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼重要</div>
+      <p>第一可數空間中，$x\in\overline A\iff$ 存在 $A$ 的點列趨近 $x$。
+      所以「序列的方法」在第一可數空間裡是完整的。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">度量空間都是第一可數</div>
+      <p>用 $B(x,1/n)$ 作局部基即可。
+      這就是為什麼序列在分析中佔主導地位。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>9.2 第二可數與可分離 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>第二可數</strong>：存在可數的拓撲基；</li>
+        <li><strong>可分離</strong>：存在可數的稠密子集。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：第二可數性<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/Bases.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/Bases.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">_root_</span>.<span class="bi">SecondCountableTopology</span> : Prop <span class="kw">where</span>
+  <span class="cm">/-- There exists a countable set of sets that generates the topology. -/</span>
+  <span class="bi">is_open_generated_countable</span> : ∃ b : <span class="bi">Set</span> (<span class="bi">Set</span> α), b.<span class="bi">Countable</span> ∧ t = <span class="bi">TopologicalSpace</span>.generateFrom b</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：可分離性<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/Bases.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/Bases.lean</a></summary>
+<pre class="lean"><code>@[mk_iff] <span class="kw">class</span> <span class="bi">SeparableSpace</span> : Prop <span class="kw">where</span>
+  <span class="cm">/-- There exists a countable dense set. -/</span>
+  <span class="bi">exists_countable_dense</span> : ∃ s : <span class="bi">Set</span> α, s.<span class="bi">Countable</span> ∧ <span class="bi">Dense</span> s</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">兩者的關係</div>
+      <ul style="margin:.2rem 0 0">
+        <li>第二可數 $\Rightarrow$ 可分離 $\Rightarrow$ 第一可數；</li>
+        <li>反之皆不成立（在無需 Hausdorff 時）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼「可數基」這麼有威力</div>
+      <ul style="margin:.2rem 0 0">
+        <li>可數個開集的並若開，只需可數多個基元素參與；</li>
+        <li>因此「可數覆蓋」可以細分成可數的離散族——這是覆蓋引理的技術核心；</li>
+        <li>配合 Hausdorff，連續函數由可數多個值決定（因而可由序列逼近）。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>9.3 權重與序列 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">權重（cardinality）</div>
+      <p>$w(X)$：基的最小基數；$d(X)$：稠密子集的最小基數。
+      對 Hausdorff 空間有 $d(X)\le w(X)\le 2^{d(X)}$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">序列空間</div>
+      <p>$X$ 序列空間，若可數個開集的並是開的。
+      這在 $T_1$ 空間中等價於「每個開集是 $F_\sigma$ 集」。</p>
+      <p>第二可數空間都是序列空間——這讓「逐點構造」變得可靠。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$\mathbb{R}$ 是第二可數的</div>
+      <p>有理端點的開區間構成可數基；$\mathbb{Q}$ 是可數稠密子集。</p>
+      <p>相對地，$\mathbb{R}^{\mathbb{R}}$（所有函數）沒有可數基——
+      它是「太大」的空間。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>9.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>第一可數：局部鄰域可數化，序列刻畫閉包。</li>
+      <li>第二可數：全域基可數化；可分離：稠密子集可數。</li>
+      <li>第二可數 $\Rightarrow$ 可分離 $\Rightarrow$ 第一可數。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch08.html"><span class="lbl">← 第 8 章</span>度量空間</a>
+<a class="next" href="ch10.html"><span class="lbl">第 10 章 →</span>局部性質與覆蓋</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>拓撲的動機</a>
+<a href="ch02.html"><span class="n">02</span>開集與閉集</a>
+<a href="ch03.html"><span class="n">03</span>連續映射</a>
+<a href="ch04.html"><span class="n">04</span>子空間、乘積、粘合</a>
+<a href="ch05.html"><span class="n">05</span>連通性</a>
+<a href="ch06.html"><span class="n">06</span>緊緻性</a>
+<a href="ch07.html"><span class="n">07</span>Hausdorff、規則、正規</a>
+<a href="ch08.html"><span class="n">08</span>度量空間</a>
+<a href="ch09.html" class="active"><span class="n">09</span>序列空間與第一可數性</a>
+<a href="ch10.html"><span class="n">10</span>局部性質與覆蓋</a>
+<a href="ch11.html"><span class="n">11</span>選擇公理與 Tychonoff 定理</a>
+<a href="ch12.html"><span class="n">12</span>基本群與同倫</a>
+<a href="ch13.html"><span class="n">13</span>附錄：覆蓋空間與 Euler 示性數</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

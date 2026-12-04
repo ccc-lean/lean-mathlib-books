@@ -1,0 +1,97 @@
+{
+  "semigroup": {
+    "file": "Mathlib/Algebra/Group/Semigroup.lean",
+    "start": "^class Semigroup"
+  },
+  "monoid": {
+    "file": "Mathlib/Algebra/Group/Monoid.lean",
+    "start": "^class Monoid "
+  },
+  "commmonoid": {
+    "file": "Mathlib/Algebra/Group/Monoid.lean",
+    "start": "^class CommMonoid"
+  },
+  "group": {
+    "file": "Mathlib/Algebra/Group/Defs.lean",
+    "start": "^class Group "
+  },
+  "commgroup": {
+    "file": "Mathlib/Algebra/Group/Defs.lean",
+    "start": "^class CommGroup"
+  },
+  "monoid_hom": {
+    "file": "Mathlib/Algebra/Group/Hom/Defs.lean",
+    "start": "^structure MonoidHom"
+  },
+  "subgroup": {
+    "file": "Mathlib/Algebra/Group/Subgroup/Defs.lean",
+    "start": "^structure Subgroup "
+  },
+  "subgroup_class": {
+    "file": "Mathlib/Algebra/Group/Subgroup/Defs.lean",
+    "start": "^class SubgroupClass"
+  },
+  "mul_action": {
+    "file": "Mathlib/Algebra/Group/Action/Defs.lean",
+    "start": "^class MulAction"
+  },
+  "smul": {
+    "name": "core:SMul"
+  },
+  "quotient_group": {
+    "file": "Mathlib/GroupTheory/QuotientGroup/Defs.lean",
+    "start": "^instance Quotient\\.group"
+  },
+  "ring": {
+    "file": "Mathlib/Algebra/Ring/Defs.lean",
+    "start": "^class Ring "
+  },
+  "commring": {
+    "file": "Mathlib/Algebra/Ring/Defs.lean",
+    "start": "^class CommRing"
+  },
+  "is_domain": {
+    "file": "Mathlib/Algebra/Ring/Defs.lean",
+    "start": "^class IsDomain"
+  },
+  "ideal": {
+    "file": "Mathlib/RingTheory/Ideal/Defs.lean",
+    "start": "^abbrev Ideal"
+  },
+  "ring_hom": {
+    "file": "Mathlib/Algebra/Ring/Hom/Defs.lean",
+    "start": "^structure RingHom"
+  },
+  "polynomial": {
+    "file": "Mathlib/Algebra/Polynomial/Basic.lean",
+    "start": "^abbrev Polynomial"
+  },
+  "ufd": {
+    "file": "Mathlib/RingTheory/UniqueFactorizationDomain/Defs.lean",
+    "start": "^class UniqueFactorizationMonoid"
+  },
+  "field": {
+    "file": "Mathlib/Algebra/Field/Defs.lean",
+    "start": "^class Field "
+  },
+  "is_galois": {
+    "file": "Mathlib/FieldTheory/Galois/Basic.lean",
+    "start": "class IsGalois"
+  },
+  "sylow": {
+    "file": "Mathlib/GroupTheory/Sylow.lean",
+    "start": "^structure Sylow"
+  },
+  "perm": {
+    "file": "Mathlib/Logic/Equiv/Defs.lean",
+    "start": "^abbrev Equiv\\.Perm"
+  },
+  "category": {
+    "file": "Mathlib/CategoryTheory/Category/Basic.lean",
+    "start": "^class Category "
+  },
+  "category_struct": {
+    "file": "Mathlib/CategoryTheory/Category/Basic.lean",
+    "start": "^class CategoryStruct"
+  }
+}

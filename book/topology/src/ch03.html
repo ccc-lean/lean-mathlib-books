@@ -1,0 +1,99 @@
+<section class="sec" id="s1">
+  <h2>3.1 連續的定義 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">連續 = 開集的逆像是開的。</p>
+
+    <div class="box def">
+      <div class="hd">定義（連續）</div>
+      <p>$f : X\to Y$ 連續，若每個開集 $U\subseteq Y$ 的逆像 $f^{-1}(U)$ 在 $X$ 中開。</p>
+    </div>
+
+    {{lean:continuous|對照：連續的結構定義}}
+
+    <div class="box note">
+      <div class="hd">等價刻畫</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$f$ 連續 $\iff$ 每個閉集的逆像是閉集；</li>
+        <li>$\iff$ 對每個 $x$，$f(x)\in\overline{f(U)}$ 對每個含 $x$ 的開鄰域 $U$ 成立；</li>
+        <li>$\iff$ $x\in\overline A\Rightarrow f(x)\in\overline{f(A)}$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼用「逆像」而不是「像」</div>
+      <p>因為逆像保留結構：連續函數把閉集映成閉集（當 $Y$ 是 Hausdorff 時），
+      但把開集映成開集只在「開映射」時成立。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>3.2 局部連續性與同胚 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$f$ 在 $A\subseteq X$ 上連續（$\mathrm{ContinuousOn}$），
+          若 $f$ 的限制 $f|_A : A\to Y$ 連續（$A$ 取子空間拓撲）；</li>
+        <li>$f$ 是<strong>同胚</strong>，若它連續且逆映射也連續。</li>
+      </ul>
+    </div>
+
+    {{lean:continuous_on|對照：集合上的連續性}}
+
+    {{lean:homeomorph|對照：同胚的結構}}
+
+    <div class="box note">
+      <div class="hd">同胚 = 拓撲的同構</div>
+      <p>兩個空間同胚 $\iff$ 它們的拓撲結構「只差一個重新命名」。
+      拓撲學的所有不變量都是同胚不變的。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$S^1$ 與 $\mathbb{R}$ 的一個片段</div>
+      <p>$\mathbb{R}/\mathbb{Z}\cong S^1$；把 $\mathbb{R}$ 沿整數「捲」成圓。
+      這個觀察在第 13 章（覆蓋空間）會再次出現。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>3.3 連續性的保留 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（連續性在各種構造下保留）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>連續函數的複合連續；</li>
+        <li>連續函數在子集上的限制連續；</li>
+        <li>兩個連續函數的乘積、和、絕對值連續；</li>
+        <li>連續函數把連通集映成連通集（第 5 章）；</li>
+        <li>緊緻集的連續像仍緊緻（第 6 章）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一致連續是更強的要求</div>
+      <p>連續：每個 $x$ 有自己的 $\delta$；
+      一致連續：$\delta$ 只依賴 $\varepsilon$。
+      在緊緻域上，連續 $\Rightarrow$ 一致連續（第 6 章 Heine–Borel）。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">逆連續函數不必連續</div>
+      <p>$f:[0,2\pi)\to S^1$ 連續，但不可延拓到 $[0,2\pi]$——
+      逆映射 $S^1\to[0,2\pi)$ 就不連續。
+      這提醒我們：連續性不是雙向的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>3.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>連續 = 開集逆像開；閉集版本等價。</li>
+      <li>同胚 = 連續且逆連續，是拓撲的同構。</li>
+      <li>連續性對複合、限制、運算保持；逆映射不保證連續。</li>
+    </ul>
+  </div>
+</section>

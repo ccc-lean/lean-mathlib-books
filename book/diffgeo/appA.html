@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>附錄 A　mathlib 微分幾何 API 導覽 — 微分幾何</title>
+<meta name="description" content="把 mathlib 的流形、向量叢、連接、Lie 群整理成一張地圖。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">微分幾何</a></h1>
+  <span class="sub">附錄 A　mathlib 微分幾何 API 導覽</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="appA.html">附錄 A</a>
+  <a class="btn" href="ch10.html">← 上章</a>
+  <a class="btn" href="appB.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>A.1 一張地圖：mathlib 的微分幾何檔案 <span class="tag">導覽</span></h2>
+  <div class="body">
+    <p class="lead">這一章把全書的數學對照到 mathlib 的具體檔案與宣告名。</p>
+
+    <div class="box note">
+      <div class="hd">檔案地圖（按本書的章節順序）</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>Geometry/Manifold/ChartedSpace.lean</code>：座標空間、座標圖、<code>chartAt</code>。</li>
+        <li><code>Geometry/Manifold/IsManifold/</code>：光滑流形結構 <code>IsManifold</code>、
+          座標圖的擴張 <code>extChartAt</code>、切空間 <code>TangentSpace</code>。</li>
+        <li><code>Geometry/Manifold/Instances/</code>：具體流形（球面 <code>Circle</code>、
+          區間、quotient）。</li>
+        <li><code>Geometry/Manifold/ContMDiff/</code>：光滑映射 <code>ContMDiff</code> 與
+          <code>ContMDiffAt</code>。</li>
+        <li><code>Geometry/Manifold/MFDeriv/</code>：微分映射 <code>mfderiv</code>、
+          <code>HasMFDerivAt</code>、可微性。</li>
+        <li><code>Geometry/Manifold/VectorBundle/</code>：向量叢、切叢、張量叢。</li>
+        <li><code>Geometry/Manifold/VectorField/LieBracket.lean</code>：向量場的 Lie bracket。</li>
+        <li><code>Geometry/Manifold/IntegralCurve/</code>：積分曲線與流。</li>
+        <li><code>Geometry/Manifold/Algebra/</code>：Lie 群 <code>LieGroup</code>、
+          Lie 加法群、左不變導子。</li>
+        <li><code>Geometry/Manifold/Riemannian/</code>：黎曼流形 <code>IsRiemannianManifold</code>、
+          路徑長度與距離。</li>
+        <li><code>Geometry/Manifold/VectorBundle/CovariantDerivative/</code>：
+          協變微分、撓曲、<strong>Levi–Civita 連接</strong>。</li>
+        <li><code>Geometry/Manifold/Immersion.lean</code>、<code>Submersion.lean</code>、
+          <code>Diffeomorph.lean</code>：浸入、浸沒、微分同胚。</li>
+        <li><code>Geometry/Manifold/WhitneyEmbedding.lean</code>：Whitney 嵌入定理。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>A.2 核心型別 <span class="tag">API</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">四個「主角」</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>ChartedSpace H M</code>：$M$ 上有一族座標圖（到模型空間 $H$）。
+          這是「拓撲層」：它不要求過渡映射光滑。</li>
+        <li><code>IsManifold I n M</code>：光滑流形結構。$I$ 是<strong>模型</strong>
+          （model，例如 $\mathcal{I}n$ 或帶角模型 $\mathcal{R}n$），
+          $n$ 是維度。用「模型空間 + 維度」而非固定 $\mathbb{R}^n$，
+          使同一套程式碼能處理帶邊界、帶角的流形。</li>
+        <li><code>VectorBundle 𝕜 E F</code>：向量叢。每個纖維是向量空間，
+          叢的結構群是 $\mathrm{GL}(E)$。切叢、張量叢都是它的實例。</li>
+        <li><code>IsRiemannianManifold</code>：黎曼結構。
+          注意 mathlib 的做法與教科書不同：它把黎曼度量定義為
+          「切空間上的正定內積叢 + 路徑長度導出的距離」，
+          而不是把度量寫成 $(0,2)$-型張量場。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：座標空間（再次）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Geometry/Manifold/ChartedSpace.lean" target="_blank" rel="noopener">mathlib/Mathlib/Geometry/Manifold/ChartedSpace.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">ChartedSpace</span> (<span class="bi">H</span> : Type*) [<span class="bi">TopologicalSpace</span> <span class="bi">H</span>] (<span class="bi">M</span> : Type*) [<span class="bi">TopologicalSpace</span> <span class="bi">M</span>] <span class="kw">where</span>
+  <span class="cm">/-- The atlas of charts in the `ChartedSpace`. -/</span>
+  <span class="kw">protected</span> <span class="bi">atlas</span> : <span class="bi">Set</span> (<span class="bi">OpenPartialHomeomorph</span> <span class="bi">M</span> <span class="bi">H</span>)
+  <span class="cm">/-- The preferred chart at each point in the charted space. -/</span>
+  <span class="kw">protected</span> <span class="bi">chartAt</span> : <span class="bi">M</span> → <span class="bi">OpenPartialHomeomorph</span> <span class="bi">M</span> <span class="bi">H</span>
+  <span class="kw">protected</span> <span class="bi">mem_chart_source</span> : ∀ x, x ∈ (<span class="bi">chartAt</span> x).source
+  <span class="kw">protected</span> <span class="bi">chart_mem_atlas</span> : ∀ x, <span class="bi">chartAt</span> x ∈ <span class="bi">atlas</span></code></pre>
+</details>
+    <details class="lean">
+<summary>對照：光滑流形結構（再次）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Geometry/Manifold/IsManifold/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Geometry/Manifold/IsManifold/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">IsManifold</span> {𝕜 : Type*} [<span class="bi">NontriviallyNormedField</span> 𝕜] {<span class="bi">E</span> : Type*}
+    [<span class="bi">NormedAddCommGroup</span> <span class="bi">E</span>] [<span class="bi">NormedSpace</span> 𝕜 <span class="bi">E</span>] {<span class="bi">H</span> : Type*} [<span class="bi">TopologicalSpace</span> <span class="bi">H</span>]
+    (<span class="bi">I</span> : <span class="bi">ModelWithCorners</span> 𝕜 <span class="bi">E</span> <span class="bi">H</span>) (n : ℕ∞ω) (<span class="bi">M</span> : Type*)
+    [<span class="bi">TopologicalSpace</span> <span class="bi">M</span>] [<span class="bi">ChartedSpace</span> <span class="bi">H</span> <span class="bi">M</span>] : Prop
+    extends <span class="bi">HasGroupoid</span> <span class="bi">M</span> (<span class="bi">contDiffGroupoid</span> n <span class="bi">I</span>)</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>A.3 微分：從歐氏到流形 <span class="tag">API</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">mathlib 的三層</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>HasMFDerivAt f x f'</code>：$f$ 在 $x$ 處的微分<strong>恰好</strong>是 $f'$。
+          這是第 2 章「微分是唯一線性近似」的精確版本。</li>
+        <li><code>mfderiv f x</code>：若微分存在則取出它（否則為 $0$）。
+          這個「預設值」設計讓它可以出現在 typeclass instance 中，
+          免去處理的麻煩——代價是使用時要記得檢查可微性。</li>
+        <li><code>MDifferentiableAt</code> / <code>MDifferentiable</code>：可微性。</li>
+      </ul>
+      <p>與 <code>HasFDerivAt</code>（歐氏版本）平行，
+      mathlib 有 <code>HasFDerivWithinAt</code>、<code>HasMFDerivWithinAt</code> 等「帶範圍」版本，
+      對應到本來就在處理邊界的微分幾何。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：可微性<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Geometry/Manifold/MFDeriv/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Geometry/Manifold/MFDeriv/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">MDifferentiableAt</span> (f : <span class="bi">M</span> → <span class="bi">M'</span>) (x : <span class="bi">M</span>) :=
+  <span class="bi">LiftPropAt</span> (<span class="bi">DifferentiableWithinAtProp</span> <span class="bi">I</span> <span class="bi">I'</span>) f x</code></pre>
+</details>
+    <details class="lean">
+<summary>對照：切空間的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Geometry/Manifold/IsManifold/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Geometry/Manifold/IsManifold/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">TangentSpace</span> {𝕜 : Type*} [<span class="bi">NontriviallyNormedField</span> 𝕜]
+    {<span class="bi">E</span> : Type u} [<span class="bi">NormedAddCommGroup</span> <span class="bi">E</span>] [<span class="bi">NormedSpace</span> 𝕜 <span class="bi">E</span>]
+    {<span class="bi">H</span> : Type*} [<span class="bi">TopologicalSpace</span> <span class="bi">H</span>] (<span class="bi">I</span> : <span class="bi">ModelWithCorners</span> 𝕜 <span class="bi">E</span> <span class="bi">H</span>)
+    {<span class="bi">M</span> : Type*} [<span class="bi">TopologicalSpace</span> <span class="bi">M</span>] [<span class="bi">ChartedSpace</span> <span class="bi">H</span> <span class="bi">M</span>] (_x : <span class="bi">M</span>) : Type u := <span class="bi">E</span>
+deriving
+  <span class="bi">TopologicalSpace</span>, <span class="bi">AddCommGroup</span>, <span class="bi">IsTopologicalAddGroup</span>, <span class="bi">Module</span> 𝕜,
+  <span class="bi">ContinuousSMul</span> 𝕜,
+  <span class="cm">-- the following instance derives from the previous one, but through an instance with priority 100</span>
+  <span class="cm">-- which takes a long time to be found. We register a shortcut instance instead</span>
+  <span class="bi">ContinuousConstSMul</span> 𝕜, <span class="bi">IsNormableSpace</span> 𝕜</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>A.4 連接與黎曼幾何 <span class="tag">API</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">協變微分</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>IsCovariantDerivativeOn F cov s</code>：$cov$ 在 $s$ 上是協變微分。
+          這是「局部」的條件，因此可以把它限制到任何子集。</li>
+        <li><code>CovariantDerivative I F V</code>：全域的協變微分。</li>
+        <li><code>CovariantDerivative.torsion</code>：撓曲張量
+          $\nabla_XY - \nabla_YX - [X,Y]$。第 7 章的 Levi–Civita 定理說明
+          它的「零」版本是唯一的。</li>
+        <li><code>LeviCivita.lean</code>：Levi–Civita 連接的存在性。
+          這是全書最「艱深」的成果之一，也是 mathlib 最接近
+          第 7 章的定理。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：協變微分的條件（再次）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">IsCovariantDerivativeOn</span>
+    (cov : (Π x : <span class="bi">M</span>, <span class="bi">V</span> x) → (Π x : <span class="bi">M</span>, <span class="bi">TangentSpace</span> <span class="bi">I</span> x →<span class="bi">L</span>[𝕜] <span class="bi">V</span> x))
+    (s : <span class="bi">Set</span> <span class="bi">M</span> := <span class="bi">Set</span>.univ) : Prop <span class="kw">where</span>
+  add {σ σ' : Π x : <span class="bi">M</span>, <span class="bi">V</span> x} {x}
+    (hσ : <span class="bi">MDiffAt</span> (<span class="bi">T</span>% σ) x) (hσ' : <span class="bi">MDiffAt</span> (<span class="bi">T</span>% σ') x) (hx : x ∈ s := <span class="kw">by</span> trivial) :
+    cov (σ + σ') x = cov σ x + cov σ' x
+  leibniz {σ : Π x : <span class="bi">M</span>, <span class="bi">V</span> x} {g : <span class="bi">M</span> → 𝕜} {x}
+    (hσ : <span class="bi">MDiffAt</span> (<span class="bi">T</span>% σ) x) (hg : <span class="bi">MDiffAt</span> g x) (hx : x ∈ s := <span class="kw">by</span> trivial) :
+    cov (g • σ) x = g x • cov σ x + (d% g x).smulRight (σ x)</code></pre>
+</details>
+    <details class="lean">
+<summary>對照：撓曲張量（再次）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/Torsion.lean" target="_blank" rel="noopener">mathlib/Mathlib/Geometry/Manifold/VectorBundle/CovariantDerivative/Torsion.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">torsion</span> (x : <span class="bi">M</span>) : <span class="bi">TangentSpace</span> <span class="bi">I</span> x →<span class="bi">L</span>[𝕜] <span class="bi">TangentSpace</span> <span class="bi">I</span> x →<span class="bi">L</span>[𝕜] <span class="bi">TangentSpace</span> <span class="bi">I</span> x :=
+  cov.isCovariantDerivativeOn.<span class="bi">torsion</span> x</code></pre>
+</details>
+    <details class="lean">
+<summary>對照：黎曼距離<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Geometry/Manifold/Riemannian/PathELength.lean" target="_blank" rel="noopener">mathlib/Mathlib/Geometry/Manifold/Riemannian/PathELength.lean</a></summary>
+<pre class="lean"><code><span class="kw">noncomputable</span> <span class="kw">def</span> <span class="bi">riemannianEDist</span> (x y : <span class="bi">M</span>) : ℝ≥<span class="num">0</span>∞ :=
+  ⨅ (γ : <span class="bi">Path</span> x y) (_ : <span class="bi">CMDiff</span> <span class="num">1</span> γ), ∫⁻ x, ‖mfderiv% γ x <span class="num">1</span>‖ₑ</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>A.5 Lie 群 <span class="tag">API</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">類別的設計</div>
+      <p>mathlib 的 <code>LieGroup I n G</code> 是一個類別，
+      它的欄位把「群結構」與「光滑性」分開：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><code>toLieAddGroup</code>：底層是一個 <code>LieAddGroup</code>；</li>
+        <li><code>contMDiff_inv</code>：逆映射是光滑的；</li>
+        <li><code>contMDiff_mul</code>：乘法是光滑的。</li>
+      </ul>
+      <p>把「乘法」與「逆」拆成兩個欄位，好處是可以分別假設
+      （例如對含零元素的群只需要「含零處的逆」光滑）。</p>
+      <p><code>LeftInvariantDerivation</code> 則把第 5.2 節的
+      「左不變向量場 $\leftrightarrow$ $T_eG$」做成一個結構：
+      它是一個導子，其值由單位元處的值決定。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：左不變導子（再次）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Geometry/Manifold/Algebra/LeftInvariantDerivation.lean" target="_blank" rel="noopener">mathlib/Mathlib/Geometry/Manifold/Algebra/LeftInvariantDerivation.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">LeftInvariantDerivation</span> extends <span class="bi">Derivation</span> 𝕜 <span class="bi">C</span>^∞⟮<span class="bi">I</span>, <span class="bi">G</span>; 𝕜⟯ <span class="bi">C</span>^∞⟮<span class="bi">I</span>, <span class="bi">G</span>; 𝕜⟯ <span class="kw">where</span>
+  <span class="bi">left_invariant''</span> :
+    ∀ g, 𝒅ₕ (smoothLeftMul_one <span class="bi">I</span> g) (<span class="bi">Derivation</span>.<span class="bi">evalAt</span> <span class="num">1</span> toDerivation) =
+      <span class="bi">Derivation</span>.<span class="bi">evalAt</span> g toDerivation</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>A.6 尚未形式化的部分 <span class="tag">現況</span></h2>
+  <div class="body">
+    <div class="box warn">
+      <div class="hd">一條清楚的分界線</div>
+      <p>mathlib 已經做到：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>流形、光滑映射、微分、座標無關性；</li>
+        <li>向量叢、切叢、張量叢、向量場與 Lie bracket；</li>
+        <li>積分曲線；</li>
+        <li>Lie 群、Lie 加法群、左不變導子；</li>
+        <li>黎曼流形、黎曼距離；</li>
+        <li>協變微分、撓曲、Levi–Civita 連接。</li>
+      </ul>
+      <p>尚未做到：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>微分形式的叢與外微分（第 6 章）；</li>
+        <li>流形上的形式積分與 Stokes 定理（第 9 章）；</li>
+        <li>de Rham 上同調（第 6 章）；</li>
+        <li>黎曼曲率、Ricci 與標量曲率（第 8 章）；</li>
+        <li>Gauss–Bonnet 與 Gauss–Bonnet 的拓撲證明（第 9 章）；</li>
+        <li>拉普拉斯–貝爾特拉米算子的形式化（第 10 章）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一條可行的路線</div>
+      <p>若要繼續推進，最自然的下一步是：</p>
+      <ol style="margin:.2rem 0 0">
+        <li>用已有的向量叢理論定義<strong>反對稱張量叢</strong> $\Lambda^rT^*M$；</li>
+        <li>定義外微分 $d$（在局部座標下寫出，再用座標無關性封裝）；</li>
+        <li>定義 $\Omega^r(M) := \Gamma(\Lambda^rT^*M)$ 並證明 $d^2 = 0$；</li>
+        <li>定義「測度鏈」與形式積分，證明 Stokes 定理。</li>
+      </ol>
+      <p>前兩步在 mathlib 的抽象（向量叢 + 局部座標）下是可行的；
+      第三、四步需要新的測度論基礎。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s7">
+  <h2>A.7 怎麼用 <span class="tag">實務</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">建議的閱讀順序</div>
+      <ol style="margin:.2rem 0 0">
+        <li><code>Geometry/Manifold/ChartedSpace.lean</code> 與
+          <code>Geometry/Manifold/IsManifold/Basic.lean</code>：先建立「圖」的直覺；</li>
+        <li><code>Geometry/Manifold/MFDeriv/Defs.lean</code>：看「微分是唯一線性近似」如何被定義；</li>
+        <li><code>Geometry/Manifold/VectorBundle/Tangent.lean</code>：切叢的建構；
+          這是理解「切空間是局部而非全域」的關鍵；</li>
+        <li><code>Geometry/Manifold/VectorBundle/CovariantDerivative/LeviCivita.lean</code>：
+          看看一個「深度定理」在 mathlib 裡長什麼樣子。</li>
+      </ol>
+    </div>
+
+    <div class="box note">
+      <div class="hd">用 <code>#check</code> 探索</div>
+      <p><code>#check IsManifold</code>、
+      <code>#check mfderiv</code>、
+      <code>#check HasMFDerivAt</code>、
+      <code>#check CovariantDerivative.torsion</code>
+      就能看到型別。型別本身就是最好的文件：
+      <code>HasMFDerivAt f x f'</code> 這個三元組，
+      把第 2 章「微分是唯一的線性近似」一句話說完。</p>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch10.html"><span class="lbl">← 第 10 章</span>曲面上的分析</a>
+<a class="next" href="appB.html"><span class="lbl">附錄 B →</span>進階主題與文獻</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>流形：局部歐氏化</a>
+<a href="ch02.html"><span class="n">02</span>切空間與微分</a>
+<a href="ch03.html"><span class="n">03</span>張量與外代數</a>
+<a href="ch04.html"><span class="n">04</span>向量場與 Lie bracket</a>
+<a href="ch05.html"><span class="n">05</span>Lie 群與 Lie 代數</a>
+<a href="ch06.html"><span class="n">06</span>de Rham 複形</a>
+<a href="ch07.html"><span class="n">07</span>黎曼幾何</a>
+<a href="ch08.html"><span class="n">08</span>曲率</a>
+<a href="ch09.html"><span class="n">09</span>Stokes 與 Gauss–Bonnet</a>
+<a href="ch10.html"><span class="n">10</span>曲面上的分析</a>
+<a href="appA.html" class="active"><span class="n">A</span>mathlib 微分幾何 API 導覽</a>
+<a href="appB.html"><span class="n">B</span>進階主題與文獻</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

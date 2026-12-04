@@ -1,0 +1,107 @@
+<section class="sec" id="s1">
+  <h2>13.1 P 與 NP <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">「驗證答案容易，找答案會不會也容易？」</p>
+
+    <div class="box def">
+      <div class="hd">定義（P、NP）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$P$：多項式時間可判定的語言；</li>
+        <li>$NP$：解可在多項式時間內<strong>驗證</strong>的語言。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">現況</div>
+      <p>$P\subseteq NP$，是否相等未知。
+      若相等，則所有 NP 問題都有高效演算法；
+      若不等，則存在沒有高效演算法的 NP 問題。</p>
+      <p>這是「計算理論最著名的未解問題」。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">NP 完全性</div>
+      <p>Cook–Levin 定理：SAT 是 NP 完全的；
+      Karp 定理給出許多其他例子（-cliQUE、數目分割、路由問題……）。</p>
+      <p>實務含義：NP 完全問題若有多項式演算法，
+      則大量實際問題都會變得可解——這解釋了為何它們「通常很快」，
+      也解釋了為何 SAT 求解器在工業界如此重要。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">誤區</div>
+      <p>NP 不是「非多項式」。NP = 非確定性多項式時間。
+      NP 完全的問題在實務上常是<strong>難</strong>的，
+      但「難」不等於「沒有演算法」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>13.2 其他複雜度類 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">空間與時間</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\mathrm{PACE}$、$\mathrm{PSPACE}$：用多項式空間可解；</li>
+        <li>$\mathrm{EXPTIME}$：用 $2^{\mathrm{poly}(n)}$ 時間可解；</li>
+        <li>$\mathrm{EXP} \subsetneq \mathrm{EXPTIME} \subsetneq \mathrm{EXPSPACE}$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">對數空間與層次定理</div>
+      <p>$\mathrm{L}=\mathrm{NL}$（Immerman–Szelepcsényi）；
+      對數空間能模擬多項式時間機器。</p>
+      <p>層次定理（時間–空間層次定理）說明：
+      嚴格的包含關係真的存在——例如
+      $\mathrm{SPACE}(n)\subsetneq\mathrm{SPACE}(n\log n)$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>13.3 mathlib 裡有什麼 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">形式化的部分</div>
+      <p>mathlib 的 <code>Mathlib/Computability/</code> 涵蓋了
+      語言、DFA/NFA、正則表達式、Myhill–Nerode、上下文無關文法、
+      圖靈機、可判定性、停止問題、Rice 定理、歸約與圖靈度數、
+      以及 Ackermann 函數。</p>
+    </div>
+
+    {{lean:is_regular|對照：正則語言的定義（存在 DFA 接受它）}}
+
+    {{lean:is_context_free|對照：上下文無關語言的定義（存在 CFG 生成它）}}
+
+    <div class="box warn">
+      <div class="hd">尚未形式化的部分</div>
+      <p>複雜度類、NP 完全性、時間–空間層次定理幾乎完全未被形式化；
+      原因不只是技術困難，更是因為「P vs NP」本身就是未解問題——
+      能被形式化的部分，往往是已經有答案的部分。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">可以自己做的練習</div>
+      <ol style="margin:.2rem 0 0">
+        <li>用 <code>dfa_union</code> 證明兩個正則語言的並仍正則；</li>
+        <li>用 <code>nfa_toDFA_correct</code> 與 <code>dfa_compl</code>
+          證明「正則語言的補仍正則」；</li>
+        <li>用 <code>manyone</code> 把停止問題歸約到「某個程式碼集合」，
+          再用 <code>rice</code> 說明其不可判定性。</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>13.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>$P\subseteq NP$，是否相等是未解問題；NP 完全性由 Cook–Levin 與 Karp 給出。</li>
+      <li>空間類、層次定理給出嚴格包含的例子。</li>
+      <li>mathlib 形式化了可判定性與自動機理論，但複雜度類幾乎沒有。</li>
+    </ul>
+  </div>
+</section>

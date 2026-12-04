@@ -1,0 +1,194 @@
+<section class="sec" id="s1">
+  <h2>7.1 一般五次方程的形狀 <span class="tag">動機</span></h2>
+  <div class="body">
+    <p class="lead">Abel–Ruffini 說的不是「五次方程解不出」，而是「<strong>一般</strong>五次方程沒有一個只含參數與根式的公式」。</p>
+
+    <p>一般五次方程寫成</p>
+
+    <div class="math-block">$$x^5 + a x^4 + b x^3 + c x^2 + d x + e = 0,$$</div>
+
+    <p>$a,b,c,d,e$ 是五個參數。用平移 $x \mapsto y - a/5$ 可以消去四次項（Tschirnhaus 置換），
+    得到 <strong>Bring–Jerrard 形式</strong></p>
+
+    <div class="math-block">$$x^5 + p x^3 + q x^2 + r x + s = 0.$$</div>
+
+    <p>再進一步，若允許一般的 Tschirnhaus 置換（多項式變換）可以把三次項也消去，得到</p>
+
+    <div class="math-block">$$x^5 + p x + q = 0 \qquad\text{（}p,q\text{ 兩個參數）},$$</div>
+
+    <p>但此時係數不再是原方程係數的有理函數，而是某個高次方程的解——
+    這正是「用一個更難的問題換掉原問題」的危險處。
+    Bring 與 Jerrard 在 1780 年代做到這一步，此後就卡住了。</p>
+
+    <div class="box note">
+      <div class="hd">關鍵的量詞</div>
+      <p>Abel–Ruffini 定理的正確敘述是：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>存在<strong>一個</strong>由 $a,b,c,d,e$ 的有理函數與根式組成的公式，
+          對<strong>所有</strong>參數值都給出根——<strong>不可能</strong>；</li>
+        <li>但對<strong>某些</strong>特殊的參數值，公式存在。</li>
+      </ul>
+      <p>「某些」有多大？答案是「機會是零測度但不可數」：例如
+      $x^5 - x - 1$ 這樣的整係數五次的 Galois 群是 $S_5$（不可解），
+      而 $x^5 - 5x + 12$ 的 Galois 群是可解的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>7.2 一般五次的 Galois 群是 $S_5$ <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>存在不可約的整係數五次多項式，其 Galois 群（在 $S_5$ 中）是 $S_5$。
+      特別地，$x^5 - x - 1$ 的 Galois 群是 $S_5$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「一般五次」這個對象的嚴格版本</div>
+      <p>在數學上「一般五次方程」可以有三種意思：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>代數幾何版本</strong>：考慮
+        $\mathbb{A}^5 \to \mathbb{A}^5$，$(a,b,c,d,e)\mapsto$ 根的集合。
+        這是一個 <strong>Galois 覆蓋</strong>，其 Galois 群是 $S_5$。
+        這是「一般」的<strong>正確</strong>意義：一般點的 Galois 群是 $S_5$。</li>
+        <li><strong>Hilbert 不可約性</strong>：由此推出「存在無窮多個整係數的五次方程，
+        其 Galois 群是 $S_5$」（Hilbert 的方法把特殊化與不可約性聯繫起來）。</li>
+        <li><strong>具體例子</strong>：$x^5 - x - 1$（Selmer 1956 證明其不可約；
+        Osada 1987 證明更一般的 $x^n - x - 1$ 型在某些條件下 Galois 群是 $S_n$）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">從 Galois 群 $S_5$ 到「無公式」</div>
+      <p>由準可解性定理（第 6 章）：$f$ 可用根式解 $\iff \operatorname{Gal}(f)$ 可解。
+      由第 5 章：$S_5$ 不可解。故 $x^5-x-1$ 不可用根式解。
+      再由「不可用根式解的不可約五次，其群必為 $S_5$」與 Hilbert 不可約性，
+      得到「一般五次方程不可用根式解」。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（不可約五次的群只能是有限幾種）</div>
+      <p>設 $f \in \mathbb{Q}[x]$ 是不可約五次多項式，$G \le S_5$ 是其 Galois 群。則：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$G$ 傳遞地作用在 $5$ 個根上；</li>
+        <li>$G$ 可能是：$C_5$、$D_5$（二面體群，階 $10$）、$F_{20}$（$C_5\rtimes C_4$，階 $20$）、
+          $A_5$、$S_5$；</li>
+        <li>$G$ 不可解 $\iff G = S_5$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">最後一條的證明</div>
+      <p>由第 5.4 節，$A_5$ 是單群。任何 $G \le S_5$ 的合成因子都是 $A_5$ 或 $C_p$。
+      若 $G$ 不可解，則其合成因子中必須出現 $A_5$（因為可解群的合成因子都是 $C_p$）。
+      但 $A_5 \le S_5$ 且 $A_5$ 在 $S_5$ 中正規。若 $A_5 \le G \le S_5$，由 $S_5$ 的正规子群只有
+      $\{1\}$、$A_5$、$S_5$（因為 $A_5$ 單，且 $[S_5:A_5]=2$）可知 $G = A_5$ 或 $G = S_5$。
+      $A_5$ 不可解（它是單群且非交換），所以 $G = S_5$。</p>
+      <p>反過來 $G = S_5$ 當然不可解。而 $C_5$、$D_5$、$F_{20}$ 都可解：
+      $C_5$ 交換；$D_5$ 的導出群是 $C_5$；$F_{20} = C_5 \rtimes C_4$ 的導出群包含在 $C_5$ 中。</p>
+    </div>
+
+    {{lean:perm_not_solvable|對照：$S_5$ 不可解}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>7.3 三次方程的教訓：casus irreducibilis <span class="tag">陷阱</span></h2>
+  <div class="body">
+    <p>二次、三次、四次都有公式，但那些公式並不是「乾淨」的。
+    三次方程的 Cardano 公式是教科書裡最被誤解的公式。</p>
+
+    <div class="box ex">
+      <div class="hd">Cardano 公式與它的代價</div>
+      <p>對 $x^3 + px + q = 0$，令 $u^3 = \frac{-q}{2} + \sqrt{\frac{q^2}{4} + \frac{p^3}{27}}$，
+      $v^3 = \frac{-q}{2} - \sqrt{\frac{q^2}{4} + \frac{p^3}{27}}$，則 $u+v$ 是一個根
+      （要求 $uv = -p/3$）。</p>
+      <p>問題在於：若 $p < 0$ 且方程有三個相異實根，則
+      $\frac{q^2}{4} + \frac{p^3}{27} < 0$，所以 $\sqrt{\cdot}$ 必須是<strong>虛數</strong>。
+      也就是說：<strong>解一個有三個實根的三次方程，卻必須先跑到複數域去。</strong>
+      這叫 <strong>casus irreducibilis</strong>（不可約情形）。</p>
+      <p>更深刻的版本（Wantzel, 1843）：若一個三次方程在實係數下不可約，
+      則<strong>任何</strong>只用實數根式寫出的公式都必須包含虛數量。
+      這是一個「不可能性定理」，與 Galois 理論的精神一致：
+      $S_3$ 的不可解性 表現在「$3$-循環不能由 $C_2$ 產生」。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">群論的解釋</div>
+      <p>三次方程的 Galois 群若是 $S_3$（不可約且判別式非平方），其結構是
+      $S_3 = C_3 \rtimes C_2$。用根式求解對應的「降次」是分成兩步：
+      先用<strong>二次</strong>擴張取得預解式的根 $u$，再解<strong>三次</strong>方程。
+      群論上這兩步對應子群鏈 $S_3 \triangleright A_3 \triangleright \{1\}$：
+      $A_3$（階 $3$）對應「解 $x^3 = a$ 型」，$S_3/A_3 \cong C_2$ 對應「開平方」。
+      而實根問題的本質是：$A_3$ 的作用是 $3$-循環，它把實數變成複數。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>7.4 仍然可解的五次方程 <span class="tag">例子</span></h2>
+  <div class="body">
+    <div class="box ex">
+      <div class="hd">例子：$x^5 - 5x + 12 = 0$</div>
+      <p>這是古典例子：它的 Galois 群是可解的（事實上是 $F_{20}$），
+      因此可以用根式解出。歷史上它是「五次的可解性」的第一個實例。</p>
+      <p>判斷技巧：若不可約五次 $f$ 的 Galois 群是 $C_5$、$D_5$ 或 $F_{20}$，則可解；
+      群是 $A_5$ 或 $S_5$ 則不可解。而「群是否含有一個 $5$-循環」是個便宜的檢驗：
+      群可解 $\iff$ 群的階能被 $5$ 整除且群不含 $A_5$…… 嚴格地說，
+      $G \le S_5$ 傳遞時，含 $5$-循環 $\iff$ $G \supseteq A_5$？ 不完全對；
+      實際判準是：$G$ 不可解 $\iff G = S_5$（上面已證）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">可解五次的典型特徵</div>
+      <p>不可約五次 $f$ 的 Galois 群可解，當且僅當它是 $C_5, D_5$ 或 $F_{20}$。
+      這三者的共同特徵是：它們都<strong>可分</strong>（splittable）為一個 $5$-循環與一個
+      $2$-元素子群作用其上；因此 $f$ 的某個「預解式」會是二次方程。
+      具體地：若 Galois 群含一個 $5$-循環 $\sigma$ 且 $f$ 不可約，
+      則 $g = \prod_{i<j}(\alpha_i - \alpha_j)$（Vandermonde 積）在 $\sigma$ 下不變，
+      故 $g$ 落在 $f$ 的分裂域的一個二次子域中。這就是「五次的預解式」的群論解釋。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>7.5 陷阱 <span class="tag">注意</span></h2>
+  <div class="body">
+    <div class="box warn">
+      <div class="hd">陷阱一：「Abel–Ruffini 定理只對五次成立」</div>
+      <p>Abel–Ruffini 定理是一個<strong>一般</strong>定理：對任何 $n \ge 5$，
+      存在 Galois 群為 $S_n$ 的不可約 $n$ 次多項式，因此不能用根式解。
+      五次只是第一個出現的障礙。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱二：把「不可解」理解成「無法寫出任何式子」</div>
+      <p>不可解只否定「由有理運算與根式組成的公式」。允許超越函數（$e^x$、$\sin x$、
+      超幾何函數…）時，任意多項式都可以「寫出來」。
+      Brioschi、Wantzel、Jerrard 都給過五次的「特殊函數解」；
+      而 Galois 理論並不否定這些——它否定的是<strong>用根式</strong>。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱三：以為 Galois 群是 $S_5$ 就「不能寫出根」</div>
+      <p>Galois 群是 $S_5$ 表示不能「用根式」寫出。但根仍然存在（代數閉包裡），
+      也仍然可以用收斂級數、超越函數等描述。
+      不可解性是一個關於<strong>表示方式</strong>的陳述，不是關於<strong>解的存在</strong>的陳述。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>7.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Bring–Jerrard 形式：$x^5 + px + q = 0$（用 Tschirnhaus 置換達成）。</li>
+      <li>一般五次的 Galois 群是 $S_5$（代數幾何 / Hilbert 不可約性 / $x^5-x-1$）。</li>
+      <li>$S_5$ 不可解 $\Rightarrow$ 一般五次不可用根式解。</li>
+      <li>不可約五次的群 $\in \{C_5, D_5, F_{20}, A_5, S_5\}$；不可解 $\iff S_5$。</li>
+      <li>casus irreducibilis：有三個實根的三次方程必須用到複數。</li>
+      <li>個別五次方程仍可解（如 $x^5-5x+12$）。</li>
+    </ul>
+  </div>
+</section>

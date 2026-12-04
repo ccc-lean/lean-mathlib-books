@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 4 章　子空間、乘積、粘合 — 拓撲學</title>
+<meta name="description" content="子空間拓撲、乘積拓撲與商空間。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">拓撲學</a></h1>
+  <span class="sub">第 4 章　子空間、乘積、粘合</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch04.html">第 4 章</a>
+  <a class="btn" href="ch03.html">← 上章</a>
+  <a class="btn" href="ch05.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>4.1 子空間拓撲 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把空間的一部分取出來，它也有自己的拓撲。</p>
+
+    <div class="box def">
+      <div class="hd">定義（子空間拓撲）</div>
+      <p>$A\subseteq X$ 的子空間拓撲：$U\subseteq A$ 開 $\iff$ $U=V\cap A$ 對某個開集 $V\subseteq X$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：由映射誘導的拓撲<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/Defs/Induced.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/Defs/Induced.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">induced</span> (f : <span class="bi">X</span> → <span class="bi">Y</span>) (t : <span class="bi">TopologicalSpace</span> <span class="bi">Y</span>) : <span class="bi">TopologicalSpace</span> <span class="bi">X</span> <span class="kw">where</span>
+  <span class="bi">IsOpen</span> s := ∃ t, <span class="bi">IsOpen</span> t ∧ f ⁻¹' t = s
+  <span class="bi">isOpen_univ</span> := ⟨univ, <span class="bi">isOpen_univ</span>, preimage_univ⟩
+  <span class="bi">isOpen_inter</span> := <span class="kw">by</span>
+    rintro s₁ s₂ ⟨s'₁, hs₁, <span class="kw">rfl</span>⟩ ⟨s'₂, hs₂, <span class="kw">rfl</span>⟩
+    <span class="kw">exact</span> ⟨s'₁ ∩ s'₂, hs₁.inter hs₂, preimage_inter⟩
+  isOpen_sUnion <span class="bi">S</span> h := <span class="kw">by</span>
+    choose! g hgo hfg using h
+    <span class="kw">refine</span> ⟨⋃₀ (g '' <span class="bi">S</span>), isOpen_sUnion &lt;| forall_mem_image.<span class="num">2</span> hgo, ?_⟩
+    <span class="kw">rw</span> [preimage_sUnion, biUnion_image, sUnion_eq_biUnion]
+    <span class="kw">exact</span> iUnion₂_congr hfg
+
+@[wikidata <span class="bi">Q77613467</span>]</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">直覺</div>
+      <p>在平面上畫一條直線，直線上的開集就是「平面開集與直線的交」。
+      這就是為什麼 $\mathbb{R}^2$ 中的線段在 $\mathbb{R}$ 的意義下是緊緻的。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（黏合引理）</div>
+      <p>若 $A,B$ 是 $X$ 的閉子集且 $X=A\cup B$，
+      則 $f:X\to Y$ 連續 $\iff$ $f|_A$ 與 $f|_B$ 都連續。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>4.2 乘積拓撲 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（乘積拓撲）</div>
+      <p>$\prod_i X_i$ 的基本開集是 $\prod_i U_i$，其中除有限多個外 $U_i=X_i$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：乘積的拓撲結構<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/Constructions.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/Constructions.lean</a></summary>
+<pre class="lean"><code><span class="kw">instance</span> <span class="bi">Pi</span>.topologicalSpace {ι : Type*} {<span class="bi">Y</span> : ι → Type v} [t₂ : (i : ι) → <span class="bi">TopologicalSpace</span> (<span class="bi">Y</span> i)] :
+    <span class="bi">TopologicalSpace</span> ((i : ι) → <span class="bi">Y</span> i) :=
+  ⨅ i, induced (<span class="kw">fun</span> f =&gt; f i) (t₂ i)</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼要有「盒式拓撲」這個替代品</div>
+      <p>若允許每個 $U_i$ 都不同（盒式），則乘積上的連續性變得更細緻。
+      標準的乘積拓撲是「最粗的」那個，它讓每個座標映射都連續，
+      這正是我們想要的。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$f:\prod_i X_i\to Y$ 連續 $\iff$ 每個座標合成 $\pi_i\circ f$ 連續
+          （$Y$ 為乘積拓撲時的極限）；</li>
+        <li>有限乘積的乘積拓撲與 $\mathbb{R}^n$ 的通常拓撲一致。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>4.3 商空間 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（商拓撲）</div>
+      <p>設 $\sim$ 是 $X$ 上的等價關係，$X/{\sim}$ 的開集是投影
+      $q:X\to X/{\sim}$ 下像為開集的集合。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：商空間的拓撲結構<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/Constructions.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/Constructions.lean</a></summary>
+<pre class="lean"><code><span class="kw">instance</span> <span class="bi">instTopologicalSpaceQuotient</span> {s : <span class="bi">Setoid</span> <span class="bi">X</span>} [t : <span class="bi">TopologicalSpace</span> <span class="bi">X</span>] :
+    <span class="bi">TopologicalSpace</span> (<span class="bi">Quotient</span> s) :=
+  coinduced <span class="bi">Quotient</span>.mk' t</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">「把點黏在一起」</div>
+      <p>商空間的想法是：把某些點識別為同一點，得到新的空間。
+      拓撲由投影 $q$ 決定。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：圓柱與環面</div>
+      <p>把 $\mathbb{R}^2$ 中的 $(x,y)$ 與 $(x,y+1)$ 識別，得到 $\mathbb{R}\times S^1$（圓柱）。
+      再把 $x$ 與 $x+1$ 也識別，得到環面。</p>
+      <p>這就是「甜甜圈與杯子同胚」的構造。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">開映射與商映射</div>
+      <p>$f:X\to Y$ 是商映射，若 $U\subseteq Y$ 開 $\iff f^{-1}(U)$ 開。
+      這使得「$Y$ 上的性質」能「拉回」到 $X$ 上檢查——粘合引理正是這件事。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>4.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>子空間：$U$ 開 $\iff U=V\cap A$。</li>
+      <li>乘積：基本開集是「除了有限多個都全」的矩形。</li>
+      <li>商空間：把點識別，拓撲由投影定義。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch03.html"><span class="lbl">← 第 3 章</span>連續映射</a>
+<a class="next" href="ch05.html"><span class="lbl">第 5 章 →</span>連通性</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>拓撲的動機</a>
+<a href="ch02.html"><span class="n">02</span>開集與閉集</a>
+<a href="ch03.html"><span class="n">03</span>連續映射</a>
+<a href="ch04.html" class="active"><span class="n">04</span>子空間、乘積、粘合</a>
+<a href="ch05.html"><span class="n">05</span>連通性</a>
+<a href="ch06.html"><span class="n">06</span>緊緻性</a>
+<a href="ch07.html"><span class="n">07</span>Hausdorff、規則、正規</a>
+<a href="ch08.html"><span class="n">08</span>度量空間</a>
+<a href="ch09.html"><span class="n">09</span>序列空間與第一可數性</a>
+<a href="ch10.html"><span class="n">10</span>局部性質與覆蓋</a>
+<a href="ch11.html"><span class="n">11</span>選擇公理與 Tychonoff 定理</a>
+<a href="ch12.html"><span class="n">12</span>基本群與同倫</a>
+<a href="ch13.html"><span class="n">13</span>附錄：覆蓋空間與 Euler 示性數</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

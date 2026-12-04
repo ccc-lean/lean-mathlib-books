@@ -1,0 +1,82 @@
+<section class="sec" id="s1">
+  <h2>15.1 對偶的緊化 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把無限維的對偶空間「裝進」一個緊緻空間裡。</p>
+
+    <div class="box note">
+      <div class="hd">問題的來源</div>
+      <p>在有限維，單位球是緊的，所以「取極值」很容易。
+      在無限維，單位球不緊——但它在弱* 拓撲下是緊的（Alaoglu）。</p>
+      <p>所以：把對偶空間裝上一個更弱的拓撲，就能恢復緊性。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（弱* 拓撲）</div>
+      <p>$X^*$ 上的弱* 拓撲由半范數族
+      $p_x(f)=|f(x)|$（$x\in X$）生成。</p>
+    </div>
+
+    {{lean:weak_topology|對照：弱（*）半範數族的構造}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>15.2 Alaoglu 與緊緻性 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Banach–Alaoglu）</div>
+      <p>$X^*$ 的閉單位球在弱* 拓撲下是緊緻的。</p>
+    </div>
+
+    {{lean:banach_alaoglu|對照：弱* 閉球的緊緻性}}
+
+    <div class="box note">
+      <div class="hd">證明 idea</div>
+      <p>把閉單位球看作乘積 $\prod_{x\in X}\overline{\mathbb{D}}$ 的子集
+      （透過 $f\mapsto(f(x))_x$ 的嵌入）。乘積是緊緻的（Tychonoff），
+      而閉單位球是其中的閉集。</p>
+      <p>這就是「用乘積拓撲把函數空間裝箱」的漂亮技巧。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">弱* 序列緊性</div>
+      <p>若 $X$ 可分，則 $X^*$ 的閉單位球弱* 序列緊，
+      且可從任何弱* 序列抽出弱* 收斂的子列。</p>
+      <p>這讓我們能用「取子列」的方式做緊性論證。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>15.3 應用 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box ex">
+      <div class="hd">例子：變分問題</div>
+      <p>想找 $u$ 使 $J(u)=\inf_v J(v)$。
+      對偶方法：把問題寫成對偶形式，
+      用對偶空間的弱* 緊性取得極小點。</p>
+      <p>這是「弱* 緊性」的實際用法之一（Ekeland 變分原理的相關結果）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">附錄要點</div>
+      <ul style="margin:.2rem 0 0">
+        <li>弱* 拓撲 = 由 $X$ 上的取值生成的拓撲；</li>
+        <li>Alaoglu：對偶閉球弱* 緊緻；</li>
+        <li>它是「無限維版本的有限維緊性」，支撐著整個對偶方法論。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>15.5 全書回顧 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>路線：$L^p$ → 范數空間 → Banach 空間 → 對偶 → Hilbert 空間 → 傅立葉 → 譜。</li>
+      <li>貫穿全書的兩條線：<strong>Baire 定理</strong>（三大定理）與
+        <strong>正交分解</strong>（Hilbert 空間）。</li>
+      <li>應用出口：量子力學、訊號處理、偏微分方程、數值分析。</li>
+    </ul>
+  </div>
+</section>

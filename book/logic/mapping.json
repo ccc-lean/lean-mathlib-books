@@ -1,0 +1,175 @@
+{
+  "iff_def": {
+    "name": "core:iff_def"
+  },
+  "and_def": {
+    "name": "core:And"
+  },
+  "or_def": {
+    "name": "core:Or"
+  },
+  "true_iff": {
+    "name": "core:true_iff"
+  },
+  "false_iff": {
+    "name": "core:false_iff"
+  },
+  "not_and_iff_not_or_not": {
+    "file": "core:Init/Classical",
+    "start": "^theorem not_and_iff_not_or_not"
+  },
+  "not_or": {
+    "name": "core:not_or"
+  },
+  "not_not_intro": {
+    "name": "core:not_not_intro"
+  },
+  "and_assoc": {
+    "file": "core:Init/SimpLemmas",
+    "start": "^theorem and_assoc"
+  },
+  "and_comm": {
+    "name": "core:and_comm"
+  },
+  "not_imp_iff_and_not": {
+    "file": "core:Init/Classical",
+    "start": "^theorem not_imp_iff_and_not"
+  },
+  "or_iff_not_imp_left": {
+    "file": "core:Init/Classical",
+    "start": "^theorem or_iff_not_imp_left"
+  },
+  "imp_iff_left_iff": {
+    "file": "core:Init/Classical",
+    "start": "theorem imp_iff_left_iff"
+  },
+  "not_imp_comm": {
+    "name": "core:not_imp_comm"
+  },
+  "by_contradiction": {
+    "name": "core:Classical.byContradiction"
+  },
+  "iff_comm": {
+    "name": "core:iff_comm"
+  },
+  "iff_not_self": {
+    "name": "core:iff_not_self"
+  },
+  "propext": {
+    "name": "core:propext"
+  },
+  "em": {
+    "name": "core:Classical.em"
+  },
+  "prop_complete": {
+    "name": "core:Classical.propComplete"
+  },
+  "not_forall_not": {
+    "file": "core:Init/Classical",
+    "start": "^theorem not_forall_not"
+  },
+  "not_exists_not": {
+    "file": "core:Init/Classical",
+    "start": "^theorem not_exists_not"
+  },
+  "forall_or_exists_not": {
+    "name": "core:Classical.forall_or_exists_not"
+  },
+  "exists_or_forall_not": {
+    "name": "core:Classical.exists_or_forall_not"
+  },
+  "skolem": {
+    "name": "core:Classical.skolem"
+  },
+  "language": {
+    "file": "Mathlib/ModelTheory/Basic.lean",
+    "start": "^structure Language"
+  },
+  "bounded_formula": {
+    "file": "Mathlib/ModelTheory/Syntax.lean",
+    "start": "^inductive BoundedFormula"
+  },
+  "formula": {
+    "file": "Mathlib/ModelTheory/Syntax.lean",
+    "start": "^abbrev Formula"
+  },
+  "realize": {
+    "file": "Mathlib/ModelTheory/Semantics.lean",
+    "start": "^nonrec def Realize \\(φ : L\\.Formula"
+  },
+  "sentence_realize": {
+    "file": "Mathlib/ModelTheory/Semantics.lean",
+    "start": "^nonrec def Sentence\\.Realize"
+  },
+  "theory_model_iff": {
+    "file": "Mathlib/ModelTheory/Semantics.lean",
+    "start": "^theorem Theory\\.model_iff"
+  },
+  "is_satisfiable": {
+    "file": "Mathlib/ModelTheory/Satisfiability.lean",
+    "start": "^def IsSatisfiable"
+  },
+  "is_satisfiable_mono": {
+    "file": "Mathlib/ModelTheory/Satisfiability.lean",
+    "start": "^theorem IsSatisfiable\\.mono"
+  },
+  "is_finitely_satisfiable": {
+    "file": "Mathlib/ModelTheory/Satisfiability.lean",
+    "start": "^theorem IsSatisfiable\\.isFinitelySatisfiable"
+  },
+  "ultraproduct": {
+    "file": "Mathlib/ModelTheory/Ultraproducts.lean",
+    "start": "^instance «structure» : L\\.Structure"
+  },
+  "function_id": {
+    "file": "core:Init/Prelude",
+    "start": "def id \\{α"
+  },
+  "equiv_defs": {
+    "file": "Mathlib/Logic/Equiv/Defs.lean",
+    "start": "^structure Equiv"
+  },
+  "equiv_symm": {
+    "file": "Mathlib/Logic/Equiv/Defs.lean",
+    "start": "^def symmEquiv"
+  },
+  "proof_irrel": {
+    "name": "core:proof_irrel"
+  },
+  "subsingleton": {
+    "name": "core:Subsingleton"
+  },
+  "nat_induction": {
+    "file": "core:Init/Data/Nat/Basic",
+    "start": "^protected abbrev recAux"
+  },
+  "nat_strong_rec": {
+    "name": "core:Nat.strongRecOn"
+  },
+  "refl_trans_gen": {
+    "file": "Mathlib/Logic/Relation.lean",
+    "start": "^inductive ReflTransGen"
+  },
+  "well_founded": {
+    "name": "core:WellFounded"
+  },
+  "encodable": {
+    "file": "Mathlib/Logic/Encodable/Basic.lean",
+    "start": "^class Encodable"
+  },
+  "encode_inj": {
+    "file": "Mathlib/Logic/Encodable/Basic.lean",
+    "start": "^theorem encode_inj \\["
+  },
+  "decode_eq_some": {
+    "file": "Mathlib/Logic/Encodable/Basic.lean",
+    "start": "^theorem decode₂_eq_some"
+  },
+  "partrec": {
+    "file": "Mathlib/Computability/Partrec.lean",
+    "start": "^def Partrec \\{"
+  },
+  "wf_induction": {
+    "name": "core:WellFounded.induction"
+  }
+}

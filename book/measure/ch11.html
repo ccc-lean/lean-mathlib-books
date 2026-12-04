@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 11 章　Radon–Nikodym 定理 — 測度論</title>
+<meta name="description" content="絕對連續性、密度與 Lebesgue 分解。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">測度論</a></h1>
+  <span class="sub">第 11 章　Radon–Nikodym 定理</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch11.html">第 11 章</a>
+  <a class="btn" href="ch10.html">← 上章</a>
+  <a class="btn" href="ch12.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>11.1 絕對連續性 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">若 $\nu\ll\mu$，能否把 $\nu$ 寫成對 $\mu$ 的「密度」？</p>
+
+    <div class="box def">
+      <div class="hd">定義（$\nu \ll \mu$）</div>
+      <p>稱 $\nu$ 對 $\mu$ <strong>絕對連續</strong>，若</p>
+      <div class="math-block">$$\mu(A)=0 \Rightarrow \nu(A)=0$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">直覺</div>
+      <p>$\mu$ 看不見的地方，$\nu$ 也看不見。
+      這是「$\nu$ 由 $\mu$ 控制」的最弱自然形式。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>11.2 Radon–Nikodym 定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Radon–Nikodym）</div>
+      <p>若 $\nu$ 複測度，$\nu\ll\mu$，且 $\mu$ 是 $\sigma$-有限，則存在唯一
+      可測函數 $f$，使</p>
+      <div class="math-block">$$\nu(A) = \int_A f\,d\mu \qquad (\forall A\in\mathcal{M})$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">$f$ 稱為<strong>密度</strong></div>
+      <p>$\nu=f\cdot\mu$ 讀作「$\nu$ 是相對於 $\mu$ 的 $f$ 倍」。
+      唯一性來自：若 $f\cdot\mu=g\cdot\mu$，則 $f=g$ a.e.。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：以密度定義測度<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Measure/WithDensity.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Measure/WithDensity.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">Measure</span>.withDensity {m : <span class="bi">MeasurableSpace</span> α} (μ : <span class="bi">Measure</span> α) (f : α → ℝ≥<span class="num">0</span>∞) : <span class="bi">Measure</span> α :=
+  <span class="bi">Measure</span>.ofMeasurable (<span class="kw">fun</span> s _ =&gt; ∫⁻ a <span class="kw">in</span> s, f a ∂μ) (<span class="kw">by</span> <span class="kw">simp</span>) <span class="kw">fun</span> _ hs hd =&gt;
+    lintegral_iUnion hs hd _
+
+@[<span class="kw">simp</span>]</code></pre>
+</details>
+
+    <div class="box ex">
+      <div class="hd">例子：區間上的均勻分佈</div>
+      <p>取 $\mu=\lambda|_{[0,1]}$，$\nu(A)=\frac12\lambda(A)$，則密度為 $f=\frac12$。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">$\sigma$-有限性不可隨便去掉</div>
+      <p>若 $\mu$ 不是 $\sigma$-有限，定理可能失敗：
+      存在 $\nu\ll\mu$ 但無法寫成 $f\cdot\mu$ 的例子（需要選擇公理）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>11.3 應用 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box ex">
+      <div class="hd">例子：概率密度變換</div>
+      <p>若 $X$ 有密度 $f$，則 $g(X)$ 的密度可由
+      $\mathbb{P}(g(X)\le t)=\int_{g\le t}f$ 求得——
+      這是第 9 冊《機率統計》中變數變換公式的基礎。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：獨立性</div>
+      <p>兩個隨機變數獨立 $\Leftrightarrow$ 聯合測度對邊際測度絕對連續，
+      密度是乘積形式。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Lebesgue 分解定理</div>
+      <p>更一般的版本：任何複測度 $\nu$（對 $\sigma$-有限的 $\mu$）可唯一分解為
+      $\nu = \nu_{\text{ac}} + \nu_{\text{sing}}$，
+      前者是絕對連續部分（由密度給出），後者集中在 $\mu$-零測集上。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>11.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>$\nu\ll\mu$：$\mu$ 的零測集對 $\nu$ 也是零測集。</li>
+      <li><strong>Radon–Nikodym</strong>：$\sigma$-有限時，$\nu\ll\mu$ $\Rightarrow$
+        $\nu=f\cdot\mu$。</li>
+      <li>密度唯一到 a.e.。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch10.html"><span class="lbl">← 第 10 章</span>複測度</a>
+<a class="next" href="ch12.html"><span class="lbl">第 12 章 →</span>測度與對偶</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>為什麼要測度</a>
+<a href="ch02.html"><span class="n">02</span>σ-代數</a>
+<a href="ch03.html"><span class="n">03</span>Carathéodory 可測性</a>
+<a href="ch04.html"><span class="n">04</span>Lebesgue 測度</a>
+<a href="ch05.html"><span class="n">05</span>Riemann 與 Lebesgue 積分</a>
+<a href="ch06.html"><span class="n">06</span>可測函數</a>
+<a href="ch07.html"><span class="n">07</span>Lebesgue 積分</a>
+<a href="ch08.html"><span class="n">08</span>收斂定理與 $L^p$</a>
+<a href="ch09.html"><span class="n">09</span>乘積測度與 Fubini</a>
+<a href="ch10.html"><span class="n">10</span>複測度</a>
+<a href="ch11.html" class="active"><span class="n">11</span>Radon–Nikodym 定理</a>
+<a href="ch12.html"><span class="n">12</span>測度與對偶</a>
+<a href="ch13.html"><span class="n">13</span>附錄：機率基礎</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

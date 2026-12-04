@@ -1,0 +1,172 @@
+<section class="sec" id="s1">
+  <h2>A.1 一張地圖：mathlib 裡的積分工具 <span class="tag">導覽</span></h2>
+  <div class="body">
+    <p class="lead">mathlib 沒有「向量微積分」這個章節，但它有支撐向量微積分的兩根柱子：<strong>測度論的積分</strong>與<strong>微分算子</strong>。</p>
+
+    <div class="box note">
+      <div class="hd">第一根柱子：積分</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>Mathlib/MeasureTheory/Integral/Bochner/Basic.lean</code>：
+          Lebesgue 積分（Bochner 積分）的核心 API：<code>integral</code>、
+          <code>integrableOn</code>、<code>integral_add</code>…</li>
+        <li><code>Mathlib/MeasureTheory/Integral/Prod.lean</code>：
+          <strong>Fubini 定理</strong>（<code>integral_prod</code>）與
+          <code>integral_prod_symm</code>（交換積分次序）。</li>
+        <li><code>Mathlib/MeasureTheory/Integral/DivergenceTheorem.lean</code>：
+          <strong>散度定理</strong>：一維形式（Leibniz 規則）
+          與二維乘積形式。</li>
+        <li><code>Mathlib/MeasureTheory/Integral/CurveIntegral/Basic.lean</code>：
+          <strong>曲線積分</strong>：把 $1$-形式沿路徑積分
+          （<code>curveIntegral</code>）。</li>
+        <li><code>Mathlib/MeasureTheory/Integral/CurveIntegral/Poincare.lean</code>：
+          <strong>同倫不變性</strong>：閉形式的曲線積分在同倫族上不變
+          ——這是 Poincaré 引理的引擎。</li>
+        <li><code>Mathlib/MeasureTheory/Measure/Lebesgue/VolumeOfBalls.lean</code>：
+          球體體積（<code>volume_ball</code>），用到 $\Gamma$ 函數。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">第二根柱子：微分</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>Mathlib/Analysis/Calculus/Deriv/Basic.lean</code>：<code>HasDerivAt</code>、
+          <code>Deriv</code>；</li>
+        <li><code>Mathlib/Analysis/Calculus/ContDiff/</code>：<code>fderiv</code>、
+          <code>ContDiff</code>、泰勒級數；</li>
+        <li><code>Mathlib/Analysis/InnerProductSpace/</code>：內積空間、角度、
+          <code>EuclideanSpace</code>；</li>
+        <li><code>Mathlib/LinearAlgebra/Matrix/</code>：矩陣、行列式（Jacobian）。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>A.2 本書各章 ↔ mathlib 對照 <span class="tag">對照表</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">逐章對照</div>
+      <table style="width:100%;border-collapse:collapse;font-size:.93em">
+        <tr style="text-align:left;border-bottom:1px solid var(--line)">
+          <th style="padding:.3rem .4rem">章</th>
+          <th style="padding:.3rem .4rem">數學內容</th>
+          <th style="padding:.3rem .4rem">mathlib 對應</th>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">1</td>
+          <td style="padding:.3rem .4rem">grad／div／curl／Δ</td>
+          <td style="padding:.3rem .4rem">（無直接對應；<code>fderiv</code>、<code>HasDerivAt</code>）</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">2</td>
+          <td style="padding:.3rem .4rem">Fubini、換元定理</td>
+          <td style="padding:.3rem .4rem"><strong>Fubini</strong>（<code>integral_prod</code>）；
+            換元定理見 <code>MeasureTheory.Measure.changeVariable</code> 一族</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">3</td>
+          <td style="padding:.3rem .4rem">曲線、曲面、面積元</td>
+          <td style="padding:.3rem .4rem">（部分：<code>Sphere</code>、曲線的導數）</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">4</td>
+          <td style="padding:.3rem .4rem">線積分、面積分</td>
+          <td style="padding:.3rem .4rem"><strong>曲線積分</strong>（1-形式沿路徑）</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">5</td>
+          <td style="padding:.3rem .4rem">格林／斯托克斯／高斯</td>
+          <td style="padding:.3rem .4rem">部分：<strong>一維與二維散度定理</strong>；
+            格林定理與 Stokes 尚缺</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">6</td>
+          <td style="padding:.3rem .4rem">微分形式、Stokes</td>
+          <td style="padding:.3rem .4rem"><strong>同倫不變性</strong>（Poincaré 引理的關鍵）</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">7</td>
+          <td style="padding:.3rem .4rem">Helmholtz 分解</td>
+          <td style="padding:.3rem .4rem">（無對應）</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">8</td>
+          <td style="padding:.3rem .4rem">格林函數、基本解</td>
+          <td style="padding:.3rem .4rem">部分：<strong>球體體積</strong>（基本解常數 $\omega_{n-1}$）</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">9</td>
+          <td style="padding:.3rem .4rem">曲線坐標</td>
+          <td style="padding:.3rem .4rem">（無對應）</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">10</td>
+          <td style="padding:.3rem .4rem">物理應用</td>
+          <td style="padding:.3rem .4rem">（無直接對應）</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">11</td>
+          <td style="padding:.3rem .4rem">指標記號</td>
+          <td style="padding:.3rem .4rem">（部分：矩陣與行列式的代數）</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>A.3 缺什麼：三個可行的專案 <span class="tag">現況</span></h2>
+  <div class="body">
+    <div class="box warn">
+      <div class="hd">專案一：曲線積分的加法性與閉性</div>
+      <p>mathlib 已有 <code>curveIntegral</code> 與同倫不變性。
+      缺的是「加法性」：
+      $$\int_{\gamma_1 + \gamma_2}\omega = \int_{\gamma_1}\omega + \int_{\gamma_2}\omega,$$</div>
+      <p>以及「閉形式 $\Rightarrow$ 路徑獨立（在單連通域上）」這個結論。
+      技術上需要一個「閉形式沿路徑的積分只依賴端點」的引理，
+      再用同倫把任意路徑變形到標準路徑。
+      這是通往 <strong>Poincaré 引理</strong> 的自然下一步。</p>
+
+    <div class="box warn">
+      <div class="hd">專案二：二維散度定理 → 格林定理</div>
+      <p>mathlib 已有
+      <code>integral2_divergence_prod_of_hasFDerivAt</code>：
+      在乘積區域上的散度定理。
+      缺的是「任意區域 + 分段光滑邊界」的版本，
+      以及把它翻譯成邊界上的線積分（格林定理）。</p>
+      <p>技術路線：先用 Jordan 曲線把區域切成有限多個「星形」區域，
+      再對每個區域套用乘積形式的散度定理，最後用曲線積分的加法性把內部邊界抵消。</p>
+
+    <div class="box warn">
+      <div class="hd">專案三：格林函數</div>
+      <p>需要「分佈」或「帶奇點的函數」的概念來表述 $\delta$。
+      mathlib 有 <code>MeasureTheory.Distribution</code> 的雛形，
+      但把格林函數與 Poisson 方程連起來需要新的工作量。
+      好消息是：基本解的常數需要 $\Gamma$ 函數，而 mathlib 已有
+      <code>volume_ball</code> 的完整公式 ✓。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>A.4 怎麼探索 <span class="tag">實務</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">用 <code>#check</code></div>
+      <p><code>#check integral_prod</code>（Fubini）、
+      <code>#check MeasureTheory.integral2_divergence_prod_of_hasFDerivAt</code>、
+      <code>#check ContinuousMap.Homotopy.curveIntegral_add_curveIntegral_eq_of_diffContOnCl</code>、
+      <code>#check EuclideanSpace.volume_ball</code>。
+      這四條陳述的內容，就是向量微積分的「硬核心」在形式化世界裡的樣子。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">與本系列其他書的接口</div>
+      <ul style="margin:.2rem 0 0">
+        <li>《測度論》第 3–5 章：Lebesgue 積分、Fubini、換元定理；</li>
+        <li>《微分幾何》第 6 章：微分形式與廣義 Stokes 定理（第 6 章的語言來源）；</li>
+        <li>《分析學》第 5–7 章：偏導數與鏈式法則（第 1 章的基礎）。</li>
+      </ul>
+    </div>
+  </div>
+</section>

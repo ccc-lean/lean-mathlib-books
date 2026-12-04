@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 4 章　導數 — 微積分</title>
+<meta name="description" content="差商、運算律、鏈式法則、隱函數求導。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">微積分</a></h1>
+  <span class="sub">第 4 章　導數</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch04.html">第 4 章</a>
+  <a class="btn" href="ch03.html">← 上章</a>
+  <a class="btn" href="ch05.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>4.1 差商 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">用差商理解導數，而不是死記符號。</p>
+
+    <div class="box def">
+      <div class="hd">定義（差商）</div>
+      <p>$$\frac{f(a+h)-f(a)}{h} \quad (h \ne 0)$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">差商的兩種看法</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>圖形</strong>：割線的斜率；</li>
+        <li><strong>代數</strong>：把 $f(a+h)$ 代入，展開、化簡、令 $h\to0$。</li>
+      </ul>
+      <p>第二種看法是計算的關鍵：代入 $a+h$ 常常能讓代數結構顯露出來。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">平方根的導數</div>
+      <p>由 $\sqrt{x}\cdot\sqrt{x}=x$ 與乘積法則：
+      $\frac{1}{\sqrt{x}}\cdot(\sqrt{x})' = 1$，故
+      $(\sqrt{x})' = \frac{1}{2\sqrt{x}}$（$x>0$）。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：平方根函數<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Real/Sqrt.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Real/Sqrt.lean</a></summary>
+<pre class="lean"><code>@[irreducible] <span class="kw">noncomputable</span> <span class="kw">def</span> <span class="bi">sqrt</span> (x : ℝ) : ℝ :=
+  <span class="bi">NNReal</span>.<span class="bi">sqrt</span> (<span class="bi">Real</span>.toNNReal x)
+
+<span class="cm">-- TODO: replace this with a typeclass</span>
+@[inherit_doc]</code></pre>
+</details>
+
+    <div class="box ex">
+      <div class="hd">例子：$f(x)=1/x$ 在 $a=2$</div>
+      <p>$$\frac{\frac{1}{2+h}-\frac12}{h} = \frac{\frac{-h}{2(2+h)}}{h}
+        = \frac{-1}{2(2+h)} \to -\frac14$$</p>
+      <p>所以 $(1/x)' = -1/x^2$。注意 $a=0$ 處函數無定義，導數也不存在。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>4.2 導數的定義與運算律 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（導數）</div>
+      <p>$f'(a) = \lim_{h\to0}\frac{f(a+h)-f(a)}{h}$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 中的導數定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Calculus/Deriv/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Calculus/Deriv/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">HasDerivAt</span> (f : 𝕜 → <span class="bi">F</span>) (f' : <span class="bi">F</span>) (x : 𝕜) :=
+  <span class="bi">HasDerivAtFilter</span> f f' (𝓝 x ×ˢ pure x)
+
+<span class="cm">/-- `f` has the derivative `f'` at the point `x` in the sense of strict differentiability.</span>
+
+<span class="bi">That</span> is, `f y - f z = (y - z) • f' + o(y - z)` as `y, z → x`. -/</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：導數函數 <code>deriv</code><a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Calculus/Deriv/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Calculus/Deriv/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">deriv</span> (f : 𝕜 → <span class="bi">F</span>) (x : 𝕜) :=
+  fderiv 𝕜 f x <span class="num">1</span></code></pre>
+</details>
+
+    <div class="box thm">
+      <div class="hd">定理（運算律）</div>
+      <div class="math-block">$$(f\pm g)' = f' \pm g', \qquad
+        (fg)' = f'g + fg', \qquad
+        \left(\frac fg\right)' = \frac{f'g - fg'}{g^2}$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">乘積法則的關鍵技巧</div>
+      <p>把差商拆成兩項：</p>
+      <div class="math-block">$$\frac{f(a+h)g(a+h)-f(a)g(a)}{h}
+        = \frac{f(a+h)-f(a)}{h}\,g(a+h) + f(a)\,\frac{g(a+h)-g(a)}{h}$$</div>
+      <p>技巧是「加一個減一個」：
+      $f(a+h)g(a+h) - f(a)g(a)
+      = [f(a+h)-f(a)]g(a+h) + f(a)[g(a+h)-g(a)]$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>4.3 鏈式法則與隱函數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（鏈式法則）</div>
+      <p>$(g\circ f)'(a) = g'(f(a))\,f'(a)$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$(x^2+1)^5$</div>
+      <p>$(x^2+1)^5{}' = 5(x^2+1)^4\cdot 2x = 10x(x^2+1)^4$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（隱函數求導）</div>
+      <p>$F(x,y)=0$ 定義 $y=y(x)$ 且 $F_y\ne0$ 時，$y'=-F_x/F_y$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$x^2+y^2=1$</div>
+      <p>$2x + 2y\,y' = 0 \Rightarrow y' = -x/y$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>4.4 高階導數與可微性 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">「可微」與「連續」的關係</div>
+      <p>可微 $\Rightarrow$ 連續（因為 $f(x)-f(a) = f'(a)(x-a) + o(|x-a|)$）。
+      反之不成立：$|x|$ 在 $0$ 連續但不可微（左導數 $-1$，右導數 $1$）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">多元的版本：Fréchet 導數</div>
+      <p>多元函數的「全導數」是一個線性映射：
+      $f(a+h) = f(a) + L(h) + o(\|h\|)$。
+      mathlib 用 <code>HasFDerivAt</code> 表達它。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：多元情形的導數（Frechet 導數）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Calculus/FDeriv/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Calculus/FDeriv/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">HasFDerivAt</span> (f : <span class="bi">E</span> → <span class="bi">F</span>) (f' : <span class="bi">E</span> →<span class="bi">L</span>[𝕜] <span class="bi">F</span>) (x : <span class="bi">E</span>) :=
+  <span class="bi">HasFDerivAtFilter</span> f f' (𝓝 x ×ˢ pure x)</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：連續可微的類別 <code>ContDiff</code><a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Calculus/ContDiff/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Calculus/ContDiff/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">ContDiff</span> (n : ℕ∞ω) (f : <span class="bi">E</span> → <span class="bi">F</span>) : Prop :=
+  <span class="kw">match</span> n <span class="kw">with</span>
+  | ω =&gt; ∃ p : <span class="bi">E</span> → <span class="bi">FormalMultilinearSeries</span> 𝕜 <span class="bi">E</span> <span class="bi">F</span>, <span class="bi">HasFTaylorSeriesUpTo</span> ⊤ f p
+      ∧ ∀ i, <span class="bi">AnalyticOnNhd</span> 𝕜 (<span class="kw">fun</span> x ↦ p x i) univ
+  | (n : ℕ∞) =&gt; ∃ p : <span class="bi">E</span> → <span class="bi">FormalMultilinearSeries</span> 𝕜 <span class="bi">E</span> <span class="bi">F</span>, <span class="bi">HasFTaylorSeriesUpTo</span> n f p</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>4.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>導數 = 差商的極限；四則運算律；鏈式法則。</li>
+      <li>可微 $\Rightarrow$ 連續，反之不然。</li>
+      <li>多元導數是線性映射（Frechet 導數）。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch03.html"><span class="lbl">← 第 3 章</span>連續</a>
+<a class="next" href="ch05.html"><span class="lbl">第 5 章 →</span>中值定理</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>導數的直覺</a>
+<a href="ch02.html"><span class="n">02</span>極限的語言</a>
+<a href="ch03.html"><span class="n">03</span>連續</a>
+<a href="ch04.html" class="active"><span class="n">04</span>導數</a>
+<a href="ch05.html"><span class="n">05</span>中值定理</a>
+<a href="ch06.html"><span class="n">06</span>極值與拐點</a>
+<a href="ch07.html"><span class="n">07</span>超越函數</a>
+<a href="ch08.html"><span class="n">08</span>無窮級數</a>
+<a href="ch09.html"><span class="n">09</span>黎曼積分</a>
+<a href="ch10.html"><span class="n">10</span>反常積分與 Gamma</a>
+<a href="ch11.html"><span class="n">11</span>微積分基本定理</a>
+<a href="ch12.html"><span class="n">12</span>多元微積</a>
+<a href="ch13.html"><span class="n">13</span>多重積分與換元</a>
+<a href="ch14.html"><span class="n">14</span>附錄：格林與 Stokes</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

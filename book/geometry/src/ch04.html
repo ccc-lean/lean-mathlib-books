@@ -1,0 +1,96 @@
+<section class="sec" id="s1">
+  <h2>4.1 圓的切線與弦 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">圓是「到圓心等距的點集」，切線是「垂直於半徑的直線」。</p>
+
+    <div class="box def">
+      <div class="hd">定義（球面）</div>
+      <p>以 $c$ 為中心、半徑 $r$ 的球面：
+      $\{x \mid \|x - c\| = r\}$。</p>
+    </div>
+
+    {{lean:sphere|對照：mathlib 中的球面定義}}
+
+    <div class="box thm">
+      <div class="hd">定理（切線–弦定理）</div>
+      <p>切線與弦所夾的角等於該弦所對的<strong>圓周角</strong>。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">座標證明</div>
+      <p>令圓為 $x^2+y^2=1$，切點 $P=(1,0)$，切線 $x=1$。
+      取圓上另一點 $Q=(\cos\beta,\sin\beta)$。</p>
+      <p>切線方向 $(0,1)$，弦方向 $Q-P = (\cos\beta-1,\sin\beta)$。
+      兩者夾角的正弦為
+      $\frac{|0\cdot(\cos\beta-1) - 1\cdot\sin\beta|}{\sqrt{(\cos\beta-1)^2+\sin^2\beta}}
+      = \frac{|\sin\beta|}{2|\sin(\beta/2)|} = |\cos(\beta/2)|$。</p>
+      <p>對應的圓周角正是 $\beta/2$ 的補角——定理得證。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>4.2 圓內接四邊形 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>圓內接四邊形的對角互補（和為 $180^\circ$）；</li>
+        <li>反之：若四邊形的對角互補，則四點共圓；</li>
+        <li>托勒密定理：$AC\cdot BD = AB\cdot CD + BC\cdot AD$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">座標解法的一般套路</div>
+      <p>四點共圓 $\iff$ 存在圓心 $c$ 與半徑 $r$ 使
+      $|A-c|^2=|B-c|^2=|C-c|^2=|D-c|^2$。</p>
+      <p>把每個方程寫成 $|A|^2 - 2A\cdot c + |c|^2 = r^2$，
+      相鄰相減消去 $|c|^2$，得到關於 $c$ 與 $r^2$ 的<strong>線性</strong>方程組。</p>
+      <p>這就是「用代數解決幾何」最常用的技巧：
+      <strong>平方差消去高次項</strong>。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：矩形的四點共圓</div>
+      <p>平行四邊形共圓 $\iff$ 它是矩形。
+      座標上：$(0,0),(a,0),(a,b),(0,b)$ 都在以 $(a/2,b/2)$ 為心、
+      $\frac12\sqrt{a^2+b^2}$ 為半徑的圓上。✓</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>4.3 角與弧 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">圓周角定理</div>
+      <p>同弧所對的圓周角等於弧度數的一半；
+      所以同弧所對的圓周角相等。</p>
+      <p>推論：$AB$ 是 $C$ 所對的直徑 $\iff$ $\angle ACB = 90^\circ$（Thales）。</p>
+    </div>
+
+    {{lean:angle|對照：mathlib 中的角度定義}}
+
+    <div class="box note">
+      <div class="hd">為什麼「圓周角 = 一半弧角」</div>
+      <p>用弧度制時，弧長 $s = r\theta$，圓心角 $\theta$；
+      圓周角是它的一半：$\theta/2$。</p>
+      <p>這個「一半」的關係是圓的獨特性質：
+      對一般曲線，曲率給出「弧長 vs 切線轉角」的關係，
+      但對圓而言兩者成正比（曲率是常數）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>4.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>球面 = 到圓心等距的點集；切線垂直半徑。</li>
+      <li>切線–弦定理、圓周角定理（弧的一半）。</li>
+      <li>圓內接四邊形對角互補；托勒密定理。</li>
+      <li>通用技巧：<strong>平方差消去高次項</strong>，把問題線性化。</li>
+    </ul>
+  </div>
+</section>

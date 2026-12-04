@@ -1,0 +1,165 @@
+<section class="sec" id="s1">
+  <h2>2.1 兩次積分與 Fubini <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">「先對 $y$ 積分再對 $x$ 積分」等於「對平面上的區域積分」——這不是顯而易見的。</p>
+
+    <div class="box def">
+      <div class="hd">定義（迭代積分）</div>
+      <p>設 $f : A\times B \to \mathbb{R}$，$A,B\subseteq\mathbb{R}$ 可測。
+      定義</p>
+      <div class="math-block">$$\int_A\left(\int_B f(x,y)\,dy\right)dx
+        \;:=\; \int_A \Bigl(y \mapsto \int_B f(x,y)\,dy\Bigr)\,dx .$$</div>
+      <p>若 $f\ge 0$，內層函數 $x\mapsto\int_B f(x,y)dy$ 恆定義且可測，這個式子總是存在（值可能是 $+\infty$）。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Fubini 與 Tonelli）</div>
+      <p>設 $f$ 在 $A\times B$ 上可測。</p>
+      <ul style="margin:.2rem 0 0">
+        <li>(Tonelli) 若 $f\ge 0$，則兩種迭代積分都存在且相等，
+          且等於 $\int_{A\times B} f\,d(\mu_A\times\mu_B)$；</li>
+        <li>(Fubini) 若 $f$ 可積（$\int|f|<\infty$），則兩種迭代積分都存在且相等，
+          且等於 $\int_{A\times B}f\,d(\mu_A\times\mu_B)$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼「可積」是必要的</div>
+      <p>若 $f$ 只是可測而不可積，兩種迭代積分可能<strong>不相等</strong>，
+      甚至其中一個不存在。教科書上常見的例子是
+      $f(x,y) = \frac{x^2-y^2}{(x^2+y^2)^2}$ 在 $\mathbb{R}^2\setminus\{0\}$ 上：
+      沿不同方向累積會得到不同的值。</p>
+      <p>這提醒我們：向量微積分裡的每個「交換積分順序」都要付可積性的代價。</p>
+    </div>
+
+    {{lean:fubini_integral_prod|對照：mathlib 的 Fubini 定理（Bochner 積分版）}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>2.2 換元定理與 Jacobian <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（Jacobian 行列式）</div>
+      <p>設 $\Phi : \Omega\subseteq\mathbb{R}^n \to \mathbb{R}^n$ 可微，
+      $D\Phi(x)$ 是其導數矩陣。定義 <strong>Jacobian 行列式</strong></p>
+      <div class="math-block">$$J_\Phi(x) := \det D\Phi(x) .$$</div>
+      <p>$J_\Phi(x) \ne 0$ 稱為 $\Phi$ 在 $x$ 處是<strong>局部微分同胚</strong>。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（換元定理）</div>
+      <p>設 $\Phi : \Omega \to \mathbb{R}^n$ 是 $C^1$ 的單射且 $J_\Phi \neq 0$，
+      $\Omega$ 可測，$f$ 在 $\Phi(\Omega)$ 上可測。則</p>
+      <div class="math-block">$$\int_{\Phi(\Omega)} f(y)\,dy
+        = \int_{\Omega} f(\Phi(x))\,|J_\Phi(x)|\,dx .$$</div>
+      <p>若 $f$ 可積，兩邊都有限；若 $f\ge0$，兩邊都可能是 $+\infty$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的核心：局部線性化</div>
+      <p>把 $\Omega$ 分割成足夠小的立方體 $Q$。
+      在每個 $Q$ 上，$\Phi$ 幾乎是線性的：$\Phi(x) \approx D\Phi(x_0)(x-x_0)+\Phi(x_0)$。
+      線性映射 $A$ 把立方體變成平行六面體，
+      其<strong>體積</strong>是 $|det A|$ 倍——
+      這是行列式的幾何意義（把基底變換成標準基後體積的縮放因子）。
+      把各小塊的貢獻加起來，取極限即得定理。</p>
+      <p>關鍵是：<strong>體積的縮放因子是 $|\det D\Phi|$</strong>，
+      而不是 $\det D\Phi$。絕對值不可省：因為 $\det$ 可能為負
+      （此時映射反轉定向），但體積永遠非負。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一個重要特例：體積的變換</div>
+      <p>取 $f\equiv 1$，得</p>
+      <div class="math-block">$$\mathrm{vol}(\Phi(\Omega)) = \int_\Omega |J_\Phi(x)|\,dx .$$</div>
+      <p>這是「變分」思想的第一個例子：把一個區域的體積，
+      表達成對原區域的積分。</p>
+    </div>
+
+    {{lean:matrix_det|對照：Jacobian 的行列式（mathlib 的 det）}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>2.3 極座標：從換元定理看過來 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（極座標與球坐標）</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>極座標</strong>（$n=2$）：$x = r\cos\theta$，$y = r\sin\theta$，$r>0$；</li>
+        <li><strong>柱坐標</strong>（$n=3$）：$x = \rho\cos\varphi$，$y=\rho\sin\varphi$，$z=z$；</li>
+        <li><strong>球坐標</strong>（$n=3$）：$x = r\sin\phi\cos\theta$，$y=r\sin\phi\sin\theta$，$z=r\cos\phi$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Jacobian 的計算</div>
+      <p>極座標的 Jacobian 矩陣是</p>
+      <div class="math-block">$$D\Phi = \begin{pmatrix}\cos\theta & -r\sin\theta\\ \sin\theta & r\cos\theta\end{pmatrix},
+        \qquad \det D\Phi = r .$$</div>
+      <p>所以</p>
+      <div class="math-block">$$dx\,dy = r\,dr\,d\theta .$$</div>
+      <p>球坐標的 Jacobian 是 $r^2\sin\phi$，故</p>
+      <div class="math-block">$$dx\,dy\,dz = r^2\sin\phi\,dr\,d\phi\,d\theta .$$</div>
+      <p><strong>為什麼會多出 $r$（或 $r^2\sin\phi$）？</strong>
+      因為徑向方向的「一格」長度是 $r$，角度方向的「一格」長度是 $r$，
+      兩者相乘就是面積的放大倍率。
+      這個「$r$」是<strong>弧長</strong>與<strong>角度</strong>的區別：
+      在圓周上走一步，實際移動的是 $r\,d\theta$，不是 $d\theta$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：圓盤上的積分</div>
+      <p>計算 $\iint_{x^2+y^2\le R^2} x^2\,dx\,dy$。</p>
+      <p>極座標下 $x^2 = r^2\cos^2\theta$，$dx\,dy = r\,dr\,d\theta$，
+      故</p>
+      <div class="math-block">$$\int_0^R\int_0^{2\pi} r^2\cos^2\theta\cdot r\,d\theta\,dr
+        = \left(\int_0^R r^3\,dr\right)\left(\int_0^{2\pi}\cos^2\theta\,d\theta\right)
+        = \frac{R^4}{4}\cdot\pi .$$</div>
+      <p>（$\int_0^{2\pi}\cos^2\theta\,d\theta = \pi$。）
+      作為對照，直接用對稱性：$\iint x^2 = \iint y^2$ 且
+      $x^2+y^2$ 的積分是 $\frac{\pi R^4}{2}$，故各佔一半 = $\frac{\pi R^4}{4}$ ✓。</p>
+    </div>
+
+    {{lean:volume_ball|對照：球體的體積（$\Gamma$ 函數的值）}}
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>2.4 陷阱 <span class="tag">注意</span></h2>
+  <div class="body">
+    <div class="box warn">
+      <div class="hd">陷阱：忘記換元時的 Jacobian</div>
+      <p>把 $\iint_D f\,dx\,dy$ 換到極座標時，
+      必須寫成 $\int f(r\cos\theta, r\sin\theta)\,r\,dr\,d\theta$。
+      漏掉 $r$ 是最常見的錯誤。
+      檢查方法：面積元素必須與「小塊的面積」一致——
+      徑向寬 $dr$、切向寬 $r\,d\theta$，乘積 $r\,dr\,d\theta$。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱：以為換元定理永遠成立</div>
+      <p>需要 $\Phi$ 是<strong>單射</strong>且 $J_\Phi\neq0$。
+      若 $\Phi$ 不是單射（例如極座標中 $(r,\theta)$ 與 $(-r,\theta+\pi)$ 的問題），
+      就要把區域分割成互不重疊的部分分別處理，
+      或者直接改用 $(-\pi,\pi]\times[0,\infty)$ 這種半開區間作為參數域。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>2.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>Fubini（可積）與 Tonelli（非負）：迭代積分 = 乘積測度上的積分。</li>
+        <li>換元定理：$\int_{\Phi(\Omega)}f = \int_\Omega f(\Phi)|J_\Phi|$，$J_\Phi=\det D\Phi$。</li>
+        <li>證明的核心：局部線性化 + 行列式是體積縮放因子。</li>
+        <li>極座標 $r\,dr\,d\theta$、球坐標 $r^2\sin\phi\,dr\,d\phi\,d\theta$ 的由來。</li>
+        <li>陷阱：漏 Jacobian；換元定理需要單射。</li>
+      </ul>
+    </div>
+  </div>
+</section>

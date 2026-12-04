@@ -1,0 +1,84 @@
+<section class="sec" id="s1">
+  <h2>4.1 費馬小定理 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">「$p$ 除不盡自己」是一個極簡的整除事實。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（費馬小定理）</div>
+      <p>若 $p$ 是質數且 $p\nmid a$，則</p>
+      <div class="math-block">$$a^{p-1}\equiv1\pmod p$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明 idea：乘積的「置換」</div>
+      <p>考慮 $\{a,2a,\dots,(p-1)a\}\pmod p$。因 $p\nmid a$，這是
+      $\{1,2,\dots,p-1\}$ 的一個排列。兩邊取乘積：</p>
+      <div class="math-block">$$a^{p-1}(p-1)!\equiv(p-1)!\pmod p$$</div>
+      <p>由 Wilson 定理 $(p-1)!\equiv-1\not\equiv0$，兩邊消去即可。</p>
+    </div>
+
+    {{lean:pow_card|對照：有限域中每個元素滿足 $x^q=x$（費馬小定理的一般形式）}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>4.2 乘法階 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（乘法階）</div>
+      <p>對 $\gcd(a,n)=1$，令 $\mathrm{ord}_n(a)$ 為最小的正整數 $k$ 使
+      $a^k\equiv1\pmod n$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\mathrm{ord}_n(a)$ 存在（因為 $(\mathbb{Z}/n\mathbb{Z})^\times$ 是有限群）；</li>
+        <li>$\mathrm{ord}_n(a)\mid\varphi(n)$（Lagrange 定理）；</li>
+        <li>$a^k\equiv1$ $\iff$ $\mathrm{ord}_n(a)\mid k$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Euler 定理</div>
+      <p>由 Lagrange 定理立刻得到：若 $\gcd(a,n)=1$，則
+      $a^{\varphi(n)}\equiv1\pmod n$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>4.3 應用 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box ex">
+      <div class="hd">例子：快速冪</div>
+      <p>計算 $a^k\bmod n$ 用「平方反覆法」只需 $O(\log k)$ 次乘法。
+      這是密碼學的基礎。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：模 $p$ 的隨機性</div>
+      <p>若 $g$ 是模 $p$ 的原根（第 7 章），則 $g,g^2,\dots,g^{p-1}$
+      遍歷所有非零剩餘——這是第 9 冊《機率統計》中抽樣理論的原型。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">不要和費馬大定理搞混</div>
+      <p>費馬<b>小</b>定理：$a^{p-1}\equiv1\pmod p$（$p$ 為質數）。</p>
+      <p>費馬<b>大</b>定理：$x^n+y^n=z^n$ 無正整數解（$n\ge3$），
+      2001 年由 Wiles 證明（第 11 章）。兩者毫無關係，
+      只是名字相似——這是數學史上最著名的誤會。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>4.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>費馬小定理：$a^{p-1}\equiv1\pmod p$；證明靠乘積置換 + Wilson。</li>
+      <li>乘法階是 $(\mathbb{Z}/n)^\times$ 中的元素階。</li>
+      <li>Euler 定理是 Lagrange 定理的推論。</li>
+    </ul>
+  </div>
+</section>

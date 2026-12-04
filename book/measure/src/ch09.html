@@ -1,0 +1,88 @@
+<section class="sec" id="s1">
+  <h2>9.1 乘積測度 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把兩個維度的測度合成一個。</p>
+
+    <div class="box def">
+      <div class="hd">定義（乘積測度）</div>
+      <p>對 $(X,\mathcal{M},\mu)$ 與 $(Y,\mathcal{N},\nu)$，
+      $\mu\times\nu$ 是 $\mathcal{M}\otimes\mathcal{N}$ 上滿足
+      $(\mu\times\nu)(A\times B)=\mu(A)\nu(B)$ 的測度。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">存在性與唯一性</div>
+      <p>對矩形集定義的預測度可唯一擴張到 $\sigma$-代數上（Carathéodory 定理的應用）。
+      這給出了 $\mu\times\nu$ 的存在唯一性。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：平面上的面積</div>
+      <p>$\lambda_1\times\lambda_1 = \lambda_2$：平面上 Lebesgue 可測集的面积，
+      就是兩個座標軸上 Lebesgue 測度的乘積（Carathéodory 的測度化定理）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>9.2 Fubini 與 Tonelli <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Tonelli）</div>
+      <p>若 $f : X\times Y\to[0,\infty]$ 可測，則</p>
+      <div class="math-block">$$\int_{X\times Y} f\,d(\mu\times\nu)
+      = \int_X\Big(\int_Y f(x,y)\,d\nu\Big)d\mu(x)
+  = \int_Y\Big(\int_X f(x,y)\,d\mu\Big)d\nu(y)$$</div>
+      <p>兩個等式都允許值為 $\infty$，且不需任何額外條件（非負性即足夠）。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Fubini）</div>
+      <p>若 $f$ 在乘積空間上可積，則</p>
+      <div class="math-block">$$\int_{X\times Y} f\,d(\mu\times\nu) = \int_X\Big(\int_Y f(x,y)\,d\nu\Big)d\mu(x)$$</div>
+      <p>且對 a.e. $x$，內層積分存在且有限。</p>
+    </div>
+
+    {{lean:integral_swap|對照：Fubini 定理的可積版本}}
+
+    <div class="box note">
+      <div class="hd">條件的必要性</div>
+      <p>沒有非負性或可積性時，
+      $\int\sum_n f_n$ 與 $\sum_n\int f_n$ 可能不相等，甚至一個是 $\infty$ 另一個是 $-\infty$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>9.3 應用 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box ex">
+      <div class="hd">例子：二重級數</div>
+      <p>非負數列 $(a_{mn})$：$\sum_{m,n}a_{mn} = \int\int a$，
+      Fubini 讓我們可以交換求和順序。</p>
+      <p>對可交換的條件求和（絕對收斂），這一步是合法的。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：機率的獨立性</div>
+      <p>若 $X$、$Y$ 獨立，則聯合分佈等於邊際分佈的乘積，
+      「聯合機率 = 乘積機率」就是 Fubini 的一部分。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">與微積分的關係</div>
+      <p>第 7 冊《微積分》第 13 章的多重積分與格林公式，
+      本質上就是把 Fubini 應用到適當的函數上，再做分部積分。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>9.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>乘積測度：$\mu\times\nu$，矩形上的值為乘積。</li>
+      <li><strong>Tonelli</strong>（非負，無條件）與 <strong>Fubini</strong>（可積）交換積分次序。</li>
+    </ul>
+  </div>
+</section>

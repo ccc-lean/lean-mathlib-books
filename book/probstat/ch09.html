@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 9 章　大數定律 — 機率統計</title>
+<meta name="description" content="弱/強大數定律與 Borel–Cantelli 引理。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">機率統計</a></h1>
+  <span class="sub">第 9 章　大數定律</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch09.html">第 9 章</a>
+  <a class="btn" href="ch08.html">← 上章</a>
+  <a class="btn" href="ch10.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>9.1 弱大數定律 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">大量獨立的微小擾動，平均值會穩定在某個數。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（弱大數定律, Khinchin）</div>
+      <p>若 $X_1,X_2,\dots$ 獨立同分布且 $\mathbb{E}|X_1|<\infty$，則</p>
+      <div class="math-block">$$\frac{1}{n}\sum_{i=1}^n X_i \xrightarrow{\mathbb{P}} \mathbb{E}[X_1]$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Chebyshev 的簡單版本</div>
+      <p>不需要獨立同分布，只要「均值與方差存在且一致」即可：
+      若 $\mathbb{E}X_i=\mu$、$\mathrm{Var}(X_i)\le \sigma^2$，則</p>
+      <div class="math-block">$$\mathbb{P}\Big(\Big|\tfrac1n\sum X_i-\mu\Big|>\varepsilon\Big)\le\frac{\sigma^2}{n\varepsilon^2}$$</div>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：估圓周率</div>
+      <p>在單位圓內均勻取點 $(X_i,Y_i)$，用 $\frac{\pi}{4}\approx\frac{1}{n}\sum\sqrt{X_i^2+Y_i^2}$
+      估計圓周率——誤差按 $1/\sqrt n$ 衰減（CLT 給出的速率）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>9.2 強大數定律 <span class="tag">核心</span></h2>
+  <div class="box thm">
+      <div class="hd">定理（Kolmogorov 強大數定律）</div>
+      <p>若 $X_i$ 獨立同分布且 $\mathbb{E}|X_1|<\infty$，則</p>
+      <div class="math-block">$$\frac{1}{n}\sum_{i=1}^n X_i \to \mathbb{E}[X_1] \quad \text{幾乎必然}$$</div>
+    </div>
+
+    <details class="lean">
+<summary>對照：強大數定律的形式化<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Probability/StrongLaw.lean" target="_blank" rel="noopener">mathlib/Mathlib/Probability/StrongLaw.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">strong_law_ae_real</span> {Ω : Type*} {m : <span class="bi">MeasurableSpace</span> Ω} {μ : <span class="bi">Measure</span> Ω}
+    (<span class="bi">X</span> : ℕ → Ω → ℝ) (hint : <span class="bi">Integrable</span> (<span class="bi">X</span> <span class="num">0</span>) μ)
+    (hindep : <span class="bi">Pairwise</span> ((· ⟂ᵢ[μ] ·) on <span class="bi">X</span>))
+    (hident : ∀ i, <span class="bi">IdentDistrib</span> (<span class="bi">X</span> i) (<span class="bi">X</span> <span class="num">0</span>) μ μ) :
+    ∀ᵐ ω ∂μ, <span class="bi">Tendsto</span> (<span class="kw">fun</span> n : ℕ =&gt; (∑ i ∈ range n, <span class="bi">X</span> i ω) / n) atTop (𝓝 μ[<span class="bi">X</span> <span class="num">0</span>]) := <span class="kw">by</span>
+  <span class="kw">let</span> mΩ : <span class="bi">MeasureSpace</span> Ω := ⟨μ⟩
+  <span class="cm">-- first get rid of the trivial case where the space is not a probability space</span>
+  by_cases h : ∀ᵐ ω, <span class="bi">X</span> <span class="num">0</span> ω = <span class="num">0</span>
+  · <span class="kw">have</span> <span class="bi">I</span> : ∀ᵐ ω, ∀ i, <span class="bi">X</span> i ω = <span class="num">0</span> := <span class="kw">by</span>
+      <span class="kw">rw</span> [ae_all_iff]
+      <span class="kw">intro</span> i
+      <span class="kw">exact</span> (hident i).symm.ae_snd (p := <span class="kw">fun</span> x ↦ x = <span class="num">0</span>) measurableSet_eq h
+    filter_upwards [<span class="bi">I</span>] <span class="kw">with</span> ω hω
+    simpa [hω] using! (integral_eq_zero_of_ae h).symm
+  <span class="kw">have</span> : <span class="bi">IsProbabilityMeasure</span> μ :=
+    hint.isProbabilityMeasure_of_indepFun (<span class="bi">X</span> <span class="num">0</span>) (<span class="bi">X</span> <span class="num">1</span>) h (hindep zero_ne_one)
+  <span class="cm">-- then consider separately the positive and the negative part, and apply the result</span>
+  <span class="cm">-- for nonnegative functions to them.</span>
+  <span class="kw">let</span> pos : ℝ → ℝ := <span class="kw">fun</span> x =&gt; max x <span class="num">0</span>
+  <span class="kw">let</span> neg : ℝ → ℝ := <span class="kw">fun</span> x =&gt; max (-x) <span class="num">0</span>
+  <span class="kw">have</span> posm : <span class="bi">Measurable</span> pos := measurable_id'.max measurable_const
+  <span class="kw">have</span> negm : <span class="bi">Measurable</span> neg := measurable_id'.neg.max measurable_const
+  <span class="kw">have</span> <span class="bi">A</span> : ∀ᵐ ω, <span class="bi">Tendsto</span> (<span class="kw">fun</span> n : ℕ =&gt; (∑ i ∈ range n, (pos ∘ <span class="bi">X</span> i) ω) / n) atTop (𝓝 𝔼[pos ∘ <span class="bi">X</span> <span class="num">0</span>]) :=
+    <span class="bi">strong_law_aux7</span> _ hint.pos_part (<span class="kw">fun</span> i j hij =&gt; (hindep hij).comp posm posm)
+      (<span class="kw">fun</span> i =&gt; (hident i).comp posm) <span class="kw">fun</span> i ω =&gt; le_max_right _ _
+  <span class="kw">have</span> <span class="bi">B</span> : ∀ᵐ ω, <span class="bi">Tendsto</span> (<span class="kw">fun</span> n : ℕ =&gt; (∑ i ∈ range n, (neg ∘ <span class="bi">X</span> i) ω) / n) atTop (𝓝 𝔼[neg ∘ <span class="bi">X</span> <span class="num">0</span>]) :=
+    <span class="bi">strong_law_aux7</span> _ hint.neg_part (<span class="kw">fun</span> i j hij =&gt; (hindep hij).comp negm negm)
+      (<span class="kw">fun</span> i =&gt; (hident i).comp negm) <span class="kw">fun</span> i ω =&gt; le_max_right _ _
+  filter_upwards [<span class="bi">A</span>, <span class="bi">B</span>] <span class="kw">with</span> ω hωpos hωneg
+  convert! hωpos.sub hωneg using <span class="num">2</span>
+  · <span class="kw">simp</span> only [pos, neg, ← sub_div, ← sum_sub_distrib, max_zero_sub_max_neg_zero_eq_self,
+      <span class="bi">Function</span>.comp_apply]
+  · <span class="kw">simp</span> +instances only [pos, neg, ← integral_sub hint.pos_part hint.neg_part,
+      max_zero_sub_max_neg_zero_eq_self, <span class="bi">Function</span>.comp_apply, mΩ]</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">「幾乎必然」比「依概率」強</div>
+      <p>依概率收斂只說「壞事件的機率趨於 0」；
+      幾乎必然收斂說「壞事件最終完全不再發生」。
+      樣本空間的觀點：走一條「典型路徑」，平均值的確收斂。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>9.3 Borel–Cantelli <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Borel–Cantelli 引理）</div>
+      <p>設 $A_n$ 是事件。若 $\sum_n \mathbb{P}(A_n)<\infty$，則
+      $\mathbb{P}(\limsup A_n)=0$（只發生有限次）。</p>
+      <p>若 $\{A_n\}$ 相互獨立，則即使 $\sum_n\mathbb{P}(A_n)=\infty$，
+      也有 $\mathbb{P}(\limsup A_n)=1$（發生無限多次）。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：獨立事件列的 Borel–Cantelli 定理<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Probability/BorelCantelli.lean" target="_blank" rel="noopener">mathlib/Mathlib/Probability/BorelCantelli.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">measure_limsup_eq_one</span> {s : ℕ → <span class="bi">Set</span> Ω} (hsm : ∀ n, <span class="bi">MeasurableSet</span> (s n)) (hs : <span class="bi">iIndepSet</span> s μ)
+    (hs' : (∑' n, μ (s n)) = ∞) : μ (limsup s atTop) = <span class="num">1</span> := <span class="kw">by</span>
+  <span class="kw">have</span> : <span class="bi">IsProbabilityMeasure</span> μ := hs.isProbabilityMeasure
+  <span class="kw">rw</span> [measure_congr (eventuallyEqSet_iff.<span class="num">2</span> (ae_mem_limsup_atTop_iff μ &lt;|
+    measurableSet_filtrationOfSet' hsm) : limsup s atTop =ᵐ[μ]
+      {ω | <span class="bi">Tendsto</span> (<span class="kw">fun</span> n =&gt; ∑ k ∈ <span class="bi">Finset</span>.range n,
+        (μ[(s (k + <span class="num">1</span>)).indicator (<span class="num">1</span> : Ω → ℝ)|filtrationOfSet hsm k]) ω) atTop atTop})]
+  suffices {ω | <span class="bi">Tendsto</span> (<span class="kw">fun</span> n =&gt; ∑ k ∈ <span class="bi">Finset</span>.range n,
+      (μ[(s (k + <span class="num">1</span>)).indicator (<span class="num">1</span> : Ω → ℝ)|filtrationOfSet hsm k]) ω) atTop atTop} =ᵐ[μ] <span class="bi">Set</span>.univ <span class="kw">by</span>
+    <span class="kw">rw</span> [measure_congr <span class="kw">this</span>, measure_univ]
+  <span class="kw">have</span> : ∀ᵐ ω ∂μ, ∀ n, (μ[(s (n + <span class="num">1</span>)).indicator (<span class="num">1</span> : Ω → ℝ) | filtrationOfSet hsm n]) ω = _ :=
+    ae_all_iff.<span class="num">2</span> <span class="kw">fun</span> n =&gt; hs.condExp_indicator_filtrationOfSet_ae_eq hsm n.lt_succ_self
+  filter_upwards [<span class="kw">this</span>] <span class="kw">with</span> ω hω
+  <span class="kw">simp</span> only [hω, <span class="bi">Set</span>.mem_univ, iff_true]
+  <span class="kw">have</span> htends : <span class="bi">Tendsto</span> (<span class="kw">fun</span> n =&gt; ∑ k ∈ <span class="bi">Finset</span>.range n, μ (s (k + <span class="num">1</span>))) atTop (𝓝 ∞) := <span class="kw">by</span>
+    <span class="kw">rw</span> [← <span class="bi">ENNReal</span>.tsum_add_one_eq_top hs' (measure_ne_top _ _)]
+    <span class="kw">exact</span> <span class="bi">ENNReal</span>.tendsto_nat_tsum _
+  <span class="kw">rw</span> [<span class="bi">ENNReal</span>.tendsto_nhds_top_iff_nnreal] <span class="kw">at</span> htends
+  <span class="kw">refine</span> tendsto_atTop_atTop_of_monotone' ?_ ?_
+  · <span class="kw">refine</span> monotone_nat_of_le_succ <span class="kw">fun</span> n =&gt; ?_
+    <span class="kw">rw</span> [← sub_nonneg, <span class="bi">Finset</span>.sum_range_succ_sub_sum]
+    <span class="kw">exact</span> <span class="bi">ENNReal</span>.toReal_nonneg
+  · rintro ⟨<span class="bi">B</span>, hB⟩
+    <span class="kw">refine</span> not_eventually.<span class="num">2</span> (<span class="bi">Frequently</span>.of_forall <span class="kw">fun</span> n =&gt; ?_) (htends <span class="bi">B</span>.toNNReal)
+    <span class="kw">rw</span> [mem_upperBounds] <span class="kw">at</span> hB
+    specialize hB (∑ k ∈ <span class="bi">Finset</span>.range n, μ (s (k + <span class="num">1</span>))).toReal _
+    · <span class="kw">refine</span> ⟨n, ?_⟩
+      <span class="kw">rw</span> [<span class="bi">ENNReal</span>.toReal_sum (<span class="kw">by</span> finiteness)]
+      <span class="kw">rfl</span>
+    · rwa [not_lt, <span class="bi">ENNReal</span>.ofNNReal_toNNReal, <span class="bi">ENNReal</span>.le_ofReal_iff_toReal_le]
+      · <span class="kw">simp</span>
+      · <span class="kw">exact</span> le_trans (<span class="kw">by</span> positivity) hB</code></pre>
+</details>
+
+    <div class="box ex">
+      <div class="hd">例子：無窮多個獨立事件的直覺</div>
+      <p>若每一步成功的機率是 $1/2$，則成功次數幾乎必然無限——
+      因為 $\sum 1/2=\infty$ 且獨立。</p>
+      <p>對比：若事件互相依賴（如同一直擲同一枚硬幣），
+      $\sum \mathbb{P}(A_n)=\infty$ 也不代表發生無限多次。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">大數定律的哲學</div>
+      <p>大數定律是「頻率解釋」的嚴格版本：
+      機率不是對「未知」的無知，而是對重複實驗中長期比例的客觀描述。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>9.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>弱大數：平均值依概率收斂到期望。</li>
+      <li>強大數：幾乎必然收斂（i.i.d. 且 $\mathbb{E}|X|<\infty$）。</li>
+      <li>Borel–Cantelli：$\sum\mathbb{P}(A_n)<\infty$ $\Rightarrow$ 只發生有限次。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch08.html"><span class="lbl">← 第 8 章</span>條件期望</a>
+<a class="next" href="ch10.html"><span class="lbl">第 10 章 →</span>中央極限定理</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>樣本空間與事件</a>
+<a href="ch02.html"><span class="n">02</span>條件機率</a>
+<a href="ch03.html"><span class="n">03</span>獨立性</a>
+<a href="ch04.html"><span class="n">04</span>隨機變數與分布函數</a>
+<a href="ch05.html"><span class="n">05</span>期望</a>
+<a href="ch06.html"><span class="n">06</span>變異數與矩</a>
+<a href="ch07.html"><span class="n">07</span>聯合分布與邊際</a>
+<a href="ch08.html"><span class="n">08</span>條件期望</a>
+<a href="ch09.html" class="active"><span class="n">09</span>大數定律</a>
+<a href="ch10.html"><span class="n">10</span>中央極限定理</a>
+<a href="ch11.html"><span class="n">11</span>收斂模式</a>
+<a href="ch12.html"><span class="n">12</span>抽樣與估計</a>
+<a href="ch13.html"><span class="n">13</span>假設檢定與 p 值</a>
+<a href="ch14.html"><span class="n">14</span>隨機過程</a>
+<a href="ch15.html"><span class="n">15</span>附錄：貝氏計算與後驗</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

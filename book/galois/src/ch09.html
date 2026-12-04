@@ -1,0 +1,219 @@
+<section class="sec" id="s1">
+  <h2>9.1 根的置換 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">Galois 群不只是一個抽象的群：它<strong>作用</strong>在多項式的根上，因此是一個置換群。</p>
+
+    <div class="box def">
+      <div class="hd">定義（置換表示）</div>
+      <p>設 $f \in k[x]$ 可分，$L$ 是其分裂域，根為 $\alpha_1,\dots,\alpha_n$（$n = \deg f$）。
+      定義</p>
+      <div class="math-block">$$\rho : \operatorname{Gal}(L/k) \to S_n, \qquad
+        \sigma \mapsto \bigl(i \mapsto \sigma(\alpha_i)\bigr).$$</div>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>(i) $\rho$ 是<strong>單射</strong>（faithful）：若 $\sigma$ 固定所有根，
+          則 $\sigma$ 固定由根生成的 $L$，故 $\sigma = \mathrm{id}$。</li>
+        <li>(ii) 若 $f$ <strong>不可約</strong>，則 $\rho$ 的像在 $S_n$ 中<strong>傳遞</strong>。</li>
+        <li>(iii) $|\operatorname{Gal}(L/k)| = [L:k]$（第 3.5 節），
+          故 $\operatorname{Gal}(L/k)$ 是 $S_n$ 的一個傳遞子群（若 $f$ 不可約）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">傳遞性的證明（回顧）</div>
+      <p>任取兩根 $\alpha_i,\alpha_j$。它們是同一個不可約多項式 $f$ 的根，
+      故有 $k$-嵌入 $\tau : k(\alpha_i) \to \bar k$ 且 $\tau(\alpha_i) = \alpha_j$。
+      $\tau$ 可延伸成 $k$-嵌入 $\sigma : L \to \bar k$；由 $L/k$ 正規得 $\sigma(L) = L$，
+      故 $\sigma$ 是自同構，於是 $\rho(\sigma)$ 把 $\alpha_i$ 送到 $\alpha_j$。$\square$</p>
+    </div>
+
+    {{lean:gal_action_hom|對照：Galois 群作用在根上，給出置換同態}}
+    {{lean:gal_action_hom_injective|對照：這個置換同態是單射}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>9.2 $S_n$ 的正規子群 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p>要算「$L$ 有多少個某種次數的子域」，需要知道 $S_n$（或其子群）的正規子群。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（$n \ge 5$）</div>
+      <p>$S_n$ 的正規子群只有 $\{1\}$、$A_n$、$S_n$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明</div>
+      <p><strong>第一步</strong>：$A_n$ 在 $S_n$ 中正規（符號同態的核），且由第 5.4 節，
+      $A_n$ 是單群（$n\ge5$）。</p>
+      <p><strong>第二步</strong>：設 $N \trianglelefteq S_n$，$N \neq \{1\}$。
+      若 $N \cap A_n \neq \{1\}$，由 $A_n$ 單得 $A_n \subseteq N$。
+      此時 $N \supseteq A_n$ 且 $N \trianglelefteq S_n$：由 $[S_n:N] = [S_n:A_n][A_n:N] = 2|A_n:N|$，
+      知 $[S_n:N] \le 2$，故 $N = A_n$ 或 $N = S_n$。</p>
+      <p><strong>第三步</strong>：若 $N \cap A_n = \{1\}$，則 $N$ 的元素都為奇置換，
+      故 $|N| \le 2$（因為 $S_n/A_n \cong C_2$）。若 $|N| = 2$，則 $N = \{1,\tau\}$，
+      $\tau$ 是一個對換。但 $N \trianglelefteq S_n$ 意味著對每個 $\sigma$，
+      $\sigma\tau\sigma^{-1} \in N$ 且為奇置換，故 $\sigma\tau\sigma^{-1} = \tau$，
+      即 $\tau$ 與所有 $\sigma$ 交換——這迫使 $\tau$ 是恆等元，矛盾（$n \ge 2$）。
+      故 $N = \{1\}$。$\square$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">推論：二次子域的個數</div>
+      <p>由第 4 章引理 C，中間域 $M$ 是 Galois 的 $\iff \operatorname{Gal}(L/M) \trianglelefteq G$。
+      特別地，二次子域 $M/K$（$K \subseteq M$，$[M:K]=2$）對應於 $G$ 中指數 $2$ 的<strong>正規</strong>子群。</p>
+      <p>若 $G = S_n$（$n\ge5$），則 $S_n$ 中指數 $2$ 的正規子群恰是 $A_n$，
+      故 $L$ 恰有<strong>一個</strong>二次子域，而且它就是
+      $$\mathbb{Q}\bigl(\sqrt{\Delta}\bigr),$$</p>
+      <p>其中 $\Delta = \prod_{i<j}(\alpha_i-\alpha_j)^2$ 是 $f$ 的判別式。
+      這就是第 8.2 節用 $D = \prod_{i<j}(\alpha_i-\alpha_j)$ 做過的事：
+      $D^2 = \Delta$，$D$ 固定的正是 $A_n$。</p>
+    </div>
+
+    {{lean:card_of_separable|對照：$|\operatorname{Gal}(f)| = [k:\text{分裂域}]$}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>9.3 判別式：一個實用的判準 <span class="tag">工具</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（判別式判準）</div>
+      <p>設 $f \in \mathbb{Q}[x]$ 不可約，$L$ 是其分裂域，$G = \operatorname{Gal}(L/\mathbb{Q}) \le S_n$，
+      $\Delta$ 是 $f$ 的判別式。則</p>
+      <div class="math-block">$$\Delta \text{ 是有理數的平方} \iff A_n \subseteq G.$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明</div>
+      <p>令 $D = \prod_{i<j}(\alpha_i-\alpha_j) \in L$。則 $D^2 = \Delta \in \mathbb{Q}$。</p>
+      <p>（$\Leftarrow$）若 $A_n \subseteq G$，則每個 $\sigma \in G$ 都是偶置換，
+      故 $\sigma(D) = D$，即 $D \in \mathbb{Q}$，於是 $\Delta = D^2$ 是有理數的平方。</p>
+      <p>（$\Rightarrow$）若 $\Delta = r^2$（$r \in \mathbb{Q}$），則 $D^2 = r^2$，故 $D = \pm r \in \mathbb{Q}$，
+      所以 $D$ 被 $G$ 固定。對 $\sigma \in G$，
+      $\sigma(D) = \operatorname{sgn}(\rho(\sigma))D = \operatorname{sgn}(\rho(\sigma))D$。
+      由 $D \neq 0$（$f$ 可分）得 $\operatorname{sgn}(\rho(\sigma)) = 1$，故 $\rho(\sigma)$ 是偶置換，
+      即 $A_n \subseteq G$。$\square$</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$x^3-2$：判別式 $\Delta = -4\cdot 0 - 27\cdot(-2)^2 = -108 = -3\cdot 36$，
+          不是平方 $\Rightarrow$ $A_3 \not\subseteq S_3$ ✓（群是 $S_3$）。</li>
+        <li>$x^3-3x+1$：$p=-3,q=1$，$\Delta = -4(-27) - 27 = 108 - 27 = 81 = 9^2$，
+          是平方 $\Rightarrow$ 群是 $A_3 \cong C_3$。</li>
+        <li>$x^4-2$：$x^4 + px^2 + qx + r$，$p=0,q=0,r=-2$，
+          $\Delta = 256r^3 = 256\cdot(-8) = -2048$，不是平方
+          $\Rightarrow$ $A_4 \not\subseteq G$，故 $G$ 不是 $A_4$（是 $D_4$ 或 $S_4$）。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>9.4 完整計算：$x^4-2$ 的 Galois 群 <span class="tag">例子</span></h2>
+  <div class="body">
+    <p>我們把整個流程走一遍，展示「數學 + 群論」如何一起決定一個具體的 Galois 群。</p>
+
+    <div class="box note">
+      <div class="hd">步驟 1：分裂域</div>
+      <p>$f = x^4-2$ 不可約（Eisenstein 對 $p=2$）。根為 $\alpha, i\alpha, -\alpha, -i\alpha$，
+      其中 $\alpha = 2^{1/4}$。分裂域
+      $$L = \mathbb{Q}(\alpha, i).$$</p>
+      <p>$[\mathbb{Q}(\alpha):\mathbb{Q}] = 4$；$i \notin \mathbb{Q}(\alpha)$（後者是實數），
+      故 $[L:\mathbb{Q}] = 4\cdot 2 = 8$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">步驟 2：找自同構</div>
+      <p>以下都是 $L$ 的 $\mathbb{Q}$-自同構：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$\sigma$：$\alpha \mapsto i\alpha$，$i \mapsto i$。這是 $L$ 的 $\mathbb{Q}$-自同構
+          （$L = \mathbb{Q}(i)(\alpha)$，而 $\alpha$ 的最小多項式在 $\mathbb{Q}(i)$ 上仍是 $x^4-2$，
+          故 $x^4-2$ 在 $\mathbb{Q}(i)(\alpha)$ 中分裂 $\Rightarrow$ 可定義這樣的映射），
+          且 $\sigma$ 的階是 $4$。</li>
+        <li>$\tau$：$\alpha \mapsto \alpha$，$i \mapsto -i$（複共軛），階 $2$。</li>
+      </ul>
+      <p>計算：$\tau\sigma\tau^{-1}(\alpha) = \tau\sigma(\alpha) = \tau(i\alpha) = -i\alpha = \sigma^{-1}(\alpha)$，
+      對 $i$ 也一樣，故 $\tau\sigma\tau = \sigma^{-1}$。所以 $\langle\sigma,\tau\rangle \cong D_4$（二面體群，階 $8$）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">步驟 3：確認是全部</div>
+      <p>$|\operatorname{Gal}(L/\mathbb{Q})| = [L:\mathbb{Q}] = 8$，
+      而 $\langle\sigma,\tau\rangle$ 已有 $8$ 個元素，故
+      $$\operatorname{Gal}(L/\mathbb{Q}) \cong D_4.$$</p>
+      <p>（注意 $D_4$ 有兩種記號慣例：這裡指階為 $8$ 的那個，即正方形的對稱群。）</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">由此得到的中間域</div>
+      <p>$D_4$ 有 $10$ 個子群，因此 $L$ 有 $10$ 個中間域。其中：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>三個<strong>指數 $2$</strong> 的子群：$\langle\sigma\rangle \cong C_4$、
+          $\langle\sigma^2,\tau\rangle \cong V_4$、$\langle\sigma^2,\sigma\tau\rangle \cong V_4$。
+          由第 4 章的次數公式，它們對應三個<strong>二次</strong>中間域：
+          $\mathbb{Q}(i)$、$\mathbb{Q}(\sqrt2)$、$\mathbb{Q}(\sqrt{-2})$。
+          指數 $2$ 的子群必為正規子群，故這三個二次子域都是 Galois 的。</li>
+        <li>三個階 $2$ 的子群 $\langle\sigma^2\rangle$、$\langle\tau\rangle$、$\langle\sigma\tau\rangle$
+          對應三個<strong>四次</strong>中間域（指數 $4$）。例如
+          $\langle\tau\rangle$ 的固定域是 $\mathbb{Q}(2^{1/4})$，
+          $\langle\sigma^2\rangle$ 的固定域是 $\mathbb{Q}(\sqrt2,i)$。
+          其中只有 $\langle\tau\rangle$ 對應的 $\mathbb{Q}(2^{1/4})$ 是<strong>非</strong> Galois 的
+          （因為 $\langle\tau\rangle$ 不是正規子群）——這印證了
+          「$\mathbb{Q}(2^{1/4})/\mathbb{Q}$ 不是 Galois」✓。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">二次子域的計數與判別式</div>
+      <p>由第 9.2 節的推論：$G = D_4$ 含 $A_4$ 嗎？不含（$A_4$ 階 $12$，$D_4$ 階 $8$），
+      故判別式不是平方 ✓（$-2048$）。但 $D_4$ 中有 $3$ 個指數 $2$ 的子群，
+      其中 $2$ 個正規。所以「二次子域的個數」與「二次 Galois 子域的個數」要分開算：
+      前者 = 指數 $2$ 的子群數 = $3$；後者 = 指數 $2$ 的<strong>正規</strong>子群數 = $2$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>9.5 陷阱 <span class="tag">注意</span></h2>
+  <div class="body">
+    <div class="box warn">
+      <div class="hd">陷阱一：把 Galois 群當成 $S_n$ 本身</div>
+      <p>一般而言 $\operatorname{Gal}(f) \lneq S_n$。它是 $S_n$ 的一個<strong>傳遞</strong>子群，
+      而傳遞子群的個數遠少於 $2^{n!}$。例如 $n = 5$ 的傳遞子群只有 $5$ 個：
+      $C_5$、$D_5$、$F_{20}$、$A_5$、$S_5$。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱二：以為「$G$ 中有 $k$-循環」就決定了一切</div>
+      <p>元素的循環型只給出必要條件。要確定 $G$，還需要像第 9.4 節那樣
+      同時用「$|G|$ = 次數」與「具體構造出的自同構」來鎖定。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱三：忽略「分裂域」與「根所生成的域」的差別</div>
+      <p>$[L:k]$ 一般遠大於 $\deg f$。$x^4-2$ 的分裂域次數是 $8$ 而非 $4$；
+      $x^5-2$ 是 $120$ 而非 $5$（一般 $x^n-2$ 的分裂域次數是 $n\cdot\varphi(n)$：
+      $n$ 來自 $2^{1/n}$，$\varphi(n)$ 來自 $n$ 次單位根）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>9.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>$\rho : \operatorname{Gal}(L/k) \hookrightarrow S_n$ 單射；$f$ 不可約時像傳遞。</li>
+      <li>$n\ge5$ 時 $S_n$ 的正規子群只有 $\{1\}, A_n, S_n$。</li>
+      <li>因此 $S_n$ 作為 Galois 群時恰有一個二次子域：$\mathbb{Q}(\sqrt\Delta)$。</li>
+      <li><strong>判別式判準</strong>：$\Delta$ 是平方 $\iff A_n \subseteq G$。</li>
+      <li>案例：$x^4-2$ 的 Galois 群是 $D_4$，分裂域 $\mathbb{Q}(2^{1/4},i)$，有 $10$ 個中間域。</li>
+      <li>二次子域個數 = 指數 $2$ 子群個數；二次 Galois 子域個數 = 指數 $2$ <em>正規</em>子群個數。</li>
+    </ul>
+  </div>
+</section>

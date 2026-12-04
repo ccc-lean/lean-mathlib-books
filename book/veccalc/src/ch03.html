@@ -1,0 +1,148 @@
+<section class="sec" id="s1">
+  <h2>3.1 曲線 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">曲線是「一條參數化的路徑」；向量微積分裡的線積分完全建立在它之上。</p>
+
+    <div class="box def">
+      <div class="hd">定義（參數曲線）</div>
+      <p>$\mathbb{R}^n$ 中的<strong>曲線</strong>是連續映射 $r : I \to \mathbb{R}^n$，
+      其中 $I$ 是區間。若 $r$ 可微且 $r'(t)\ne0$（對所有 $t$），稱 $r$ 為<strong>正則</strong>的。</p>
+      <p><strong>弧長</strong>：對分割 $I = \{t_0 < t_1 < \cdots < t_k\}$，令</p>
+      <div class="math-block">$$L(r) := \sup_{\text{分割}} \sum_{i=1}^k \|r(t_i)-r(t_{i-1})\| .$$</div>
+      <p>若 $r \in C^1$，則 $L(r) = \int_I \|r'(t)\|\,dt$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">弧長公式的想法</div>
+      <p>上式的直觀是「把曲線拉直成一根線段的長度」。
+      當分割越細，弦長和越接近真正的弧長；
+      而在 $C^1$ 情形，$t$ 附近的微小段長約為 $\|r'(t)\|\Delta t$，
+      累加即得積分公式。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（弧長參數化）</div>
+      <p>若 $s(t) = \int_{t_0}^t \|r'(\tau)\|\,d\tau$，則 $r$ 可改寫成以 $s$ 為參數的曲線 $\tilde r(s)$，
+      滿足 $\|\tilde r'(s)\| = 1$。這樣的參數化稱為<strong>弧長參數化</strong>，
+      此時 $\|\tilde r'(s)\|$ 恆為 $1$，許多公式變得更整齊。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>3.2 切向量與曲率 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（切向量、曲率）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>速度：$r'(t)$；單位切向量：$T(t) = \dfrac{r'(t)}{\|r'(t)\|}$；</li>
+        <li>曲率（$n=2$）：$\kappa = \dfrac{\|r''(t)\|}{\|r'(t)\|^3}$；</li>
+        <li>曲率（$n=3$）：$\kappa = \dfrac{\|r'(t)\times r''(t)\|}{\|r'(t)\|^3}$。</li>
+      </ul>
+      <p>若 $r$ 以弧長參數化，則 $\|r''\| = \kappa$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">曲率在 $n=3$ 的意義</div>
+      <p>在二維，$r''(t)$ 恆垂直於 $r'(t)$（弧長參數化時），
+      所以曲率就是 $r''$ 的長度。
+      在三維，$r''$ 有一個沿 $T$ 的分量（代表「速度在變」）與一個垂直分量（代表「方向在彎」），
+      真正衡量彎折的是後者——這就是叉積版本的來源。</p>
+      <p>Frenet 公式（弧長參數化、$n=3$）給出曲率向量 $T' = \kappa N$，
+      其中 $N$ 是主法向量；配合 $\kappa$ 與扭率 $\tau$，曲線由三個函數完全決定。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>直線 $r(t) = (a+bt,\ c+dt)$：$r''=0$，曲率 $0$；</li>
+        <li>圓 $r(t) = (R\cos t, R\sin t)$：$\|r'\|=R$，$\|r''\|=R$，曲率 $1/R$；</li>
+        <li>螺旋線 $r(t) = (\cos t,\sin t,t)$：$\|r'\|=\sqrt2$，$r'' = (-\cos t,-\sin t,0)$，
+          $\|r'\times r''\| = \sqrt2$，故 $\kappa = \frac{\sqrt2}{2\sqrt2} = 1/2$。</li>
+      </ul>
+    </div>
+
+    {{lean:has_fderiv_at|對照：曲線的導數（hasFDerivAt）}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>3.3 曲面 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（參數曲面）</div>
+      <p>$\mathbb{R}^3$ 中的<strong>曲面</strong>是 $C^1$ 映射 $r : U \to \mathbb{R}^3$，
+      其中 $U \subseteq \mathbb{R}^2$ 開。若 $r_u := \frac{\partial r}{\partial u}$ 與
+      $r_v := \frac{\partial r}{\partial v}$ 線性無關，稱 $r$ 為<strong>正則</strong>的。</p>
+      <p><strong>切平面</strong>：過 $r(u_0,v_0)$ 且由 $r_u, r_v$ 張成的平面；
+      <strong>法向量</strong>：$n = r_u\times r_v$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">面積元</div>
+      <p>曲面上一小塊參數矩形 $[u,u+du]\times[v,v+dv]$ 的像，
+      其面積近似為平行四邊形面積 $|r_u\times r_v|\,du\,dv$。
+      於是<strong>曲面積分</strong>的度量是</p>
+      <div class="math-block">$$dS = \|r_u\times r_v\|\,du\,dv .$$</div>
+      <p>這就是為什麼「面積分」的公式裡總有一個 $\sqrt{EG-F^2}$：
+      由 $|r_u\times r_v|^2 = |r_u|^2|r_v|^2 - \langle r_u,r_v\rangle^2 = EG-F^2$ ✓。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（第一基本形式）</div>
+      <p>令</p>
+      <div class="math-block">$$E = \langle r_u,r_u\rangle,\qquad F = \langle r_u,r_v\rangle,\qquad G = \langle r_v,r_v\rangle .$$</div>
+      <p>則曲面上的<strong>弧長平方</strong>為 $ds^2 = E\,du^2 + 2F\,du\,dv + G\,dv^2$，
+      面積元為 $dS = \sqrt{EG-F^2}\,du\,dv$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：球面</div>
+      <p>參數化 $r(\theta,\varphi) = (R\sin\varphi\cos\theta, R\sin\varphi\sin\theta, R\cos\varphi)$，
+      $0<\varphi<\pi$，$0\le\theta<2\pi$。直接計算得 $E = R^2$，$F=0$，$G = R^2\sin^2\varphi$，
+      故</p>
+      <div class="math-block">$$dS = R^2\sin\varphi\,d\varphi\,d\theta ,$$</div>
+      <p>與球坐標的體積元 $r^2\sin\phi$ 一致（第 9 章會用體積元再算一次體積）。</p>
+    </div>
+
+    {{lean:matrix_mulvec|對照：向量與矩陣的乘法（切線性映射的座標）}}
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>3.4 定向 <span class="tag">技術</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（定向）</div>
+      <p>參數化 $r : U\to\mathbb{R}^3$ 給出<strong>定向</strong>：法向量取為
+      $n = r_u\times r_v$。若換用反向參數化 $(u,v)\mapsto(u,-v)$，
+      法向量變為 $-n$——這就是「符號」的來源。</p>
+      <p>因此：<strong>曲面必須定向才能談通量</strong>；
+      而閉曲線（平面中的 Jordan 曲線）也有定向問題（第 4 章）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">不可定向的曲面</div>
+      <p>有些曲面沒有連續的全局法向量選擇，最小的例子是 <strong>Möbius 帶</strong>：
+      沿著帶子走一圈，法向量會反過來。
+      這意味著「通量」在這樣的曲面上沒有定義——
+      一個很有說服力的例子，說明定向不是多餘的假設。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>3.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>曲線：正則性、弧長 $L=\int\|r'\|$、弧長參數化。</li>
+        <li>曲率：二維 $\|r''\|/\|r'\|^3$，三維 $\|r'\times r''\|/\|r'\|^3$。</li>
+        <li>曲面：切平面由 $r_u,r_v$ 張成；法向量 $r_u\times r_v$；面積元 $dS=\|r_u\times r_v\|du\,dv$。</li>
+        <li>第一基本形式 $E,F,G$；面積元 $=\sqrt{EG-F^2}$。</li>
+        <li>定向：通量需要定向；Möbius 帶不可定向。</li>
+      </ul>
+    </div>
+  </div>
+</section>

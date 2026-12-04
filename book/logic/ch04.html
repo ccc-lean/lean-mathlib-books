@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 4 章　等價、重言式與範式 — 邏輯：從命題到形式化</title>
+<meta name="description" content="排中律：整個古典邏輯唯一的一條公理">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">邏輯：從命題到形式化</a></h1>
+  <span class="sub">第 4 章　等價、重言式與範式</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch04.html">第 4 章</a>
+  <a class="btn" href="ch03.html">← 上章</a>
+  <a class="btn" href="ch05.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>4.1 等價的定律 <span class="tag">定理</span></h2>
+  <div class="body">
+    <p class="lead">等價是邏輯裡的「相等」，所以它也有一套等式的定律。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（等價的定律）</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>自反</strong>：$p \leftrightarrow p$；</li>
+        <li><strong>對稱</strong>：$(p \leftrightarrow q) \leftrightarrow (q \leftrightarrow p)$；</li>
+        <li><strong>傳遞</strong>：$(p \leftrightarrow q) \wedge (q \leftrightarrow r) \to (p \leftrightarrow r)$。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：等價的對稱性<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">iff_comm</span> : (a ↔ b) ↔ (b ↔ a) := <span class="bi">Iff</span>.<span class="bi">comm</span>
+
+@[<span class="bi">symm</span>] <span class="kw">theorem</span> <span class="bi">And</span>.<span class="bi">symm</span> : a ∧ b → b ∧ a := <span class="kw">fun</span> ⟨ha, hb⟩ =&gt; ⟨hb, ha⟩</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">常見誤解：等價不是「差不多」</div>
+      <p>$p \leftrightarrow q$ 是<strong>嚴格</strong>的：它要求兩個方向都成立。
+      「$p$ 和 $q$ 差不多」這種日常說法在數學裡沒有位置——
+      要麼你證明了兩個方向，要麼你沒證。</p>
+    </div>
+
+    <h3>不可能的等價</h3>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>不存在命題 $p$ 使得 $p \leftrightarrow \neg p$。</p>
+    </div>
+
+    <p>證明的直覺很簡單：如果 $p \leftrightarrow \neg p$，那麼
+    從 $p$ 得到 $\neg p$，從 $\neg p$（蘊含到 $\neg\neg p$）再得到 $p$，
+    於是 $\neg p$ 和 $p$ 同時成立——但這不可能，因為真值只有一個。</p>
+
+    <details class="lean">
+<summary>對照：命題不可能等價於自己的否定<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">iff_not_self</span> : ¬(a ↔ ¬a) | <span class="bi">H</span> =&gt; <span class="kw">let</span> f h := <span class="bi">H</span>.<span class="num">1</span> h h; f (<span class="bi">H</span>.<span class="num">2</span> f)</code></pre>
+</details>
+
+    <p>這個小定理看起來無足輕重，但它是「邏輯不自相矛盾」的最小可見證據：
+    整個系統的一致性，至少在命題這一層，是可以親眼看到的。</p>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>4.2 重言式：永遠為真的句子 <span class="tag">定義</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（重言式、恆真式）</div>
+      <p>命題 $p$ 稱為<strong>重言式</strong>（tautology），若它<strong>不依賴</strong>任何前提
+      就為真——對每個真值指派都為真。</p>
+    </div>
+
+    <p>例：$p \vee \neg p$、$p \to (q \to p)$、$(p \wedge q) \to p$。</p>
+
+    <p>重言式的重要性在於：它<strong>不可能為假</strong>。
+    所以「$p \to q$ 為重言式」就意味著「只要 $p$ 成立，$q$ 必定成立」，
+    而且這件事<strong>不依賴於任何關於 $p$ 的知識</strong>。</p>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>「$p \to q$ 是重言式」與「$\neg p \vee q$ 是重言式」是同一件事，
+      因為兩者真值相同（第 3 章的定理 (3)）。</p>
+      <p>更有用的一個例子：<strong>排中律</strong> $p \vee \neg p$ 是重言式。
+      它是整個古典邏輯唯一需要的假設。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>4.3 排中律：唯一的一條公理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">整個古典邏輯，只需要一條公理：任何命題要嘛真、要嘛假。</p>
+
+    <div class="box def">
+      <div class="hd">公理（排中律，law of excluded middle）</div>
+      <div class="math-block">$$p \vee \neg p$$</div>
+    </div>
+
+    <p>Lean 的排中律長這樣：</p>
+
+    <details class="lean">
+<summary>對照：排中律<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">em</span> (p : Prop) : p ∨ ¬p :=
+  <span class="kw">let</span> <span class="bi">U</span> (x : Prop) : Prop := x = True ∨ p
+  <span class="kw">let</span> <span class="bi">V</span> (x : Prop) : Prop := x = False ∨ p
+  <span class="kw">have</span> exU : ∃ x, <span class="bi">U</span> x := ⟨True, <span class="bi">Or</span>.inl <span class="kw">rfl</span>⟩
+  <span class="kw">have</span> exV : ∃ x, <span class="bi">V</span> x := ⟨False, <span class="bi">Or</span>.inl <span class="kw">rfl</span>⟩
+  <span class="kw">let</span> u : Prop := <span class="bi">choose</span> exU
+  <span class="kw">let</span> v : Prop := <span class="bi">choose</span> exV
+  <span class="kw">have</span> u_def : <span class="bi">U</span> u := <span class="bi">choose_spec</span> exU
+  <span class="kw">have</span> v_def : <span class="bi">V</span> v := <span class="bi">choose_spec</span> exV
+  <span class="kw">have</span> not_uv_or_p : u ≠ v ∨ p :=
+    <span class="kw">match</span> u_def, v_def <span class="kw">with</span>
+    | <span class="bi">Or</span>.inr h, _ =&gt; <span class="bi">Or</span>.inr h
+    | _, <span class="bi">Or</span>.inr h =&gt; <span class="bi">Or</span>.inr h
+    | <span class="bi">Or</span>.inl hut, <span class="bi">Or</span>.inl hvf =&gt;
+      <span class="kw">have</span> hne : u ≠ v := <span class="kw">by</span> <span class="kw">simp</span> [hvf, hut]
+      <span class="bi">Or</span>.inl hne
+  <span class="kw">have</span> p_implies_uv : p → u = v :=
+    <span class="kw">fun</span> hp =&gt;
+    <span class="kw">have</span> hpred : <span class="bi">U</span> = <span class="bi">V</span> :=
+      funext <span class="kw">fun</span> x =&gt;
+        <span class="kw">have</span> hl : (x = True ∨ p) → (x = False ∨ p) :=
+          <span class="kw">fun</span> _ =&gt; <span class="bi">Or</span>.inr hp
+        <span class="kw">have</span> hr : (x = False ∨ p) → (x = True ∨ p) :=
+          <span class="kw">fun</span> _ =&gt; <span class="bi">Or</span>.inr hp
+        <span class="kw">show</span> (x = True ∨ p) = (x = False ∨ p) <span class="kw">from</span>
+          propext (<span class="bi">Iff</span>.<span class="kw">intro</span> hl hr)
+    <span class="kw">have</span> h₀ : ∀ exU exV, @<span class="bi">choose</span> _ <span class="bi">U</span> exU = @<span class="bi">choose</span> _ <span class="bi">V</span> exV := <span class="kw">by</span>
+      <span class="kw">rw</span> [hpred]; <span class="kw">intros</span>; <span class="kw">rfl</span>
+    <span class="kw">show</span> u = v <span class="kw">from</span> h₀ _ _
+  <span class="kw">match</span> not_uv_or_p <span class="kw">with</span>
+  | <span class="bi">Or</span>.inl hne =&gt; <span class="bi">Or</span>.inr (mt p_implies_uv hne)
+  | <span class="bi">Or</span>.inr h   =&gt; <span class="bi">Or</span>.inl h</code></pre>
+</details>
+
+    <p>這段程式碼值得慢慢讀。它<strong>不是</strong>公理，
+    而是用選擇公理從「$\neg\neg p \to p$」加上別的東西推出來的。
+    做法是：構造兩個命題 $U(x) := (x = \top) \vee p$ 與 $V(x) := (x = \bot) \vee p$，
+    各自都有見證（$x = \top$ 與 $x = \bot$），於是從它們各挑一個出來，
+    再證明這兩個被挑出來的東西不可能不相等——除非 $p$ 為真。</p>
+
+    <div class="box note">
+      <div class="hd">為什麼要在乎這個</div>
+      <p>因為「要嘛真要嘛假」正是我們在數學裡<strong>一直都在用</strong>的直覺：
+      每當我們說「設 $x$ 是某個根」，我們其實用了排中律——
+      要嘛有這樣的根，要嘛沒有；我們只是永遠選「有」的那一邊，
+      並且用別的定理保證它真的存在。</p>
+      <p>Lean 裡 <code>Classical.em</code> 的存在，讓我們可以放心地做這種選擇，
+      而不必擔心「萬一兩個都對不上」。</p>
+    </div>
+
+    <h3>排中律與直覺主義</h3>
+
+    <p>直覺主義邏輯拒絕排中律。它的理由不是「懶得證明」，而是概念性的：
+    要證明 $p \vee \neg p$，你得<strong>產出</strong>一個證明——
+    要嘛證明 $p$，要嘛證明 $\neg p$。只知道「$p$ 不可能有反證」並不足以
+    產出任何一個證明。</p>
+
+    <div class="box warn">
+      <div class="hd">為什麼這不只是風格問題</div>
+      <p>在直覺主義裡，以下推理<strong>不成立</strong>：</p>
+      <div class="math-block">$$\bigl[\forall x\,\exists y\,(x = y \lor x \ne y)\bigr] \Rightarrow \bigl[\forall x \exists y\, (x = y)\bigr]$$</div>
+      <p>因為從「對每個 $x$ 有個 $y$ 要麼相等要麼不等」推不出「對每個 $x$ 有個 $y$ 相等」——
+      你得先決定要哪一個 $y$，而那正是排中律做的事。</p>
+      <p>在<strong>有限</strong>的情況下，這個差別是可以被工程化掉的
+      （我們可以逐一檢查所有情況）；但在<strong>無窮</strong>的情況下就不行了。
+      這是「構造主義 vs 古典」最實際的分歧點。</p>
+    </div>
+
+    <h3>排中律的推論</h3>
+
+    <p>有排中律在手，$\neg\neg p \to p$ 就自動成立（第 2 章的雙重否定）。
+    反過來，在<strong>有限</strong>的情境下我們可以「逐案分析」，
+    這讓排中律看起來像是可以避免的。真正的分別在無窮處。</p>
+
+    <details class="lean">
+<summary>對照：每個命題要嘛等於真、要嘛等於假<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">propComplete</span> (a : Prop) : a = True ∨ a = False :=
+  <span class="kw">match</span> <span class="bi">em</span> a <span class="kw">with</span>
+  | <span class="bi">Or</span>.inl ha =&gt; <span class="bi">Or</span>.inl (eq_true ha)
+  | <span class="bi">Or</span>.inr hn =&gt; <span class="bi">Or</span>.inr (eq_false hn)
+
+<span class="cm">-- this supersedes byCases in Decidable</span></code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>4.4 等價的命題就是相等的命題 <span class="tag">Lean 的觀點</span></h2>
+  <div class="body">
+    <p class="lead">在 Lean 裡，$p \leftrightarrow q$ 不只是「它們真值相同」——它<strong>就是</strong> $p = q$。</p>
+
+    <details class="lean">
+<summary>對照：命題的外延公理<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
+<pre class="lean"><code><span class="kw">axiom</span> propext {a b : Prop} : (a ↔ b) → a = b</code></pre>
+</details>
+
+    <p>這是邏輯學裡著名的<strong>外延公理</strong>（axiom of extensionality）：
+    真值集合相同的命題，就是同一個命題。</p>
+
+    <div class="box note">
+      <div class="hd">為什麼 Lean 想要這個</div>
+      <p>因為在 Lean 裡命題是<strong>資料</strong>。如果兩個命題真值相同卻是兩個不同的資料，
+      那麼「把證明從 $p$ 搬到 $q$」就得寫一堆轉換，
+      而且整個系統會變得笨拙得多。</p>
+      <p>有了外延公理，「證明 $p$」與「證明 $q$」在 $p \leftrightarrow q$ 時可以互換，
+      代數就順暢了。這是一個漂亮的例子說明：<strong>基礎選擇會滲透到整個系統的效率</strong>。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">外延公理不是免費的</div>
+      <p>它是<strong>一條公理</strong>，不是定理。在 Intuitionistic Type Theory 這類
+      系統裡它可能不成立，那時「$p$ 與 $q$ 等價」就真的只是一個關係，
+      不能當作等式使用。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>4.5 範式：把任何公式整理成標準形 <span class="tag">技術</span></h2>
+  <div class="body">
+    <p class="lead">有了否定、合取、析取，每個公式都能整理成兩種標準形之一。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（範式存在性）</div>
+      <p>每個只含 $\wedge, \vee, \neg$ 的命題 $p$，都等價於：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>一個<strong>析取範式</strong>（DNF）：析取「合取項」的有限串，
+          其中每個合取項是文字或文字的否定；</li>
+        <li>一個<strong>合取範式</strong>（CNF）：合取「析取項」的有限串。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：把公式整理成 DNF</div>
+      <p>設 $p = (a \wedge b) \vee (c \wedge \neg a)$。</p>
+      <p>用分配律展開：$(a \wedge b) \vee (c \wedge \neg a)
+      \equiv (a \wedge b \wedge c) \vee (a \wedge b \wedge \neg a) \vee (c \wedge \neg a \wedge a) \vee (c \wedge \neg a \wedge \neg a)$</p>
+      <p>其中兩項含 $a \wedge \neg a$，恆假；$a \wedge b \wedge c$ 吸收 $c \wedge \neg a \wedge a$，
+      剩下</p>
+      <div class="math-block">$$p \equiv (a \wedge b \wedge c) \vee (c \wedge \neg a).$$</div>
+    </div>
+
+    <p>DNF 的好處是<strong>可以逐項檢查</strong>：$p$ 為真當且僅當至少一個合取項為真，
+    而一個合取項為真當且僅當其中每個文字都為真。
+    CNF 則是「每個析取項都必須有一個為真的文字」。</p>
+
+    <p>這兩種形式在<strong>實際的電腦推理</strong>裡是主力：
+    SAT 求解器把公式轉成 CNF，然後用不帶變數的技巧（DPLL、CDCL）搜尋。
+    命題邏輯的 SAT 問題是 NP 完全的——這意味著沒有已知的快速演算法，
+    但實務上通常很快。第 6 章會說明一階邏輯的 SAT 問題更難：
+    依哥德爾定理，它甚至<strong>不可判定</strong>。</p>
+
+    <div class="box note">
+      <div class="hd">範式與數學的關係</div>
+      <p>「把表達式整理成標準形再比較」這個策略不只用在邏輯：
+      第 4 冊《代數學》會把多項式整理成標準形，第 5 冊《線性代數》
+      會把矩陣整理成列階梯形。它們是同一個想法的三次出現：
+      <strong>在等價類別裡選一個代表元</strong>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>4.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>等價滿足自反、對稱、傳遞；命題不可能等價於自己的否定。</li>
+      <li><strong>重言式</strong>不依賴任何前提而為真；「$p\to q$ 是重言式」是最有用的說法。</li>
+      <li><strong>排中律</strong> $p \vee \neg p$ 是整個古典邏輯唯一的公理；直覺主義拒絕它。</li>
+      <li>在 Lean 裡，<strong>等價的命題就是相等的命題</strong>（外延公理 <code>propext</code>）。</li>
+      <li>每個公式都有 DNF 與 CNF；這是 SAT 求解器與「標準形」策略的源頭。</li>
+      <li>「整理成標準形再比較」是贯穿全書的數學方法。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch03.html"><span class="lbl">← 第 3 章</span>蘊含與證明</a>
+<a class="next" href="ch05.html"><span class="lbl">第 5 章 →</span>謂詞與量詞</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>命題與真值</a>
+<a href="ch02.html"><span class="n">02</span>否定、合取與析取</a>
+<a href="ch03.html"><span class="n">03</span>蘊含與證明</a>
+<a href="ch04.html" class="active"><span class="n">04</span>等價、重言式與範式</a>
+<a href="ch05.html"><span class="n">05</span>謂詞與量詞</a>
+<a href="ch06.html"><span class="n">06</span>前束範式與一階語意</a>
+<a href="ch07.html"><span class="n">07</span>可靠性與完全性</a>
+<a href="ch08.html"><span class="n">08</span>從命題到項</a>
+<a href="ch09.html"><span class="n">09</span>歸納法與自然數</a>
+<a href="ch10.html"><span class="n">10</span>形式化的極限</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,104 @@
+<section class="sec" id="s1">
+  <h2>9.1 仿射變換 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">保持共線性與平行性的變換。</p>
+
+    <div class="box def">
+      <div class="hd">定義（仿射映射）</div>
+      <p>$T(x) = Ax + b$，其中 $A$ 為可逆線性映射。</p>
+    </div>
+
+    {{lean:affine_equiv|對照：仿射同胚（可逆的仿射映射）}}
+
+    <div class="box note">
+      <div class="hd">連續的仿射插值</div>
+      <p>兩點之間的「直線段」在仿射幾何裡有明確意義：
+      $x\mapsto (1-t)x + ty$ 是一條仿射路徑。</p>
+    </div>
+
+    {{lean:affine|對照：連續的仿射插值}}
+
+    <div class="box thm">
+      <div class="hd">定理（仿射映射保持什麼）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>共線性、共面性、平行性；</li>
+        <li>中點：$T\left(\frac{x+y}{2}\right) = \frac{T(x)+T(y)}{2}$；</li>
+        <li>比值（沿同一直線）：$T(x + t(y-x)) = T(x) + t(T(y)-T(x))$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">仿射 vs 相似</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>相似變換</strong>保持角度與長度比（$A^TA = \lambda I$）；</li>
+        <li><strong>仿射變換</strong>只保持共線、平行與比值（$A$ 任意可逆）。</li>
+      </ul>
+      <p>所以仿射幾何是「忘掉角度與長度，只留結構」的幾何。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>9.2 質心與重心的線性性 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>重心是仿射不變的：$T\left(\frac{\sum\lambda_iP_i}{\sum\lambda_i}\right)
+      = \frac{\sum\lambda_i T(P_i)}{\sum\lambda_i}$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：三角形的中線</div>
+      <p>仿射變換把三角形送到三角形，把中線送到中線——
+      所以「中線交於一點並按 2:1 分」這個定理是仿射的，
+      不需要任何角度資訊。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">質心與平均的關係</div>
+      <p>物理上，多個質點的<strong>質心</strong>（質量加權位置）
+      在任何仿射座標系中都用同樣的公式計算：
+      $G = \frac{\sum m_i P_i}{\sum m_i}$。</p>
+      <p>這就是「質心與座標系無關」的原因——因為它是一個仿射不變量。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>9.3 仿射幾何中的定理 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Menelaus 定理）</div>
+      <p>在三角形 $ABC$ 中，直線分別交 $BC,CA,AB$ 於 $P,Q,R$，
+      則 $\frac{BP}{PC}\cdot\frac{CQ}{QA}\cdot\frac{AR}{RB} = -1$（有向長度）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼用「有向長度」</div>
+      <p>因為點可能在線段的延長線上，比例會是負的。
+      這提醒我們：幾何中的「比」必須考慮方向，
+      否則公式在配置改變時就會失效。</p>
+      <p>有向比的想法在第 6 冊《微積分》的定積分與第 8 冊《測度論》的
+      符號測度中再次出現。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">在 Lean 裡</div>
+      <p>mathlib 的 <code>AffineSpace</code>、<code>AffineMap</code>、
+      <code>AffineEquiv</code> 提供了仿射幾何的基礎；
+      重心在 <code>Mathlib/Geometry/Euclidean/</code> 中以
+      <code>centroid</code> 的形式出現。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>9.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>仿射映射 $x\mapsto Ax+b$ 保持共線、平行、比值與重心。</li>
+      <li>仿射比相似更一般：只保留結構，忘掉角度長度。</li>
+      <li>Menelaus 定理需要「有向長度」。</li>
+    </ul>
+  </div>
+</section>

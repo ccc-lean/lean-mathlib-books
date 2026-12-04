@@ -1,0 +1,80 @@
+<section class="sec" id="s1">
+  <h2>12.1 緊算子 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把無限維壓縮成有限維。</p>
+
+    <div class="box def">
+      <div class="hd">定義（緊算子）</div>
+      <p>$T:X\to Y$ 緊，若 $T$ 把單位球映成相對緊的集。</p>
+    </div>
+
+    {{lean:compact_op|對照：緊算子的定義}}
+
+    <div class="box note">
+      <div class="hd">直覺</div>
+      <p>在有限維，有界集自動相對緊，所以每個算子都緊。
+      在無限維，有界集不緊；而緊算子把「無窮多維」壓縮成「近似有限維」。</p>
+      <p>這就是 Fredholm 理論的setting：緊擾動不改變本質。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>12.2 緊算子的譜 <span class="tag">核心</span></h2>
+  <div class="box thm">
+    <div class="hd">定理（緊算子的譜）</div>
+    <ul style="margin:.2rem 0 0">
+      <li>非零譜點都是特徵值（有限重數）；</li>
+      <li>$\{0\}\cup\sigma(T)$ 是緊緻的（除了 $0$ 只能是唯一可能的累積點）；</li>
+      <li>若 $T$ 自伴，則 $T$ 有特徵向量（特徵值問題可解）。</li>
+    </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">對照有限維</div>
+      <p>有限維對稱矩陣一定有特徵向量（Bolzano 定理）。
+      緊自伴算子的版本告訴我們：無限維時，條件「緊」取代了「有限維」。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：積分算子</div>
+      <p>$Tf(x)=\int_0^1K(x,t)f(t)\,dt$，$K$ 連續時是緊算子。
+      這類算子把「特徵值問題」變成 Fredholm 積分方程。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>12.3 Fredholm 理論 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（Fredholm 算子）</div>
+      <p>$T:X\to Y$ Fredholm，若 $\ker T$ 有限維且 $\mathrm{coker}\,T=Y/\mathrm{ran}\,T$ 有限維。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Fredholm 選擇定理）</div>
+      <p>對 Fredholm 算子 $T$ 與 $y\in\mathrm{ran}\,T$，方程 $Tx=y$ 的解集是
+      $\ker T$ 的仿射平移；解存在若且唯若 $y\perp\mathrm{ran}\,T^\perp$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Schauder 逼近定理</div>
+      <p>若 $K$ 是 Banach 空間上的緊算子，則 $I-K$ 是 Fredholm 算子，
+      且 $I-K$ 可逆若且唯若 $1$ 不在 $K$ 的譜中。</p>
+      <p>這是「積分方程的可解性」的標準理論，
+      也是數值分析中迭代法的理論基礎。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>12.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>緊算子把無界集壓成相對緊集；非零譜點是特徵值。</li>
+      <li>Fredholm 算子：核與餘核有限維。</li>
+      <li>Schauder：$I-K$ 可逆 $\iff 1\notin\sigma(K)$。</li>
+    </ul>
+  </div>
+</section>

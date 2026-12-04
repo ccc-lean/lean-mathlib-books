@@ -1,0 +1,199 @@
+<section class="sec" id="s1">
+  <h2>6.1 外微分 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">外微分把 $r$-次形式變成 $(r+1)$-次形式，並且滿足 $d\circ d = 0$。</p>
+
+    <div class="box def">
+      <div class="hd">定義（外微分）</div>
+      <p>設 $\omega \in \Omega^r(M)$。定義 $(r+1)$-形式 $d\omega$ 為：對任意
+      $(r+1)$ 個向量場 $X_0,\dots,X_r$（在 $p$ 處取值），</p>
+      <div class="math-block">$$(d\omega)_p(X_0,\dots,X_r)
+        = \sum_{i=0}^{r}(-1)^i\,X_i\bigl(\omega_p(X_0,\dots,\widehat{X_i},\dots,X_r)\bigr)
+        + \sum_{0\le i<j\le r}(-1)^{i+j}\,\omega_p([X_i,X_j],X_0,\dots,\widehat{X_i},\dots,\widehat{X_j},\dots,X_r).$$</div>
+      <p>這個定義顯然是<strong>座標無關</strong>的（只用向量場的 bracket），
+      因此是合法的。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">座標公式</div>
+      <p>若 $\omega = \sum_{|I|=r}\omega_I\,dx^{i_1}\wedge\cdots\wedge dx^{i_r}$，
+      則</p>
+      <div class="math-block">$$d\omega = \sum_{k}\sum_{|I|=r}\frac{\partial \omega_I}{\partial x^k}\,
+        dx^k\wedge dx^{i_1}\wedge\cdots\wedge dx^{i_r}.$$</div>
+      <p>例如 $d(f\,dx^i) = df\wedge dx^i$；
+      $d(x\,dy - y\,dx) = dx\wedge dy$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（$d^2 = 0$）</div>
+      <p>對任意形式 $\omega$：$d(d\omega) = 0$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明（座標計算）</div>
+      <p>只用座標公式。記 $\omega = \sum_I \omega_I\,dx^I$。
+      則</p>
+      <div class="math-block">$$d\omega = \sum_k\sum_I \partial_k\omega_I\; dx^k\wedge dx^I .$$</div>
+      <p>再對 $d\omega$ 取 $d$：</p>
+      <div class="math-block">$$d(d\omega) = \sum_{k,\ell}\sum_I \partial_\ell\partial_k\omega_I\;
+        dx^\ell\wedge dx^k\wedge dx^I .$$</div>
+      <p>交換 $k,\ell$（微分可交換）得這一項等於 $-$ 同一項（因為
+      $dx^\ell\wedge dx^k = -dx^k\wedge dx^\ell$），故兩倍為零；
+      再由特徵 $0$ 得 $d(d\omega) = 0$。$\square$</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>6.2 閉、恰與上同調 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$r$-形式 $\omega$ 是<strong>閉</strong>（closed）的，若 $d\omega = 0$；</li>
+        <li>$\omega$ 是<strong>恰</strong>（exact）的，若 $\omega = d\eta$ 對某個 $(r-1)$-形式 $\eta$。</li>
+      </ul>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（de Rham 上同調）</div>
+      <p>$$H^r_{\mathrm{dR}}(M) := \frac{\{\text{閉的 } r\text{-形式}\}}{\{\text{恰的 } r\text{-形式}\}},$$</div>
+      <p>即「閉形式模掉恰形式」。它是一個實向量空間。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要這樣取商</div>
+      <p>「閉」是局部條件，「恰」是全域條件。
+      取商之後，剩下的是那些<strong>局部上無論如何都無法被解掉</strong>的障礙。
+      這些障礙反映的是流形的<strong>整體拓撲</strong>——
+      這是 de Rham 定理的核心內容。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">基本性質</div>
+      <ul style="margin:.2rem 0 0">
+        <li>若 $f : M \to N$ 光滑，則 $f^*(d\omega) = d(f^*\omega)$（外微分與拉回相容）。</li>
+        <li>$H^0_{\mathrm{dR}}(M) = \{\text{常數函數}\} \cong \mathbb{R}$（若 $M$ 連通），
+          因為 $df = 0 \iff f$ 在每個連通分支上為常數。</li>
+        <li>$H^r_{\mathrm{dR}}(M) = 0$ 對 $r > \dim M$（沒有那麼高階的形式）。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：圓周上的閉形式</div>
+      <p>取 $M = S^1$，$\omega = x\,dy - y\,dx$（限制在 $S^1$ 上）。
+      計算 $d\omega = dx\wedge dy - dy\wedge dx = 2\,dx\wedge dy$，
+      而 $dx\wedge dy$ 在一維流形上恆為零，故 $d\omega = 0$：$\omega$ 是閉的。</p>
+      <p>但 $\omega$ <strong>不恰</strong>：若 $\omega = d\eta$，則
+      $\int_{S^1}\omega = \int_{S^1}d\eta = 0$（Stokes 定理，第 9 章），
+      但直接計算 $\int_{S^1}(x\,dy - y\,dx) = \int_0^{2\pi}(\cos^2t + \sin^2t)\,dt = 2\pi \neq 0$。
+      矛盾！故 $H^1_{\mathrm{dR}}(S^1) \neq 0$。</p>
+      <p>這就是「$S^1$ 不可縮成一點」的微分形式版本。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>6.3 de Rham 定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（de Rham）</div>
+      <p>de Rham 上同調是<strong>拓撲不變量</strong>：若 $M$ 與 $N$ 同胚，則
+      $H^r_{\mathrm{dR}}(M) \cong H^r_{\mathrm{dR}}(N)$；更強地，
+      它只依賴於 $M$ 的同調類型（單形同調）。</p>
+      <p>具體地，有自然的同構</p>
+      <div class="math-block">$$H^r_{\mathrm{dR}}(M) \;\cong\; H^r_{\mathrm{sing}}(M;\mathbb{R}),$$</div>
+      <p>其中右邊是<strong>奇異上同調</strong>（singular cohomology）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">定理的意義</div>
+      <ul style="margin:.2rem 0 0">
+        <li>「閉形式模掉恰形式」這個<strong>微分</strong>對象，
+          計算出來的卻是<strong>拓撲</strong>資訊。</li>
+        <li>推論：黎曼流形的 de Rham 上同調等於其作為拓扑空間的實係數上同調；
+          因此可以用「幾何」來計算「拓撲」。</li>
+        <li>例：$H^1_{\mathrm{dR}}(\mathbb{T}^n) \cong \mathbb{R}^n$，
+          $H^1_{\mathrm{dR}}(S^n) = 0$（$n\ge2$），
+          $H^2_{\mathrm{dR}}(S^2)\cong\mathbb{R}$。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>6.4 證明的想法：麥克文–圖書方法 <span class="tag">骨架</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">第一步：把形式積到單形上</div>
+      <p>一個<strong>奇異單形</strong>是連續映射 $\sigma : \Delta^k \to M$，
+      其中 $\Delta^k$ 是 $\mathbb{R}^k$ 的標準 $k$-單形。
+      對每個 $k$，定義</p>
+      <div class="math-block">$$C^k(M) := \{\text{連續映射 } \Delta^k \to M \text{ 的有限線性組合}\}.$$</div>
+      <p>這是<strong>上同調</strong>的複形（注意方向：這裡是「係數乘映射」，
+      而不是「映射取值於係數」）。</p>
+      <p>給定 $\omega \in \Omega^k(M)$，可以定義</p>
+      <div class="math-block">$$\int_{\Delta^k}\sigma^*\omega \;\in\; \mathbb{R},$$</div>
+      <p>這是 Stokes 定理（第 9 章）的推廣：$\Delta^k$ 上的 $k$-形式的積分。
+      於是得到線性映射 $C^k(M) \to \mathbb{R}$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">第二步：麥克文圖書的原理</div>
+      <p>麥克文（de Rham 的學生）證明了：兩個 $k$-形式的拉回相同（在所有 $k$-單形上），
+      當且僅當它們之差是恰的。</p>
+      <p>關鍵引理：若 $\omega$ 是閉的，且 $\int_{\sigma}\omega = 0$ 對所有 $k$-單形 $\sigma$，
+      則 $\omega$ 恰。證明思路是「用細分的單形把積分拆開」：
+      在細分的極限中，閉性使得內部的小塊貢獻互相抵消，只剩下邊界；
+      積分為零意味著可以「把邊界填滿」，從而構造出那個原像 $\eta$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">第三步：Gysin 序列</div>
+      <p>麥克文的構造給出一個<strong>精確序列</strong></p>
+      <div class="math-block">$$\cdots \to \Omega^{k-1}(M) \xrightarrow{d} \Omega^k(M)
+        \xrightarrow{\int} C^k(M) \xrightarrow{\delta} \Omega^{k+1}(M) \xrightarrow{d}\cdots$$</div>
+      <p>由此立刻得到 de Rham 定理：$H^r_{\mathrm{dR}}(M) \cong H^r_{\mathrm{sing}}(M;\mathbb{R})$。</p>
+      <p>這個「奇異上同調的微分幾何版本」是理解整個理論最有效率的架構。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>6.5 mathlib 的現況 <span class="tag">對照</span></h2>
+  <div class="body">
+    <div class="box warn">
+      <div class="hd">誠實的說明</div>
+      <p>mathlib 目前<strong>沒有</strong>形式化 de Rham 上同調，也沒有形式化流形上的形式積分。
+      已有的是本節列出的那些「零件」：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>光滑映射與它們的微分（第 2 章的 <code>mfderiv</code>）；</li>
+        <li>微分形式的<strong>局部</strong>版本：切叢上的張量束
+          （<code>VectorBundle/Tensoriality.lean</code>）；</li>
+        <li>Lebesgue 積分的完整理論（<code>MeasureTheory</code>），
+          這是形式上「流形上的積分」將會用到的基礎設施。</li>
+      </ul>
+      <p>把這些拼起來需要：流形上的微分形式叢、形式上的積分、奇異單形複形，
+      以及 Gysin 序列的建構。這是一個開放的、值得做的專案。</p>
+    </div>
+
+    {{lean:cont_mdiff_at|對照：光滑映射在點上的定義（de Rham 理論的基礎）}}
+    {{lean:integral|對照：Lebesgue 積分（形式積分的預備）}}
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>6.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>外微分 $d$：座標無關的定義；$d^2 = 0$（座標計算）。</li>
+        <li>閉 / 恰；$H^r_{\mathrm{dR}} = \text{閉}/\text{恰}$ 是拓撲不變量。</li>
+        <li><strong>de Rham 定理</strong>：$H^r_{\mathrm{dR}}(M) \cong H^r_{\mathrm{sing}}(M;\mathbb{R})$。</li>
+        <li>證明骨架：麥克文圖書 + Gysin 精確序列。</li>
+        <li>mathlib 尚未涵蓋此理論，但其零件（微分、拉回、積分）都在。</li>
+      </ul>
+    </div>
+  </div>
+</section>

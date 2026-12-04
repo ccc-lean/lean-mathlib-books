@@ -1,0 +1,84 @@
+<section class="sec" id="s1">
+  <h2>10.1 反常積分 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把積分推到無窮遠與奇點。</p>
+
+    <div class="box def">
+      <div class="hd">定義（反常積分）</div>
+      <p>$$\int_a^\infty f = \lim_{R\to\infty}\int_a^R f$$</div>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（收斂判準）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>比較判準：$0\le f\le g$ 且 $\int g$ 收斂 $\Rightarrow$ $\int f$ 收斂；</li>
+        <li>奇點處：$\int_0^1 x^{-p}dx$ 收斂 $\iff p<1$；</li>
+        <li>$\int_1^\infty \frac{1}{x}dx$ <strong>發散</strong>（調和級數）。</li>
+      </ul>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">最常見的誤判</div>
+      <p>「$\frac{1}{x}$ 趨近 0，所以它的積分收斂」——錯。
+      收斂的關鍵是「衰減得夠快」，不是「趨近 0」。</p>
+      <p>判斷的正確方式是與 $\frac1x^p$ 比較：$p>1$ 才收斂。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>10.2 Gamma 函數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義</div>
+      <p>$$\Gamma(s) = \int_0^\infty t^{s-1}e^{-t}\,dt \quad (s>0)$$</div>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>$\Gamma(s+1)=s\Gamma(s)$，故 $\Gamma(n+1)=n!$；
+      $\Gamma(1/2)=\sqrt\pi$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">$\Gamma(1/2)=\sqrt\pi$ 的推導</div>
+      <p>令 $I=\int_{-\infty}^{\infty}e^{-x^2}dx$。
+      $I^2 = \iint e^{-(x^2+y^2)}dx\,dy$，
+      用極座標得 $I^2=2\pi\int_0^\infty re^{-r^2}dr = 2\pi\cdot\frac12=\pi$。
+      所以 $I=\sqrt\pi$，而 $\Gamma(1/2)=\int_0^\infty t^{-1/2}e^{-t}dt
+      = 2\int_0^\infty e^{-u^2}du = I$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>10.3 Beta 函數與技巧 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（Beta）</div>
+      <p>$$B(x,y)=\int_0^1 t^{x-1}(1-t)^{y-1}dt = \frac{\Gamma(x)\Gamma(y)}{\Gamma(x+y)}$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「二次方 + 變換」技巧</div>
+      <p>計算 $\int e^{-x^2}$、$\int_0^\infty \frac{dx}{1+x^2}$ 這類積分的通用套路：</p>
+      <ol style="margin:.2rem 0 0">
+        <li>把積分平方，變成二重積分；</li>
+        <li>在二重積分裡做座標變換（極座標最常見）；</li>
+        <li>若變換後變回原積分，就得到代數方程。</li>
+      </ol>
+      <p>第 13 章會把這個技巧系統化。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>10.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>反常積分 = 極限；判準靠與 $1/x^p$ 比較。</li>
+      <li>$\Gamma(s+1)=s\Gamma(s)$、$\Gamma(1/2)=\sqrt\pi$。</li>
+      <li>「平方 + 變換」是計算艱難積分的通用技巧。</li>
+    </ul>
+  </div>
+</section>

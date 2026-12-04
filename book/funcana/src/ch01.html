@@ -1,0 +1,85 @@
+<section class="sec" id="s1">
+  <h2>1.1 從函數空間開始 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「函數是物件」這件事認真對待。</p>
+
+    <div class="box note">
+      <div class="hd">問題的轉移</div>
+      <p>第 7 冊《微積分》研究「一個函數」的性質：連續、可微、單調。
+      現在我們問：<strong>所有函數</strong>的集合本身有什麼結構？</p>
+      <p>答案：它是一個<strong>向量空間</strong>——
+      函數可以相加、相乘以數；而且可以定義「距離」（收斂的度量），
+      與 $\mathbb{R}^n$ 上的情形完全平行。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（$L^p$ 空間）</div>
+      <p>對測度空間 $(X,\mu)$ 與 $0\le p<\infty$：</p>
+      <div class="math-block">$$L^p(X,\mu)=\left\{f:\int|f|^p\,d\mu<\infty\right\}\Big/\text{a.e. 等價}$$</div>
+    </div>
+
+    {{lean:lp|對照：mathlib 中的 $L^p$ 空間}}
+
+    {{lean:mem_lp|對照：$L^p$ 的可測性條件}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>1.2 Hölder 與 Minkowski <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Hölder 不等式）</div>
+      <p>若 $1\le p,q\le\infty$ 且 $\frac1p+\frac1q=1$，則</p>
+      <div class="math-block">$$\int|fg|\,d\mu\le\Big(\int|f|^p\Big)^{1/p}\Big(\int|g|^q\Big)^{1/q}$$</div>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Minkowski 不等式）</div>
+      <p>$\|f+g\|_p\le\|f\|_p+\|g\|_p$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">這兩個不等式的重要性</div>
+      <p>它們讓 $L^p$ 成為<strong>範數空間</strong>——
+      有了范數就有了距離、有了收斂、有了連續映射。
+      換言之，$L^p$ 從「函數的集合」變成了一個幾何對象。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">$L^\infty$ 與 a.e.</div>
+      <p>$L^\infty$ 的元素是「有界函數」，模 a.e. 等價。
+      這提醒我們：整個泛函分析都在處理「幾乎所有點」的世界。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>1.3 完备性 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$L^p$ 是 Banach 空間（$1\le p<\infty$）——但只在測度空間的某個技術條件下；</li>
+        <li>對有限測度空間，$L^p\subset L^q$（$p\ge q$）；</li>
+        <li>$L^p$ 中的 Cauchy 序列在 $L^p$ 中收斂（完备性）需要 σ-有限性。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼完备性重要</div>
+      <p>完备性讓「迭代逼近」與「極限存在」成立：
+      牛頓法、不動點定理、投影法（下一章）都依賴它。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>1.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>$L^p$ = 可積函數模 a.e. 等價；Hölder 與 Minkowski 給出范數。</li>
+      <li>$L^2$ 是 Hilbert 空間（下一冊第 7 章的主戲）。</li>
+      <li>完备性是後續所有定理的技術前提。</li>
+    </ul>
+  </div>
+</section>

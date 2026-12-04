@@ -1,0 +1,98 @@
+{
+  "lp": {
+    "file": "Mathlib/MeasureTheory/Function/LpSpace/Basic.lean",
+    "start": "^def Lp \\{α\\}"
+  },
+  "mem_lp": {
+    "file": "Mathlib/MeasureTheory/Function/LpSeminorm/Defs.lean",
+    "start": "^def MemLp "
+  },
+  "normed_space": {
+    "file": "Mathlib/Analysis/Normed/Module/Basic.lean",
+    "start": "^class NormedSpace "
+  },
+  "norm": {
+    "file": "Mathlib/Analysis/Normed/Group/Defs.lean",
+    "start": "^class Norm "
+  },
+  "clm": {
+    "file": "Mathlib/Topology/Algebra/Module/ContinuousLinearMap/Basic.lean",
+    "start": "^structure ContinuousLinearMap "
+  },
+  "inner_product": {
+    "file": "Mathlib/Analysis/InnerProductSpace/Defs.lean",
+    "start": "^class InnerProductSpace "
+  },
+  "riesz": {
+    "file": "Mathlib/Geometry/Euclidean/Projection.lean",
+    "start": "^def orthogonalProjection "
+  },
+  "orthonormal": {
+    "file": "Mathlib/Analysis/InnerProductSpace/PiL2.lean",
+    "start": "^structure OrthonormalBasis "
+  },
+  "parseval": {
+    "file": "Mathlib/Analysis/InnerProductSpace/l2Space.lean",
+    "start": "^protected theorem hasSum_norm_inner_sq "
+  },
+  "hahn_banach": {
+    "file": "Mathlib/Analysis/LocallyConvex/HahnBanach.lean",
+    "start": "^theorem Module\\.Dual\\.exists_extension_of_le_seminorm \\["
+  },
+  "separation": {
+    "file": "Mathlib/Analysis/LocallyConvex/HahnBanach.lean",
+    "start": "^theorem Module\\.Dual\\.exists_continuous_extension_of_le_seminorm "
+  },
+  "dual": {
+    "file": "Mathlib/LinearAlgebra/Dual/Defs.lean",
+    "start": "^abbrev Dual "
+  },
+  "closed_graph": {
+    "file": "Mathlib/Analysis/Normed/Operator/Banach.lean",
+    "start": "^def ofIsClosedGraph "
+  },
+  "banach_alaoglu": {
+    "file": "Mathlib/Analysis/Normed/Module/WeakDual.lean",
+    "start": "^theorem isCompact_closedBall \\["
+  },
+  "weak_topology": {
+    "file": "Mathlib/Analysis/Normed/Module/WeakDual.lean",
+    "start": "^def seminormFamily "
+  },
+  "fourier": {
+    "file": "Mathlib/Analysis/Fourier/Notation.lean",
+    "start": "^class FourierTransform "
+  },
+  "fourier_coeff": {
+    "file": "Mathlib/Analysis/Fourier/AddCircle.lean",
+    "start": "^def fourierCoeff "
+  },
+  "plancherel": {
+    "file": "Mathlib/Analysis/Fourier/AddCircle.lean",
+    "start": "^theorem hasSum_sq_fourierCoeff \\(f"
+  },
+  "spectrum": {
+    "file": "Mathlib/Algebra/Algebra/Spectrum/Basic.lean",
+    "start": "^def spectrum "
+  },
+  "self_adjoint": {
+    "file": "Mathlib/Algebra/Star/SelfAdjoint.lean",
+    "start": "^def IsSelfAdjoint "
+  },
+  "test_function": {
+    "file": "Mathlib/Analysis/Distribution/TestFunction.lean",
+    "start": "^structure TestFunction "
+  },
+  "distribution": {
+    "file": "Mathlib/Analysis/Distribution/Distribution.lean",
+    "start": "^abbrev Distribution :="
+  },
+  "is_closed_op": {
+    "file": "Mathlib/Analysis/Normed/Operator/Banach.lean",
+    "start": "^protected theorem LinearMap\\.continuous_of_isClosed_graph "
+  },
+  "compact_op": {
+    "file": "Mathlib/Analysis/Normed/Operator/Compact/Basic.lean",
+    "start": "^def IsCompactOperator "
+  }
+}

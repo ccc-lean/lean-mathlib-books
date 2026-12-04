@@ -1,0 +1,89 @@
+<section class="sec" id="s1">
+  <h2>4.1 正則表達式 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">用符號描述語言，而不是畫圖。</p>
+
+    <div class="box def">
+      <div class="hd">定義（正則表達式）</div>
+      <p>五種構造：空語言 $\varnothing$、空字串 $\epsilon$、
+      單一字元 $a$、並 $P+Q$、連接 $PQ$、克星 $P^{*}$。</p>
+    </div>
+
+    {{lean:regex|對照：正則表達式的歸納定義}}
+
+    <div class="box note">
+      <div class="hd">它就是一個代數</div>
+      <p>看第 1 章的三種運算：並、連接、克星。
+      正則表達式正是把這三種運算拿來做<strong>符號運算</strong>：
+      表達式之間可以相加、相乘、取星。</p>
+    </div>
+
+    {{lean:regex_matches|對照：表達式所匹配的語言}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>4.2 匹配與等價 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:regex_rmatch|對照：布林匹配與語言匹配的等價}}
+
+    <div class="box note">
+      <div class="hd">兩個層次</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>語義</strong>：<code>matches'</code> 說「這個表達式表示哪個語言」；</li>
+        <li><strong>過程</strong>：<code>rmatch</code> 說「這個字串是否被接受」（布林值）。</li>
+      </ul>
+      <p>兩者等價——這讓表達式既能做數學推理，又能真的跑。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$(a+b)^*abb$</div>
+      <p>匹配「任意多個 $a$ 或 $b$，然後接 $abb$」——
+      也就是「以 $abb$ 結尾的字串」。</p>
+      <p>把它轉成 DFA：狀態記錄「目前與 $abb$ 前綴的最長匹配長度」，
+      共 4 個狀態。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>4.3 從表達式到機器 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">標準構造</div>
+      <ol style="margin:.2rem 0 0">
+        <li>$\epsilon$：一個接受狀態；</li>
+        <li>$a$：一個接受狀態加上 $a$ 轉移；</li>
+        <li>$P+Q$：並聯；</li>
+        <li>$PQ$：串聯（$P$ 的接受狀態接 $Q$ 的起始狀態）；</li>
+        <li>$P^{*}$：加一個新起始狀態，用 $\epsilon$ 轉移回去。</li>
+      </ol>
+      <p>於是每個正則表達式都能變成有限自動機。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">實務意義</div>
+      <p>正則表達式 → NFA → DFA（子集構造）→ DFA 最小化，
+      這條流水線就是工業級正則引擎（如 RE2、ripgrep）的核心；
+      mathlib 中 <code>RegularExpression</code> 正是這條鏈的起點。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">注意</div>
+      <p>子集構造可能讓狀態數爆炸（指數級）——
+      這是實務上「正則表達式匹配很快」的原因：
+      真實引擎多用 NFA 模擬，而不是真的構造 DFA。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>4.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>正則表達式 = 對三種運算做符號運算。</li>
+      <li>語義（語言）與過程（布林匹配）等價。</li>
+      <li>表達式可轉成 NFA／DFA，但子集構造會爆炸。</li>
+    </ul>
+  </div>
+</section>

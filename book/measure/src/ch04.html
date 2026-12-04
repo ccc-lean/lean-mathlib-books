@@ -1,0 +1,100 @@
+<section class="sec" id="s1">
+  <h2>4.1 Lebesgue 測度的性質 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">Lebesgue 測度是「標準化」到區間長度的測度。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（Lebesgue 測度）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\lambda([a,b]) = b-a$；</li>
+        <li>可數可加性；</li>
+        <li>平移不變性：$\lambda(A+t) = \lambda(A)$；</li>
+        <li>單調性：$A\subseteq B \Rightarrow \lambda(A)\le\lambda(B)$；</li>
+        <li>連續性（從下方）：$A_n\uparrow A \Rightarrow \lambda(A_n)\to\lambda(A)$。</li>
+      </ul>
+    </div>
+
+    {{lean:volume_icc|對照：區間的 Lebesgue 測度}}
+
+    <div class="box note">
+      <div class="hd">「連續性」是什麼意思</div>
+      <p>兩種都重要：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>從下方連續</strong>：$A_n \uparrow A$（聯集遞增到 $A$）
+          $\Rightarrow$ $\lambda(A_n)\to\lambda(A)$；</li>
+        <li><strong>從上方連續</strong>：$A_n \downarrow A$（交集遞減到 $A$）
+          $\Rightarrow$ $\lambda(A_n)\to\lambda(A)$（要求 $\lambda(A_1)<\infty$）。</li>
+      </ul>
+      <p>這兩條是第 7 章積分理論的技術核心。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>4.2 分割、極限與等價 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">分割與加法</div>
+      <p>若 $[a,b] = \bigsqcup_n A_n$（不交可測），則 $\lambda(b-a)=\sum\lambda(A_n)$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（幾乎處處相等）</div>
+      <p>若 $\lambda(A\triangle B)=0$（對稱差為零測集），則稱 $A = B$ <strong>a.e.</strong>；
+      這是等價關係。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：可數集是零測集</div>
+      <p>有理數在 $\mathbb{R}$ 中可數，故 $\lambda(\mathbb{Q})=0$。</p>
+      <p>所以 $\mathbb{Q}$ 與 $\mathbb{R}\setminus\mathbb{Q}$ a.e. 相等——
+      儘管它們完全不同。這說明「a.e. 相等」是多麼弱的等同。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">零測集不是空集</div>
+      <p>有理數不是空集，但它「長度為零」。
+      這解釋了為什麼連續函數在零測集上可以很wild：
+      例如 $f(x)=\sin(1/x)$ 在 $x=0$ 處不連續，但 $0$ 只有零測度，
+      所以它幾乎處處連續。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>4.3 平移與限制測度 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">限制測度</div>
+      <p>把測度限制到子集 $s$ 上：$\mu|_{s}(A) = \mu(A\cap s)$。</p>
+    </div>
+
+    {{lean:restrict|對照：限制測度的定義}}
+
+    <div class="box note">
+      <div class="hd">平移</div>
+      <p>對平移 $t: A\mapsto A+t$，
+      $\lambda(A+t)=\lambda(A)$——這是 Lebesgue 測度相對於其他測度的關鍵特徵。</p>
+    </div>
+
+    {{lean:map_apply|對照：測度在映射下的作用}}
+
+    <div class="box ex">
+      <div class="hd">例子：平移不變性的後果</div>
+      <p>由平移不變性可證：對任何可測 $A$ 與其平移 $A+t$，
+      若 $A\cap(A+t)$ 有正測度，則 $A$ 在某意義下「很滿」；
+      這在數論（第 12 冊）中有應用。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>4.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Lebesgue 測度：可數可加、平移不變、單調、連續。</li>
+      <li><strong>a.e. 相等</strong>是等價關係；可數集是零測集。</li>
+      <li>零測集非空——「幾乎所有點」才是正確的心智模型。</li>
+    </ul>
+  </div>
+</section>

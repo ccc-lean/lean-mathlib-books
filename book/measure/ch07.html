@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 7 章　Lebesgue 積分 — 測度論</title>
+<meta name="description" content="簡單函數、非負積分與可積性。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">測度論</a></h1>
+  <span class="sub">第 7 章　Lebesgue 積分</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch07.html">第 7 章</a>
+  <a class="btn" href="ch06.html">← 上章</a>
+  <a class="btn" href="ch08.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>7.1 簡單函數 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">先處理最簡單的函數：只取有限多個值的函數。</p>
+
+    <div class="box def">
+      <div class="hd">定義（簡單函數）</div>
+      <p>$f : X\to\mathbb{R}$ 簡單，若它的值域是有限集，
+      且每個纖維 $\{x : f(x)=c\}$ 可測。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：簡單函數的結構<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Function/SimpleFunc.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Function/SimpleFunc.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">SimpleFunc</span>.{u, v} (α : Type u) [<span class="bi">MeasurableSpace</span> α] (β : Type v) <span class="kw">where</span>
+  <span class="cm">/-- The underlying function -/</span>
+  <span class="bi">toFun</span> : α → β
+  <span class="bi">measurableSet_fiber'</span> : ∀ x, <span class="bi">MeasurableSet</span> (<span class="bi">toFun</span> ⁻¹' {x})
+  <span class="bi">finite_range'</span> : (<span class="bi">Set</span>.<span class="bi">range</span> <span class="bi">toFun</span>).<span class="bi">Finite</span>
+
+local infixr:<span class="num">25</span> <span class="str">" →ₛ "</span> =&gt; <span class="bi">SimpleFunc</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">簡單函數為何重要</div>
+      <p>它們是所有可測函數的「磚塊」：
+      任何非負可測函數都能寫成單調遞增的簡單函數序列的上确界。
+      積分就是在這個過程中定義的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>7.2 非負函數的積分 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（Lebesgue 積分）</div>
+      <p>對非負可測 $f$，令 $f_n$ 為遞增的簡單函數逼近，
+      定義</p>
+      <div class="math-block">$$\int f \, d\mu := \lim_{n\to\infty}\int f_n\,d\mu
+      = \sup\{\textstyle\sum_n c_n \mu(A_n) : f\ge\sum_n c_n\mathbf{1}_{A_n}\}$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">這個定義的好處</div>
+      <ul style="margin:.2rem 0 0">
+        <li>對每個非負可測函數都有意義（可能為 $\infty$）；</li>
+        <li>單調性、線性性等性質可以直接從定義推出；</li>
+        <li>不要求有界，也不要求有限測度。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：Bochner 積分的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Integral/Bochner/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Integral/Bochner/Basic.lean</a></summary>
+<pre class="lean"><code>@[no_expose] <span class="kw">def</span> <span class="bi">integral</span> {_ : <span class="bi">MeasurableSpace</span> α} (μ : <span class="bi">Measure</span> α) (f : α → <span class="bi">G</span>) : <span class="bi">G</span> :=
+  <span class="kw">if</span> _ : <span class="bi">CompleteSpace</span> <span class="bi">G</span> <span class="kw">then</span>
+    <span class="kw">if</span> hf : <span class="bi">Integrable</span> f μ <span class="kw">then</span> <span class="bi">L1</span>.<span class="bi">integral</span> (hf.toL1 f) <span class="kw">else</span> <span class="num">0</span>
+  <span class="kw">else</span> <span class="num">0</span></code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>7.3 一般實值函數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（可積性）</div>
+      <p>實值 $f$ 可積，若 $\int |f|\,d\mu<\infty$。</p>
+      <p>此時 $\int f\,d\mu := \int f^+ d\mu - \int f^- d\mu$，
+      其中 $f^\pm = \max(\pm f,0)$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（基本性質）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\int (f+g) = \int f + \int g$（皆可積時）；</li>
+        <li>$\int (cf) = c\int f$；</li>
+        <li>$\left|\int f\right| \le \int|f|$；</li>
+        <li>單調性：$f\le g$ a.e. $\Rightarrow \int f\le\int g$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">常數函數的積分</div>
+      <p>$\int c\,d\mu = c\cdot\mu(X)$——這是把測度與積分聯繫起來的最基本公式。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：常數函數的積分<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Integral/Bochner/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Integral/Bochner/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">integral_const_mul</span> {<span class="bi">L</span> : Type*} [<span class="bi">RCLike</span> <span class="bi">L</span>] (r : <span class="bi">L</span>) (f : α → <span class="bi">L</span>) :
+    ∫ a, r * f a ∂μ = r * ∫ a, f a ∂μ :=
+  <span class="bi">integral_smul</span> r f</code></pre>
+</details>
+
+    <div class="box ex">
+      <div class="hd">例子：$[0,1]$ 上的 Lebesgue 積分</div>
+      <p>$\int_0^1 x\,d\lambda = \tfrac12$，
+      $\int_0^1 \mathbf{1}_{\mathbb{Q}}\,d\lambda = 0$，
+      $\int_0^1 \mathbf{1}_{\mathbb{R}\setminus\mathbb{Q}}\,d\lambda = 1$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>7.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>簡單函數是磚塊；非負可測函數是它們的上确界。</li>
+      <li>可積 $\iff$ $\int|f|<\infty$。</li>
+      <li>零測集上的修改不影響積分。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch06.html"><span class="lbl">← 第 6 章</span>可測函數</a>
+<a class="next" href="ch08.html"><span class="lbl">第 8 章 →</span>收斂定理與 $L^p$</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>為什麼要測度</a>
+<a href="ch02.html"><span class="n">02</span>σ-代數</a>
+<a href="ch03.html"><span class="n">03</span>Carathéodory 可測性</a>
+<a href="ch04.html"><span class="n">04</span>Lebesgue 測度</a>
+<a href="ch05.html"><span class="n">05</span>Riemann 與 Lebesgue 積分</a>
+<a href="ch06.html"><span class="n">06</span>可測函數</a>
+<a href="ch07.html" class="active"><span class="n">07</span>Lebesgue 積分</a>
+<a href="ch08.html"><span class="n">08</span>收斂定理與 $L^p$</a>
+<a href="ch09.html"><span class="n">09</span>乘積測度與 Fubini</a>
+<a href="ch10.html"><span class="n">10</span>複測度</a>
+<a href="ch11.html"><span class="n">11</span>Radon–Nikodym 定理</a>
+<a href="ch12.html"><span class="n">12</span>測度與對偶</a>
+<a href="ch13.html"><span class="n">13</span>附錄：機率基礎</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

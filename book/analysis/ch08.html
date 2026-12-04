@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 8 章　中值定理族 — 分析學</title>
+<meta name="description" content="Rolle、Lagrange、Cauchy、Taylor 餘項與凸性判準。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">分析學</a></h1>
+  <span class="sub">第 8 章　中值定理族</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch08.html">第 8 章</a>
+  <a class="btn" href="ch07.html">← 上章</a>
+  <a class="btn" href="ch09.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>8.1 Rolle 定理 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">中值定理家族的源頭。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（Rolle）</div>
+      <p>若 $f$ 在 $[a,b]$ 連續、在 $(a,b)$ 可導，且 $f(a)=f(b)$，
+      則存在 $c\in(a,b)$ 使 $f'(c)=0$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明：極值定理 + Fermat 引理</div>
+      <ol style="margin:.2rem 0 0">
+        <li>$f$ 在 $[a,b]$ 連續 $\Rightarrow$ 取到最大值 $M$；</li>
+        <li>因 $f(a)=f(b)$，若最大值只在端點取到，則 $f$ 恆等，
+          任何 $c$ 都行；</li>
+        <li>否則最大值在內部某點 $c$ 取到，此為局部極大；
+          差商左右側符號相反 $\Rightarrow$ 極限存在且等於 $0$。</li>
+      </ol>
+      <p>所以 Rolle 定理 = 極值定理 + 局部極值處導數為零。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$f(x) = x^2 - 3x + 2$ 在 $[1,2]$ 上</div>
+      <p>$f(1) = f(2) = 0$，故存在 $c$ 使 $f'(c) = 0$，
+      即 $2c - 3 = 0$，$c = 3/2$。✓</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>8.2 Lagrange 中值定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Lagrange）</div>
+      <p>若 $f$ 在 $[a,b]$ 連續、在 $(a,b)$ 可導，則存在 $c\in(a,b)$ 使</p>
+      <div class="math-block">$$f'(c) = \frac{f(b)-f(a)}{b-a}$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Rolle 是特例</div>
+      <p>把 $g(x) = f(x) - \frac{f(b)-f(a)}{b-a}x$ 代入 Rolle：
+      $g(a)=g(b)$，故存在 $c$ 使 $g'(c)=0$，即所求。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：不等式</div>
+      <p>要證 $\sin x < x$（$x>0$）：取 $f(t)=\sin t - t$ 在 $[0,x]$，
+      則存在 $c$ 使 $f'(c) = \frac{f(x)-f(0)}{x} = \frac{\sin x}{x}$，
+      而 $f'(c) = \cos c - 1 \le 0$，所以 $\sin x \le x$；
+      嚴格性由 $\cos c - 1 < 0$（$c>0$）得到。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">幾何意義</div>
+      <p>割線斜率等於某處的切線斜率。
+      這讓我們能用「切線」來理解「弦」——也是凸性理論的基礎（第 9 節）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>8.3 Cauchy 中值定理 <span class="tag">核心</span></h2>
+  <div class="box thm">
+    <div class="hd">定理（Cauchy 中值定理）</div>
+      <p>若 $f,g$ 在 $[a,b]$ 連續、在 $(a,b)$ 可導且 $g'(x)\ne 0$，
+      則存在 $c\in(a,b)$ 使</p>
+      <div class="math-block">$$\frac{f(b)-f(a)}{g(b)-g(a)} = \frac{f'(c)}{g'(c)}$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">用來處理「變數替換」</div>
+      <p>當極限式裡有 $\frac{f(t)-f(a)}{g(t)-g(a)}$ 這種形狀時，
+      Cauchy 中值定理可以把它變成 $\frac{f'(c)}{g'(c)}$，
+      再對極限做估計。</p>
+      <p>這是計算 $\lim_{x\to a}\frac{f(x)-f(a)}{g(x)-g(a)}$ 的標準工具
+      （L'Hôpital 定理的基礎）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>8.4 Taylor 定理與餘項 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Taylor）</div>
+      <p>若 $f$ 在 $a$ 有 $n$ 階導數，則存在 $\xi$ 介于 $a$ 與 $x$ 之間使</p>
+      <div class="math-block">$$f(x) = \sum_{k=0}^{n}\frac{f^{(k)}(a)}{k!}(x-a)^k + \frac{f^{(n+1)}(\xi)}{(n+1)!}(x-a)^{n+1}$$</div>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（單調性、凸性）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$f$ 單調遞增若 $x<y \Rightarrow f(x)\le f(y)$；</li>
+        <li>$f$ 凸若 $f(tx+(1-t)y)\le tf(x)+(1-t)f(y)$（$0\le t\le1$）。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：集合上的單調性<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Order/Monotone/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Order/Monotone/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">MonotoneOn</span> (f : α → β) (s : <span class="bi">Set</span> α) : Prop :=
+  ∀ ⦃a⦄ (_ : a ∈ s) ⦃b⦄ (_ : b ∈ s), a ≤ b → f a ≤ f b
+
+to_dual_insert_cast <span class="bi">MonotoneOn</span> := <span class="kw">by</span> grind only</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：mathlib 中的凸性<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Convex/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Convex/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">Convex</span> : Prop :=
+  ∀ ⦃x : <span class="bi">E</span>⦄, x ∈ s → <span class="bi">StarConvex</span> 𝕜 x s</code></pre>
+</details>
+
+    <div class="box thm">
+      <div class="hd">定理（判準）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$f$ 可導時：$f$ 凸 $\iff f'$ 單調遞增；</li>
+        <li>$f$ 二階可導時：$f$ 凸 $\iff f''\ge 0$。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>$e^x$ 凸（$e^x>0$）；$x^2$ 凸（$f''=2>0$）；
+      $\log x$ 凹（$f'' = -1/x^2<0$）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>8.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Rolle：$f(a)=f(b)$ $\Rightarrow$ 某處導數為零。</li>
+      <li>Lagrange：割線斜率 = 某處切線斜率；凸性判準的基礎。</li>
+      <li>Cauchy 中值定理：處理變數替換型極限。</li>
+      <li>Taylor 定理：把函數寫成多項式 + 餘項。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch07.html"><span class="lbl">← 第 7 章</span>導數</a>
+<a class="next" href="ch09.html"><span class="lbl">第 9 章 →</span>級數與冪級數</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>實數的兩個面</a>
+<a href="ch02.html"><span class="n">02</span>序與誤差估計</a>
+<a href="ch03.html"><span class="n">03</span>序列的極限</a>
+<a href="ch04.html"><span class="n">04</span>子序列與聚點</a>
+<a href="ch05.html"><span class="n">05</span>連續性</a>
+<a href="ch06.html"><span class="n">06</span>極值與介值定理</a>
+<a href="ch07.html"><span class="n">07</span>導數</a>
+<a href="ch08.html" class="active"><span class="n">08</span>中值定理族</a>
+<a href="ch09.html"><span class="n">09</span>級數與冪級數</a>
+<a href="ch10.html"><span class="n">10</span>exp 與 log</a>
+<a href="ch11.html"><span class="n">11</span>三角函數</a>
+<a href="ch12.html"><span class="n">12</span>一致收斂</a>
+<a href="ch13.html"><span class="n">13</span>Stone–Weierstrass 與 Arzelà–Ascoli</a>
+<a href="ch14.html"><span class="n">14</span>附錄：Gamma、Bessel、Zeta</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

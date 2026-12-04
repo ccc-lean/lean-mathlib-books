@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>附錄 A　mathlib 檔案地圖 — mathlib</title>
+<meta name="description" content="完整目錄樹：每個目錄管什麼、關鍵宣告在哪裡。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">mathlib</a></h1>
+  <span class="sub">附錄 A　mathlib 檔案地圖</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="appA.html">附錄 A</a>
+  <a class="btn" href="ch12.html">← 上章</a>
+  <a class="btn" href="appB.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>A.1 頂層地圖 <span class="tag">導覽</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">目錄 → 它管什麼</div>
+      <table style="width:100%;border-collapse:collapse;font-size:.93em">
+        <tr style="text-align:left;border-bottom:1px solid var(--line)">
+          <th style="padding:.3rem .4rem">目錄</th>
+          <th style="padding:.3rem .4rem">內容</th>
+          <th style="padding:.3rem .4rem">關鍵宣告</th>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem"><code>Algebra/</code></td>
+          <td style="padding:.3rem .4rem">代數的底層：群、環、域、模、序代數</td>
+          <td style="padding:.3rem .4rem"><code>Group</code>、<code>Ring</code>、<code>Field</code>、<code>Module</code>、<code>Algebra</code></td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem"><code>Order/</code></td>
+          <td style="padding:.3rem .4rem">序、格、篩、序同態</td>
+          <td style="padding:.3rem .4rem"><code>LinearOrder</code>、<code>Lattice</code>、<code>CompleteLattice</code>、<code>Filter</code>、<code>OrderHom</code></td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem"><code>Topology/</code></td>
+          <td style="padding:.3rem .4rem">拓撲空間、uniform space、連續映射、緊緻性</td>
+          <td style="padding:.3rem .4rem"><code>TopologicalSpace</code>、<code>Continuous</code>、<code>Compact</code>、<code>UniformSpace</code></td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem"><code>Analysis/</code></td>
+          <td style="padding:.3rem .4rem">范數空間、微積分、級數、特殊函數、複分析</td>
+          <td style="padding:.3rem .4rem"><code>NormedSpace</code>、<code>HasDerivAt</code>、<code>ContDiff</code>、<code>InnerProductSpace</code></td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem"><code>MeasureTheory/</code></td>
+          <td style="padding:.3rem .4rem">測度、積分、$L^p$ 空間</td>
+          <td style="padding:.3rem .4rem"><code>Measure</code>、<code>MeasurableSet</code>、<code>integral</code>、<code>Lp</code></td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem"><code>LinearAlgebra/</code></td>
+          <td style="padding:.3rem .4rem">矩陣、基、維數、張量積、對偶</td>
+          <td style="padding:.3rem .4rem"><code>Matrix</code>、<code>Basis</code>、<code>finrank</code>、<code>LinearMap</code></td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem"><code>Geometry/</code></td>
+          <td style="padding:.3rem .4rem">歐氏幾何、流形、向量叢、黎曼幾何</td>
+          <td style="padding:.3rem .4rem"><code>Sphere</code>、<code>IsManifold</code>、<code>ContMDiff</code>、<code>TangentSpace</code></td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem"><code>RingTheory/</code></td>
+          <td style="padding:.3rem .4rem">理想、素理想、局部化、PID、UFD</td>
+          <td style="padding:.3rem .4rem"><code>Ideal</code>、<code>PrimeIdeal</code>、<code>Localization</code></td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem"><code>FieldTheory/</code></td>
+          <td style="padding:.3rem .4rem">可分性、分裂域、伽瑪瓦理論、有限域</td>
+          <td style="padding:.3rem .4rem"><code>IsGalois</code>、<code>SplittingField</code>、<code>GaloisGroup</code></td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem"><code>GroupTheory/</code></td>
+          <td style="padding:.3rem .4rem">子群、商群、Sylow、可解群、對稱群</td>
+          <td style="padding:.3rem .4rem"><code>Subgroup</code>、<code>Quotient</code>、<code>Group.IsSolvable</code></td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem"><code>NumberTheory/</code></td>
+          <td style="padding:.3rem .4rem">質數、模、估值、冪剩餘、數域</td>
+          <td style="padding:.3rem .4rem"><code>Nat.Prime</code>、<code>Int.ModEq</code>、<code>Valuation</code></td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem"><code>Data/</code></td>
+          <td style="padding:.3rem .4rem">$\mathbb{N}$、$\mathbb{Z}$、$\mathbb{Q}$、$\mathbb{R}$、有限集合、矩陣、序列</td>
+          <td style="padding:.3rem .4rem"><code>Finset</code>、<code>Fintype</code>、<code>Fin</code>、<code>Multiset</code></td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem"><code>Logic/</code></td>
+          <td style="padding:.3rem .4rem">命題邏輯、證明、<code>Equiv</code>、嵌入</td>
+          <td style="padding:.3rem .4rem"><code>And</code>、<code>Exists</code>、<code>Equiv</code>、<code>Embedding</code></td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem"><code>SetTheory/</code></td>
+          <td style="padding:.3rem .4rem">ZFC 公理、序數、基数、連續性假設</td>
+          <td style="padding:.3rem .4rem"><code>Cardinal</code>、<code>Ordinal</code>、<code>SetTheory.choice</code></td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem"><code>CategoryTheory/</code></td>
+          <td style="padding:.3rem .4rem">範疇、函子、極限、幺半範疇</td>
+          <td style="padding:.3rem .4rem"><code>Category</code>、<code>Functor</code>、<code>MonoidalCategory</code></td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem"><code>Combinatorics/</code></td>
+          <td style="padding:.3rem .4rem">圖論、物種、計數、設計理論</td>
+          <td style="padding:.3rem .4rem"><code>SimpleGraph</code>、<code>Species</code></td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem"><code>Tactic/</code></td>
+          <td style="padding:.3rem .4rem">自動證明策略（本系列《邏輯學》第 10 章的主題）</td>
+          <td style="padding:.3rem .4rem"><code>simp</code>、<code>ring</code>、<code>aesop</code>、<code>norm_num</code></td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem"><code>RepresentationTheory/</code></td>
+          <td style="padding:.3rem .4rem">群表示與其分解</td>
+          <td style="padding:.3rem .4rem"><code>Representation</code>、<code>Maschke</code></td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem"><code>AlgebraicGeometry/</code></td>
+          <td style="padding:.3rem .4rem">概形與仿射概形</td>
+          <td style="padding:.3rem .4rem"><code>Scheme</code>、<code>AffineScheme</code></td>
+        </tr>
+        <tr>
+          <td style="padding:.3rem .4rem"><code>Probability/</code>、<code>InformationTheory/</code>、<code>Computability/</code>、<code>ModelTheory/</code>、<code>Control/</code>、<code>Dynamics/</code>、<code>Condensed/</code>、<code>AlgebraicTopology/</code></td>
+          <td style="padding:.3rem .4rem">其他領域（機率、資訊理論、計算理論、模型論、控制、動力系統、凝聚、 代數拓撲）</td>
+          <td style="padding:.3rem .4rem">各自的主檔案</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>A.2 依賴方向 <span class="tag">導覽</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">一條「依賴階梯」</div>
+      <p>從低到高，典型地是：</p>
+      <div class="math-block">$$\texttt{Logic} \to \texttt{SetTheory} \to \texttt{Data} \to \texttt{Algebra} \to \texttt{Order}
+        \to \texttt{Topology} \to \texttt{Analysis} \to \texttt{MeasureTheory} \to \texttt{Geometry}
+        \to \texttt{FieldTheory} \to \texttt{NumberTheory}$$</div>
+      <p>但真實情況是<strong>網狀</strong>的：
+      <code>Topology</code> 依賴 <code>Order</code>（因為有濾），
+      <code>Analysis</code> 依賴 <code>Topology</code>，
+      而 <code>Geometry</code> 依賴兩者。
+      不過有一條規律始終成立：<strong>越「基礎」的目錄，越少依賴別人</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「Basics」檔案</div>
+      <p>每個領域幾乎都有 <code>Basics.lean</code>：
+      它是「這個領域最小但完整的入口」。
+      例如 <code>Mathlib/Algebra/Basic.lean</code>、
+      <code>Mathlib/Topology/Basic.lean</code>、
+      <code>Mathlib/MeasureTheory/Basic.lean</code>。
+      想知道某領域「有什麼」，先看它的 <code>Basics.lean</code>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>A.3 「Basics.lean」清單 <span class="tag">導覽</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">快速入口</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>Mathlib/Algebra/Basic.lean</code>：代數的總開關（群、環、域、模）；</li>
+        <li><code>Mathlib/Order/Basic.lean</code>：序與格；</li>
+        <li><code>Mathlib/Topology/Basic.lean</code>：拓撲的基本概念；</li>
+        <li><code>Mathlib/Analysis/Basic.lean</code>：分析的基礎設施；</li>
+        <li><code>Mathlib/MeasureTheory/Basic.lean</code>：測度論的基礎；</li>
+        <li><code>Mathlib/LinearAlgebra/Basic.lean</code>：線性代數的入口；</li>
+        <li><code>Mathlib/Logic/Basic.lean</code>：邏輯與 <code>Classical</code>；</li>
+        <li><code>Mathlib/Data/Basic.lean</code>：基礎資料型別。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch12.html"><span class="lbl">← 第 12 章</span>範疇論與策略</a>
+<a class="next" href="appB.html"><span class="lbl">附錄 B →</span>速查與陷阱</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>全景：mathlib 是什麼</a>
+<a href="ch02.html"><span class="n">02</span>類別系統：數學的通用語</a>
+<a href="ch03.html"><span class="n">03</span>代數階層 I：群、環、域</a>
+<a href="ch04.html"><span class="n">04</span>代數階層 II：模、向量空間、序與格</a>
+<a href="ch05.html"><span class="n">05</span>邏輯與集合論：地基</a>
+<a href="ch06.html"><span class="n">06</span>拓撲的兩種語言</a>
+<a href="ch07.html"><span class="n">07</span>分析 I：范數空間與微積分</a>
+<a href="ch08.html"><span class="n">08</span>分析 II：測度論與積分</a>
+<a href="ch09.html"><span class="n">09</span>幾何：歐氏空間與流形</a>
+<a href="ch10.html"><span class="n">10</span>代數的深水區</a>
+<a href="ch11.html"><span class="n">11</span>資料、有限與組合</a>
+<a href="ch12.html"><span class="n">12</span>範疇論與策略</a>
+<a href="appA.html" class="active"><span class="n">A</span>mathlib 檔案地圖</a>
+<a href="appB.html"><span class="n">B</span>速查與陷阱</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

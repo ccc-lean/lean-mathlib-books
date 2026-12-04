@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 14 章　附錄 B：無界算子 — 泛函分析與傅立葉</title>
+<meta name="description" content="稠密定義、閉算子與共軛算子。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">泛函分析與傅立葉</a></h1>
+  <span class="sub">第 14 章　附錄 B：無界算子</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch14.html">第 14 章</a>
+  <a class="btn" href="ch13.html">← 上章</a>
+  <a class="btn" href="ch15.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>14.1 稠密定義 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">有些算子太「野」，只能在部分空間上作用。</p>
+
+    <div class="box def">
+      <div class="hd">定義（稠密定義的算子）</div>
+      <p>線性映射 $T:D(T)\to Y$，其中 $D(T)\subseteq X$ 稠密；
+      $D(T)$ 稱為 $T$ 的定義域。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">典型例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>微分算子 $D=\frac{d}{dx}$ 在 $C_c^\infty$ 上——$D(f)=f'$，
+          這個 $f'$ 對任意 $f\in C_c^\infty$ 都存在，所以其實是有界域的例子；</li>
+        <li>在 $L^2$ 上的位置算子 $X$：$(Xf)(x)=xf(x)$，
+          對 $f\in L^2$ 常常 $xf\notin L^2$，所以定義域是那些 $xf\in L^2$ 的 $f$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">共軛算子</div>
+      <p>$T^*$ 定義在 $\{y : \exists x, Tx=y\}$ 上；
+      它的定義域可能比 $T$ 的小。
+      這造成「非對稱」的現象——即使 $T$ 是對稱的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>14.2 閉算子 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（閉算子）</div>
+      <p>$T$ 閉，若 $x_n\to x$ 且 $Tx_n\to y$（$x_n\in D(T)$），
+      則 $x\in D(T)$ 且 $Tx=y$。等價：圖 $\mathrm{graph}(T)$ 是閉集。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：閉圖定理——閉圖蘊含連續<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Normed/Operator/Banach.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Normed/Operator/Banach.lean</a></summary>
+<pre class="lean"><code><span class="kw">protected</span> <span class="kw">theorem</span> <span class="bi">LinearMap</span>.continuous_of_isClosed_graph (hg : <span class="bi">IsClosed</span> (g.graph : <span class="bi">Set</span> &lt;| <span class="bi">E</span> × <span class="bi">F</span>)) :
+    <span class="bi">Continuous</span> g := <span class="kw">by</span>
+  <span class="kw">let</span> : <span class="bi">CompleteSpace</span> g.graph := completeSpace_coe_iff_isComplete.mpr hg.isComplete
+  <span class="kw">let</span> φ₀ : <span class="bi">E</span> →ₗ[𝕜] <span class="bi">E</span> × <span class="bi">F</span> := <span class="bi">LinearMap</span>.id.prod g
+  <span class="kw">have</span> : <span class="bi">Function</span>.<span class="bi">LeftInverse</span> Prod.fst φ₀ := <span class="kw">fun</span> x =&gt; <span class="kw">rfl</span>
+  <span class="kw">let</span> φ : <span class="bi">E</span> ≃ₗ[𝕜] g.graph :=
+    (<span class="bi">LinearEquiv</span>.ofLeftInverse <span class="kw">this</span>).trans (<span class="bi">LinearEquiv</span>.ofEq _ _ g.graph_eq_range_prod.symm)
+  <span class="kw">let</span> ψ : g.graph ≃<span class="bi">L</span>[𝕜] <span class="bi">E</span> :=
+    φ.symm.<span class="bi">toContinuousLinearEquivOfContinuous</span> continuous_subtypeVal.fst
+  <span class="kw">exact</span> (continuous_subtypeVal.comp ψ.symm.continuous).snd</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼要有「閉」</div>
+      <p>因為微分這類運算在形式上就是「取極限」：
+      若 $f_n\to f$ 且 $f_n'\to g$，我們希望說 $f'=g$。
+      這正是閉算子的性質！</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Hille–Yosida 定理的片段）</div>
+      <p>若 $T$ 是稠密定義的閉算子，則 $T$ 生成半群 $\{T_t\}_{t\ge0}$
+      的充要條件是某個「耗散性」不等式成立。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">與物理的關係</div>
+      <p>量子力學中，位置算子與動量算子都是<strong>無界自伴算子</strong>。
+      它們不能定義在全 $L^2$ 上，必須限制定義域——
+      這不是缺陷，而是物理的必然。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>14.3 附錄要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>稠密定義：算子只作用在部分空間上。</li>
+      <li>閉算子：圖是閉集；微分天然是閉的。</li>
+      <li>無界自伴算子是量子力學的基本對象。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch13.html"><span class="lbl">← 第 13 章</span>附錄 A：分布理論</a>
+<a class="next" href="ch15.html"><span class="lbl">第 15 章 →</span>附錄 C：Banach–Alaoglu 與弱* 緊性</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>從 $L^p$ 出發</a>
+<a href="ch02.html"><span class="n">02</span>範數空間</a>
+<a href="ch03.html"><span class="n">03</span>三大定理</a>
+<a href="ch04.html"><span class="n">04</span>弱收斂</a>
+<a href="ch05.html"><span class="n">05</span>Hahn–Banach 定理</a>
+<a href="ch06.html"><span class="n">06</span>對偶空間</a>
+<a href="ch07.html"><span class="n">07</span>Hilbert 空間</a>
+<a href="ch08.html"><span class="n">08</span>正交基與 Parseval</a>
+<a href="ch09.html"><span class="n">09</span>傅立葉級數</a>
+<a href="ch10.html"><span class="n">10</span>傅立葉變換</a>
+<a href="ch11.html"><span class="n">11</span>譜論導論</a>
+<a href="ch12.html"><span class="n">12</span>緊算子與 Fredholm 理論</a>
+<a href="ch13.html"><span class="n">13</span>附錄 A：分布理論</a>
+<a href="ch14.html" class="active"><span class="n">14</span>附錄 B：無界算子</a>
+<a href="ch15.html"><span class="n">15</span>附錄 C：Banach–Alaoglu 與弱* 緊性</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

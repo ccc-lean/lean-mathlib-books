@@ -1,0 +1,242 @@
+<section class="sec" id="s1">
+  <h2>7.1 黎曼度量 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">黎曼度量是切空間上的「內積」；它把長度、角度、距離定義在流形上。</p>
+
+    <div class="box def">
+      <div class="hd">定義（黎曼度量）</div>
+      <p>$M$ 上的<strong>黎曼度量</strong>是一個光滑的
+      $(0,2)$-型張量場 $g$，使得對每個 $x$，
+      $$g_x : T_xM\times T_xM \to \mathbb{R}$$
+      是<strong>正定</strong>對稱雙線性型：$g_x(v,v) \ge 0$，等號僅當 $v = 0$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">由度量導出的三樣東西</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>長度</strong>：曲線 $\gamma : [a,b] \to M$ 的長度
+        $$L(\gamma) = \int_a^b \sqrt{g_{\gamma(t)}(\dot\gamma(t),\dot\gamma(t))}\,dt;$$</li>
+        <li><strong>距離</strong>：$d(x,y) = \inf\{L(\gamma) : \gamma \text{ 連接 } x \text{ 與 } y\}$；</li>
+        <li><strong>體積</strong>：由 $\det(g_{ij})$ 定義的體積形式（第 9 章用來積分）。</li>
+      </ul>
+      <p>在座標下，若 $g = \sum g_{ij}dx^i\wedge dx^j$，則
+      $\mathrm{Vol} = \sqrt{\det(g_{ij})}\,dx^1\wedge\cdots\wedge dx^n$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：球面</div>
+      <p>標準球面 $S^n \subset \mathbb{R}^{n+1}$ 的黎曼度量是
+      限制自 $\mathbb{R}^{n+1}$ 的歐氏內積。
+      在球面座標（經度 $\varphi$、緯度 $\theta$）下，
+      $g = d\varphi^2 + d\theta^2$（略去 $\sin^2\theta$ 因子），
+      體積形式是 $\sin\theta\cos\theta\,d\varphi\wedge d\theta$，
+      面積 $= \int_0^{2\pi}\int_0^{\pi/2}\sin\theta\cos\theta = 2\pi$（半球）✓。</p>
+    </div>
+
+    {{lean:riemannian_manifold|對照：mathlib 的黎曼流形結構}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>7.2 仿射連接 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（協變微分與仿射連接）</div>
+      <p>一個<strong>仿射連接</strong>（affine connection）$\nabla$ 是每個點的映射</p>
+      <div class="math-block">$$\nabla_x : T_xM\times T_xM \to T_xM,$$</div>
+      <p>使得：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>(i) $\nabla_x$ 對第二個變數<strong>線性</strong>；</li>
+        <li>(ii) $\nabla_x(v, w) = \nabla_x(w, v)$（對稱）；</li>
+        <li>(iii) 對 $f \in C^\infty(M)$：
+        $$X(fv) = X(f)v + f\nabla_X v \quad(\text{對第一個變數的 Leibniz 律});$$</li>
+      </ul>
+      <p>等價地，$\nabla$ 是一個映射
+      $\Gamma(TM)\times\Gamma(TM)\to\Gamma(TM)$，滿足
+      $$\nabla_{fX+gY}Z = f\nabla_XZ + g\nabla_YZ,\quad
+        \nabla_X(fY) = X(f)Y + f\nabla_XY .$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">座標公式</div>
+      <p>在座標 $(x^1,\dots,x^n)$ 下，令 $\Gamma^k_{ij}$ 為光滑函數，定義</p>
+      <div class="math-block">$$\nabla_{\partial_i}\partial_j = \Gamma^k_{ij}\,\partial_k .$$</div>
+      <p>則一般地
+      $$\nabla_{\partial_i}\partial_j = \Gamma^k_{ij}\partial_k,\qquad
+        \nabla_{\partial_i}(X^k\partial_k) = \left(\frac{\partial X^k}{\partial x^i}
+          + \Gamma^k_{ij}X^j\right)\partial_k .$$</div>
+      <p>這說明：連接就是「如何把導數補正回向量」的規則。
+      坐標的選擇會改變 $\Gamma$，但在兩個座標系之間的變換規則裡，
+      非齊次項會<strong>抵消</strong>——這是 $\nabla$ 是張量的真正含義。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">由連接導出的算子</div>
+      <p>給定 $\nabla$，可在 $(r,s)$-型張量場上定義協變微分 $\nabla$（逐項作用），
+      它有以下性質：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$\nabla(fX) = df\otimes X + f\nabla X$（對向量）；</li>
+        <li>$\nabla(\alpha\wedge\beta) = (\nabla\alpha)\wedge\beta + \alpha\wedge(\nabla\beta)$；</li>
+        <li>$\nabla$ 作用在光滑函數上就是 $df$。</li>
+      </ul>
+    </div>
+
+    {{lean:covariant_derivative|對照：mathlib 的協變微分}}
+    {{lean:is_covariant_derivative_on|對照：「在集合上是協變微分」的條件}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>7.3 平行移動 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（沿路徑的平行移動）</div>
+      <p>給定連接 $\nabla$ 與曲線 $\gamma : [a,b] \to M$，
+      稱曲線 $V : [a,b]\to TM$（$V(t) \in T_{\gamma(t)}M$）是<strong>平行</strong>的，
+      若</p>
+      <div class="math-block">$$\frac{DV}{dt} = 0, \qquad\text{其中 }\frac{DV}{dt} := \nabla_{\dot\gamma(t)}V(t).$$</div>
+      <p>給定初值 $V(a) = v$，解這個一階方程得唯一的平行移動 $P_{\gamma,a}^b : T_{\gamma(a)}M \to T_{\gamma(b)}M$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">平行移動的三個性質</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>群性質</strong>：$P_{\gamma*a}^b\circ P_{\gamma,a}^c = P_{\gamma,c}^b$（分段拼接）；</li>
+        <li><strong>同變性</strong>：對微分同胚 $\phi$，
+        $P_{\phi\circ\gamma} = d\phi\circ P_\gamma\circ (d\phi)^{-1}$；</li>
+        <li><strong>局部性</strong>：若 $\gamma$ 在 $[t_0,t_1]$ 上是常數，則平行移動就是恆等。</li>
+      </ul>
+      <p>群性質的證明：在兩個區間上平行移動的結果都是「同一個方程的解」，
+      由唯一性得它們在接合處相容。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>7.4 Levi–Civita 連接 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Levi–Civita）</div>
+      <p>每個黎曼流形 $(M,g)$ 上存在<strong>唯一</strong>的仿射連接 $\nabla$，使得：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>(i)（<strong>相容性</strong>）$Xg(Y,Z) = g(\nabla_XY,Z) + g(Y,\nabla_XZ)$；</li>
+        <li>(ii)（<strong>無撓率</strong>）$T(X,Y) = \nabla_XY - \nabla_YX - [X,Y] = 0$。</li>
+      </ul>
+      <p>這個 $\nabla$ 稱為 <strong>Levi–Civita 連接</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明（Koszul 公式）</div>
+      <p><strong>存在性</strong>：定義</p>
+      <div class="math-block">$$2g(\nabla_XY,Z) = X(g(Y,Z)) + Y(g(Z,X)) - Z(g(X,Y))
+        - g(X,[Y,Z]) + g(Y,[Z,X]) + g(Z,[X,Y]). \tag{K}$$</div>
+      <p>先驗證 (K) 右邊對 $X,Y,Z$ 是<strong>交錯</strong>的。
+      關鍵是 Lie bracket 的 Jacobi 恆等式：
+      記右邊為 $K(X,Y,Z)$。直接計算（用 $g$ 的對稱性與 Jacobi 恆等式）得
+      $K(X,Y,Z) = -K(Y,X,Z)$（這一步是整個證明最需要小心的地方）。
+      因此可定義 $\nabla_XY$ 為滿足 $2g(\nabla_XY,Z) = K(X,Y,Z)$ 的唯一元素
+      （因為 $g$ 正定，所以 $g$ 決定了 $T_xM$ 上的元素）。</p>
+      <p>接著驗證兩個性質：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>相容性</strong>：由 (K) 直接得
+        $$2g(\nabla_XY,Z) = X(g(Y,Z)) + g(Y,\nabla_XZ) - g(Z,\nabla_XY),$$</li>
+        <li><strong>無撓率</strong>：比較 $K(X,Y,Z)$ 與 $K(Y,X,Z)$，用交錯性得
+        $2g(\nabla_XY - \nabla_YX, Z) = -2g([X,Y],Z)$，故
+        $\nabla_XY - \nabla_YX = [X,Y]$，即無撓曲 ✓。</li>
+        <li><strong>Leibniz 律</strong>：把 $X$ 換成 $fX$，注意 $g(fY,Z) = f\,g(Y,Z)$、
+        $[fX,Y] = f[X,Y] - Y(f)X$，整理 (K) 即得
+        $\nabla_{fX}Y = f\nabla_XY + Y(f)X$ ✓。</li>
+      </ul>
+      <p><strong>唯一性</strong>：設 $\nabla$ 與 $\tilde\nabla$ 都滿足 (i)(ii)，
+      令 $D(X,Y) := \nabla_XY - \tilde\nabla_XY$。</p>
+      <p>由相容性，對任意 $X,Y,Z$：</p>
+      <div class="math-block">$$X(g(Y,Z)) = g(\nabla_XY,Z) + g(Y,\nabla_XZ),$$
+      $$X(g(Y,Z)) = g(\tilde\nabla_XY,Z) + g(Y,\tilde\nabla_XZ).$$</div>
+      <p>兩式相減，得</p>
+      <div class="math-block">$$g(D(X,Y),Z) + g(Y,D(X,Z)) = 0 \qquad\text{對所有 } X,Y,Z. \tag{$\ast$}$$</div>
+      <p>由無撓曲，$\nabla_XY - \nabla_YX = [X,Y] = \tilde\nabla_XY - \tilde\nabla_YX$，
+      故 $D(X,Y) = D(Y,X)$（$D$ 對前兩個變數對稱）。</p>
+      <p>現在記 $B(X,Y,Z) := g(D(X,Y),Z)$。由 $(\ast)$ 與 $g$ 的對稱性，</p>
+      <div class="math-block">$$B(X,Y,Z) = -B(X,Z,Y),$$</div>
+      <p>而由 $D$ 的對稱性，$B(X,Y,Z) = B(Y,X,Z)$。於是</p>
+      <div class="math-block">$$B(X,Y,Z) = B(Y,X,Z) = -B(Y,Z,X) = -B(Z,Y,X) = B(Z,X,Y) = B(X,Y,Z),$$</div>
+      <p>中間用到循環對稱性 $B(X,Y,Z) = B(Y,Z,X) = B(Z,X,Y)$（由 $B$ 對前兩槽對稱得）。
+      另一方面 $B(X,Z,Y) = B(Z,X,Y) = B(X,Y,Z)$，
+      與 $B(X,Y,Z) = -B(X,Z,Y)$ 合併得 $B(X,Y,Z) = -B(X,Y,Z)$，故 $B \equiv 0$。</p>
+      <p>由 $g$ 非退化，$D(X,Y) = 0$ 對所有 $X,Y$ 成立。
+      因此 $D \equiv 0$，唯一性得證。$\square$</p>
+      <p>（注意：這裡<strong>兩個</strong>條件都用了——相容性給出「反對稱」，
+      無撓曲給出「對稱」；只有相容性時，$D$ 可以是非零的撓曲張量。）</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">無撓曲為什麼重要</div>
+      <p>由 (K) 可見，$\nabla$ 由 $g$ 與 bracket 決定；
+      而 bracket 本身由流形（而非度量）決定。
+      所以「相容 + 無撓曲」這兩個條件把連接<strong>唯一地</strong>釘在度量上。
+      若放棄無撓曲，就得到無數個相容連接（它們的差是<strong>撓曲張量</strong> $T$）。</p>
+    </div>
+
+    {{lean:torsion|對照：撓曲張量（無撓曲連接的特徵）}}
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>7.5 測地線與指數映射 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（測地線）</div>
+      <p>曲線 $\gamma$ 稱為 $\nabla$-測地線，若
+      $$\nabla_{\dot\gamma}\dot\gamma = 0,$$
+      即它是<strong>自身平行</strong>的（速度向量平行移動後不變）。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（指數映射）</div>
+      <p>給定 $p\in M$ 與 $v\in T_pM$，存在唯一的測地線
+      $\gamma_v : (-\varepsilon,\varepsilon)\to M$ 滿足
+      $\gamma_v(0) = p$、$\gamma_v'(0) = v$；
+      而且 $v \mapsto \gamma_v(1)$ 是 $T_pM$ 的某個開鄰域到 $M$ 的微分同胚
+      （<strong>指數映射</strong> $\exp_p$）。</p>
+      <p>更精確地：$\gamma_v$ 的依賴於 $v$ 是光滑的，且
+      $d(\exp_p)_0 = \mathrm{id}$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的骨架</div>
+      <p>在座標下，測地線方程是</p>
+      <div class="math-block">$$\frac{d^2x^k}{dt^2} + \Gamma^k_{ij}\frac{dx^i}{dt}\frac{dx^j}{dt} = 0,$$</div>
+      <p>這是一個二階常微分方程，係數 $\Gamma^k_{ij}(x)$ 光滑。
+      由常微分方程的存在唯一性定理（Picard–Lindelöf）得局部解的唯一性；
+      光滑依賴性由標準的「參數依賴」定理給出。
+      於是 $\exp_p$ 在 $0$ 附近是 $v \mapsto p + v + O(v^2)$，
+      其微分在 $0$ 處是恆等，故局部微分同胚 ✓。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">指數映射的兩種用法</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>局部坐標</strong>：$(\exp_p, \mathrm{id})$ 給出 $p$ 附近的光滑坐標系；
+          這是「黎曼流形局部上就是歐氏空間」的精確版本。</li>
+        <li><strong>切割點</strong>：若 $\exp_p$ 不是全域單射，則存在「共軛點」；
+          這是研究流形全局形狀（例如 Bonnet–Myers 定理，第 8 章）的基本工具。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>7.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>黎曼度量 = 光滑正定 $(0,2)$-型張量場；導出長度、距離、體積。</li>
+        <li>仿射連接：$\nabla_X(fY) = X(f)Y + f\nabla_XY$；座標公式 $\Gamma^k_{ij}$。</li>
+        <li>平行移動：分段拼接、同變、局部性。</li>
+        <li><strong>Levi–Civita 定理</strong>：相容 + 無撓曲唯一決定連接；Koszul 公式 (K)。</li>
+        <li>測地線與指數映射 $\exp_p$：黎曼流形的局部模型。</li>
+      </ul>
+    </div>
+  </div>
+</section>

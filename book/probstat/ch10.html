@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 10 章　中央極限定理 — 機率統計</title>
+<meta name="description" content="Lindeberg–Lévy、Lindeberg 條件與 Berry–Esseen。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">機率統計</a></h1>
+  <span class="sub">第 10 章　中央極限定理</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch10.html">第 10 章</a>
+  <a class="btn" href="ch09.html">← 上章</a>
+  <a class="btn" href="ch11.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>10.1 中心極限定理 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把和「標準化」之後，分布趨向常態。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（Lindeberg–Lévy CLT）</div>
+      <p>若 $X_i$ 獨立同分布，$\mathbb{E}X_i=\mu$、$\mathrm{Var}(X_i)=\sigma^2\in(0,\infty)$，則</p>
+      <div class="math-block">$$\frac{\sum_{i=1}^n X_i - n\mu}{\sigma\sqrt n}\xrightarrow{d}N(0,1)$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要除以 $\sqrt n$</div>
+      <p>和的期望是 $n\mu$，方差是 $n\sigma^2$，標準差是 $\sigma\sqrt n$。
+      這是第 6 章「變異數可加」的直接結果。</p>
+      <p>而「除以 $\sqrt n$ 後趨向常態」是更深的事實——
+      常態分布是「許多小擾動相加」的唯一極限形態。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：中心極限定理的形式化<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Probability/CentralLimitTheorem.lean" target="_blank" rel="noopener">mathlib/Mathlib/Probability/CentralLimitTheorem.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">tendstoInDistribution_inv_sqrt_mul_sum</span> (hY : <span class="bi">HasLaw</span> <span class="bi">Y</span> (gaussianReal <span class="num">0</span> <span class="num">1</span>) <span class="bi">P'</span>)
+    (h0 : <span class="bi">P</span>[<span class="bi">X</span> <span class="num">0</span>] = <span class="num">0</span>) (h1 : <span class="bi">P</span>[<span class="bi">X</span> <span class="num">0</span> ^ <span class="num">2</span>] = <span class="num">1</span>) (hindep : iIndepFun <span class="bi">X</span> <span class="bi">P</span>)
+    (hident : ∀ (i : ℕ), <span class="bi">IdentDistrib</span> (<span class="bi">X</span> i) (<span class="bi">X</span> <span class="num">0</span>) <span class="bi">P</span> <span class="bi">P</span>) :
+    <span class="bi">TendstoInDistribution</span> (<span class="kw">fun</span> (n : ℕ) ω ↦ (√n)⁻¹ * ∑ k ∈ <span class="bi">Finset</span>.range n, <span class="bi">X</span> k ω) atTop <span class="bi">Y</span>
+      (<span class="kw">fun</span> _ ↦ <span class="bi">P</span>) <span class="bi">P'</span> <span class="kw">where</span>
+  forall_aemeasurable n :=
+    .const_mul (<span class="bi">Finset</span>.aemeasurable_fun_sum _ <span class="kw">fun</span> _ _ ↦ (hident _).aemeasurable_fst) _
+  <span class="bi">tendsto</span> := <span class="kw">by</span>
+    <span class="kw">refine</span> <span class="bi">ProbabilityMeasure</span>.tendsto_iff_tendsto_charFun.<span class="num">2</span> <span class="kw">fun</span> t ↦ ?_
+    <span class="kw">rw</span>! [hY.map_eq]
+    simpa [charFun_inv_sqrt_mul_sum hindep hident, charFun_gaussianReal, neg_div] using
+      tendsto_charFun_inv_sqrt_mul_pow (hident <span class="num">0</span>).aemeasurable_fst h0 h1 t</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>10.2 更一般的版本 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">Lindeberg 條件</div>
+      <p>對任意 $\varepsilon>0$：</p>
+      <div class="math-block">$$\lim_{n\to\infty}\frac{1}{s_n^2}\sum_{i=1}^n
+      \mathbb{E}\big[(X_i-\mu_i)^2\,\mathbf{1}_{|X_i-\mu_i|>\varepsilon s_n}\big]=0,
+      \quad s_n^2=\sum_i \mathrm{Var}(X_i)$$</div>
+      <p>意思是「沒有單一變數獨佔總變異」——這是 Lindeberg–Feller CLT 的核心。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Berry–Esseen 誤差界</div>
+      <p>在 i.i.d. 且三階絕對矩有限時：</p>
+      <div class="math-block">$$\sup_x\Big|F_{S_n}(x)-\Phi\Big(\frac{x-n\mu}{\sigma\sqrt n}\Big)\Big|
+      \le \frac{C\,\mathbb{E}|X_1-\mu|^3}{\sigma^3\sqrt n}$$</div>
+      <p>這給出「收斂有多快」的定量答案。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>10.3 應用 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box ex">
+      <div class="hd">例子：抽樣誤差的估計</div>
+      <p>抽樣 $n$ 個 Bernoulli$(p)$，比例 $\hat p$ 近似 $N(p,\frac{p(1-p)}{n})$。
+      這就是 polls 給出的「誤差範圍」$\pm1.96\sqrt{p(1-p)/n}$ 的來源。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：質數定理的機率證明線索</div>
+      <p>第 12 冊《數論》中，Chebyshev 估計與 Erdős–Kac 定理
+      都依賴「把整數的算術函數視為隨機變數，再用 CLT」的思路。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">CLT 不是「一切皆常態」</div>
+      <p>CLT 需要獨立的<strong>加法</strong>結構。
+      稀有事件的極限是 Poisson（第 4 章）而不是常態；
+      極值問題的極限是 Gumbel/Weibull。
+      選對「哪一種 CLT」很重要。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>10.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>CLT：標準化後的和依分佈收斂到 $N(0,1)$。</li>
+      <li>Lindeberg 條件＝沒有單一變數獨佔變異。</li>
+      <li>Berry–Esseen 給出 $O(1/\sqrt n)$ 的誤差率。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch09.html"><span class="lbl">← 第 9 章</span>大數定律</a>
+<a class="next" href="ch11.html"><span class="lbl">第 11 章 →</span>收斂模式</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>樣本空間與事件</a>
+<a href="ch02.html"><span class="n">02</span>條件機率</a>
+<a href="ch03.html"><span class="n">03</span>獨立性</a>
+<a href="ch04.html"><span class="n">04</span>隨機變數與分布函數</a>
+<a href="ch05.html"><span class="n">05</span>期望</a>
+<a href="ch06.html"><span class="n">06</span>變異數與矩</a>
+<a href="ch07.html"><span class="n">07</span>聯合分布與邊際</a>
+<a href="ch08.html"><span class="n">08</span>條件期望</a>
+<a href="ch09.html"><span class="n">09</span>大數定律</a>
+<a href="ch10.html" class="active"><span class="n">10</span>中央極限定理</a>
+<a href="ch11.html"><span class="n">11</span>收斂模式</a>
+<a href="ch12.html"><span class="n">12</span>抽樣與估計</a>
+<a href="ch13.html"><span class="n">13</span>假設檢定與 p 值</a>
+<a href="ch14.html"><span class="n">14</span>隨機過程</a>
+<a href="ch15.html"><span class="n">15</span>附錄：貝氏計算與後驗</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

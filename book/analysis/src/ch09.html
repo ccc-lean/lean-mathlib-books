@@ -1,0 +1,122 @@
+<section class="sec" id="s1">
+  <h2>9.1 級數與部分和 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把無窮多項加起來。</p>
+
+    <div class="box def">
+      <div class="hd">定義（部分和、級數）</div>
+      <p>$\sum_{n=0}^\infty a_n$ 的部分和是 $s_N = \sum_{n=0}^N a_n$；
+      若 $(s_N)$ 收斂到 $s$，則級數收斂，其和為 $s$。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（mathlib 的版本）</div>
+      <p><code>Summable f</code>：$f$ 可求和；<code>hasSum f s</code>：$f$ 的和是 $s$。</p>
+    </div>
+
+    {{lean:has_sum|對照：mathlib 中的可求和性}}
+
+    {{lean:summable|對照：mathlib 中的 Summable}}
+
+    <div class="box note">
+      <div class="hd">收斂的等價判準</div>
+      <ul style="margin:.2rem 0 0">
+        <li>部分和收斂；</li>
+        <li>級數收斂；</li>
+        <li>Cauchy 判準：$\sum_{n=N}^{M} a_n$ 在 $N,M$ 充分大時任意小；</li>
+        <li>「尾巴」$a_{N+1} + a_{N+2}+\cdots$ 趨近 $0$。</li>
+      </ul>
+      <p>最後一條是判別收斂性的實用工具。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>9.2 收斂判準 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（幾個判準）</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>比較判準</strong>：$0\le a_n\le b_n$ 且 $\sum b_n$ 收斂 $\Rightarrow$ $\sum a_n$ 收斂；</li>
+        <li><strong>比值判準</strong>：$\lim |a_{n+1}/a_n| = L<1 \Rightarrow$ 收斂；$L>1 \Rightarrow$ 發散；</li>
+        <li><strong>根值判準</strong>：$\lim \sqrt[n]{|a_n|} = L<1 \Rightarrow$ 收斂；$L>1 \Rightarrow$ 發散；</li>
+        <li><strong>交錯級數</strong>：$a_n$ 遞減趨零 $\Rightarrow$ $\sum(-1)^na_n$ 收斂；</li>
+        <li><strong>絕對收斂 $\Rightarrow$ 收斂</strong>。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">絕對收斂的力量</div>
+      <p>若 $\sum|a_n|$ 收斂，則可以<strong>任意重排</strong>級數而不改變和。
+      （這是 Riemann 重排定理的對照：對 conditionally 收斂的級數，
+      重排可以改變和！）</p>
+      <p>更重要的應用：絕對收斂的雙重級數可以交換求和順序——
+      這在第 8 冊《測度論》的 Fubini 定理與第 9 冊《機率統計》中是核心。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$\sum \frac{1}{n^2} = \frac{\pi^2}{6}$</div>
+      <p>收斂（$p=2$ 級數），但和的值需要額外技巧（Euler 的方法）。
+      這說明「收斂」與「算出和」是兩件事。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>9.3 Weierstrass M 測試 <span class="tag">核心</span></h2>
+  <div class="box thm">
+    <div class="hd">定理（M 測試）</div>
+      <p>若 $|f_n(x)| \le M_n$ 對所有 $x \in X$，且 $\sum M_n$ 收斂，
+      則 $\sum f_n$ 在 $X$ 上<strong>一致收斂</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這是「一劳永逸」的</div>
+      <p>因為 $\sum M_n$ 是<strong>數</strong>的級數，不依賴 $x$。
+      一旦找到 dominating series，收斞性與連續性都自動成立
+      （逐項極限定理）。</p>
+      <p>這是「用強的條件換取簡單」的典型：
+      要求每一項都被同一個收斂級數控制，換來完全的掌控。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>$\sum x^n$ 在 $[0,r]$（$r<1$）上一致收斂，因為 $|x^n|\le r^n$ 且
+      $\sum r^n$ 收斂。在 $[0,1]$ 上則不一致收斂（和不一致）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>9.4 冪級數與半徑 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Abel 定理）</div>
+      <p>冪級數 $\sum a_n x^n$ 有收斂半徑 $R\in[0,\infty]$：
+      當 $|x|<R$ 時絕對收斂且在 $|x|\le R'$（$R'<R$）上一致收斂；
+      當 $|x|>R$ 時發散。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">冪級數的特別威力</div>
+      <p>冪級數在 $|x|<R$ 內可以逐項求導、逐項積分，
+      而且保持同一個收斂半徑。</p>
+      <p>這表示：<strong>冪級數是「好用的函數」</strong>——
+      它們自動是解析函數。第 11 章會用 Taylor 級數重建
+      $\exp$、$\log$、$\sin$、$\cos$。</p>
+      <p>Cauchy–Hadamard 公式給出半徑：$1/R = \limsup |a_n|^{1/n}$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>9.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>級數收斂 $\iff$ 部分和收斂 $\iff$ Cauchy 判準。</li>
+      <li>比較、比值、根值、交錯級數判準；絕對收斂保證可重排、可換序。</li>
+      <li><strong>M 測試</strong>：用數的收斂性換取一致收斂。</li>
+      <li>冪級數有收斂半徑，內部可逐項微分積分。</li>
+    </ul>
+  </div>
+</section>

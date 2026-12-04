@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 5 章　Hahn–Banach 定理 — 泛函分析與傅立葉</title>
+<meta name="description" content="延拓定理、分離超平面與凸集的分離。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">泛函分析與傅立葉</a></h1>
+  <span class="sub">第 5 章　Hahn–Banach 定理</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch05.html">第 5 章</a>
+  <a class="btn" href="ch04.html">← 上章</a>
+  <a class="btn" href="ch06.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>5.1 延拓定理 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把一個線性泛函從子空間延伸到整個空間。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（Hahn–Banach，實數情形）</div>
+      <p>設 $X$ 是實向量空間，$M\subseteq X$ 是子空間，$f:M\to\mathbb{R}$ 線性且有界
+      （$|f(x)|\le C\|x\|$），則存在線性泛函 $F:X\to\mathbb{R}$ 使
+      $F|_M=f$ 且 $|F(x)|\le C\|x\|$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Hahn–Banach 延拓定理的形式化<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/LocallyConvex/HahnBanach.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/LocallyConvex/HahnBanach.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">Module</span>.<span class="bi">Dual</span>.exists_extension_of_le_seminorm [<span class="bi">Module</span> 𝕜 <span class="bi">E</span>] (<span class="bi">S</span> : <span class="bi">Submodule</span> 𝕜 <span class="bi">E</span>) (f : <span class="bi">Dual</span> 𝕜 <span class="bi">S</span>)
+    {p : <span class="bi">Seminorm</span> 𝕜 <span class="bi">E</span>} (hp : ∀ x, ‖f x‖ ≤ p x) :
+    ∃ g : <span class="bi">Dual</span> 𝕜 <span class="bi">E</span>, (∀ x : <span class="bi">S</span>, g x = f x) ∧ ∀ x, ‖g x‖ ≤ p x := <span class="kw">by</span>
+  <span class="kw">let</span> : <span class="bi">RCLike</span> 𝕜 := <span class="bi">IsRCLikeNormedField</span>.rclike 𝕜
+  <span class="kw">let</span> : <span class="bi">Module</span> ℝ <span class="bi">E</span> := .restrictScalars ℝ 𝕜 <span class="bi">E</span>
+  <span class="kw">let</span> : <span class="bi">IsScalarTower</span> ℝ 𝕜 <span class="bi">E</span> := .restrictScalars _ _ _
+  <span class="kw">let</span> fr : <span class="bi">Dual</span> ℝ <span class="bi">S</span> := reLm.comp (f.restrictScalars ℝ)
+  obtain ⟨g, (hg : ∀ x : <span class="bi">S</span>, g x = fr x), hgp⟩ :=
+    fr.exists_extension_of_le_seminorm_real (<span class="bi">S</span>.restrictScalars ℝ) (p := p.restrictScalars ℝ)
+      <span class="kw">fun</span> x ↦ (re_le_norm (f x)).trans (hp x)
+  <span class="kw">refine</span> ⟨g.extendRCLike, <span class="kw">fun</span> x ↦ ?_, <span class="kw">fun</span> x ↦ ?_⟩
+  · <span class="kw">rw</span> [g.extendRCLike_apply, ← <span class="bi">Submodule</span>.coe_smul, hg, hg]
+    <span class="kw">simp</span> [fr, mul_comm <span class="bi">I</span>]
+  · <span class="kw">apply</span> norm_extendRCLike_le_seminorm
+    <span class="kw">exact</span> hgp</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼要有「不增加界」的要求</div>
+      <p>否則任何線性泛函都能延伸到零泛函，毫無用處。
+      「保持界」是這個定理的靈魂：
+      它保證延拓後的泛函仍然是<strong>連續</strong>的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>5.2 分離超平面 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（分離定理）</div>
+      <p>若 $C_1,C_2$ 是 Banach 空間中的不相交凸集，$C_1$ 開，
+      則存在連續線性泛函 $f$ 與 $u\in\mathbb{R}$ 使
+      $f(x)<u\le f(y)$ 對 $x\in C_1$、$y\in C_2$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：連續延拓版 Hahn–Banach<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/LocallyConvex/HahnBanach.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/LocallyConvex/HahnBanach.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">Module</span>.<span class="bi">Dual</span>.exists_continuous_extension_of_le_seminorm (<span class="bi">S</span> : <span class="bi">Submodule</span> 𝕜 <span class="bi">E</span>) (f : <span class="bi">Dual</span> 𝕜 <span class="bi">S</span>)
+    {p : <span class="bi">Seminorm</span> 𝕜 <span class="bi">E</span>} (hp_cont : <span class="bi">Continuous</span> p) (hp : ∀ x, ‖f x‖ ≤ p x) :
+    ∃ g : <span class="bi">StrongDual</span> 𝕜 <span class="bi">E</span>, (∀ x : <span class="bi">S</span>, g x = f x) ∧ ∀ x, ‖g x‖ ≤ p x := <span class="kw">by</span>
+  obtain ⟨g, hg, hle⟩ := <span class="bi">Dual</span>.exists_extension_of_le_seminorm <span class="bi">S</span> f hp
+  <span class="kw">refine</span> ⟨⟨g, (<span class="bi">PolynormableSpace</span>.withSeminorms 𝕜 <span class="bi">E</span>).continuous_normedSpace_rng 𝕜 g ?_⟩, hg, hle⟩
+  <span class="kw">exact</span> ⟨{⟨p, hp_cont⟩}, <span class="num">1</span>, <span class="kw">by</span> simpa⟩</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">凸集分離的意義</div>
+      <p>「凸」是關鍵：非凸集合可能無法被超平面分開
+      （例如圓環本身無法被一條直線分開成兩半而不切到它）。</p>
+      <p>凸分析（convex analysis）是泛函分析的一支，
+      專門研究凸集與凸函數。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：凸函數的支撐超平面</div>
+      <p>凸函數 $f$ 在點 $x_0$ 的圖形之下，存在一個超平面「托住」它。
+      這是凸分析的「一階條件」，在最佳化理論中核心地位。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>5.3 推論 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（分離對偶）</div>
+      <p>若 $X$ 是 Banach 空間，$x\neq0$，則存在連續線性泛函 $f$ 使
+      $f(x)=\|x\|$ 且 $\|f\|=1$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">這說明對偶空間不小</div>
+      <p>每個非零向量都能被某個泛函「偵測到」。
+      這是幾何直覺：從 $x$ 的方向看過去，一定能找到一個「垂直高度」
+      恰好等於 $\|x\|$ 的線性函數。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Hahn–Banach 在數學中的地位</div>
+      <p>它是「從子空間構造整體」的原型：
+      極限、延拓、分離都靠它。
+      在 Bourbaki 的架構中，它與 Zorn 引理同屬「基本工具」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>5.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Hahn–Banach：保持界的線性泛函延拓。</li>
+      <li>分離定理：不相交凸集可被超平面分開。</li>
+      <li>每個非零向量都被某個範數 1 的泛函偵測到。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch04.html"><span class="lbl">← 第 4 章</span>弱收斂</a>
+<a class="next" href="ch06.html"><span class="lbl">第 6 章 →</span>對偶空間</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>從 $L^p$ 出發</a>
+<a href="ch02.html"><span class="n">02</span>範數空間</a>
+<a href="ch03.html"><span class="n">03</span>三大定理</a>
+<a href="ch04.html"><span class="n">04</span>弱收斂</a>
+<a href="ch05.html" class="active"><span class="n">05</span>Hahn–Banach 定理</a>
+<a href="ch06.html"><span class="n">06</span>對偶空間</a>
+<a href="ch07.html"><span class="n">07</span>Hilbert 空間</a>
+<a href="ch08.html"><span class="n">08</span>正交基與 Parseval</a>
+<a href="ch09.html"><span class="n">09</span>傅立葉級數</a>
+<a href="ch10.html"><span class="n">10</span>傅立葉變換</a>
+<a href="ch11.html"><span class="n">11</span>譜論導論</a>
+<a href="ch12.html"><span class="n">12</span>緊算子與 Fredholm 理論</a>
+<a href="ch13.html"><span class="n">13</span>附錄 A：分布理論</a>
+<a href="ch14.html"><span class="n">14</span>附錄 B：無界算子</a>
+<a href="ch15.html"><span class="n">15</span>附錄 C：Banach–Alaoglu 與弱* 緊性</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

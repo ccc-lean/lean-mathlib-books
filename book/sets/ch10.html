@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 10 章　ZF 公理與 rank — 集合論：從集合代數到 Cantor 定理</title>
+<meta name="description" content="用「有限高度」換取無矛盾性">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">集合論：從集合代數到 Cantor 定理</a></h1>
+  <span class="sub">第 10 章　ZF 公理與 rank</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch10.html">第 10 章</a>
+  <a class="btn" href="ch09.html">← 上章</a>
+  <a class="btn" href="ch11.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>10.1 從樸素集合論到 ZF <span class="tag">動機</span></h2>
+  <div class="body">
+    <p class="lead">樸素的集合理論有兩條公理：外延與「任何性質都定義一個集合」。</p>
+
+    <p>第二條公理（分離公理的最強版本）立刻炸掉：
+    令 $R = \{x \mid x \notin x\}$，則 $R \in R \iff R \notin R$——矛盾。
+    這就是 <strong>Russell 悖論</strong>，第 12 章會正式處理。</p>
+
+    <p>ZF 的策略是：<strong>把「形成一個集合」這件事拆成有限的幾種特定操作</strong>，
+    而不允許對任何性質都這麼做。</p>
+
+    <div class="box def">
+      <div class="hd">ZF 的七條公理</div>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>外延</strong>：有相同元素的集合相等；</li>
+        <li><strong>對偶</strong>（配對）：$\{a,b\}$ 存在；</li>
+        <li><strong>聯集</strong>：$\bigcup A$ 存在；</li>
+        <li><strong>分離</strong>（分離公理）：給定 $A$ 與性質 $P$，
+          $\{x \in A \mid P(x)\}$ 存在——<strong>只能從已有的集合裡挑</strong>；</li>
+        <li><strong>冪集</strong>：$\mathcal{P}(A)$ 存在；</li>
+        <li><strong>無窮</strong>：存在一個包含 $\varnothing$ 且對後繼封閉的集合；</li>
+        <li><strong>正則</strong>（Foundation）：不存在 $x \in x \in x \in \cdots$ 的無窮鏈。</li>
+      </ol>
+      <p>外加 <strong>取代公理</strong>（Replacement）與 <strong>選擇公理</strong>（ZFC）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">分開公理與取代公理</div>
+      <p>ZF 有兩條「把公式變成集合」的公理，差別在於：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>分離</strong>：$\{x \in A \mid P(x)\}$——元素來自<strong>一個</strong>已知集合 $A$；</li>
+        <li><strong>取代</strong>：若 $F$ 是<strong>函數</strong>且 $A$ 是集合，
+          則 $\{F(x) \mid x \in A\}$ 是集合——允許「把每個元素換成別的東西」。</li>
+      </ul>
+      <p>取代公理保證「對每個 $x \in A$ 選一個 $y$」這種操作不會跑出天上，
+      這在處理無窮集合時是必需的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>10.2 在 Lean 裡實作 ZF <span class="tag">形式化</span></h2>
+  <div class="body">
+    <p>mathlib 裡真的有一整套 ZF 的實作：<code>Mathlib/SetTheory/ZFC/</code>。</p>
+
+    <details class="lean">
+<summary>對照：ZF 的集合類型<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/SetTheory/ZFC/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/SetTheory/ZFC/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">ZFSet</span> : Type (u + <span class="num">1</span>) :=
+  <span class="bi">Quotient</span> <span class="bi">PSet</span>.setoid.{u}</code></pre>
+</details>
+
+    <p>關鍵技巧是 <strong>PSet</strong>：先定義一個「原始集合」
+    （用歸納資料型表示的集合樹），再用<strong>等價關係</strong>把它們商掉，
+    得到真正的「ZF 集合」。</p>
+
+    <div class="box note">
+      <div class="hd">為什麼要用商</div>
+      <p>因為 PSet 是「集合的<strong>表示</strong>」：同一個集合可以有許多表示。
+      我們要的是「集合本身」，所以要把等價的表示捏成一團——
+      正是第 4 章的商！</p>
+      <p>這樣一來，「$x \in y$」這種關係就能被定義成
+      「存在表示使得 $x$ 在其中」，並且證明它<strong>只依賴於表示</strong>。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定義（可定義性，Definable）</div>
+      <p>一個 ZF 集合被稱為<strong>可定義</strong>（definable），
+      若它可以由有限個參數與一個公式描述出來。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：可定義的集合<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/SetTheory/ZFC/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/SetTheory/ZFC/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Definable</span> (n) (f : (Fin n → <span class="bi">ZFSet</span>.{u}) → <span class="bi">ZFSet</span>.{u}) <span class="kw">where</span>
+  <span class="cm">/-- Turns a definable function into an n-ary `PSet` function. -/</span>
+  <span class="bi">out</span> : (Fin n → <span class="bi">PSet</span>.{u}) → <span class="bi">PSet</span>.{u}
+  <span class="cm">/-- A set function `f` is the image of `Definable.out f`. -/</span>
+  <span class="bi">mk_out</span> xs : <span class="bi">mk</span> (<span class="bi">out</span> xs) = f (<span class="bi">mk</span> &lt;| xs ·) := <span class="kw">by</span> <span class="kw">simp</span>
+
+<span class="kw">attribute</span> [<span class="kw">simp</span>] <span class="bi">Definable</span>.<span class="bi">mk_out</span></code></pre>
+</details>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>$\{x \in \mathbb{N} \mid x \text{ 是偶數}\}$ 是可定義的；
+      「所有可定義的集合所成的集合」在 ZF 裡<strong>不是</strong>集合
+      （否則就是 Russell 悖論）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>10.3 Rank：集合的「高度」 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">每個 ZF 集合都有個有限的「高度」——這是 ZF 與樸素集合論的關鍵差別。</p>
+
+    <div class="box def">
+      <div class="hd">定義（rank）</div>
+      <p>$\text{rank}(x) = \sup\{\text{rank}(y) + 1 \mid y \in x\}$，
+      $\text{rank}(\varnothing) = 0$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：ZF 集合的 rank<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/SetTheory/ZFC/Rank.lean" target="_blank" rel="noopener">mathlib/Mathlib/SetTheory/ZFC/Rank.lean</a></summary>
+<pre class="lean"><code><span class="kw">noncomputable</span> <span class="kw">def</span> <span class="bi">rank</span> : <span class="bi">ZFSet</span>.{u} → <span class="bi">Ordinal</span>.{u} :=
+  <span class="bi">Quotient</span>.lift _ <span class="kw">fun</span> _ _ =&gt; <span class="bi">PSet</span>.<span class="bi">rank_congr</span>
+
+@[<span class="kw">simp</span>]</code></pre>
+</details>
+
+    <div class="box thm">
+      <div class="hd">定理（rank 的基本性質）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$y \in x \Rightarrow \text{rank}(y) < \text{rank}(x)$；</li>
+        <li>每個集合的 rank 都是<strong>序數</strong>；</li>
+        <li>$\text{rank}(x) \le \alpha \iff \forall y \in x,\ \text{rank}(y) < \alpha$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這件事深遠</div>
+      <p>因為它說明：<strong>ZF 裡沒有「集合的集合」那樣的無限嵌套</strong>。
+      每個集合都是<strong>有限</strong>地造出來的，只是「有限」的層數可以任意大。</p>
+      <p>對比之下，樸素集合論（也就是第 1 冊《邏輯》第 4.4 節那條「排中律」的世界）
+      允許把「所有集合的集合」當成一個對象——而那會導致矛盾。</p>
+      <p>這是 20 世紀初數學最大的轉捩點：
+      <strong>ZF 用「有限高度」換來了無矛盾性</strong>。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：von Neumann 自然數的 rank</div>
+      <p>$0 = \varnothing$ 的 rank 是 $0$；
+      $1 = \{\varnothing\}$ 的 rank 是 $1$；
+      $n$ 的 rank 是 $n$。整個 $\omega$ 的 rank 呢？
+      $\text{rank}(\omega) = \omega$——一個序數。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>10.4 兩條註解公理 <span class="tag">補充</span></h2>
+  <div class="body">
+    <p>ZF 之外，實務上常見兩條「方便」的補充：</p>
+
+    <div class="box note">
+      <div class="hd">可判定性與決策問題</div>
+      <p>ZF 不含「對每個命題都能判定真假」這條假設。
+      加入它之後得到 <strong>ZFC + 判定</strong>，
+      與之等價的強弱系統之一是 <strong>ZFC + 連續性假設</strong>。</p>
+      <p>這在實務上意味著：<strong>使用 ZFC 證明的每個定理都是「絕對」的</strong>——
+      不依賴任何模型假設。第 11 章會展開這一點。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">大基數</div>
+      <p>有些基數（$\aleph_\omega$、不可測基數等）大到<strong>不能用較小的基數</strong>來描述。
+      它們的存在有時能被 ZFC 證明，有時需要額外假設。</p>
+      <p>大基數有時會讓某些命題「可判定」（例如某些大基數的存在蘊含
+      「每個命題都可判定」），這是數學邏輯裡最出人意料的現象之一。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>10.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>ZF 用七條公理取代樸素的「任何性質都定義一個集合」。</li>
+      <li><strong>分離</strong>（只能從已有集合挑）與<strong>取代</strong>（把每個元素換成別的）是兩條不同的公理。</li>
+      <li>mathlib 裡的 ZF：PSet + 等價關係 + 商，得到真正的 ZF 集合。</li>
+      <li><strong>rank</strong> 給每個集合一個有限高度；ZF 因此沒有「集合的集合」。</li>
+      <li>「每個命題都可判定」的假設會讓 ZFC 的定理變得「絕對」。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch09.html"><span class="lbl">← 第 9 章</span>基數算術</a>
+<a class="next" href="ch11.html"><span class="lbl">第 11 章 →</span>連續性假設與獨立性</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>集合與外延公理</a>
+<a href="ch02.html"><span class="n">02</span>集合代數</a>
+<a href="ch03.html"><span class="n">03</span>笛卡兒積與函數</a>
+<a href="ch04.html"><span class="n">04</span>等價關係與商</a>
+<a href="ch05.html"><span class="n">05</span>偏序、全序與格</a>
+<a href="ch06.html"><span class="n">06</span>選擇公理與 Zorn 引理</a>
+<a href="ch07.html"><span class="n">07</span>序數與超限歸納</a>
+<a href="ch08.html"><span class="n">08</span>基數與 Cantor 對角線法</a>
+<a href="ch09.html"><span class="n">09</span>基數算術</a>
+<a href="ch10.html" class="active"><span class="n">10</span>ZF 公理與 rank</a>
+<a href="ch11.html"><span class="n">11</span>連續性假設與獨立性</a>
+<a href="ch12.html"><span class="n">12</span>附錄：從集合到類別</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

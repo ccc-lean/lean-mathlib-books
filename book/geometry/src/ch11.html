@@ -1,0 +1,86 @@
+<section class="sec" id="s1">
+  <h2>11.1 平行公設的獨立性 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">平行公設可以替換成別的東西而不產生矛盾。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（Lobachevsky, 1829 / Bolyai, 1832）</div>
+      <p>存在「雙曲幾何」：滿足除平行公設外所有歐氏公理的模型。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">模型論的視角</div>
+      <p>要證明「平行公設不可由其他公理推出」，
+      正確的方法是<strong>構造一個模型</strong>：
+      一個滿足其他公理但<strong>不</strong>滿足平行公設的結構。</p>
+      <p>這正是第 1 冊《邏輯學》第 8 章「模型」的概念第一次發揮威力。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>11.2 雙曲平面的模型 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（Poincaré 圓盤模型）</div>
+      <p>單位圓盤內，兩點間的「直線」是過它們的、且兩端都垂直於圓周的圓弧。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>過一點有無窮多條「直線」不與給定直線相交；</li>
+        <li>角在雙曲幾何中保持（符合歐氏公理）；</li>
+        <li>三角形內角和小於 $180^\circ$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">座標模型</div>
+      <p>另一個模型是上半平面 $\mathbb{R}\times(0,\infty)$，
+      雙曲「直線」是半圓或垂直線。</p>
+      <p>兩種模型之間有保角映射（第 11 冊《拓撲學》的 Poincare 圓盤定理）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>11.3 其他幾何 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">一張地圖</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>歐氏幾何</strong>：曲率 $0$；三角形內角和 $180^\circ$；</li>
+        <li><strong>雙曲幾何</strong>：曲率 $<0$；內角和 $<180^\circ$；</li>
+        <li><strong>球面幾何</strong>：曲率 $>0$；內角和 $>180^\circ$。</li>
+      </ul>
+      <p>三角形內角和 $= 180^\circ + \text{曲率}\times\text{面積}$——
+      這是 Gauss–Bonnet 定理的特例（第 12 章的黎曼幾何）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">球面幾何與大地測量</div>
+      <p>地球是近似球體，所以「經線與緯線夾角」與平面角不同。
+      大圓航線（great circle）是在球面上的「直線」，
+      飛機 shortest path 正是大圓弧。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">「哪個才是真的」</div>
+      <p>都不「更真」。幾何是由公理決定的；
+      不同的公理給出不同的、但都自洽的幾何。
+      物理上選哪一個，取決於測量精度——在人的尺度上，地球表面近似歐氏。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>11.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>平行公設不可證也不可否證——靠<strong>模型</strong>證明。</li>
+      <li>Poincare 圓盤模型；角保持但內角和 $<180^\circ$。</li>
+      <li>曲率把三種幾何統一：內角和 $=180^\circ + K\cdot\text{面積}$。</li>
+    </ul>
+  </div>
+</section>

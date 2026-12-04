@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 9 章　模型與獨立性 — 非歐幾何</title>
+<meta name="description" content="Beltrami–Klein 模型、Möbius 變換，以及「獨立性」在模型論中的意思。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">非歐幾何</a></h1>
+  <span class="sub">第 9 章　模型與獨立性</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch09.html">第 9 章</a>
+  <a class="btn" href="ch08.html">← 上章</a>
+  <a class="btn" href="ch10.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>9.1 Beltrami–Klein 模型 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">除了龐加萊圓盤，還有一個更「歐氏」的模型：直線真的是直線，角真的是歐氏角。</p>
+
+    <div class="box def">
+      <div class="hd">定義（Beltrami–Klein 模型）</div>
+      <p>令 $\mathbb{D}$ 為單位圓盤內部。取</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>點</strong>：$\mathbb{D}$ 中的點；</li>
+        <li><strong>直線</strong>：連接圓盤內兩點的<strong>歐氏直線段</strong>（ chords）；</li>
+        <li><strong>角</strong>：歐氏角；</li>
+        <li><strong>面積</strong>：歐氏面積乘密度 $\dfrac{1}{(1-|z|^2)^{3/2}}$。</li>
+      </ul>
+      <p>注意：與龐加萊模型不同，這裡的「直線」就是歐氏直線，
+      「角」就是歐氏角；改變的是<strong>度量</strong>（長度）與<strong>面積</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼它也是雙曲幾何</div>
+      <p>因為它與龐加萊模型<strong>同構</strong>：
+      兩者之間有一個保角的雙射（把龐加萊模型中的圓弧拉直）。
+      這個雙射把龐加萊模型的「雙曲直線」映到 Klein 模型的「弦」，
+      而角度因為保角而不變。</p>
+      <p>因此：Klein 模型裡「弦」的歐氏長度<strong>不是</strong>雙曲長度；
+      雙曲長度沿著弦有專門的積分公式。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">兩種模型的對照</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>龐加萊模型</strong>：角是歐氏角 ✓，但直線是圓弧 ✗；
+          面積密度 $4(1-|z|^2)^{-2}$。</li>
+        <li><strong>Klein 模型</strong>：直線是弦 ✓，角是歐氏角 ✓，
+          但長度不是歐氏長度；面積密度 $(1-|z|^2)^{-3/2}$。</li>
+      </ul>
+      <p>「保角但直線是弧」與「直線是弦但度量不是歐氏」——
+      這兩種取捨，正是非歐幾何的典型處境：<strong>你不可能同時保留所有歐氏的直覺</strong>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>9.2 射影變換群：模型的自同構 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">Klein 模型的自同構群</div>
+      <p>Klein 模型的全等自同構恰是<strong>射影變換群</strong>：
+      把 $\mathbb{RP}^2$ 中某個三角形映到自身的射影變換，
+      限制到內部圓盤上就是雙曲等距自同構。</p>
+      <p>這個群同構於 $\mathrm{PSL}(2,\mathbb{R})$
+      （二維實特殊線性群除以中心 $\pm I$），
+      在龐加萊模型中則表現為 $\mathrm{PSU}(1,1)$。
+      這是 Klein 當年「用群來研究幾何」的起點：
+      幾何的不變量 = 群作用下的不變量。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「守恆模型」：Klein 的方法</div>
+      <p>Klein 在 1871 年提出一個能<strong>同時</strong>處理歐氏、雙曲、球面幾何的框架：
+      用射影變換群 $\mathrm{PGL}(3,\mathbb{R})$ 的不同子群，
+      配合不同的「絕對形」，得到不同的幾何。</p>
+      <p>方法的要點：</p>
+      <ol style="margin:.2rem 0 0">
+        <li>選一個群 $G \le \mathrm{PGL}(3,\mathbb{R})$；</li>
+        <li>選一個 $G$-不變的「絕對形」（一條二次曲線）；</li>
+        <li>取絕對形的內部（或某個區域），並以 $G$ 的作用定義全等。</li>
+      </ol>
+      <p>這就把「幾何」變成「群 + 不變對象」的問題，
+      與本系列的《代數學》第 3、4 群的主線完全一致。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：雙曲圓心的距離公式（模型中的度量計算）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/UpperHalfPlane/Metric.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/UpperHalfPlane/Metric.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">dist_coe_center</span> (z w : ℍ) (r : ℝ) : <span class="bi">dist</span> (z : ℂ) (w.<span class="bi">center</span> r) =
+    √(<span class="num">2</span> * z.im * w.im * (<span class="bi">Real</span>.cosh (<span class="bi">dist</span> z w) - <span class="bi">Real</span>.cosh r) + (w.im * <span class="bi">Real</span>.sinh r) ^ <span class="num">2</span>) := <span class="kw">by</span>
+  <span class="kw">rw</span> [← sqrt_sq dist_nonneg, <span class="bi">dist_coe_center_sq</span>]</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>9.3 模型論的觀點 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（獨立、相容、完备）</div>
+      <p>設 $A$ 是公理集合，$\varphi$ 是一個句子。</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$\varphi$ 是 $A$ 的<strong>後果</strong>，若每個滿足 $A$ 的模型也滿足 $\varphi$；</li>
+        <li>$A$ 與 $\neg\varphi$ <strong>相容</strong>，若存在模型同時滿足兩者；</li>
+        <li>$\varphi$ 與 $A$ <strong>獨立</strong>，若 $\varphi$ 是 $A$ 的後果，
+          且 $A$ 與 $\neg\varphi$ 相容。</li>
+      </ul>
+      <p>一個公理系統 $A$ 稱為<strong>完备</strong>（complete），
+      若對每個句子 $\varphi$，$\varphi$ 是 $A$ 的後果、或 $\neg\varphi$ 是 $A$ 的後果。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">平行公理的獨立性</div>
+      <p>回到第 1 章的問題：平行公理（P）與中性公理（A）之間的關係。
+      我們的答案是：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$A \cup \{P\}$ 有模型（$\mathbb{R}^2$）⇒ $P$ 與 $A$ <strong>相容</strong>；</li>
+        <li>$A \cup \{\neg P\}$ 有模型（龐加萊圓盤）⇒ $\neg P$ 與 $A$ <strong>相容</strong>；</li>
+        <li>由模型論的基本定理（可判定性／完备性），
+          「$A \vdash P$」與「$A \vdash \neg P$」都不成立。</li>
+      </ul>
+      <p>嚴謹地說：「$A\vdash P$ 不成立」需要一個邏輯結果：
+      若 $A\vdash P$，則任何滿足 $A$ 的模型都滿足 $P$，與圓盤模型矛盾 ✓。
+      這就是「模型是證明工具」的核心用法。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「歐氏幾何是唯一的」在模型論中的意思</div>
+      <p>希爾伯特唯一性定理（第 5.4 節）可以說成：
+      歐氏公理系統是<strong>范畴完备</strong>（categorically complete）的——
+      它只有一個模型（到同構）。</p>
+      <p>相反地，中性公理系統有<strong>至少三個</strong>非平凡的模型類
+      （歐氏、雙曲、球面），所以它不是完备的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>9.4 不可嵌入定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Beltrami 的不可嵌入定理）</div>
+      <p>不存在把雙曲平面<strong>嵌入</strong>到歐氏平面的映射，使得：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>嵌入把雙曲直線映成歐氏直線；</li>
+        <li>嵌入保持角度。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的核心想法</div>
+      <p>若存在這樣的嵌入，則可以推導出<strong>圓盤裡有一族互不相交的歐氏直線</strong>
+      （每條雙曲直線的像），且這些直線與邊界圓的關係必須保持。
+      於是得到：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>圓盤內有無窮多條互不相交的歐氏直線（雙曲的平行線）；</li>
+        <li>而由歐幾里得的第五公設（在歐氏平面中），
+          過一點的平行線<strong>只有一條</strong> ⇒ 矛盾。</li>
+      </ul>
+      <p>更精確的版本：把映射限制到一條雙曲線（其像是歐氏直線或圓弧），
+      用「角度保持」推出像的曲率結構，
+      再用平面幾何中「一條曲線上的點到另一條曲線的角」的理論得到矛盾。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這個定理重要</div>
+      <p>它回答了第 1 章的疑問：「為什麼我們在紙上畫不出雙曲幾何？」
+      ——不是因為我們懶，而是因為<strong>不存在這樣的畫法</strong>：
+      任何企圖保持直線與角的企圖都會失敗。
+      我們能做的只有放棄其中之一（Klein 模型保留直線放棄度量；
+      龐加萊模型保留角但直線變成圓弧），
+      或者放棄歐氏平面本身（第 6 章的圓盤就是另一個「紙」）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>9.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>Beltrami–Klein 模型：直線是弦、角是歐氏角，但度量與面積不是。</li>
+        <li>Klein 的「守恆模型」：用射影變換群與絕對形統一三種幾何。</li>
+        <li>模型論語言：後果、相容、獨立、完备。</li>
+        <li>平行公理獨立的證明 = 兩個模型（$\mathbb{R}^2$ 與圓盤）。</li>
+        <li>Beltrami 不可嵌入定理：不能把雙曲平面畫進歐氏平面並保持直線與角。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：距離的比較判準<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/UpperHalfPlane/Metric.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/UpperHalfPlane/Metric.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">dist_le_iff_le_sinh</span> :
+    <span class="bi">dist</span> z w ≤ r ↔ <span class="bi">dist</span> (z : ℂ) w / (<span class="num">2</span> * √(z.im * w.im)) ≤ sinh (r / <span class="num">2</span>) := <span class="kw">by</span>
+  <span class="kw">rw</span> [← div_le_div_iff_of_pos_right (zero_lt_two' ℝ), ← sinh_le_sinh, <span class="bi">sinh_half_dist</span>]</code></pre>
+</details>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch08.html"><span class="lbl">← 第 8 章</span>球面幾何</a>
+<a class="next" href="ch10.html"><span class="lbl">第 10 章 →</span>雙曲幾何的度量理論</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>問題的歷史</a>
+<a href="ch02.html"><span class="n">02</span>公理化幾何</a>
+<a href="ch03.html"><span class="n">03</span>中性幾何</a>
+<a href="ch04.html"><span class="n">04</span>平行公理的等價形式</a>
+<a href="ch05.html"><span class="n">05</span>歐氏幾何與唯一性</a>
+<a href="ch06.html"><span class="n">06</span>龐加萊圓盤模型</a>
+<a href="ch07.html"><span class="n">07</span>雙曲三角形</a>
+<a href="ch08.html"><span class="n">08</span>球面幾何</a>
+<a href="ch09.html" class="active"><span class="n">09</span>模型與獨立性</a>
+<a href="ch10.html"><span class="n">10</span>雙曲幾何的度量理論</a>
+<a href="ch11.html"><span class="n">11</span>非歐幾何與物理</a>
+<a href="appA.html"><span class="n">A</span>mathlib 非歐幾何 API 導覽</a>
+<a href="appB.html"><span class="n">B</span>進階主題與文獻</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

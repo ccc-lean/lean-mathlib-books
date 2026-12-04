@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 4 章　正則表達式 — 計算理論</title>
+<meta name="description" content="表達式的代數、語義與匹配過程。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">計算理論</a></h1>
+  <span class="sub">第 4 章　正則表達式</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch04.html">第 4 章</a>
+  <a class="btn" href="ch03.html">← 上章</a>
+  <a class="btn" href="ch05.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>4.1 正則表達式 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">用符號描述語言，而不是畫圖。</p>
+
+    <div class="box def">
+      <div class="hd">定義（正則表達式）</div>
+      <p>五種構造：空語言 $\varnothing$、空字串 $\epsilon$、
+      單一字元 $a$、並 $P+Q$、連接 $PQ$、克星 $P^{*}$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：正則表達式的歸納定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Computability/RegularExpressions.lean" target="_blank" rel="noopener">mathlib/Mathlib/Computability/RegularExpressions.lean</a></summary>
+<pre class="lean"><code>inductive <span class="bi">RegularExpression</span> (α : Type u) : Type u
+  | zero : <span class="bi">RegularExpression</span> α
+  | epsilon : <span class="bi">RegularExpression</span> α
+  | char : α → <span class="bi">RegularExpression</span> α
+  | plus : <span class="bi">RegularExpression</span> α → <span class="bi">RegularExpression</span> α → <span class="bi">RegularExpression</span> α
+  | comp : <span class="bi">RegularExpression</span> α → <span class="bi">RegularExpression</span> α → <span class="bi">RegularExpression</span> α
+  | star : <span class="bi">RegularExpression</span> α → <span class="bi">RegularExpression</span> α</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">它就是一個代數</div>
+      <p>看第 1 章的三種運算：並、連接、克星。
+      正則表達式正是把這三種運算拿來做<strong>符號運算</strong>：
+      表達式之間可以相加、相乘、取星。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：表達式所匹配的語言<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Computability/RegularExpressions.lean" target="_blank" rel="noopener">mathlib/Mathlib/Computability/RegularExpressions.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">matches'</span> : <span class="bi">RegularExpression</span> α → <span class="bi">Language</span> α
+  | <span class="num">0</span> =&gt; <span class="num">0</span>
+  | <span class="num">1</span> =&gt; <span class="num">1</span>
+  | char a =&gt; {[a]}
+  | <span class="bi">P</span> + <span class="bi">Q</span> =&gt; <span class="bi">P</span>.<span class="bi">matches'</span> + <span class="bi">Q</span>.<span class="bi">matches'</span>
+  | <span class="bi">P</span> * <span class="bi">Q</span> =&gt; <span class="bi">P</span>.<span class="bi">matches'</span> * <span class="bi">Q</span>.<span class="bi">matches'</span>
+  | star <span class="bi">P</span> =&gt; <span class="bi">P</span>.<span class="bi">matches'</span>∗</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>4.2 匹配與等價 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：布林匹配與語言匹配的等價<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Computability/RegularExpressions.lean" target="_blank" rel="noopener">mathlib/Mathlib/Computability/RegularExpressions.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">rmatch_iff_matches'</span> (<span class="bi">P</span> : <span class="bi">RegularExpression</span> α) (x : List α) :
+    <span class="bi">P</span>.<span class="bi">rmatch</span> x ↔ x ∈ <span class="bi">P</span>.<span class="bi">matches'</span> := <span class="kw">by</span>
+  <span class="kw">induction</span> <span class="bi">P</span> generalizing x <span class="kw">with</span>
+  | zero =&gt;
+    <span class="kw">rw</span> [<span class="bi">zero_def</span>, <span class="bi">zero_rmatch</span>]
+    tauto
+  | epsilon =&gt;
+    <span class="kw">rw</span> [<span class="bi">one_def</span>, <span class="bi">one_rmatch_iff</span>, <span class="bi">matches'_epsilon</span>, <span class="bi">Language</span>.mem_one]
+  | char =&gt;
+    <span class="kw">rw</span> [<span class="bi">char_rmatch_iff</span>]
+    <span class="kw">rfl</span>
+  | plus _ _ ih₁ ih₂ =&gt;
+    <span class="kw">rw</span> [<span class="bi">plus_def</span>, <span class="bi">add_rmatch_iff</span>, ih₁, ih₂]
+    <span class="kw">rfl</span>
+  | comp <span class="bi">P</span> <span class="bi">Q</span> ih₁ ih₂ =&gt;
+    <span class="kw">simp</span> only [<span class="bi">comp_def</span>, <span class="bi">mul_rmatch_iff</span>, <span class="bi">matches'_mul</span>, <span class="bi">Language</span>.mem_mul, *]
+    tauto
+  | star _ ih =&gt;
+    <span class="kw">simp</span> only [<span class="bi">star_rmatch_iff</span>, <span class="bi">matches'_star</span>, ih, <span class="bi">Language</span>.mem_kstar_iff_exists_nonempty, and_comm]</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">兩個層次</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>語義</strong>：<code>matches'</code> 說「這個表達式表示哪個語言」；</li>
+        <li><strong>過程</strong>：<code>rmatch</code> 說「這個字串是否被接受」（布林值）。</li>
+      </ul>
+      <p>兩者等價——這讓表達式既能做數學推理，又能真的跑。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$(a+b)^*abb$</div>
+      <p>匹配「任意多個 $a$ 或 $b$，然後接 $abb$」——
+      也就是「以 $abb$ 結尾的字串」。</p>
+      <p>把它轉成 DFA：狀態記錄「目前與 $abb$ 前綴的最長匹配長度」，
+      共 4 個狀態。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>4.3 從表達式到機器 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">標準構造</div>
+      <ol style="margin:.2rem 0 0">
+        <li>$\epsilon$：一個接受狀態；</li>
+        <li>$a$：一個接受狀態加上 $a$ 轉移；</li>
+        <li>$P+Q$：並聯；</li>
+        <li>$PQ$：串聯（$P$ 的接受狀態接 $Q$ 的起始狀態）；</li>
+        <li>$P^{*}$：加一個新起始狀態，用 $\epsilon$ 轉移回去。</li>
+      </ol>
+      <p>於是每個正則表達式都能變成有限自動機。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">實務意義</div>
+      <p>正則表達式 → NFA → DFA（子集構造）→ DFA 最小化，
+      這條流水線就是工業級正則引擎（如 RE2、ripgrep）的核心；
+      mathlib 中 <code>RegularExpression</code> 正是這條鏈的起點。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">注意</div>
+      <p>子集構造可能讓狀態數爆炸（指數級）——
+      這是實務上「正則表達式匹配很快」的原因：
+      真實引擎多用 NFA 模擬，而不是真的構造 DFA。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>4.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>正則表達式 = 對三種運算做符號運算。</li>
+      <li>語義（語言）與過程（布林匹配）等價。</li>
+      <li>表達式可轉成 NFA／DFA，但子集構造會爆炸。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch03.html"><span class="lbl">← 第 3 章</span>泵引理與自動機代數</a>
+<a class="next" href="ch05.html"><span class="lbl">第 5 章 →</span>非確定性自動機</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>語言、演算法與編碼</a>
+<a href="ch02.html"><span class="n">02</span>有限自動機</a>
+<a href="ch03.html"><span class="n">03</span>泵引理與自動機代數</a>
+<a href="ch04.html" class="active"><span class="n">04</span>正則表達式</a>
+<a href="ch05.html"><span class="n">05</span>非確定性自動機</a>
+<a href="ch06.html"><span class="n">06</span>Myhill–Nerode 定理</a>
+<a href="ch07.html"><span class="n">07</span>上下文無關文法</a>
+<a href="ch08.html"><span class="n">08</span>圖靈機</a>
+<a href="ch09.html"><span class="n">09</span>可判定與可枚舉</a>
+<a href="ch10.html"><span class="n">10</span>停止問題與 Rice 定理</a>
+<a href="ch11.html"><span class="n">11</span>歸約與圖靈度數</a>
+<a href="ch12.html"><span class="n">12</span>Ackermann 函數</a>
+<a href="ch13.html"><span class="n">13</span>複雜度與附錄</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

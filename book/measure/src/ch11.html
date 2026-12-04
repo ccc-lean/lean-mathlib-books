@@ -1,0 +1,86 @@
+<section class="sec" id="s1">
+  <h2>11.1 絕對連續性 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">若 $\nu\ll\mu$，能否把 $\nu$ 寫成對 $\mu$ 的「密度」？</p>
+
+    <div class="box def">
+      <div class="hd">定義（$\nu \ll \mu$）</div>
+      <p>稱 $\nu$ 對 $\mu$ <strong>絕對連續</strong>，若</p>
+      <div class="math-block">$$\mu(A)=0 \Rightarrow \nu(A)=0$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">直覺</div>
+      <p>$\mu$ 看不見的地方，$\nu$ 也看不見。
+      這是「$\nu$ 由 $\mu$ 控制」的最弱自然形式。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>11.2 Radon–Nikodym 定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Radon–Nikodym）</div>
+      <p>若 $\nu$ 複測度，$\nu\ll\mu$，且 $\mu$ 是 $\sigma$-有限，則存在唯一
+      可測函數 $f$，使</p>
+      <div class="math-block">$$\nu(A) = \int_A f\,d\mu \qquad (\forall A\in\mathcal{M})$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">$f$ 稱為<strong>密度</strong></div>
+      <p>$\nu=f\cdot\mu$ 讀作「$\nu$ 是相對於 $\mu$ 的 $f$ 倍」。
+      唯一性來自：若 $f\cdot\mu=g\cdot\mu$，則 $f=g$ a.e.。</p>
+    </div>
+
+    {{lean:with_density|對照：以密度定義測度}}
+
+    <div class="box ex">
+      <div class="hd">例子：區間上的均勻分佈</div>
+      <p>取 $\mu=\lambda|_{[0,1]}$，$\nu(A)=\frac12\lambda(A)$，則密度為 $f=\frac12$。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">$\sigma$-有限性不可隨便去掉</div>
+      <p>若 $\mu$ 不是 $\sigma$-有限，定理可能失敗：
+      存在 $\nu\ll\mu$ 但無法寫成 $f\cdot\mu$ 的例子（需要選擇公理）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>11.3 應用 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box ex">
+      <div class="hd">例子：概率密度變換</div>
+      <p>若 $X$ 有密度 $f$，則 $g(X)$ 的密度可由
+      $\mathbb{P}(g(X)\le t)=\int_{g\le t}f$ 求得——
+      這是第 9 冊《機率統計》中變數變換公式的基礎。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：獨立性</div>
+      <p>兩個隨機變數獨立 $\Leftrightarrow$ 聯合測度對邊際測度絕對連續，
+      密度是乘積形式。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Lebesgue 分解定理</div>
+      <p>更一般的版本：任何複測度 $\nu$（對 $\sigma$-有限的 $\mu$）可唯一分解為
+      $\nu = \nu_{\text{ac}} + \nu_{\text{sing}}$，
+      前者是絕對連續部分（由密度給出），後者集中在 $\mu$-零測集上。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>11.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>$\nu\ll\mu$：$\mu$ 的零測集對 $\nu$ 也是零測集。</li>
+      <li><strong>Radon–Nikodym</strong>：$\sigma$-有限時，$\nu\ll\mu$ $\Rightarrow$
+        $\nu=f\cdot\mu$。</li>
+      <li>密度唯一到 a.e.。</li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,115 @@
+{
+  "real": {
+    "name": "Real"
+  },
+  "archimedean": {
+    "name": "Real.instArchimedean"
+  },
+  "sqrt": {
+    "name": "Real.sqrt"
+  },
+  "sqrt_sq": {
+    "name": "Real.sqrt_sq"
+  },
+  "abs": {
+    "file": "Mathlib/Algebra/Order/AbsoluteValue/Basic.lean",
+    "start": "^protected def abs"
+  },
+  "icc": {
+    "name": "Set.Icc"
+  },
+  "metric": {
+    "name": "MetricSpace"
+  },
+  "filter": {
+    "name": "Filter"
+  },
+  "eventually": {
+    "name": "Filter.Eventually"
+  },
+  "tendsto": {
+    "name": "Filter.Tendsto"
+  },
+  "cauchy_seq": {
+    "name": "CauchySeq"
+  },
+  "complete": {
+    "name": "CompleteSpace"
+  },
+  "compact": {
+    "name": "IsCompact"
+  },
+  "continuous": {
+    "name": "Continuous"
+  },
+  "continuous_on": {
+    "name": "ContinuousOn"
+  },
+  "uniform_cont": {
+    "name": "UniformContinuous"
+  },
+  "ivt": {
+    "file": "Mathlib/Topology/Order/IntermediateValue.lean",
+    "start": "^theorem intermediate_value_univ \\["
+  },
+  "ivt_i": {
+    "name": "intermediate_value_Icc"
+  },
+  "ivt_univ": {
+    "name": "intermediate_value_univ"
+  },
+  "has_deriv": {
+    "name": "HasDerivAt"
+  },
+  "deriv": {
+    "name": "deriv"
+  },
+  "poly_deriv": {
+    "name": "Polynomial.deriv"
+  },
+  "monotone": {
+    "name": "Monotone"
+  },
+  "monotone_on": {
+    "name": "MonotoneOn"
+  },
+  "convex": {
+    "name": "Convex"
+  },
+  "has_sum": {
+    "file": "Mathlib/Topology/Algebra/InfiniteSum/Module.lean",
+    "start": "^protected theorem ContinuousLinearMap\\.hasSum"
+  },
+  "summable": {
+    "file": "Mathlib/Topology/Algebra/InfiniteSum/Module.lean",
+    "start": "^protected theorem ContinuousLinearMap\\.summable"
+  },
+  "uniform_conv": {
+    "name": "UniformConvergenceCLM"
+  },
+  "exp": {
+    "name": "Real.exp"
+  },
+  "exp_zero": {
+    "name": "Real.exp_zero"
+  },
+  "log": {
+    "name": "Real.log"
+  },
+  "log_inv": {
+    "name": "Real.log_inv"
+  },
+  "sin": {
+    "name": "Real.sin"
+  },
+  "cos": {
+    "name": "Real.cos"
+  },
+  "clm": {
+    "name": "ContinuousLinearMap"
+  },
+  "gamma": {
+    "file": "Mathlib/Analysis/SpecialFunctions/Gamma/Basic.lean",
+    "start": "^@\\[irreducible, pp_nodot\\] def Gamma"
+  }
+}

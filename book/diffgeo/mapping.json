@@ -1,0 +1,84 @@
+{
+  "charted_space": {
+    "name": "ChartedSpace"
+  },
+  "is_manifold": {
+    "name": "IsManifold"
+  },
+  "sphere_chart": {
+    "file": "Mathlib/Geometry/Manifold/Instances/Sphere.lean",
+    "start": "^instance EuclideanSpace\\.instIsManifoldSphere",
+    "end": "@decl"
+  },
+  "cont_mdiff": {
+    "name": "ContMDiff"
+  },
+  "cont_mdiff_at": {
+    "name": "ContMDiffAt"
+  },
+  "cont_mdiff_within_at": {
+    "name": "ContMDiffWithinAt"
+  },
+  "has_mfderiv_at": {
+    "name": "HasMFDerivAt"
+  },
+  "mfderiv": {
+    "file": "Mathlib/Geometry/Manifold/MFDeriv/Defs.lean",
+    "start": "^def mfderiv ",
+    "end": "@decl"
+  },
+  "mdifferentiable_at": {
+    "name": "MDifferentiableAt"
+  },
+  "tangent_space": {
+    "name": "TangentSpace"
+  },
+  "tangent_bundle": {
+    "name": "TangentBundle"
+  },
+  "tensorial_at": {
+    "name": "TensorialAt"
+  },
+  "alternating_map": {
+    "name": "ContinuousAlternatingMap"
+  },
+  "integral_curve": {
+    "name": "IsMIntegralCurve"
+  },
+  "lie_bracket": {
+    "name": "VectorField.mlieBracket"
+  },
+  "lie_group": {
+    "name": "LieGroup"
+  },
+  "lie_add_group": {
+    "name": "LieAddGroup"
+  },
+  "left_invariant_derivation": {
+    "name": "LeftInvariantDerivation"
+  },
+  "riemannian_manifold": {
+    "name": "IsRiemannianManifold"
+  },
+  "covariant_derivative": {
+    "name": "CovariantDerivative"
+  },
+  "is_covariant_derivative_on": {
+    "name": "IsCovariantDerivativeOn"
+  },
+  "torsion": {
+    "name": "CovariantDerivative.torsion"
+  },
+  "chart_source": {
+    "name": "mem_chart_source"
+  },
+  "has_fderiv_at": {
+    "name": "HasFDerivAt"
+  },
+  "integral": {
+    "name": "MeasureTheory.integral"
+  },
+  "riemannian_edist": {
+    "name": "Manifold.riemannianEDist"
+  }
+}

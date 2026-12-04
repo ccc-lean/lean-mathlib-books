@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 8 章　對角化與最小多項式 — 線性代數</title>
+<meta name="description" content="可對角化的充要條件、不變子空間與最小多項式。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">線性代數</a></h1>
+  <span class="sub">第 8 章　對角化與最小多項式</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch08.html">第 8 章</a>
+  <a class="btn" href="ch07.html">← 上章</a>
+  <a class="btn" href="ch09.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>8.1 可對角化的充要條件 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">把矩陣變成對角形，就是把「耦合的系統」變成「獨立的系統」。</p>
+
+    <div class="box def">
+      <div class="hd">定義（可對角化）</div>
+      <p>$f$ 可對角化，若存在基 $(v_1,\dots,v_n)$ 與純量 $\lambda_i$ 使
+      $f(v_i) = \lambda_i v_i$。等價地：$f$ 相似於某個對角矩陣。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（充要條件）</div>
+      <p>有限維上的 $f$ 可對角化 $\iff$ $\chi_f$ 在基域上分裂
+      $\iff$ 對每個特徵值 $\lambda$，$\dim E_\lambda = $ 代數重數。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的想法</div>
+      <ol style="margin:.2rem 0 0">
+        <li>若可對角化，則 $f$ 在每個特徵空間上是純量乘法，
+          所以 $\chi_f = \prod (x-\lambda)^{a_\lambda}$，即分裂。</li>
+        <li>若 $\chi_f$ 分裂，取每個特徵空間的基，
+          依不同特徵值分組，得到 $n$ 個獨立的特徵向量（因為直和性），
+          它們構成基。</li>
+      </ol>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：可對角化 vs 不可對角化</div>
+      <ul style="margin:.2rem 0 0">
+        <li>旋轉矩陣 $\begin{pmatrix}\cos\theta & -\sin\theta\\ \sin\theta & \cos\theta\end{pmatrix}$
+          （$\theta \ne 0,\pi$）：實數域上<strong>不可</strong>對角化（特徵值是 $e^{\pm i\theta}$，不在 $\mathbb{R}$）；
+          複數域上可對角化。</li>
+        <li>$\begin{pmatrix}1&1\\0&1\end{pmatrix}$：不可對角化（幾何重數 $1 < 2$）。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>8.2 不變子空間 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（不變子空間）</div>
+      <p>$W \subseteq V$ 對 $f$ 不變，若 $f(W) \subseteq W$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼重要</div>
+      <p>因為不變子空間讓我們「分塊處理」：
+      在不變子空間上，$f$ 的行為是獨立的，
+      矩陣可以寫成分塊上三角的形式</p>
+      <div class="math-block">$$\begin{pmatrix} A & B \\ 0 & C\end{pmatrix}$$</div>
+      <p>可對角化 $\iff$ 存在一組「同時不變」的直和分解$V = W_1 \oplus \cdots \oplus W_n$，
+      每個 $W_i$ 是一維。</p>
+      <p>Jordan 形式（第 13 章）就是把這件事推到極致：
+      用「尽可能小」的不變子空間產生標準形。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>對 $A = \begin{pmatrix}1&1\\0&1\end{pmatrix}$，
+      $\mathrm{span}\{(1,0)\}$ 是不變子空間（$A(1,0)^T = (1,0)^T$），
+      但 $\mathrm{span}\{(0,1)\}$ 不是（$A(0,1)^T = (1,1)^T$）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>8.3 最小多項式 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（最小多項式）</div>
+      <p>$m_f$ 是使 $m_f(f) = 0$ 的首一多項式中次數最小者。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$m_f \mid \chi_f$（Cayley–Hamilton）；</li>
+        <li>$\chi_f$ 在 $\mathbb{R}$ 上分裂 $\iff$ $m_f$ 在 $\mathbb{R}$ 上分裂；</li>
+        <li>$f$ 可對角化 $\iff$ $m_f$ 是相異的一次因子之積
+          $\iff$ $m_f \mid \prod (x - \lambda_i)$（$\lambda_i$ 遍歷所有特徵值）。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：區分兩個相似矩陣</h2>
+      <p>$A = I_2$ 與 $B = \begin{pmatrix}1&1\\0&1\end{pmatrix}$：
+      特徵多項式都是 $(x-1)^2$，所以特徵多項式<strong>不足以</strong>區分它們。
+      但最小多項式不同：$m_A = x - 1$，$m_B = (x-1)^2$。</p>
+      <p>這說明最小多項式攜帶了「多項式可提供多少資訊」的完整答案。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">Sylvester 恆等式</div>
+      <p>$\gcd(m_f, m_g) = m_{\gcd(f,g)}$（在多項式環中，取首一形式）。
+      這是 PID 裡的 Bézout 恆等式在線性代數中的版本。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>8.4 為什麼可對角化重要 <span class="tag">應用</span></h2>
+  <div class="body">
+    <div class="box ex">
+      <div class="hd">例子：解微分方程</div>
+      <p>方程 $\dot{x} = Ax$，$x(0) = x_0$。
+      若 $A$ 可對角化為 $A = P D P^{-1}$，則</p>
+      <div class="math-block">$$x(t) = P \begin{pmatrix} e^{\lambda_1 t} & \\ & \ddots \\ & & e^{\lambda_n t}\end{pmatrix} P^{-1} x_0$$</div>
+      <p>即「把系統解耦成 $n$ 個獨立的指數方程」。
+      這就是線性代數在微分方程中的威力。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">冪的計算</div>
+      <p>若 $A = PDP^{-1}$，則 $A^k = PD^kP^{-1}$，而 $D^k$ 只需逐項取冪。
+      對大冪（例如矩陣快速冪演算法）而言，這是巨大的計算簡化。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>8.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>可對角化 $\iff$ $\chi_f$ 分裂 $\iff$ 幾何重數 = 代數重數（對所有特徵值）。</li>
+      <li><strong>不變子空間</strong>是分塊處理的工具；完全分解 $\iff$ 可對角化。</li>
+      <li><strong>最小多項式</strong> $m_f$：可對角化 $\iff$ $m_f$ 無重根。</li>
+      <li>可對角化讓冪、exp、ODE 變簡單。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch07.html"><span class="lbl">← 第 7 章</span>特徵多項式與特徵值</a>
+<a class="next" href="ch09.html"><span class="lbl">第 9 章 →</span>內積空間</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>向量空間與模</a>
+<a href="ch02.html"><span class="n">02</span>線性映射</a>
+<a href="ch03.html"><span class="n">03</span>基與維數</a>
+<a href="ch04.html"><span class="n">04</span>矩陣</a>
+<a href="ch05.html"><span class="n">05</span>行列式</a>
+<a href="ch06.html"><span class="n">06</span>秩與線性方程組</a>
+<a href="ch07.html"><span class="n">07</span>特徵多項式與特徵值</a>
+<a href="ch08.html" class="active"><span class="n">08</span>對角化與最小多項式</a>
+<a href="ch09.html"><span class="n">09</span>內積空間</a>
+<a href="ch10.html"><span class="n">10</span>正交化與分解</a>
+<a href="ch11.html"><span class="n">11</span>雙線性形式與對偶</a>
+<a href="ch12.html"><span class="n">12</span>范數與壓縮算子</a>
+<a href="ch13.html"><span class="n">13</span>Jordan 與奇異值分解</a>
+<a href="ch14.html"><span class="n">14</span>無限維線性代數預覽</a>
+<a href="ch15.html"><span class="n">15</span>附錄：張量與外積</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

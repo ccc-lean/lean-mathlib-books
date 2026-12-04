@@ -1,0 +1,161 @@
+{
+  "decidable": {
+    "name": "core:Decidable"
+  },
+  "decidable_cases": {
+    "name": "core:Decidable.byCases"
+  },
+  "subtype": {
+    "name": "core:Subtype"
+  },
+  "prod": {
+    "name": "core:Prod"
+  },
+  "option": {
+    "name": "core:Option"
+  },
+  "list": {
+    "name": "core:List"
+  },
+  "sum": {
+    "name": "core:Sum"
+  },
+  "fin": {
+    "name": "core:Fin"
+  },
+  "wf_fix": {
+    "file": "core:Init/WF.lean",
+    "start": "^noncomputable def fix "
+  },
+  "statet": {
+    "name": "core:StateT"
+  },
+  "except": {
+    "name": "core:Except"
+  },
+  "id_monad": {
+    "name": "core:Id"
+  },
+  "functor": {
+    "name": "core:Functor"
+  },
+  "monad": {
+    "name": "core:Monad"
+  },
+  "reverse_rec": {
+    "file": "Mathlib/Data/List/Induction.lean",
+    "start": "^def reverseRec "
+  },
+  "list_getI": {
+    "file": "Mathlib/Data/List/Defs.lean",
+    "start": "^def getI "
+  },
+  "group_class": {
+    "file": "Mathlib/Algebra/Group/Defs.lean",
+    "start": "^class Group "
+  },
+  "partial_order": {
+    "file": "Mathlib/Order/Defs/PartialOrder.lean",
+    "start": "^class PartialOrder "
+  },
+  "dfunlike": {
+    "file": "Mathlib/Basic/FunLike/Basic.lean",
+    "start": "^class DFunLike "
+  },
+  "fintype_card": {
+    "file": "Mathlib/Data/Fintype/Card.lean",
+    "start": "^def card "
+  },
+  "fin_equiv": {
+    "file": "Mathlib/Data/Fin/Basic.lean",
+    "start": "^def equivSubtype "
+  },
+  "fin_zero": {
+    "file": "Mathlib/Data/Fin/Basic.lean",
+    "start": "^def finZeroElim "
+  },
+  "vector_last": {
+    "file": "Mathlib/Data/Vector/Basic.lean",
+    "start": "^def last "
+  },
+  "vector_reverse": {
+    "file": "Mathlib/Data/Vector/Basic.lean",
+    "start": "^def reverse "
+  },
+  "finset_filter": {
+    "file": "Mathlib/Data/Finset/Filter.lean",
+    "start": "^def filter "
+  },
+  "finset_image": {
+    "file": "Mathlib/Data/Finset/Image.lean",
+    "start": "^def image "
+  },
+  "finset_fold": {
+    "file": "Mathlib/Data/Finset/Fold.lean",
+    "start": "^def fold "
+  },
+  "finset_card": {
+    "file": "Mathlib/Data/Finset/Card.lean",
+    "start": "^def card "
+  },
+  "finset_card_empty": {
+    "file": "Mathlib/Data/Finset/Card.lean",
+    "start": "^theorem card_empty "
+  },
+  "multiset_fold": {
+    "file": "Mathlib/Data/Multiset/Fold.lean",
+    "start": "^def fold "
+  },
+  "equiv": {
+    "file": "Mathlib/Logic/Equiv/Defs.lean",
+    "start": "^structure Equiv "
+  },
+  "equiv_inj": {
+    "file": "Mathlib/Logic/Equiv/Defs.lean",
+    "start": "^theorem coe_fn_injective "
+  },
+  "bijective": {
+    "file": "Mathlib/Logic/Function/Defs.lean",
+    "start": "^def Bijective "
+  },
+  "insertion_sort": {
+    "file": "Mathlib/Data/List/Sort.lean",
+    "start": "^def insertionSort "
+  },
+  "ordered_insert": {
+    "file": "Mathlib/Data/List/Sort.lean",
+    "start": "^theorem orderedInsert_of_not_le "
+  },
+  "sort_nil": {
+    "file": "Mathlib/Data/List/Sort.lean",
+    "start": "^theorem insertionSort_nil "
+  },
+  "reverse_cons": {
+    "file": "Mathlib/Data/List/Basic.lean",
+    "start": "^theorem reverse_cons' "
+  },
+  "count_lt_length": {
+    "file": "Mathlib/Data/List/Count.lean",
+    "start": "^theorem count_lt_length_iff "
+  },
+  "count_map": {
+    "file": "Mathlib/Data/List/Count.lean",
+    "start": "^theorem count_map_of_injective "
+  },
+  "function_update": {
+    "file": "Mathlib/Logic/Function/Basic.lean",
+    "start": "^def update "
+  },
+  "update_apply": {
+    "file": "Mathlib/Logic/Function/Basic.lean",
+    "start": "^theorem update_apply \\{β : Sort\\*\\}"
+  },
+  "tactic_example": {
+    "file": "Mathlib/Tactic/Basic.lean",
+    "start": "^example : ∀ a b : Nat, a = b → b = a"
+  },
+  "tactic_example2": {
+    "file": "Mathlib/Tactic/Basic.lean",
+    "start": "^example : ∀ a b : Nat, a = b → ∀ c, b = c → a = c"
+  }
+}

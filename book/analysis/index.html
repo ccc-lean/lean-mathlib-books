@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>分析學</title>
+<meta name="description" content="從極限到逼近定理">
+<link rel="stylesheet" href="../common.css">
+<style>
+.hero{text-align:center;padding:2.6rem 1.2rem 1.8rem;border:1px solid var(--line);
+  border-radius:14px;background:var(--panel);margin-bottom:1.6rem}
+.hero h2{margin:0 0 .45rem;font-size:1.9rem;letter-spacing:.01em}
+.hero .tagline{color:var(--muted);font-size:1.02rem;margin:0 0 1.1rem}
+.hero .math{font-size:1.05rem;color:var(--accent);margin:.6rem 0 1.1rem}
+.hero .row{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:.4rem}
+
+.lead-in{max-width:44em;margin:0 auto 1.6rem;font-size:1.04rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:1rem;
+  max-width:1180px;margin:0 auto}
+a.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;
+  background:var(--bg);overflow:hidden;transition:border-color .15s,box-shadow .15s;
+  text-decoration:none;color:inherit}
+a.card:hover{border-color:var(--accent);box-shadow:var(--shadow)}
+.card-head{display:flex;align-items:baseline;gap:.55rem;padding:.65rem .9rem;
+  background:var(--panel);border-bottom:1px solid var(--line)}
+.card-head .n{font-family:"JetBrains Mono",Menlo,monospace;font-size:.72rem;color:var(--muted)}
+.card-head .t{font-weight:700;font-size:.98rem;font-family:"Noto Sans TC","PingFang TC",sans-serif}
+.card-body{padding:.75rem .9rem;flex:1;font-size:.88rem;
+  font-family:"Noto Sans TC","PingFang TC",sans-serif;line-height:1.7}
+.card-foot{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;
+  padding:.5rem .9rem;border-top:1px solid var(--line);background:var(--panel);
+  font-family:"Noto Sans TC","PingFang TC",sans-serif;font-size:.76rem;color:var(--muted)}
+.card-foot .go{margin-left:auto;color:var(--accent)}
+a.card:hover .card-foot .go{text-decoration:underline}
+
+.howto{max-width:52em;margin:2rem auto 0;border:1px solid var(--line);border-radius:12px;
+  background:var(--panel);padding:1.1rem 1.3rem}
+.howto h3{margin:.1rem 0 .6rem;font-size:1rem;font-family:"Noto Sans TC","PingFang TC",sans-serif}
+.howto ul{margin:.3rem 0;padding-left:1.3rem}
+.howto li{margin:.3rem 0;font-size:.93rem}
+@media(max-width:640px){.hero h2{font-size:1.35rem}}
+</style>
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1>分析學</h1>
+  <span class="sub">從極限到逼近定理</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn current" href="index.html">目錄</a>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="intro">
+  <div class="hero">
+    <h2>分析學</h2>
+    <p class="tagline">只有一層需要完備性，其餘全是推論。</p>
+    <div class="math">$$\forall\varepsilon>0\ \exists N\ \forall n\ge N:\ |a_n-L|<\varepsilon$$</div>
+    <div class="row">
+      <a class="btn current" href="ch01.html">從第 1 章開始</a>
+      <a class="btn" href="#chapters">直接看章節</a>
+    </div>
+  </div>
+
+  <p class="lead-in">這是一本<strong>以數學為主體</strong>的分析學教科書。每一章先講清楚
+  「這個概念是什麼、為什麼這樣定義、定理怎麼來的」，然後在旁邊附上
+  <strong>同一件事的 Lean 形式化版本</strong>——那個版本是給想確認「這話到底對不對」的人看的，
+  <strong>預設收合起來，點一下才會出現</strong>。</p>
+
+  <div class="box note">
+    <div class="hd">這本書的三個特點</div>
+    <ol style="margin:.2rem 0 0">
+      <li><strong>先直覺，後公理。</strong>每一個新概念都先給「為什麼會需要它」的動機，再給形式定義，然後才是例子與陷阱。</li>
+      <li><strong>完備性是唯一的發電廠。</strong>全書反覆回到「哪一步用到了完備性」，讓讀者看清每個定理的真正依賴。</li>
+      <li><strong>可驗證。</strong>所有 Lean 片段逐字取自 mathlib（<code>Mathlib/Topology/</code>、<code>Mathlib/Analysis/</code>、<code>Mathlib/Order/</code>）與 Lean 核心，並連回 GitHub 原始碼。</li>
+    </ol>
+  </div>
+
+  <div class="howto">
+    <h3>怎麼用這份文件</h3>
+    <ul>
+      <li>每章開頭都有<strong>「本章要點」</strong>，讀完可以自己問自己：這些我會了嗎？</li>
+      <li>正文中的<strong>藍色框</strong>是重點提醒，<strong>綠色框</strong>是定義，
+      <strong>紫色框</strong>是定理，<strong>黃色框</strong>是例子，<strong>粉紅框</strong>是警告。</li>
+      <li>每個「▸ 對照：…」區塊都是<strong>收合</strong>的。
+      用右上角的「展開本章 Lean 程式碼」可以一次全開。</li>
+      <li>右側欄是本章目錄；捲動時會自動標示目前位置。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="chapters">
+  <h2>章節 <span class="tag">14 章</span></h2>
+  <div class="body">
+    <p>建議從第 1 章一路讀下來；如果只想快速看過全貌，第 1 章、第 3 章、第 6 章。</p>
+    <div class="cards">
+  <a class="card" href="ch01.html">
+    <div class="card-head"><span class="n">01</span><span class="t">實數的兩個面</span></div>
+    <p>分析學的每一個定理，最後都靠一件事撐著：實數是完備的。</p>
+    <div class="card-foot"><span class="d">Dedekind 切割與完备性的五種等價敘述、Archimedean 性質。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch02.html">
+    <div class="card-head"><span class="n">02</span><span class="t">序與誤差估計</span></div>
+    <p>誤差分析的基本語言是絕對值。</p>
+    <div class="card-foot"><span class="d">絕對值、有序域、區間與誤差分析的基本形狀。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch03.html">
+    <div class="card-head"><span class="n">03</span><span class="t">序列的極限</span></div>
+    <p>「$a_n$ 趨近 $L$」到底什麼意思？</p>
+    <div class="card-foot"><span class="d">ε–N 定義、極限運算律、單調有界定理、p-級數。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch04.html">
+    <div class="card-head"><span class="n">04</span><span class="t">子序列與聚點</span></div>
+    <p>有時我們不想看整個序列，只想挑一部分。</p>
+    <div class="card-foot"><span class="d">Bolzano–Weierstrass、對角線論證、Cauchy 判準、濾子。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch05.html">
+    <div class="card-head"><span class="n">05</span><span class="t">連續性</span></div>
+    <p>連續性就是「極限與函數值互換」。</p>
+    <div class="card-foot"><span class="d">ε–δ 定義、序貫判準、一致連續與極限的關係。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch06.html">
+    <div class="card-head"><span class="n">06</span><span class="t">極值與介值定理</span></div>
+    <p>連續函數在閉區間上一定會取到最大與最小值。</p>
+    <div class="card-foot"><span class="d">Weierstrass 極值定理、介值定理、Darboux 性質。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch07.html">
+    <div class="card-head"><span class="n">07</span><span class="t">導數</span></div>
+    <p>導數是差商的極限。</p>
+    <div class="card-foot"><span class="d">差商極限、運算律、鏈式法則、隱函數求導。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch08.html">
+    <div class="card-head"><span class="n">08</span><span class="t">中值定理族</span></div>
+    <p>中值定理家族的源頭。</p>
+    <div class="card-foot"><span class="d">Rolle、Lagrange、Cauchy、Taylor 餘項與凸性判準。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch09.html">
+    <div class="card-head"><span class="n">09</span><span class="t">級數與冪級數</span></div>
+    <p>把無窮多項加起來。</p>
+    <div class="card-foot"><span class="d">收斂判準、絕對收斂、M 測試與收斂半徑。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch10.html">
+    <div class="card-head"><span class="n">10</span><span class="t">exp 與 log</span></div>
+    <p>我們要造一個函數滿足 $e^{x+y} = e^x e^y$ 且 $e^{0}=1$。</p>
+    <div class="card-foot"><span class="d">指數的建構、對數、冪函數與複數分支問題。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch11.html">
+    <div class="card-head"><span class="n">11</span><span class="t">三角函數</span></div>
+    <p>把 $\sin$、$\cos$ 定義成「速度積分」。</p>
+    <div class="card-foot"><span class="d">用微分方程定義 sin/cos、加法定理、極點與振盪模型。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch12.html">
+    <div class="card-head"><span class="n">12</span><span class="t">一致收斂</span></div>
+    <p>「收斂」有兩種：逐點的與一致的。</p>
+    <div class="card-foot"><span class="d">一致收斂的判準與后果、Weierstrass 逼近定理。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch13.html">
+    <div class="card-head"><span class="n">13</span><span class="t">Stone–Weierstrass 與 Arzelà–Ascoli</span></div>
+    <p>把 Weierstrass 逼近定理推廣到「一族函數」。</p>
+    <div class="card-foot"><span class="d">子代數稠密判準與等度連續判準。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch14.html">
+    <div class="card-head"><span class="n">14</span><span class="t">附錄：Gamma、Bessel、Zeta</span></div>
+    <p>把階乘延伸到實數與複數。</p>
+    <div class="card-foot"><span class="d">特殊函數的建構與性質。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="stack">
+  <h2>這本書站在什麼基礎上 <span class="tag">形式化</span></h2>
+  <div class="body">
+<p>本書只需要第 2 冊《集合論》的映射與等價關係，以及第 3 冊《代數學》的第 1～2 章（群、環的基本運算）。</p><p>第 2 章用到的「不等式估計」是全書的基本技巧；第 6 章的介值定理是往後微分學的基礎。</p>
+  </div>
+</section>
+
+</div>
+</main>
+
+<aside class="side">
+  <h3>目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>實數的兩個面</a>
+<a href="ch02.html"><span class="n">02</span>序與誤差估計</a>
+<a href="ch03.html"><span class="n">03</span>序列的極限</a>
+<a href="ch04.html"><span class="n">04</span>子序列與聚點</a>
+<a href="ch05.html"><span class="n">05</span>連續性</a>
+<a href="ch06.html"><span class="n">06</span>極值與介值定理</a>
+<a href="ch07.html"><span class="n">07</span>導數</a>
+<a href="ch08.html"><span class="n">08</span>中值定理族</a>
+<a href="ch09.html"><span class="n">09</span>級數與冪級數</a>
+<a href="ch10.html"><span class="n">10</span>exp 與 log</a>
+<a href="ch11.html"><span class="n">11</span>三角函數</a>
+<a href="ch12.html"><span class="n">12</span>一致收斂</a>
+<a href="ch13.html"><span class="n">13</span>Stone–Weierstrass 與 Arzelà–Ascoli</a>
+<a href="ch14.html"><span class="n">14</span>附錄：Gamma、Bessel、Zeta</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

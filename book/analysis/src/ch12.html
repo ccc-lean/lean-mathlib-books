@@ -1,0 +1,123 @@
+<section class="sec" id="s1">
+  <h2>12.1 一致收斂的定義 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">「收斂」有兩種：逐點的與一致的。</p>
+
+    <div class="box def">
+      <div class="hd">定義（一致收斂）</div>
+      <p>$f_n \to f$ <strong>一致收斂</strong>，若對每個 $\varepsilon>0$ 存在 $N$ 使
+      $n \ge N \Rightarrow \forall x,\ |f_n(x) - f(x)| < \varepsilon$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">逐點 vs 一致</div>
+      <ul style="margin:.2rem 0 0">
+        <li>逐點：每個 $x$ 各有自己的 $N = N(x)$；</li>
+        <li>一致：$N$ 只依賴 $\varepsilon$，對所有 $x$ 同時成立。</li>
+      </ul>
+      <p>一致收斂強得多：它意味著「整個圖形一起靠近極限圖形」。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$f_n(x) = nx/(1+n^2x^2)$</div>
+      <p>對每個固定 $x$，$f_n(x)\to 0$（逐點收斂）。
+      但取 $x_n = 1/n$，則 $f_n(x_n) = 1/2$，
+      所以不一致收斂到 $0$。</p>
+      <p>圖形上：每個 $f_n$ 都在 $x=1/n$ 處有一個高度 $1/2$ 的尖峰，
+      尖峰逐漸往 $0$ 移動但高度不變——這就是「不一致」的視覺意義。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>12.2 一致收斂的判準與后果 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Cauchy 判準）</div>
+      <p>$f_n$ 一致收斂 $\iff$ 對每個 $\varepsilon>0$ 存在 $N$ 使
+      $m,n \ge N \Rightarrow \sup_x |f_m(x)-f_n(x)| < \varepsilon$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（保持極限的三個性質）</div>
+      <p>若 $f_n \to f$ 一致收斂，且每個 $f_n$ 連續，則 $f$ 連續。
+      類似的：一致收斂保持極限運算、保持積分（黎曼積分）。</p>
+    </div>
+
+    {{lean:uniform_conv|對照：mathlib 中的一致收斂結構}}
+
+    <div class="box note">
+      <div class="hd">為什麼「一致」如此關鍵</div>
+      <p>因為極限與連續性可以交換這類定理，需要「同時對所有點成立」。</p>
+      <p>反例說明其必要性：$f_n(x) = x^n$ 在 $[0,1]$ 上逐點收斂到
+       discontinuous 函數（$0$ 在 $x<1$，$1$ 在 $x=1$），
+      所以不是一致收斂。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$f_n(x) = \frac{x}{1+nx^2}$ 的極限函數連續嗎</div>
+      <p>逐點極限是 $0$（$x\ne0$）與 $0$（$x=0$），即 $f\equiv 0$，連續。
+      但這不代表一致收斂——實際上確實不一致（$x_n = 1/\sqrt n$ 給出 $\frac{1}{2\sqrt n}\to0$，嗯其實這是收斂的）。
+      正確的例子是 $f_n(x)=nx/(1+n^2x^2)$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>12.3 Weierstrass 逼近定理 <span class="tag">核心</span></h2>
+  <div class="box thm">
+    <div class="hd">定理（Weierstrass 逼近定理）</div>
+    <p>每個連續函數 $f : [a,b] \to \mathbb{R}$ 都可以被多項式在 $[a,b]$ 上
+    <strong>一致逼近</strong>：存在多項式 $p_n$ 使 $\sup|f-p_n| \to 0$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這是里程碑</div>
+      <p>因為它說明多項式（最簡單的函數）足以逼近任何連續函數。
+      這讓我們可以用代數方法解決分析問題：
+      先證明多項式的性質，再取極限傳遞到一般連續函數。</p>
+      <p>這是「多項式是万能逼近」的說法，
+      也是 Stone–Weierstrass 定理（第 13 章）的原型。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">證明想法（Bernstein 多項式）</div>
+      <p>$$B_n f(x) = \sum_{k=0}^n f(k/n)\binom{n}{k}x^k(1-x)^{n-k}$$</p>
+      <p>這是「在 $k/n$ 處取樣後用二項式分布加權平均」。
+      證明「$B_nf \to f$ 一致」的關鍵是二項式分布的集中性
+      （概率論，第 9 冊《機率統計》）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>12.4 連續線性映射 <span class="tag">連結</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">一致連續的線性映射</div>
+      <p>在有限維，線性映射自動連續；在無限維需要假設。
+      mathlib 用 <code>ContinuousLinearMap</code> 表達「連續的線性映射」，
+      這個類別是第 11 冊《泛函分析》的核心物件。</p>
+    </div>
+
+    {{lean:clm|對照：連續線性映射的結構}}
+
+    <div class="box ex">
+      <div class="hd">例子：$L^2$ 上的積分算子</div>
+      <p>$T f = \int f$ 在 $L^2$ 上是有界的（因為 $|Tf| \le \|f\|_2\sqrt{|\text{區間}|}$），
+      所以是連續線性映射。而 $f \mapsto f^2$ 不是線性的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>12.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>一致收斂 = $N$ 不依賴 $x$；它保證極限函數連續。</li>
+      <li>Cauchy 判準：$\sup_x|f_m-f_n|$ 可任意小。</li>
+      <li><strong>Weierstrass 逼近定理</strong>：多項式可一致逼近任意連續函數。</li>
+      <li>連續線性映射是泛函分析的基本物件。</li>
+    </ul>
+  </div>
+</section>

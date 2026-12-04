@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>微分幾何</title>
+<meta name="description" content="從切空間到黎曼曲率">
+<link rel="stylesheet" href="../common.css">
+<style>
+.hero{text-align:center;padding:2.6rem 1.2rem 1.8rem;border:1px solid var(--line);
+  border-radius:14px;background:var(--panel);margin-bottom:1.6rem}
+.hero h2{margin:0 0 .45rem;font-size:1.9rem;letter-spacing:.01em}
+.hero .tagline{color:var(--muted);font-size:1.02rem;margin:0 0 1.1rem}
+.hero .math{font-size:1.05rem;color:var(--accent);margin:.6rem 0 1.1rem}
+.hero .row{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:.4rem}
+
+.lead-in{max-width:44em;margin:0 auto 1.6rem;font-size:1.04rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:1rem;
+  max-width:1180px;margin:0 auto}
+a.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;
+  background:var(--bg);overflow:hidden;transition:border-color .15s,box-shadow .15s;
+  text-decoration:none;color:inherit}
+a.card:hover{border-color:var(--accent);box-shadow:var(--shadow)}
+.card-head{display:flex;align-items:baseline;gap:.55rem;padding:.65rem .9rem;
+  background:var(--panel);border-bottom:1px solid var(--line)}
+.card-head .n{font-family:"JetBrains Mono",Menlo,monospace;font-size:.72rem;color:var(--muted)}
+.card-head .t{font-weight:700;font-size:.98rem;font-family:"Noto Sans TC","PingFang TC",sans-serif}
+.card-body{padding:.75rem .9rem;flex:1;font-size:.88rem;
+  font-family:"Noto Sans TC","PingFang TC",sans-serif;line-height:1.7}
+.card-foot{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;
+  padding:.5rem .9rem;border-top:1px solid var(--line);background:var(--panel);
+  font-family:"Noto Sans TC","PingFang TC",sans-serif;font-size:.76rem;color:var(--muted)}
+.card-foot .go{margin-left:auto;color:var(--accent)}
+a.card:hover .card-foot .go{text-decoration:underline}
+
+.howto{max-width:52em;margin:2rem auto 0;border:1px solid var(--line);border-radius:12px;
+  background:var(--panel);padding:1.1rem 1.3rem}
+.howto h3{margin:.1rem 0 .6rem;font-size:1rem;font-family:"Noto Sans TC","PingFang TC",sans-serif}
+.howto ul{margin:.3rem 0;padding-left:1.3rem}
+.howto li{margin:.3rem 0;font-size:.93rem}
+@media(max-width:640px){.hero h2{font-size:1.35rem}}
+</style>
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1>微分幾何</h1>
+  <span class="sub">從切空間到黎曼曲率</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn current" href="index.html">目錄</a>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="intro">
+  <div class="hero">
+    <h2>微分幾何</h2>
+    <p class="tagline">把「局部像歐氏空間」這件事，做到能算出曲率為止。</p>
+    <div class="math">$$\mathrm{Tan}_x M \;\to\; \Gamma(TM) \;\to\; \Omega^1(M) \;\to\; \Omega^2(M) \;\to\; \cdots \;\xrightarrow{\;d\;}\; \Omega^2(M) \;\to\; \cdots$$</div>
+    <div class="row">
+      <a class="btn current" href="ch01.html">從第 1 章開始</a>
+      <a class="btn" href="#chapters">直接看章節</a>
+    </div>
+  </div>
+
+  <p class="lead-in">這是一本<strong>只講一件事</strong>的書：微分幾何。
+  假設你已讀過《線性代數》與《分析學》的前六章（微積分與極限），
+  這本書從<strong>座標圖與切空間的定義</strong>開始，
+  一路上到 <strong>Levi–Civita 連接的存在唯一性</strong>、<strong>黎曼曲率</strong>、
+  <strong>Stokes 定理</strong>與 <strong>Gauss–Bonnet 定理</strong>。
+  每一節都給出<strong>完整的論證步驟</strong>；旁邊附上
+  <strong>同一件事在 mathlib 裡的樣子</strong>——那是機器檢查過的版本，可以完全跳過。</p>
+
+  <div class="box note">
+    <div class="hd">這本書的三個特點</div>
+    <ol style="margin:.2rem 0 0">
+      <li><strong>定義先於技巧。</strong>切空間用三種方式（導數、曲線、等價類）並列給出並證明它們等價；張量、外代數、微分形式的定義都寫到可以自己推導座標變換律的程度。</li>
+      <li><strong>證明給你看。</strong>反函數定理、平行移動的不變性、Levi–Civita 連接的存在唯一性（Koszul 公式）、Gauss–Bonnet 的平面情形，每一條都給出關鍵步驟。</li>
+      <li><strong>誠實面對 mathlib 的進度。</strong>mathlib 已有流形、切空間、向量叢、Lie 群、協變微分與 Levi–Civita 連接；但曲率、de Rham 上同調與流形上的積分仍未形式化——附錄 A 把這條界線畫清楚。</li>
+    </ol>
+  </div>
+
+  <div class="howto">
+    <h3>怎麼用這份文件</h3>
+    <ul>
+      <li>每章開頭都有<strong>「本章要點」</strong>，讀完可以自己問自己：這些我會了嗎？</li>
+      <li>正文中的<strong>藍色框</strong>是重點提醒，<strong>綠色框</strong>是定義，
+      <strong>紫色框</strong>是定理，<strong>黃色框</strong>是例子，<strong>粉紅框</strong>是警告。</li>
+      <li>每個「▸ 對照：…」區塊都是<strong>收合</strong>的。
+      用右上角的「展開本章 Lean 程式碼」可以一次全開。</li>
+      <li>右側欄是本章目錄；捲動時會自動標示目前位置。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="chapters">
+  <h2>章節 <span class="tag">12 章</span></h2>
+  <div class="body">
+    <p>建議從第 1 章一路讀下來；如果只想快速看過全貌，第 2 章（切空間與微分）、第 7 章（Levi–Civita 連接）、第 8 章（曲率）是三個關鍵點。</p>
+    <div class="cards">
+  <a class="card" href="ch01.html">
+    <div class="card-head"><span class="n">01</span><span class="t">流形：局部歐氏化</span></div>
+    <p>微分幾何的核心策略只有一句話：把複雜的幾何問題，逐點化成本地的線代數問題。</p>
+    <div class="card-foot"><span class="d">座標圖、光滑結構，以及「微分是座標無關的」這件事的證明。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch02.html">
+    <div class="card-head"><span class="n">02</span><span class="t">切空間與微分</span></div>
+    <p>曲面上的「導數」不該依賴於你選了哪張圖。所以我們要用一個只依賴流形本身的定義。</p>
+    <div class="card-foot"><span class="d">切向量的三種定義、微分映射、鏈式法則與反函數定理。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch03.html">
+    <div class="card-head"><span class="n">03</span><span class="t">張量與外代數</span></div>
+    <p>切向量是「一個方向的量」。張量是「多個方向的量」，並且它們的組合法則與座標無關。</p>
+    <div class="card-foot"><span class="d">張量場、餘切空間、反對稱化、微分形式與座標變換律。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch04.html">
+    <div class="card-head"><span class="n">04</span><span class="t">向量場與 Lie bracket</span></div>
+    <p>向量場是切叢的一個截面：每個點給出一個方向，而且方向「連續地」變化。</p>
+    <div class="card-foot"><span class="d">向量場的完整流、Jacobi 恆等式與收縮。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch05.html">
+    <div class="card-head"><span class="n">05</span><span class="t">Lie 群與 Lie 代數</span></div>
+    <p>Lie 群是「乘法（或加法）也光滑」的流形；它是幾何與代數交會的地方。</p>
+    <div class="card-foot"><span class="d">左不變向量場、Lie 代數、Lie 的第三定理與 BCH 公式。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch06.html">
+    <div class="card-head"><span class="n">06</span><span class="t">de Rham 複形</span></div>
+    <p>外微分把 $r$-次形式變成 $(r+1)$-次形式，並且滿足 $d\circ d = 0$。</p>
+    <div class="card-foot"><span class="d">外微分、閉與恰、上同調，以及 de Rham 定理。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch07.html">
+    <div class="card-head"><span class="n">07</span><span class="t">黎曼幾何</span></div>
+    <p>黎曼度量是切空間上的「內積」；它把長度、角度、距離定義在流形上。</p>
+    <div class="card-foot"><span class="d">度量、仿射連接、平行移動與 Levi–Civita 連接的存在唯一性。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch08.html">
+    <div class="card-head"><span class="n">08</span><span class="t">曲率</span></div>
+    <p>在平面上，沿三角形邊界平行移動向量，回到原點時向量不變；在球面上會變。這個差就是曲率。</p>
+    <div class="card-foot"><span class="d">黎曼曲率張量、二次基本形式與 Gauss 方程。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch09.html">
+    <div class="card-head"><span class="n">09</span><span class="t">Stokes 與 Gauss–Bonnet</span></div>
+    <p>要談 Stokes 定理，先要說清楚「在流形上對微分形式積分」是什麼意思。</p>
+    <div class="card-foot"><span class="d">流形上的積分、Stokes 定理與平面情形的 Gauss–Bonnet 證明。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch10.html">
+    <div class="card-head"><span class="n">10</span><span class="t">曲面上的分析</span></div>
+    <p>在曲面上，「拉普拉斯算子」不再是 $\sum_i \partial_i^2$；它是度量決定的算子 $\Delta_g$。</p>
+    <div class="card-foot"><span class="d">拉普拉斯–貝爾特拉米算子、調和函數、最大值原理與熱流。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="appA.html">
+    <div class="card-head"><span class="n">A</span><span class="t">mathlib 微分幾何 API 導覽</span></div>
+    <p>這一章把全書的數學對照到 mathlib 的具體檔案與宣告名。</p>
+    <div class="card-foot"><span class="d">把 mathlib 的流形、向量叢、連接、Lie 群整理成一張地圖。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="appB.html">
+    <div class="card-head"><span class="n">B</span><span class="t">進階主題與文獻</span></div>
+    <p>流形是「局部像 $\mathbb{R}^n$」；概形是「局部像 $\operatorname{Spec} A$」。</p>
+    <div class="card-foot"><span class="d">概形、纖維叢、示性類、辛幾何與延伸閱讀。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="stack">
+  <h2>這本書站在什麼基礎上 <span class="tag">形式化</span></h2>
+  <div class="body">
+<p>本書假設你已知：向量空間、張量積與對偶（線性代數第 1、2 章）、
+ 多元微分的鏈式法則與反函數定理（微積分第 2、5 章）、
+ 以及測度與積分的基本觀念（測度論第 3 章）。</p><p>不需要伽瑪瓦理論那樣的群論準備；第 5 章的 Lie 群所需的拓撲群基礎會在章內補上。</p><p>第 1 章不假設任何預備知識。</p>
+  </div>
+</section>
+
+</div>
+</main>
+
+<aside class="side">
+  <h3>目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>流形：局部歐氏化</a>
+<a href="ch02.html"><span class="n">02</span>切空間與微分</a>
+<a href="ch03.html"><span class="n">03</span>張量與外代數</a>
+<a href="ch04.html"><span class="n">04</span>向量場與 Lie bracket</a>
+<a href="ch05.html"><span class="n">05</span>Lie 群與 Lie 代數</a>
+<a href="ch06.html"><span class="n">06</span>de Rham 複形</a>
+<a href="ch07.html"><span class="n">07</span>黎曼幾何</a>
+<a href="ch08.html"><span class="n">08</span>曲率</a>
+<a href="ch09.html"><span class="n">09</span>Stokes 與 Gauss–Bonnet</a>
+<a href="ch10.html"><span class="n">10</span>曲面上的分析</a>
+<a href="appA.html"><span class="n">A</span>mathlib 微分幾何 API 導覽</a>
+<a href="appB.html"><span class="n">B</span>進階主題與文獻</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

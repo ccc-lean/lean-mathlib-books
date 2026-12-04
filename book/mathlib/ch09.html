@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 9 章　幾何：歐氏空間與流形 — mathlib</title>
+<meta name="description" content="內積空間、Sphere、流形與光滑映射。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">mathlib</a></h1>
+  <span class="sub">第 9 章　幾何：歐氏空間與流形</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch09.html">第 9 章</a>
+  <a class="btn" href="ch08.html">← 上章</a>
+  <a class="btn" href="ch10.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>9.1 內積空間 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="lead">幾何的第一個「真實」對象不是點集，而是「帶內積的向量空間」。</p>
+
+    <div class="box def">
+      <div class="hd">定義（<code>InnerProductSpace</code>）</div>
+      <p>內積空間是實內積空間 $\langle -, - \rangle$，
+      其範數定義為 $\|x\| = \sqrt{\langle x,x\rangle}$。
+      於是內積空間自動是范數空間，並且</p>
+      <div class="math-block">$$\langle x, y\rangle = \frac{\|x+y\|^2-\|x\|^2-\|y\|^2}{2},$$</div>
+      <p>即<strong>範數決定內積</strong>（平行四邊形恆等式）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">mathlib 提供的幾何 API</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>InnerProductSpace.angle</code>：兩向量夾角（用餘弦定義，值在 $[0,\pi]$）；</li>
+        <li><code>InnerProductSpace.orthogonal</code>：正交；</li>
+        <li><code>OrthonormalBasis</code>、<code>Module.orthonormalBasis</code>：標準正交基；</li>
+        <li><code>LinearMap.proj</code>：投影；</li>
+        <li><code>EuclideanSpace ℝ n</code>：$\mathbb{R}^n$ 的標準模型。</li>
+      </ul>
+      <p>注意 mathlib 用「餘弦」而不是「弧度角」來定義夾角——
+      這使得夾角可以延伸到任意內積空間，也讓三角函數的恆等式容易處理
+      （本系列《微分幾何》第 8 章用到過）。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：<code>InnerProductSpace</code>——內積給出範數<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/InnerProductSpace/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/InnerProductSpace/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">InnerProductSpace</span> (𝕜 : Type*) (<span class="bi">E</span> : Type*) [<span class="bi">RCLike</span> 𝕜] [<span class="bi">SeminormedAddCommGroup</span> <span class="bi">E</span>] extends
+    <span class="bi">NormedSpace</span> 𝕜 <span class="bi">E</span>, <span class="bi">Inner</span> 𝕜 <span class="bi">E</span> <span class="kw">where</span>
+  <span class="cm">/-- The inner product induces the norm. -/</span>
+  <span class="bi">norm_sq_eq_re_inner</span> : ∀ x : <span class="bi">E</span>, ‖x‖ ^ <span class="num">2</span> = re (<span class="bi">inner</span> x x)
+  <span class="cm">/-- The inner product is *Hermitian*, taking the `conj` swaps the arguments. -/</span>
+  <span class="bi">conj_inner_symm</span> : ∀ x y, conj (<span class="bi">inner</span> y x) = <span class="bi">inner</span> x y
+  <span class="cm">/-- The inner product is additive in the first coordinate. -/</span>
+  <span class="bi">add_left</span> : ∀ x y z, <span class="bi">inner</span> (x + y) z = <span class="bi">inner</span> x z + <span class="bi">inner</span> y z
+  <span class="cm">/-- The inner product is conjugate linear in the first coordinate. -/</span>
+  <span class="bi">smul_left</span> : ∀ x y r, <span class="bi">inner</span> (r • x) y = conj r * <span class="bi">inner</span> x y</code></pre>
+</details>
+    <details class="lean">
+<summary>對照：<code>EuclideanSpace</code>——$\mathbb{R}^n$ 的標準模型<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/InnerProductSpace/PiL2.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/InnerProductSpace/PiL2.lean</a></summary>
+<pre class="lean"><code><span class="kw">abbrev</span> <span class="bi">EuclideanSpace</span> (𝕜 : Type*) (n : Type*) : Type _ :=
+  <span class="bi">PiLp</span> <span class="num">2</span> <span class="kw">fun</span> _ : n =&gt; 𝕜</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>9.2 球面：最簡單的非平凡幾何體 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（<code>Sphere</code>）</div>
+      <p><code>EuclideanGeometry.Sphere P</code> 是一個結構：
+      中心 <code>center</code> 與半徑 <code>radius</code>，
+      它的元素是 <code>p</code> 滿足 <code>dist p center = radius</code> 的點。</p>
+      <p>相關的：<code>Cospherical</code>（共球性）、
+      <code>Sphere.Ptolemy</code>（共球四點的 Ptolemy 定理）、
+      <code>Sphere.IsTangentAt</code>（相切）、
+      <code>Sphere.pole</code>（極點）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼球面值得單獨建模</div>
+      <p>因為它是<strong>第一個</strong>不能用「仿射描述」的幾何體：
+      它不能用參數化的多項式映射從 $\mathbb{R}^{n-1}$ 得到。
+      這個「不能」的失敗開啟了一整條研究路線：
+      立體投影（把它變成座標）、微分幾何（給它切空間與曲率）、
+      以及非歐幾何裡的球面模型。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：<code>Sphere</code>——以中心與半徑描述的球面<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Geometry/Euclidean/Sphere/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Geometry/Euclidean/Sphere/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Sphere</span> [<span class="bi">MetricSpace</span> <span class="bi">P</span>] <span class="kw">where</span>
+  <span class="cm">/-- center of this sphere -/</span>
+  <span class="bi">center</span> : <span class="bi">P</span>
+  <span class="cm">/-- radius of the sphere; not required to be positive -/</span>
+  <span class="bi">radius</span> : ℝ</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>9.3 流形：把「局部像歐氏」做成類別 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">兩個類別的分工</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>ChartedSpace H M</code>：$M$ 上有到模型空間 $H$ 的座標圖，
+          且過渡映射是<strong>同胚</strong>。這是「拓撲流形」。</li>
+        <li><code>IsManifold I n M</code>：再加上「過渡映射是光滑的」。
+          這是「光滑流形」。</li>
+      </ul>
+      <p>分成兩層的好處：拓撲流形的研究（如 compactness 假設）
+      不必捲入光滑性的技術細節。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「模型」與「維度」是參數</div>
+      <p>mathlib 的流形是<strong>多參數</strong>的：
+      <code>IsManifold I n M</code> 中 $I$ 是模型（$\mathcal{I}n$ 或 $\mathcal{R}n$ 等），
+      $n$ 是維度。
+      這樣同一套程式碼能同時處理：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>純流形（$I = \mathcal{I}n$）；</li>
+        <li>帶邊界的流形（$I = \mathcal{R}n$）；</li>
+        <li>帶角的流形（corners）；</li>
+        <li>無窮維流形（$n = \omega$）。</li>
+      </ul>
+      <p>維度作為參數（而不是寫死成 $\mathbb{R}^n$）也讓
+      「維度 $n$ 的流形」與「$n=0$ 的流形」（離散空間）統一處理。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">座標無關性</div>
+      <p><code>ContMDiff</code>（光滑映射）、<code>mfderiv</code>（微分）、
+      <code>TangentSpace</code>（切空間）等都在
+      <code>Mathlib/Geometry/Manifold/</code> 裡，
+      並且都是<strong>座標無關</strong>的定義
+      （用 <code>extChartAt</code> 這類擴張座標圖來表述）。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：<code>IsManifold</code>——帶模型與維度的光滑流形<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Geometry/Manifold/IsManifold/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Geometry/Manifold/IsManifold/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">IsManifold</span> {𝕜 : Type*} [<span class="bi">NontriviallyNormedField</span> 𝕜] {<span class="bi">E</span> : Type*}
+    [<span class="bi">NormedAddCommGroup</span> <span class="bi">E</span>] [<span class="bi">NormedSpace</span> 𝕜 <span class="bi">E</span>] {<span class="bi">H</span> : Type*} [<span class="bi">TopologicalSpace</span> <span class="bi">H</span>]
+    (<span class="bi">I</span> : <span class="bi">ModelWithCorners</span> 𝕜 <span class="bi">E</span> <span class="bi">H</span>) (n : ℕ∞ω) (<span class="bi">M</span> : Type*)
+    [<span class="bi">TopologicalSpace</span> <span class="bi">M</span>] [<span class="bi">ChartedSpace</span> <span class="bi">H</span> <span class="bi">M</span>] : Prop
+    extends <span class="bi">HasGroupoid</span> <span class="bi">M</span> (<span class="bi">contDiffGroupoid</span> n <span class="bi">I</span>)</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>9.4 幾何的檔案地圖 <span class="tag">導覽</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd"><code>Mathlib/Geometry/</code></div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>Euclidean/</code>：歐氏幾何（角、三角形、全等、相似、球面、體積、
+          圓錐曲線、多面體）；</li>
+        <li><code>Manifold/</code>：流形與向量叢（切叢、協變微分、黎曼幾何、
+          Lie 群、積分曲線）；</li>
+        <li><code>Group/</code>：等距群、<code>IsometryGroup</code>；</li>
+        <li><code>Convex/</code>：凸集、凸幾何；</li>
+        <li><code>Polygon/</code>：多邊形；</li>
+        <li><code>RingedSpace/</code>、<code>Diffeology/</code>：環化空間與微分學。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>9.5 陷阱與要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box warn">
+      <div class="hd">陷阱：寫出「座標依賴」的陳述</div>
+      <p>在流形上，「$f$ 的第 $i$ 個偏導數」這種說法必須寫清楚座標：
+      mathlib 用 <code>fderivWithin</code>、
+      <code>mfderivWithin</code> 這類「在某個開集內」的版本來處理，
+      就是為了避免這個陷阱。
+      真正座標無關的量是 <code>mfderiv</code>（微分映射）。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱：以為切空間是全域的向量空間</div>
+      <p><code>TangentSpace I (x : M)</code> 是<strong>每個點一個</strong>的向量空間；
+      它們合起來是<strong>切叢</strong> <code>TM</code>。
+      把它寫成 <code>TM : M → Type</code>（纖維叢）是第 3 章「向量場」的基礎。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li><code>InnerProductSpace</code>：範數由內積決定；角度用餘弦定義。</li>
+        <li><code>Sphere</code>：第一個不能仿射描述的幾何體。</li>
+        <li><code>ChartedSpace</code>（拓撲）與 <code>IsManifold</code>（光滑）分層；
+          模型與維度都是參數。</li>
+        <li>切空間是逐點的；合起來是切叢。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch08.html"><span class="lbl">← 第 8 章</span>分析 II：測度論與積分</a>
+<a class="next" href="ch10.html"><span class="lbl">第 10 章 →</span>代數的深水區</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>全景：mathlib 是什麼</a>
+<a href="ch02.html"><span class="n">02</span>類別系統：數學的通用語</a>
+<a href="ch03.html"><span class="n">03</span>代數階層 I：群、環、域</a>
+<a href="ch04.html"><span class="n">04</span>代數階層 II：模、向量空間、序與格</a>
+<a href="ch05.html"><span class="n">05</span>邏輯與集合論：地基</a>
+<a href="ch06.html"><span class="n">06</span>拓撲的兩種語言</a>
+<a href="ch07.html"><span class="n">07</span>分析 I：范數空間與微積分</a>
+<a href="ch08.html"><span class="n">08</span>分析 II：測度論與積分</a>
+<a href="ch09.html" class="active"><span class="n">09</span>幾何：歐氏空間與流形</a>
+<a href="ch10.html"><span class="n">10</span>代數的深水區</a>
+<a href="ch11.html"><span class="n">11</span>資料、有限與組合</a>
+<a href="ch12.html"><span class="n">12</span>範疇論與策略</a>
+<a href="appA.html"><span class="n">A</span>mathlib 檔案地圖</a>
+<a href="appB.html"><span class="n">B</span>速查與陷阱</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

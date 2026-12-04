@@ -1,0 +1,135 @@
+<section class="sec" id="s1">
+  <h2>9.1 分割與上、下和 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把曲線下的面積，用矩形去逼近。</p>
+
+    <div class="box def">
+      <div class="hd">定義（分割）</div>
+      <p>分割 $P : a=x_0<x_1<\cdots<x_n=b$。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（上和、下和）</div>
+      <div class="math-block">$$U(f,P) = \sum_{i=1}^n M_i(x_i - x_{i-1}), \qquad
+        L(f,P) = \sum_{i=1}^n m_i(x_i - x_{i-1})$$</div>
+      <p>其中 $M_i, m_i$ 是 $f$ 在 $[x_{i-1},x_i]$ 上的最大值與最小值。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Darboux 和）</div>
+      <p>$L(f,P)\le U(f,P)$；加密分割會讓上和不增、下和不減；
+      上和的下确界等於下和的上确界，記為 $\int_a^b f$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">這個定義的妙處</div>
+      <p>它不需要極限、不需要連續性，而且給出了「誤差上下界」：
+      $L(f,P) \le \int f \le U(f,P)$。</p>
+      <p>所以 Riemann 和只是逼近工具，真正的定義是「上下和的公共極限」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>9.2 可積性 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（Riemann 可積）</div>
+      <p>$f$ 在 $[a,b]$ 可積，若對每個 $\varepsilon>0$ 存在分割 $P$ 使
+      $U(f,P)-L(f,P)<\varepsilon$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（可積函數的類）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>連續函數可積；</li>
+        <li>有界且只有有限個不連續點的函數可積；</li>
+        <li>可積函數在幾乎每點連續（Lebesgue 的定理）；</li>
+        <li>單調函數可積。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：可導函數必可積</div>
+      <p>若 $f$ 在 $[a,b]$ 可導，則 $f$ 連續，所以可積。
+      這讓我們可以用「原函數」計算積分（第 11 章）。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">有界是必要條件</div>
+      <p>$\frac1x$ 在 $(0,1]$ 上無界，不可積；
+      $\frac{\sin x}{x}$ 在 $(0,1]$ 上有界但不可積
+      （振盪使上下和差距無法縮小）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>9.3 計算技巧 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（線性與平移）</div>
+      <div class="math-block">$$\int (af+bg) = a\int f + b\int g, \qquad
+        \int_a^b f(x+c)\,dx = \int_{a+c}^{b+c} f(u)\,du$$</div>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（變換變數）</div>
+      <p>若 $x = \varphi(t)$ 且 $\varphi$ 可微、$\varphi'$ 連續且不為零，則</p>
+      <div class="math-block">$$\int_{\varphi(a)}^{\varphi(b)} f(x)\,dx = \int_a^b f(\varphi(t))\varphi'(t)\,dt$$</div>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$\int_0^1 x^2 dx$</div>
+      <p>$= [x^3/3]_0^1 = 1/3$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$\int_0^1 e^{-x^2}dx$（無法用初等函數）</div>
+      <p>這就是著名的高斯積分：
+      $I = \int_{-\infty}^{\infty}e^{-x^2}dx = \sqrt\pi$。
+      技巧是「旋轉」：$I^2 = \iint e^{-(x^2+y^2)}dx\,dy$，
+      改用極座標（見第 13 章）$I^2 = 2\pi\int_0^\infty re^{-r^2}dr = \pi$。</p>
+      <p>這說明：即使原式不能算，<strong>二次方</strong>可能可以算。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Lebesgue 積分與 mathlib</div>
+      <p>mathlib 的 <code>integral</code> 是 <strong>Lebesgue 積分</strong>
+      （第 8 冊《測度論》），比 Riemann 積分更一般。
+      區間上的版本是 <code>intervalIntegral</code>。</p>
+    </div>
+
+    {{lean:interval_integral|對照：區間積分的定義}}
+
+    {{lean:integral|對照：Lebesgue 積分}}
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>9.4 區間的長度 <span class="tag">連結</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">從積分到測度</div>
+      <p>「$[a,b]$ 的長度 = $b-a$」在測度論中成為
+      <strong>Lebesgue 測度</strong>的標準化：
+      區間的測度就是它的長度。</p>
+    </div>
+
+    {{lean:volume_icc|對照：區間的 Lebesgue 測度}}
+
+    {{lean:measure|對照：測度的結構}}
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>9.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>上、下和的公共極限定義積分；誤差被上下和控制。</li>
+      <li>連續函數可積；有界性必要。</li>
+      <li>線性、平移、變數替換是三個基本工具。</li>
+      <li>mathlib 的 <code>integral</code> 是 Lebesgue 積分；區間積分是特例。</li>
+    </ul>
+  </div>
+</section>

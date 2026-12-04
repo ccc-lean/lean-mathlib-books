@@ -1,0 +1,73 @@
+<section class="sec" id="s1">
+  <h2>14.1 稠密定義 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">有些算子太「野」，只能在部分空間上作用。</p>
+
+    <div class="box def">
+      <div class="hd">定義（稠密定義的算子）</div>
+      <p>線性映射 $T:D(T)\to Y$，其中 $D(T)\subseteq X$ 稠密；
+      $D(T)$ 稱為 $T$ 的定義域。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">典型例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>微分算子 $D=\frac{d}{dx}$ 在 $C_c^\infty$ 上——$D(f)=f'$，
+          這個 $f'$ 對任意 $f\in C_c^\infty$ 都存在，所以其實是有界域的例子；</li>
+        <li>在 $L^2$ 上的位置算子 $X$：$(Xf)(x)=xf(x)$，
+          對 $f\in L^2$ 常常 $xf\notin L^2$，所以定義域是那些 $xf\in L^2$ 的 $f$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">共軛算子</div>
+      <p>$T^*$ 定義在 $\{y : \exists x, Tx=y\}$ 上；
+      它的定義域可能比 $T$ 的小。
+      這造成「非對稱」的現象——即使 $T$ 是對稱的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>14.2 閉算子 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（閉算子）</div>
+      <p>$T$ 閉，若 $x_n\to x$ 且 $Tx_n\to y$（$x_n\in D(T)$），
+      則 $x\in D(T)$ 且 $Tx=y$。等價：圖 $\mathrm{graph}(T)$ 是閉集。</p>
+    </div>
+
+    {{lean:is_closed_op|對照：閉圖定理——閉圖蘊含連續}}
+
+    <div class="box note">
+      <div class="hd">為什麼要有「閉」</div>
+      <p>因為微分這類運算在形式上就是「取極限」：
+      若 $f_n\to f$ 且 $f_n'\to g$，我們希望說 $f'=g$。
+      這正是閉算子的性質！</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Hille–Yosida 定理的片段）</div>
+      <p>若 $T$ 是稠密定義的閉算子，則 $T$ 生成半群 $\{T_t\}_{t\ge0}$
+      的充要條件是某個「耗散性」不等式成立。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">與物理的關係</div>
+      <p>量子力學中，位置算子與動量算子都是<strong>無界自伴算子</strong>。
+      它們不能定義在全 $L^2$ 上，必須限制定義域——
+      這不是缺陷，而是物理的必然。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>14.3 附錄要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>稠密定義：算子只作用在部分空間上。</li>
+      <li>閉算子：圖是閉集；微分天然是閉的。</li>
+      <li>無界自伴算子是量子力學的基本對象。</li>
+    </ul>
+  </div>
+</section>

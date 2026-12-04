@@ -1,0 +1,81 @@
+<section class="sec" id="s1">
+  <h2>13.1 Euler 法 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把積分換成求和，把微分換成差分。</p>
+
+    <div class="box def">
+      <div class="hd">定義（Euler 法）</div>
+      <div class="math-block">$$x_{n+1}=x_n+\Delta t\cdot v(t_n,x_n)$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">誤差量級</div>
+      <p>整體誤差 $O(\Delta t)$——一階方法。</p>
+      <p>區域誤差（一步）是 $O(\Delta t^2)$，累積 $N=T/\Delta t$ 步後成為 $O(\Delta t)$。</p>
+    </div>
+
+    {{lean:deriv|對照：導數——Euler 法所用的近似}}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>13.2 Runge–Kutta 法 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">四階 RK 的想法</div>
+      <p>在中途多取幾個「試探」點評估向量場，再用加權組合更新：</p>
+      <div class="math-block">$$x_{n+1}=x_n+\frac{\Delta t}{6}(k_1+2k_2+2k_3+k_4)$$</div>
+      <p>$k_i$ 是四個不同點的斜率。整體誤差降為 $O(\Delta t^4)$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼能高階</div>
+      <p>Taylor 展開中 $O(\Delta t^2),O(\Delta t^3)$ 的項被「平均」掉了。
+      這與第 5 冊《微積分》第 10 章的泰勒公式是同一件事。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$y'=y$，$y(0)=1$</div>
+      <p>Euler：$y_n=(1+\Delta t)^n\to e^{T}$，誤差 $O(\Delta t)$；
+      RK4 的誤差則是 $O(\Delta t^4)$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>13.3 收斂性與穩定性 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">兩個不同的性質</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>收斂性</strong>：$\Delta t\to0$ 時數值解趨近真解；</li>
+        <li><strong>穩定性</strong>：固定 $\Delta t$ 時誤差不放大。</li>
+      </ul>
+      <p>一個方法可以收斫但不穩定——Euler 法對 $y'=-100y$ 就是如此：
+      只要 $\Delta t>2/100$，數值解就震盪發散，而真解只是快速衰減。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">實務守則</div>
+      <p>對剛性（stiff）方程，需用隱式方法（BDF、Rosenbrock）
+      或自適應步長；否則步長會被最快的特徵值拖死。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">符號計算的視角</div>
+      <p>把每一步寫成「狀態 + 函數」的更新，就是一個離散映射；
+      它與原流的關係由 Gronwall 類不等式控制（第 10 章）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>13.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Euler：$O(\Delta t)$；RK4：$O(\Delta t^4)$。</li>
+      <li>收斂性 $\neq$ 穩定性；剛性方程需要隱式或自適應方法。</li>
+      <li>數值法 = 離散映射，誤差由估計理論控制。</li>
+    </ul>
+  </div>
+</section>

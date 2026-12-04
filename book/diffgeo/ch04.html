@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 4 章　向量場與 Lie bracket — 微分幾何</title>
+<meta name="description" content="向量場的完整流、Jacobi 恆等式與收縮。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">微分幾何</a></h1>
+  <span class="sub">第 4 章　向量場與 Lie bracket</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch04.html">第 4 章</a>
+  <a class="btn" href="ch03.html">← 上章</a>
+  <a class="btn" href="ch05.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>4.1 向量場：每個點一個方向 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">向量場是切叢的一個截面：每個點給出一個方向，而且方向「連續地」變化。</p>
+
+    <div class="box def">
+      <div class="hd">定義（向量場）</div>
+      <p>$M$ 上的<strong>向量場</strong>是切叢 $TM \to M$ 的光滑截面，
+      即一個光滑映射</p>
+      <div class="math-block">$$X : M \to TM,\qquad X(x) \in T_xM,$$</div>
+      <p>其第一座標投影是 $\pi\circ X = \mathrm{id}_M$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">座標表示</div>
+      <p>在圖 $(U,x^1,\dots,x^n)$ 上，向量場可寫成</p>
+      <div class="math-block">$$X = \sum_{i=1}^n X^i(x)\,\frac{\partial}{\partial x^i},$$</div>
+      <p>其中 $X^i$ 是 $U$ 上的光滑函數。變換律（主動，被動公式）：</p>
+      <div class="math-block">$$\tilde X^\alpha = \sum_i \frac{\partial y^\alpha}{\partial x^i} X^i .$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「導子法」的另一個用法</div>
+      <p>由第 2.3 節，切向量有導子定義。對向量場 $X$，
+      可以定義一個映射 $X(f) := (df_x)(X(x))$（$f$ 是光滑函數）。
+      這給出<strong>向量場 ↔ 導子的反對偶</strong>：
+      向量場作用於函數的方式，恰好由「對每個點的導子」決定。</p>
+      <p>反過來，若給出一族導子 $v_x$（每個 $x$ 一個）且滿足相容性，
+      就得到向量場。所以在流形上，</p>
+      <div class="math-block">$$\text{向量場} \;\cong\; \text{切向量的反對偶} \;\cong\; (\text{光滑函數上的導子}).$$</div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>4.2 積分曲線：向量場的「軌跡」 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（積分曲線）</div>
+      <p>向量場 $X$ 的<strong>積分曲線</strong>是曲線
+      $\gamma : I \to M$（$I$ 開區間），滿足</p>
+      <div class="math-block">$$\gamma'(t) = X(\gamma(t)),$$</div>
+      <p>其中「$\gamma'(t)$」用第 2.3 節的曲線速度來解釋。
+      這樣的曲線也稱為 $X$ 的<strong>流線</strong>。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（局部流的存在唯一性）</div>
+      <p>設 $X$ 是 $M$ 上的光滑向量場，$x_0 \in M$。則存在 $\varepsilon > 0$
+      與唯一的曲線 $\gamma : (-\varepsilon,\varepsilon) \to M$，
+      滿足 $\gamma(0) = x_0$ 且 $\gamma'(t) = X(\gamma(t))$。</p>
+      <p>而且存在唯一的<strong>局部流</strong>
+      $\varphi : (-\varepsilon,\varepsilon)\times U \to M$，
+      其中 $U$ 是 $x_0$ 的鄰域，滿足</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$\varphi(0,x) = x$；</li>
+        <li>$\partial_t\varphi(t,x) = X(\varphi(t,x))$；</li>
+        <li>對固定的 $t$，$\varphi(t,\cdot)$ 是微分同胚。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的骨架</div>
+      <p>在座標下，這是常微分方程的 Picard–Lindelöf 定理。</p>
+      <ol style="margin:.2rem 0 0">
+        <li>取 $x_0$ 的圖，把問題寫成 $\dot z = f(z)$，$f$ 光滑；</li>
+        <li>把 $f$ 限制在一個緊密的小盒子上並延長 Lipschitz 係數
+          （$f$ 光滑 $\Rightarrow$ 局部 Lipschitz）；</li>
+        <li>壓縮映射原理：把解寫成不動點
+          $z(t) = z_0 + \int_0^t f(z(s))ds$，用 Banach 不動點定理得唯一解；</li>
+        <li>依賴於初值的連續性與光滑性（由積分公式對參數求導）給出流 $\varphi$；</li>
+        <li>「對固定 $t$ 是微分同胚」由 ODE 的唯一性（流線不能相交）與
+          逆流 $\varphi(-t,\cdot)$ 得到。</li>
+      </ol>
+      <p>搬到流形上的方式：在圖內做，再由座標無關性（第 1.3 節）說明結果是內在的。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱：向量場不會「爆炸」嗎？</div>
+      <p>在 $\mathbb{R}^n$ 上，向量場 $X$ 的流可能在大約有限時間內跑到無窮遠
+      （例如 $X = x^2\frac\partial{\partial x}$ 在 $x_0>0$ 時解是 $x_0/(1-x_0t)$，
+      在 $t = 1/x_0$ 爆炸）。所以「流」的定義域一般是開區間，不是全實數軸。
+      這與有限維常微分方程的一般理論一致。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 的積分曲線<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Geometry/Manifold/IntegralCurve/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Geometry/Manifold/IntegralCurve/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">IsMIntegralCurve</span> (γ : ℝ → <span class="bi">M</span>) (v : (x : <span class="bi">M</span>) → <span class="bi">TangentSpace</span>% x) : Prop :=
+  ∀ t : ℝ, <span class="bi">HasMFDerivAt</span>% γ t ((<span class="num">1</span> : ℝ →<span class="bi">L</span>[ℝ] ℝ).smulRight (v (γ t)))</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>4.3 Lie bracket <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（Lie bracket）</div>
+      <p>兩個向量場 $X, Y$ 的 <strong>Lie bracket</strong> $bracket{[X,Y]}$ 定義為</p>
+      <div class="math-block">$$[X,Y](f) = X(Y(f)) - Y(X(f)),$$</div>
+      <p>其中 $X(g) := (dg_x)(X(x))$。用導子的語言：$[X,Y]$ 是作用在函數上的
+      算子 $X\circ Y - Y\circ X$ 所對應的向量場。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（座標公式與 Jacobi 恆等式）</div>
+      <p>(i) 在座標下，若 $X = X^i\partial_i$、$Y = Y^i\partial_i$，則</p>
+      <div class="math-block">$$[X,Y] = \sum_k \left(\sum_j X^j\frac{\partial Y^k}{\partial x^j}
+        - \sum_j Y^j\frac{\partial X^k}{\partial x^j}\right)\frac{\partial}{\partial x^k}.$$</div>
+      <p>(ii) $[X,Y] = -[Y,X]$；(iii) $[X,Y+Z] = [X,Y]+[X,Z]$；(iv) $[X,Y] = -[Y,X]$ 且
+      $[[X,Y],Z] + [[Y,Z],X] + [[Z,X],Y] = 0$（Jacobi 恆等式）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明（用導子）</div>
+      <p>把每個向量場 $X$ 看成作用於光滑函數的算子 $X : C^\infty(M) \to C^\infty(M)$。
+      定義 $[X,Y]f := X(Yf) - Y(Xf)$。這顯然是 $C^\infty(M)$ 上的線性映射。
+      要證明它是「導子」：</p>
+      <div class="math-block">$$[X,Y](fg) = X(Yf\cdot g + f\cdot Yg) - Y(Xf\cdot g + f\cdot Xg)
+        = [X,Y](f)\,g + f\,[X,Y](g) + (Xf)(Yf) - (Yf)(Xf) = [X,Y](f)\,g + f\,[X,Y](g),$$</div>
+      <p>最後一步用乘積律與 $Xf\cdot Yf = Yf\cdot Xf$。
+      故 $[X,Y]$ 滿足導子的 Leibniz 律，是 $M$ 上的導子，
+      由第 2.3 節的分類定理，它唯一對應於某個向量場。</p>
+      <p><strong>Jacobi 恆等式</strong>：對任意函數 $f$，
+      $$[[X,Y],Z]f = [X,Y](Zf) = X(Y(Zf)) - Y(X(Zf)),$$
+      循環相加後所有項兩兩抵消（直接展開即可核對），
+      得到 $[[X,Y],Z]f + [[Y,Z],X]f + [[Z,X],Y]f = 0$。
+      由於 $[X,Y]$ 只由它作用在函數上的方式決定，得 Jacobi 恆等式。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">座標公式的推導</div>
+      <p>由 $[X,Y]f = X(Yf)-Y(Xf)$ 與 $Yf = Y^j\partial_j f$，
+      得 $X(Yf) = X^i\partial_i(Y^j\partial_j f)
+      = X^i(\partial_iY^j)\partial_j f + X^iY^j\partial_i\partial_jf$；
+      減去 $Y(Xf)$ 得
+      $$[X,Y]f = \bigl(X^i\partial_iY^j - Y^i\partial_iX^j\bigr)\partial_jf .$$</div>
+      <p>比較係數即得座標公式。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 的流形上的 Lie bracket<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Geometry/Manifold/VectorField/LieBracket.lean" target="_blank" rel="noopener">mathlib/Mathlib/Geometry/Manifold/VectorField/LieBracket.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">mlieBracket</span> (<span class="bi">V</span> <span class="bi">W</span> : Π (x : <span class="bi">M</span>), <span class="bi">TangentSpace</span> <span class="bi">I</span> x) (x₀ : <span class="bi">M</span>) : <span class="bi">TangentSpace</span> <span class="bi">I</span> x₀ :=
+  <span class="bi">mlieBracketWithin</span> <span class="bi">I</span> <span class="bi">V</span> <span class="bi">W</span> univ x₀</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>4.4 散度與收縮 <span class="tag">工具</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（散度）</div>
+      <p>向量場 $X$ 的<strong>散度</strong>是 1-形式場</p>
+      <div class="math-block">$$\operatorname{div} X := \operatorname{tr}(\iota_X) = \sum_i (\iota_{X}\partial_i)\,\partial_i^{*},$$</div>
+      <p>在座標下：$\operatorname{div}X = \sum_i \frac{\partial X^i}{\partial x^i}$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">拉普拉斯–貝爾特拉米的预告</div>
+      <p>給定黎曼度量 $g$，可以定義
+      $$\Delta_g f := \operatorname{div}(\operatorname{grad} f)
+        = \frac{1}{\sqrt{\det g}}\sum_{i,j}\frac{\partial}{\partial x^i}
+        \left(\sqrt{\det g}\,g^{ij}\frac{\partial f}{\partial x^j}\right),$$</div>
+      <p>其中 $\operatorname{grad} f$ 是由 $g$ 唯一決定的梯度向量場
+      （$g(\operatorname{grad}f,\cdot) = df$）。
+      第 10 章會回來細算這個算子。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>4.5 向量場構成 Lie 代數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（向量場的 Lie 代數）</div>
+      <p>設 $\mathfrak{X}(M)$ 是 $M$ 上所有光滑向量場的集合。
+      它在以下運算下構成 Lie 代數：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>加法：$(X+Y)(f) = Xf + Yf$；</li>
+        <li>數乘：$(\lambda X)(f) = \lambda Xf$；</li>
+        <li>Lie bracket：如上定義。</li>
+      </ul>
+      <p>它是 $\mathbb{R}$ 上的 Lie 代數：bracket 是雙線性的、反對稱的、滿足 Jacobi 恆等式。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">有限維的證明</div>
+      <p>若 $M$ 是 $n$ 維的，紧緻情形（用有限個圖覆蓋）下，
+      $\mathfrak{X}(M)$ 作為向量空間是有限維的：
+      取有限個圖 $\{U_i\}$ 與分區 unity $\{\rho_i\}$，每個向量場可寫成
+      $X = \sum_i \rho_i X_i$（$X_i$ 支撐在 $U_i$ 上），
+      而每個 $X_i$ 由其在 $U_i$ 上的 $n$ 個分量決定，故
+      $\dim\mathfrak{X}(M) \le n\cdot\#\{\text{圖}\}$。</p>
+      <p>非緊緻時 $\mathfrak{X}(M)$ 一般無窮維。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Lie 代數是「局部」的</div>
+      <p>向量場的 bracket 只依賴局部資訊。
+      更精確地：若 $X$ 與 $Y$ 在某個鄰域上相等，則 $[X,Y]$ 在該鄰域上為零。
+      這使得 Lie 代數在局部與整體的關係成為一個自然的問題——
+      第 5 章的 Lie 群正是這個問題的答案（Lie 的第三定理）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>4.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>向量場 = 切叢的光滑截面；座標下 $X = X^i\partial_i$。</li>
+        <li>積分曲線 $\gamma' = X(\gamma)$ 局部存在唯一（Picard–Lindelöf）；局部流 $\varphi_t$。</li>
+        <li>Lie bracket $[X,Y]f = X(Yf)-Y(Xf)$；座標公式與 Jacobi 恆等式（用導子證）。</li>
+        <li>散度 $\operatorname{div}X = \operatorname{tr}\iota_X$；為第 10 章鋪路。</li>
+        <li>$\mathfrak{X}(M)$ 是 Lie 代數；它在局部由少量資訊決定（Lie 的第三定理）。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch03.html"><span class="lbl">← 第 3 章</span>張量與外代數</a>
+<a class="next" href="ch05.html"><span class="lbl">第 5 章 →</span>Lie 群與 Lie 代數</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>流形：局部歐氏化</a>
+<a href="ch02.html"><span class="n">02</span>切空間與微分</a>
+<a href="ch03.html"><span class="n">03</span>張量與外代數</a>
+<a href="ch04.html" class="active"><span class="n">04</span>向量場與 Lie bracket</a>
+<a href="ch05.html"><span class="n">05</span>Lie 群與 Lie 代數</a>
+<a href="ch06.html"><span class="n">06</span>de Rham 複形</a>
+<a href="ch07.html"><span class="n">07</span>黎曼幾何</a>
+<a href="ch08.html"><span class="n">08</span>曲率</a>
+<a href="ch09.html"><span class="n">09</span>Stokes 與 Gauss–Bonnet</a>
+<a href="ch10.html"><span class="n">10</span>曲面上的分析</a>
+<a href="appA.html"><span class="n">A</span>mathlib 微分幾何 API 導覽</a>
+<a href="appB.html"><span class="n">B</span>進階主題與文獻</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,140 @@
+<section class="sec" id="s1">
+  <h2>11.1 問題：我們的空間是彎的嗎 <span class="tag">動機</span></h2>
+  <div class="body">
+    <p class="lead">非歐幾何在物理裡的第一個角色，不是「反對歐氏幾何」，而是<strong>描述引力</strong>。</p>
+
+    <div class="box note">
+      <div class="hd">兩種「彎曲」要分清楚</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>內稟曲率</strong>（intrinsic curvature）：這個曲面本身的彎曲，
+          由它<strong>內部</strong>的幾何決定。球面、雙曲平面、平面各有一個常數曲率。
+          第 8、10 章講的是這個。</li>
+        <li><strong>嵌入曲率</strong>（extrinsic）：這個曲面在周圍空間中的位置。
+          圓柱在 $\mathbb{R}^3$ 中的嵌入曲率非零，但它的內稟曲率是 $0$——
+          它可以「滾開」成一張平面，裡面的幾何完全沒變。</li>
+      </ul>
+      <p>相對論用的是<strong>內稟</strong>的彎曲：對生活在三維空間裡的生物，
+      重要的是「他們的宇宙內部的幾何」，而不是「這塊宇宙嵌在什麼裡」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>11.2 廣義相對論 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">愛因斯坦場方程</div>
+      <p>1915 年，愛因斯坦提出：引力不是力，而是<strong>時空的幾何</strong>。
+      時空的幾何由愛因斯坦場方程決定：</p>
+      <div class="math-block">$$R_{ij} - \tfrac12 R\,g_{ij} = 8\pi\,\frac{G}{c^4}\,T_{ij},$$</div>
+      <p>其中 $R_{ij}$ 是 Ricci 曲率張量，$R$ 是標量曲率，$T_{ij}$ 是物質的動量–能量張量。</p>
+      <p>在真空中（$T_{ij}=0$）且無宇宙學常數的情況下，這化為</p>
+      <div class="math-block">$$R_{ij} = 0 ,$$</div>
+      <p>即：<strong>真空的時空是平坦的</strong>——但那是「彎曲為零」的平坦，
+      不是「彎曲可以忽略」的平坦。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">這與非歐幾何的關係</div>
+      <p>把三維空間加上時間看成一個 4 維時空 $(M,g)$，
+      則「物質存在的地方時空彎曲」這句話，
+      用非歐幾何的語言說就是：
+      <strong>存在曲率不為零的黎曼幾何</strong>。</p>
+      <p>而「$S^3$ 上的幾何」正是最簡單的例子：
+      第 8 章的球面幾何是曲率 $+1$ 的非歐幾何。
+      在球面上沒有「平行線」、三角形內角和 $>\pi$——
+      這些性質在物理裡都有對應的效應
+      （例如光線繞過質量時的偏折、GPS 衛星需要修正的相對論效應）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>11.3 史瓦西度規與雙曲平面 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">史瓦西度規（1916）</div>
+      <p>在球對稱的靜止情形下，愛因斯坦方程的解是史瓦西度規：</p>
+      <div class="math-block">$$ds^2 = -\left(1-\frac{2GM}{rc^2}\right)c^2dt^2
+        + \frac{dr^2}{1-\frac{2GM}{rc^2}} + r^2(d\theta^2+\sin^2\theta\,d\varphi^2).$$</div>
+      <p>其中 $r_s = 2GM/c^2$ 是史瓦西半徑。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">其中藏著一個雙曲平面</div>
+      <p>令 $r = r_s\cosh^2(\rho/2)$（把徑向座標 $\rho$ 稱為「雙曲徑向」），則
+      時空的「空間部分」可以整理成</p>
+      <div class="math-block">$$ds^2 = \frac{r_s^2}{4}\cosh^4\!\left(\frac{\rho}{2}\right)
+        \left(d\rho^2 + r_s^2\sinh^2\!\left(\frac{\rho}{2}\right)d\Omega_2^2\right),$$</div>
+      <p>括號中的形式正是<strong>極坐标下的雙曲平面</strong>
+      （$d\Omega_2^2 = d\theta^2+\sin^2\theta\,d\varphi^2$ 是 $S^2$ 上的單位球面度量）。</p>
+      <p>這是一個非常漂亮的結果：
+      <strong>黑洞附近的空間本身就是一塊雙曲平面</strong>
+      （乘上一個整體的 conformal factor），
+      而那個 conformal factor 正是物理的內容。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">彭羅斯畫</div>
+      <p>把史瓦西時空的因果結構畫成「彭羅斯圖」時，
+      會出現第 8 章那種「沒有平行線」的拓撲：
+      光線可以「繞回來」，因為空間本身是彎的。
+      彭羅斯（Roger Penrose）在 1960 年代正是用這類圖，
+      展示「黑洞的視界」與「奇點不可避免定理」的因果結構。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>11.4 應用與現實 <span class="tag">例子</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">天文學中的非歐效應</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>引力透鏡</strong>：光線沿時空中的測地線走，
+          質量使時空彎曲，光線被「偏折」，
+          遠方的天體可以出現多個像。</li>
+        <li><strong>GPS 修正</strong>：衛星上的時鐘走得比地面慢（引力時間膨脹），
+          又走得快（運動時間膨脹）；
+          不修正的話，定位每天會漂移公里量級。</li>
+        <li><strong>膨脹宇宙</strong>： Friedmann 模型裡，
+          空間是「雙曲」（$k=-1$）、「平坦」（$k=0$）或「封閉」（$k=+1$），
+          這三種正是第 8.4 節對照表的三行——
+          差別只在於「空間是三維的」而我們的模型是二維。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">生物學與生態學裡的雙曲幾何</div>
+      <p>「局部適宜棲地」的模型（例如食物網的適宜棲地理論），
+      在度量的空間裡會得到<strong>指數</strong>型的分布；
+      在雙曲度量下則得到<strong>冪次</strong>型分布。
+      這個差別被用來解釋為什麼生態網的「物種數–面積關係」
+      是冪次律而不是指數律。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>區分內稟曲率與嵌入曲率；物理用的是內稟曲率。</li>
+        <li>愛因斯坦場方程：$R_{ij}-\frac12 Rg_{ij}=8\pi G T_{ij}/c^4$；
+          真空時空是「零曲率的」黎曼幾何。</li>
+        <li>史瓦西度規的空間部分在 $r=r_s\cosh^2(\rho/2)$ 座標下
+          是一個 conformal 雙曲平面。</li>
+        <li>膨脹宇宙模型的三個 $k$ 值 = 歐氏／雙曲／球面。</li>
+        <li>生態學中的冪次律與雙曲度量的關係。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">對照：mathlib 的雙曲平面</div>
+      <p>本章說的「黑洞附近是一塊雙曲平面」，在數學上的確切對象是
+      上半平面的雙曲度量（第 6.5 節）。
+      下面兩段分別是這個度量的<strong>度量性</strong>與<strong>距離公式</strong>——
+      它們是「雙曲平面」在形式化世界裡的存在證明。</p>
+    </div>
+
+    {{lean:upper_half_plane_metric_space|對照：上半平面的雙曲度量空間}}
+    {{lean:upper_half_plane_dist_eq|對照：雙曲距離公式（再訪）}}
+  </div>
+</section>

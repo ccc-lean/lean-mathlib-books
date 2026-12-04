@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 2 章　域與擴張 — 伽瑪瓦理論</title>
+<meta name="description" content="把「添加元素」形式化：最小多項式、次數、塔公式、單元素生成。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">伽瑪瓦理論</a></h1>
+  <span class="sub">第 2 章　域與擴張</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch02.html">第 2 章</a>
+  <a class="btn" href="ch01.html">← 上章</a>
+  <a class="btn" href="ch03.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>2.1 域：把數放進一個殼裡 <span class="tag">基礎</span></h2>
+  <div class="body">
+    <p class="lead">伽瑪瓦理論的舞台是<strong>域</strong>：一個可以加、可以乘、每個非零元素都可以除的交換環。</p>
+
+    <div class="box def">
+      <div class="hd">定義（域）</div>
+      <p>域（field）$K$ 是一個集合，配有加法 $+_K$、乘法 $\cdot_K$、零元 $0$、單位元 $1$，
+      滿足：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$(K, +, 0)$ 是交換群；$(K, \cdot, 1)$ 是交換群；</li>
+        <li>$a(b + c) = ab + ac$；</li>
+        <li>每個 $a \ne 0$ 有乘法反元素 $a^{-1}$。</li>
+      </ul>
+    </div>
+
+    <p>為什麼要把 $\mathbb{R}$、$\mathbb{C}$、$\mathbb{Q}$ 這些具體的數系換成抽象的「域」？
+    因為我們接下來要研究的四類對象全都是域，而它們的 Galois 理論行為完全不同：</p>
+
+    <ul style="margin:.2rem 0 0">
+      <li><strong>$\mathbb{Q}$</strong>（特徵 $0$）：最熟悉的例子；</li>
+      <li><strong>$\mathbb{F}_p$</strong>（特徵 $p$）：有限域，Galois 群是循環群（第 11 章）；</li>
+      <li><strong>$\mathbb{Q}(t)$</strong>：有理函數域，是函數域理論的起點（第 10 章）；</li>
+      <li><strong>$\mathbb{R}$、$\mathbb{C}$</strong>：特徵 $0$ 但「太大了」，需要絕對 Galois 群（第 11 章）。</li>
+    </ul>
+
+    <p>把它們抽象成「域」之後，伽瑪瓦理論的定理對<strong>所有</strong>這些情況一視同仁。
+    這就是抽象化的回報。</p>
+
+    <div class="box note">
+      <div class="hd">特徵（characteristic）</div>
+      <p>若存在最小的正整數 $p$ 使得 $p \cdot 1_K = 0$，則 $p$ 是 $K$ 的特徵，記 $\operatorname{char} K = p$；
+      若沒有這樣的 $p$，則 $\operatorname{char} K = 0$。
+      特徵 $p$ 的域裡有 $p \cdot 1 = 0$，這使得「可分性」成為一個真問題（本章 2.4 節、第 3 章）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>2.2 擴張：把新的元素加進來 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（擴張）</div>
+      <p>若 $K$ 是 $L$ 的子域，記 $K \subseteq L$，稱 $L$ 是 $K$ 的<strong>擴張</strong>（extension），
+      記 $L/K$。若 $L$ 還是 $K$ 上的向量空間，則 $L$ 是 $K$ 的<strong>有限擴張</strong>，
+      其維數記作 $[L:K]$。</p>
+    </div>
+
+    <p>兩個元素 $x, y \in L$ 生成的最小的 $K$-子域記作 $K(x,y)$：
+    它是所有同時含 $x,y$ 的 $K$-子域之交。它的元素長相像</p>
+
+    <div class="math-block">$$\frac{f(x,y)}{g(x,y)},\qquad f, g \in K[x,y],\ g(x,y)\ne 0.$$</div>
+
+    <p>特別地，$K(\alpha)$（單元素生成）由 $\frac{f(\alpha)}{g(\alpha)}$ 這類元素組成。</p>
+
+    <div class="box def">
+      <div class="hd">定義（代數元素與超越元素）</div>
+      <p>$\alpha \in L$ 稱為<strong>代數的</strong>（algebraic over $K$），若存在非零 $p \in K[x]$ 使 $p(\alpha) = 0$；
+      否則稱為<strong>超越的</strong>（transcendental）。</p>
+      <p>若 $L$ 的每個元素都代數於 $K$，稱 $L/K$ 是<strong>代數擴張</strong>；否則是<strong>超越擴張</strong>。</p>
+    </div>
+
+    <p>「代數／超越」這個二分是整本書的第二條主線。
+    第 2～9 章處理的是代數擴張（此時 Galois 理論最乾淨），
+    第 10 章處理超越擴張（此時必須加上「超越基」與「固定子群」的修正）。</p>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>2.3 最小多項式 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p>「$\alpha$ 满足哪些多項式方程」這個問題，有一個標準化答案。</p>
+
+    <div class="box def">
+      <div class="hd">定義（最小多項式）</div>
+      <p>設 $K \subseteq L$，$\alpha \in L$ 代數於 $K$。
+      在所有首一的 $p \in K[x]$ 且 $p(\alpha) = 0$ 中，取次數最小的那個，記作 $m_{\alpha,K}(x)$，
+      稱為 $\alpha$ 關於 $K$ 的<strong>最小多項式</strong>（minimal polynomial）。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（最小多項式的性質）</div>
+      <p>設 $m = m_{\alpha,K}$，則：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>(i) $m$ 是首一的；</li>
+        <li>(ii) $m$ 在 $K[x]$ 中<strong>不可約</strong>（irreducible）；</li>
+        <li>(iii) 對任意 $p \in K[x]$，$p(\alpha) = 0 \iff m \mid p$；</li>
+        <li>(iv) $[K(\alpha):K] = \deg m$；</li>
+        <li>(v) 對每個 $K$-嵌入 $\sigma : K(\alpha) \to L$，$\sigma(\alpha)$ 是 $m$ 的根；
+          且 $m$ 有 $\deg m$ 個<strong>相異</strong>的根（在 $L$ 中）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明（四條引理）</div>
+      <p><strong>引理 1（存在性）</strong>：由 $\alpha$ 代數於 $K$，非零多項式集合
+      $S = \{p \in K[x] : p \text{ 首一且 } p(\alpha)=0\}$ 非空。取 $\deg$ 最小的 $p \in S$，記為 $m$。
+      （也可以先取次數最小的非零多項式，再用帶餘除法把它變成首一的。）</p>
+
+      <p><strong>引理 2（不可約）</strong>：若 $m = ab$ 且 $\deg a, \deg b > 0$，則
+      $0 = m(\alpha) = a(\alpha)b(\alpha)$。域沒有零因子，故 $a(\alpha) = 0$ 或 $b(\alpha) = 0$。
+      若 $a(\alpha)=0$，則 $a$ 是 $S$ 中次數小於 $m$ 的元素（把 $a$ 除以首一因子规范化即可），
+      與 $m$ 的最小性矛盾。所以 $m$ 不可約。</p>
+
+      <p><strong>引理 3（整除性）</strong>：帶餘除法給出 $p = qm + r$，$\deg r < \deg m$。
+      代入 $\alpha$ 得 $r(\alpha) = p(\alpha) - q(\alpha)m(\alpha) = 0$。由最小性，$r = 0$，
+      即 $m \mid p$。反之顯然。</p>
+
+      <p><strong>引理 4（次數）</strong>：$K(\alpha)$ 中每個元素形如 $\frac{f(\alpha)}{g(\alpha)}$。
+      由引理 3，把 $f$ 除以 $m$ 得 $f \equiv r \pmod m$，$\deg r < \deg m$，
+      因此 $f(\alpha) = r(\alpha)$；同理 $g(\alpha) = s(\alpha)$。所以
+      $K(\alpha)$ 由 $1,\alpha,\dots,\alpha^{d-1}$ 張成，其中 $d = \deg m$。
+      再用引理 1 的存在性過程可知 $1,\alpha,\dots,\alpha^{d-1}$ 線性無關：
+      否則得一個次數 $< d$ 的首一多項式（除以首一係數）以 $\alpha$ 為根，矛盾。
+      故 $\{1,\alpha,\dots,\alpha^{d-1}\}$ 是 $K(\alpha)$ 的一組基，$[K(\alpha):K] = d$。</p>
+    </div>
+
+    <p>引理 3 特別值得記住，因為它是「代數」的語言能與「多項式」的語言互相翻譯的關鍵：
+    <strong>「$p(\alpha)=0$」等價於「$m \mid p$」</strong>。</p>
+
+    <div class="box ex">
+      <div class="hd">例子：$\sqrt[3]{2}$ 與 $\zeta_3$</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$m_{\sqrt[3]{2},\mathbb{Q}} = x^3 - 2$（有理根檢驗知其不可約），故 $[\mathbb{Q}(\sqrt[3]{2}):\mathbb{Q}] = 3$。</li>
+        <li>$m_{\zeta_3,\mathbb{Q}} = x^2 + x + 1$（有理根檢驗），故 $[\mathbb{Q}(\zeta_3):\mathbb{Q}] = 2$。</li>
+        <li>因為 $\mathbb{Q}(\sqrt[3]{2}) \subset \mathbb{R}$ 而 $\zeta_3 \notin \mathbb{R}$，
+          兩者複合後 $[L:\mathbb{Q}] = 3 \cdot 2 = 6$。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 的最小多項式<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/FieldTheory/Minpoly/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/FieldTheory/Minpoly/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">noncomputable</span> <span class="kw">def</span> <span class="bi">minpoly</span> (x : <span class="bi">B</span>) : <span class="bi">A</span>[<span class="bi">X</span>] :=
+  <span class="kw">if</span> hx : <span class="bi">IsIntegral</span> <span class="bi">A</span> x <span class="kw">then</span>
+    degree_lt_wf.<span class="bi">min</span> {p | p.<span class="bi">Monic</span> ∧ <span class="bi">Polynomial</span>.eval₂ (algebraMap <span class="bi">A</span> <span class="bi">B</span>) x p = <span class="num">0</span>} hx
+  <span class="kw">else</span> <span class="num">0</span></code></pre>
+</details>
+    <details class="lean">
+<summary>對照：最小多項式以 $\alpha$ 為根<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/FieldTheory/Minpoly/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/FieldTheory/Minpoly/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">aeval</span> : <span class="bi">aeval</span> x (<span class="bi">minpoly</span> <span class="bi">A</span> x) = <span class="num">0</span> := <span class="kw">by</span>
+  delta <span class="bi">minpoly</span>
+  split_ifs <span class="kw">with</span> hx
+  · <span class="kw">exact</span> (degree_lt_wf.min_mem {p | p.<span class="bi">Monic</span> ∧ <span class="bi">Polynomial</span>.eval₂ (algebraMap <span class="bi">A</span> <span class="bi">B</span>) x p = <span class="num">0</span>} hx).<span class="num">2</span>
+  · <span class="kw">exact</span> aeval_zero _</code></pre>
+</details>
+    <details class="lean">
+<summary>對照：最小多項式不可約<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/FieldTheory/Minpoly/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/FieldTheory/Minpoly/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">irreducible</span> (hx : <span class="bi">IsIntegral</span> <span class="bi">A</span> x) : <span class="bi">Irreducible</span> (<span class="bi">minpoly</span> <span class="bi">A</span> x) := <span class="kw">by</span>
+  <span class="kw">refine</span> (irreducible_of_monic (<span class="bi">monic</span> hx) &lt;| <span class="bi">ne_one</span> <span class="bi">A</span> x).<span class="num">2</span> <span class="kw">fun</span> f g hf hg he =&gt; ?_
+  <span class="kw">rw</span> [← hf.isUnit_iff, ← hg.isUnit_iff]
+  by_contra! h
+  <span class="kw">have</span> heval := congr(<span class="bi">Polynomial</span>.<span class="bi">aeval</span> x $he)
+  <span class="kw">rw</span> [<span class="bi">aeval</span> <span class="bi">A</span> x, aeval_mul, mul_eq_zero] <span class="kw">at</span> heval
+  rcases heval <span class="kw">with</span> heval | heval
+  · <span class="kw">exact</span> <span class="bi">aeval_ne_zero_of_dvdNotUnit_minpoly</span> hx hf ⟨hf.<span class="bi">ne_zero</span>, g, h.<span class="num">2</span>, he.symm⟩ heval
+  · <span class="kw">refine</span> <span class="bi">aeval_ne_zero_of_dvdNotUnit_minpoly</span> hx hg ⟨hg.<span class="bi">ne_zero</span>, f, h.<span class="num">1</span>, ?_⟩ heval
+    <span class="kw">rw</span> [mul_comm, he]</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>2.4 塔公式 <span class="tag">工具</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（塔公式，tower law）</div>
+      <p>設 $K \subseteq M \subseteq L$ 是域的塔，$L/M$ 與 $M/K$ 都有限，則 $L/K$ 有限，且</p>
+      <div class="math-block">$$[L:K] = [L:M]\cdot[M:K].$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明</div>
+      <p>設 $\{u_1,\dots,u_r\}$ 是 $M$ 在 $L$ 上的基，$\{v_1,\dots,v_s\}$ 是 $K$ 在 $M$ 上的基。
+      令 $w_{ij} = u_iv_j$。我們證明 $\{w_{ij}\}$ 是 $L$ 在 $K$ 上的基。</p>
+      <p><strong>張成</strong>：任取 $x \in L$，寫 $x = \sum_i c_iu_i$（$c_i \in M$），
+      再寫 $c_i = \sum_j d_{ij}v_j$（$d_{ij}\in K$），代入即得 $x = \sum_{i,j} d_{ij}w_{ij}$。</p>
+      <p><strong>線性無關</strong>：設 $\sum_{i,j} a_{ij}w_{ij} = 0$，$a_{ij} \in K$。
+      固定 $i$，令 $c_i = \sum_j a_{ij}v_j \in M$。則 $\sum_i c_iu_i = 0$。
+      由 $\{u_i\}$ 線性無關，每個 $c_i = 0$；再由 $\{v_j\}$ 線性無關，每個 $a_{ij} = 0$。</p>
+      <p>因此 $\{w_{ij}\}$ 是基，共 $rs$ 個元素，得 $[L:K] = rs = [L:M][M:K]$。</p>
+    </div>
+
+    <p>塔公式是全書最常用的計算工具：它讓我們能把「擴張的次數」像整數乘法一樣拆開。
+    例如第 11 章會用它計算 $\mathbb{F}_{q^n}$ 的次數，第 8 章用它計算三次與四次方程的分裂域次數。</p>
+
+    <div class="box warn">
+      <div class="hd">注意：不要倒過來用</div>
+      <p>塔公式只說「$L/K$ 有限 $\iff$ $L/M$ 與 $M/K$ 都有限」。
+      從 $L/K$ 有限推不出 $L/M$ 有限（若 $M$ 包含在 $L$ 裡就沒問題，但一般不行），
+      更推不出 $M/K$ 有限。反過來，若 $[L:K]$ 是質數且 $K \subsetneq M \subseteq L$，
+      則 $[M:K] = p$ 或 $[L:M] = p$：因為 $p = [L:M][M:K]$ 且兩個因子都 $\ge 2$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>2.5 有限擴張是單元素生成的 <span class="tag">重要工具</span></h2>
+  <div class="body">
+    <p>我們一直用 $L = k(\alpha_1,\dots,\alpha_n)$ 來寫分裂域。
+    Galois 理論其實希望只用<strong>一個</strong>元素。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（單元素生成定理，primitive element theorem）</div>
+      <p>若 $L/K$ 是有限擴張且 $K$ 的特徵為 $0$（更一般地：$L/K$ 是有限<strong>可分</strong>擴張），
+      則存在 $\alpha \in L$ 使得 $L = K(\alpha)$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的想法</div>
+      <p>寫 $L = K(\alpha_1,\dots,\alpha_n)$，每個 $\alpha_i$ 代數於 $K$。
+      考慮元素族 $\{\alpha_1 + c_2\alpha_2 + \cdots + c_n\alpha_n : c_i \in K\}$，
+      其中 $c_i$ 遍歷 $K$ 中有限多個值。</p>
+      <p>關鍵觀察：對每個 $i$，只有有限多個 $c_i \in K$ 會讓
+      $\alpha_1 + c_2\alpha_2 + \cdots + c_n\alpha_n$ 落進 $K(\alpha_1,\dots,\alpha_{i-1})$。
+      理由是：若 $\beta = \alpha_1+\sum_{i\ge2}c_i\alpha_i \in K(\alpha_1,\dots,\alpha_{i-1})$，
+      則 $\beta$ 代數於 $K(\alpha_1,\dots,\alpha_{i-1})$，其最小多項式 $m$ 對 $c_i$ 的每個係數
+      都是多項式方程式；由於 $\alpha_i$ 對 $K(\alpha_1,\dots,\alpha_{i-1})$ 是代數的，
+      這個方程式不可能恆成立（否則 $\alpha_i$ 就代數於前面那些了），
+      所以它只有有限多個解。</p>
+      <p>故當 $K$ 有限或 $K$ 充分大時，可以選到 $c_i$ 使
+      $\alpha = \alpha_1 + \sum c_i\alpha_i$ 不屬於任何 $K(\alpha_1,\dots,\alpha_{i-1})$。
+      這時 $\alpha_i \in K(\alpha)$（因為 $\alpha_i$ 是 $\alpha$ 的一個多項式，
+      由引理 3 與 $m_{\alpha,K}$ 的不可約性），故 $L = K(\alpha)$。</p>
+      <p>特徵 $0$ 的情形用「$K$ 裡無窮多個元素」即可避開有限域的麻煩；
+      有限域的情形則改用有限擴張一定是可分擴張這件事（見第 3 章）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這件事重要</div>
+      <p>有了單元素生成，$L/K$ 就由一個元素 $\alpha$ 與它的最小多項式決定；
+      而 Galois 理論中所有「根的對稱性」都從最小多項式的根長出來。
+      第 3 章的 Artin 引理、第 9 章的「Galois 群是 $S_n$ 的子群」都依賴這個觀點。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>2.6 代數閉包 <span class="tag">存在性</span></h2>
+  <div class="body">
+    <p>我們需要一個「足夠大」的域，把所有多項式都分裂掉。</p>
+
+    <div class="box def">
+      <div class="hd">定義（代數閉包）</div>
+      <p>域 $K$ 是<strong>代數閉的</strong>（algebraically closed），若每個 $f \in K[x]$
+      的次數 $\ge 1$ 時都在 $K$ 中有一個根。</p>
+      <p>若 $L$ 是 $K$ 的代數擴張且代數閉，則 $L$ 是 $K$ 的<strong>代數閉包</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">存在性（Zorn 引理）</div>
+      <p>令 $\mathcal{S}$ 為所有「$K$ 的代數擴張」組成的集合，以包含關係排序。
+      對每條鏈 $\{(L_i)\}$，令 $L = \bigcup_i L_i$：它是 $K$ 的代數擴張
+      （任一元素的最小多項式在某個 $L_i$ 中）。故 $\mathcal{S}$ 對 Zorn 引理適用，存在極大元 $L$。</p>
+      <p>若 $f \in L[x]$ 次數 $\ge 1$ 沒有根，則 $L(\alpha)$（$\alpha$ 是 $f$ 的形式根）
+      是 $L$ 的真代數擴張，與極大性矛盾。故 $L$ 代數閉。</p>
+      <p>再由第 2.5 節的定理（對有限可分擴張）可知：$L$ 中每個元素 $x$ 都可寫成
+      $K(\alpha)$，$\alpha$ 代數於 $K$。所以我們可以把 $L$ 看作「所有多項式的根都在裡面」的域。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">代數閉包不是唯一的</div>
+      <p>不同的代數閉包彼此同構（作為 $K$-代數），但不是相等的集合。
+      所以第 11 章的「絕對 Galois 群」$\operatorname{Gal}(K^{\mathrm{alg}}/K)$
+      依賴於一個具體的代數閉包的選擇；不過它的「不依賴性」也可以用
+      Galois 對應（第 4 章）重新表述：絕對 Galois 群由它的<strong>閉子群</strong>
+      與開子群完全決定。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s7">
+  <h2>2.7 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>域 = 交換環 + 每個非零元素可逆；特徵 $0$ 與特徵 $p$ 行為不同。</li>
+      <li>擴張 $L/K$；代數元素 $\alpha$ 有唯一的首一最小多項式 $m_{\alpha,K}$。</li>
+      <li>最小多項式<strong>不可約</strong>；$p(\alpha)=0 \iff m \mid p$；$[K(\alpha):K] = \deg m$。</li>
+      <li>塔公式 $[L:K] = [L:M][M:K]$：全書的基本算術。</li>
+      <li>有限可分擴張是單元素生成的：$L = K(\alpha)$。</li>
+      <li>代數閉包存在（Zorn）；分裂域總是代數擴張的一個特例。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch01.html"><span class="lbl">← 第 1 章</span>伽瑪瓦的問題</a>
+<a class="next" href="ch03.html"><span class="lbl">第 3 章 →</span>可分性與分裂域</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>伽瑪瓦的問題</a>
+<a href="ch02.html" class="active"><span class="n">02</span>域與擴張</a>
+<a href="ch03.html"><span class="n">03</span>可分性與分裂域</a>
+<a href="ch04.html"><span class="n">04</span>伽瑪瓦對應</a>
+<a href="ch05.html"><span class="n">05</span>可解群</a>
+<a href="ch06.html"><span class="n">06</span>準可解性定理</a>
+<a href="ch07.html"><span class="n">07</span>Abel–Ruffini</a>
+<a href="ch08.html"><span class="n">08</span>三次與四次方程</a>
+<a href="ch09.html"><span class="n">09</span>伽瑪瓦群是置換群</a>
+<a href="ch10.html"><span class="n">10</span>函數域與 Kummer 理論</a>
+<a href="ch11.html"><span class="n">11</span>有限域與無窮伽瑪瓦</a>
+<a href="appA.html"><span class="n">A</span>mathlib 伽瑪瓦 API 導覽</a>
+<a href="appB.html"><span class="n">B</span>進階主題與文獻</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

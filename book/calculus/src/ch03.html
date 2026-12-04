@@ -1,0 +1,119 @@
+<section class="sec" id="s1">
+  <h2>3.1 連續的定義 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">連續 = 極限與函數值一致。</p>
+
+    <div class="box def">
+      <div class="hd">定義</div>
+      <p>$f$ 在 $a$ 連續，若 $\lim_{x\to a}f(x) = f(a)$。</p>
+    </div>
+
+    {{lean:continuous|對照：mathlib 中的連續性（以濾子表達）}}
+
+    <div class="box note">
+      <div class="hd">集合上的連續</div>
+      <p>很多時候只關心函数在某個集合上的行為。
+      mathlib 的 <code>ContinuousOn f s</code> 表示 $f$ 在 $s$ 上連續。</p>
+    </div>
+
+    {{lean:continuous_on|對照：集合上的連續性}}
+
+    <div class="box note">
+      <div class="hd">三種等價說法</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\varepsilon$–$\delta$ 定義；</li>
+        <li>序貫判準：$x_n\to a \Rightarrow f(x_n)\to f(a)$；</li>
+        <li>極限等於函數值。</li>
+      </ul>
+      <p>在 Lean 裡，它們是同一個定義的不同「介面」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>3.2 介於中間值定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（介值定理）</div>
+      <p>若 $f$ 在 $[a,b]$ 連續且 $f(a)<y<f(b)$，
+      則存在 $c\in(a,b)$ 使 $f(c)=y$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">推論：最小公倍數的存在（整數理論）</div>
+      <p>取 $f(x) = x/a - x/b$ 等等，可以證明某些整除性結果；
+      更常見的是用「連續性」證明某個方程必有解，
+      例如「$x^3 - 2x - 1=0$ 在某區間內有根」。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">連續函數把區間映成區間</div>
+      <p>介值定理的推廣：$f$ 連續 $\Rightarrow$ $f(I)$ 是區間。</p>
+      <p>所以若 $f(a) < y < f(b)$，$y$ 一定被取到；
+      而且「取到的值集合」本身有順序結構，
+      這在第 6 章會用來討論函數的像。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>3.3 連續性的運算 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>若 $f,g$ 在 $a$ 連續，則 $f+g$、$fg$ 在 $a$ 連續；
+      若 $g(a)\ne0$，則 $f/g$ 在 $a$ 連續；
+      若 $f$ 在 $a$ 連續、$g$ 在 $f(a)$ 連續，則 $g\circ f$ 在 $a$ 連續。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">怎麼證明複合的連續性</div>
+      <p>「串接 $\delta$」：先找 $\delta_2$ 使
+      $|f(x)-f(a)|<\delta_2 \Rightarrow |g(f(x))-g(f(a))|<\varepsilon$，
+      再找 $\delta_1$ 使 $|x-a|<\delta_1 \Rightarrow |f(x)-f(a)|<\delta_2$，
+      取 $\delta=\min(\delta_1,\delta_2)$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：連續函數的極限</div>
+      <p>若 $f$ 在 $a$ 連續且 $\lim_{x\to a}g(x)=a$，則 $\lim_{x\to a}f(g(x))=f(a)$。
+      這是「連續函數可以與極限互換」的定理，也是計算極限的基本工具。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>3.4 不連續的類型 <span class="tag">分類</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">三種不連續</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>可去</strong>（removable）：極限存在但不等於函數值，例如
+          $\frac{x^2-1}{x-1}$ 在 $x=1$；</li>
+        <li><strong>跳躍</strong>（jump）：左右極限存在但不同，例如階梯函數；</li>
+        <li><strong>無窮</strong>（infinite）：極限為 $\pm\infty$，例如 $\frac1x$ 在 $0$；</li>
+        <li><strong>振盪</strong>（oscillatory）：極限不存在，例如 $\sin(1/x)$ 在 $0$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">可去奇點的處理</div>
+      <p>若 $\lim_{x\to a}f(x)=L$ 但 $f(a)\ne L$（或無定義），
+      重新定義 $f(a)=L$ 就使它連續。</p>
+      <p>在 Lean 裡可去延拓是一個正式的概念
+      （<code>ContinuousAt</code> + 極限相等）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>3.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>連續 $\iff$ 極限 = 函數值；四種等價說法。</li>
+      <li><strong>介值定理</strong>：連續函數把區間映成區間。</li>
+      <li>連續性對四則運算與複合封閉。</li>
+      <li>不連續分可去、跳躍、無窮、振盪四類。</li>
+    </ul>
+  </div>
+</section>

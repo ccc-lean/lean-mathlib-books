@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 4 章　群的作用 — 代數學</title>
+<meta name="description" content="用群改變東西：軌道、穩定子、Burnside 引理、表示。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">代數學</a></h1>
+  <span class="sub">第 4 章　群的作用</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch04.html">第 4 章</a>
+  <a class="btn" href="ch03.html">← 上章</a>
+  <a class="btn" href="ch05.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>4.1 群作用：把群「變成」對稱 <span class="tag">定義</span></h2>
+  <div class="body">
+    <p class="lead">一個群作用就是「用群元素去系統性地改變東西」的方法。</p>
+
+    <div class="box def">
+      <div class="hd">定義（作用）</div>
+      <p>群 $G$ <strong>作用</strong>在集合 $X$ 上，是一個映射
+      $G \times X \to X$，記作 $g \cdot x$，滿足：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$1 \cdot x = x$；</li>
+        <li>$(g \cdot h) \cdot x = g \cdot (h \cdot x)$。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：乘法作用<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Group/Action/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Group/Action/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">MulAction</span> (α : Type*) (β : Type*) [<span class="bi">Monoid</span> α] extends <span class="bi">SemigroupAction</span> α β <span class="kw">where</span>
+  <span class="cm">/-- One is the neutral element for `•` -/</span>
+  <span class="kw">protected</span> <span class="bi">one_smul</span> : ∀ b : β, (<span class="num">1</span> : α) • b = b</code></pre>
+</details>
+
+    <p>在 Lean 裡，作用的基本資料是 <code>SMul</code>：一個「標量乘」的運算。</p>
+
+    <details class="lean">
+<summary>對照：SMul 類別<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">SMul</span> (<span class="bi">M</span> : Type u) (α : Type v) <span class="kw">where</span>
+  <span class="cm">/-- `m • a : α` denotes the product of `m : M` and `a : α`. The meaning of this notation is type-dependent,</span>
+  but it is intended to be used for <span class="bi">left</span> actions. -/
+  <span class="bi">smul</span> : <span class="bi">M</span> → α → α</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">「作用」在 Lean 裡的地位</div>
+      <p><code>SMul</code> 是 Lean 中<strong>最核心</strong>的運算：
+      向量空間的純量倍（<code>Module</code>）、矩陣對向量的作用、
+      群對集合的作用、置換的合成——全都是 <code>SMul</code> 的特例。</p>
+      <p>第 5 冊《線性代數》的向量空間，在 Lean 裡正是
+      「一個 <code>AddCommGroup</code> 加上一個 <code>SMul</code> 作用 + 分配律」。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$S_n$ 作用在 $\{1,\dots,n\}$ 上：置換作用；</li>
+        <li>$(\mathbb{Z}/n\mathbb{Z})^{\times}$ 作用在 $\mathbb{Z}/n\mathbb{Z}$ 上：乘法作用；</li>
+        <li>$(\mathbb{R}, +)$ 作用在 $\mathbb{R}$ 上：平移作用 $a \cdot x = a + x$；</li>
+        <li>對稱群作用在多項式的根上（第 11 章會用到）。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>4.2 軌道與穩定子 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$x$ 的<strong>軌道</strong> $\operatorname{Orb}(x) = \{g \cdot x \mid g \in G\}$；</li>
+        <li>$x$ 的<strong>穩定子</strong> $\operatorname{Stab}(x) = \{g \mid g \cdot x = x\}$。</li>
+      </ul>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（軌道－穩定子定理）</div>
+      <p>若 $G$ 有限，則 $|G| = |\operatorname{Orb}(x)| \cdot |\operatorname{Stab}(x)|$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的兩種版本</div>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>陪集版</strong>：映射 $g \mapsto g \cdot x$ 的每個纖維都是 $\operatorname{Stab}(x)$ 的陪集；
+          於是 $|G| = |\operatorname{Orb}(x)| \cdot |\operatorname{Stab}(x)|$。</li>
+        <li><strong>Burnside 引理版</strong>：$|X| = \frac{1}{|G|}\sum_{g \in G}|\operatorname{Fix}(g)|$，
+          其中 $\operatorname{Fix}(g) = \{x \mid g \cdot x = x\}$。</li>
+      </ol>
+      <p>第二個公式在計數「本質不同的染色」時非常好用。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：用軌道－穩定子數手鍊</div>
+      <p>問：$3$ 個紅珠與 $2$ 個藍珠排成一列，共有多少種不同的排列？</p>
+      <p>用 $S_5$ 作用在所有排列上。某個排列 $x$ 的穩定子是
+      「保持同色珠可以互換、但不能把紅的換成藍的」的置換群，
+      大小為 $3! \cdot 2! = 12$。軌道大小為 $5!/12 = 10$。</p>
+      <p>答案 $10 = \binom{5}{3}$——正是「選哪三個位置放紅珠」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>4.3 商：把對稱性除掉 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">軌道是「在這群作用下一個點能跑去的所有地方」，而軌道之間的關係是等價關係。</p>
+
+    <div class="box def">
+      <div class="hd">定義（軌道等價關係、商）</div>
+      <p>$x \sim y$ 若存在 $g$ 使 $g \cdot x = y$。
+      這是等價關係，其等價類就是軌道。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼「作用」特別</div>
+      <p>一般的等價關係只給你一個商集。
+      群的<strong>作用</strong>還額外給你「每個等價類的大小相同」這個資訊：
+      所有軌道都是 $\operatorname{Stab}(x)$ 的陪集集合，因此大小相同。</p>
+      <p>更棒的是：若 $G$ 可交換，那麼作用在每個點上的方式都一樣，
+      我們可以談「作用上的群結構」，進而談<strong>主分數</strong>。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：從平移作用得到循環群</div>
+      <p>$(\mathbb{Z}/n\mathbb{Z}, +)$ 作用在 $\mathbb{Z}/n\mathbb{Z}$ 上（平移）。
+      每個點的穩定子是 $\{0\}$，軌道是整個集合。</p>
+      <p>但若我們把「$+1$」這個生成元考慮進來，就得到
+      $\mathbb{Z}/n\mathbb{Z}$ 作用在 $\{0,1,\dots,n-1\}$ 上，
+      每個軌道都是全體——這正是「$n$ 點的循環排列只有一個」的說法。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：把對稱性除掉之後的群<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/GroupTheory/QuotientGroup/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/GroupTheory/QuotientGroup/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">instance</span> <span class="bi">Quotient</span>.group : <span class="bi">Group</span> (<span class="bi">G</span> ⧸ <span class="bi">N</span>) :=
+  inferInstanceAs &lt;| <span class="bi">Group</span> (delta% <span class="bi">QuotientGroup</span>.<span class="bi">con</span> <span class="bi">N</span>).<span class="bi">Quotient</span>
+
+<span class="cm">/--</span>
+<span class="bi">The</span> congruence relation defined <span class="kw">by</span> the kernel of a group homomorphism is equal to its kernel
+as a congruence relation.
+-/
+@[to_additive <span class="bi">QuotientAddGroup</span>.con_ker_eq_addConKer</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>4.4 群的表示 <span class="tag">應用</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（表示）</div>
+      <p>群 $G$ 的<strong>表示</strong>（representation）是一個作用
+      $G \curvearrowright V$，其中 $V$ 是向量空間。</p>
+    </div>
+
+    <p>表示論是群論與線性代數的交會，也是數學中最美麗的領域之一。
+    它的基本問題是：「給定一個群，它能用多簡單的方式實現？」</p>
+
+    <div class="box note">
+      <div class="hd">為什麼表示重要</div>
+      <ul style="margin:.2rem 0 0">
+        <li>有限群的表示理論給出<strong>特徵標</strong>——把群「翻譯」成數字的方法；</li>
+        <li>Lie 群的表示理論是<strong>分析</strong>與<strong>代數</strong>的交會；</li>
+        <li>Galois 理論（第 9 章）本质上就是「有限域的Galois 群作用在根上」，
+          也就是一個有限群在有限維向量空間上的表示。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>4.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li><strong>作用</strong>：用群元素系統性地改變東西；Lean 的 <code>SMul</code> 是其核心。</li>
+      <li><strong>軌道－穩定子定理</strong>：$|G| = |\operatorname{Orb}(x)|\,|\operatorname{Stab}(x)|$。</li>
+      <li>Burnside 引理：$|X| = \frac{1}{|G|}\sum_g |\operatorname{Fix}(g)|$。</li>
+      <li>軌道是等價類；<strong>商</strong>把對稱性除掉。</li>
+      <li><strong>表示</strong>是群作用在向量空間上；Galois 理論就是其中一例。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch03.html"><span class="lbl">← 第 3 章</span>同態、子群與商群</a>
+<a class="next" href="ch05.html"><span class="lbl">第 5 章 →</span>環與理想</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>半群與幺半群</a>
+<a href="ch02.html"><span class="n">02</span>群</a>
+<a href="ch03.html"><span class="n">03</span>同態、子群與商群</a>
+<a href="ch04.html" class="active"><span class="n">04</span>群的作用</a>
+<a href="ch05.html"><span class="n">05</span>環與理想</a>
+<a href="ch06.html"><span class="n">06</span>多項式環</a>
+<a href="ch07.html"><span class="n">07</span>唯一分解</a>
+<a href="ch08.html"><span class="n">08</span>域與域擴張</a>
+<a href="ch09.html"><span class="n">09</span>伽瑪瓦理論</a>
+<a href="ch10.html"><span class="n">10</span>有限群</a>
+<a href="ch11.html"><span class="n">11</span>對稱群與多面體</a>
+<a href="ch12.html"><span class="n">12</span>範疇論導論</a>
+<a href="ch13.html"><span class="n">13</span>結構的階層</a>
+<a href="ch14.html"><span class="n">14</span>有限域</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

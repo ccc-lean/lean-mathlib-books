@@ -1,0 +1,89 @@
+<section class="sec" id="s1">
+  <h2>9.1 程式與其規格 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">先寫「它應該做什麼」，再寫「它做什麼」。</p>
+
+    {{lean:insertion_sort|對照：插入排序——以有序插入為核心的排序}}
+
+    <div class="box note">
+      <div class="hd">規格的三段式</div>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>後置條件</strong>：結果滿足什麼（已排序、元素個數不變）；</li>
+        <li><strong>前置條件</strong>：輸入需要滿足什麼；</li>
+        <li><strong>正確性</strong>：程式滿足後置條件。</li>
+      </ol>
+      <p>在 Lean 裡三者都是命題，正確性就是一個定理。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">排序的正確性</div>
+      <p>通常拆成三條：
+      <strong>有序</strong>（兩兩比較正確）、
+      <strong>排列</strong>（元素多重集不變）、
+      <strong>終止</strong>（長度遞減）。</p>
+      <p>第一條關乎「順序」，第二條關乎「內容」——
+      這個區分在第 9 冊《泛函分析與傅立葉》中以「等價類」出現。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>9.2 證明排序的正確性 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:ordered_insert|對照：有序插入在元素較大時的引理}}
+
+    {{lean:sort_nil|對照：空列表排序的引理}}
+
+    {{lean:reverse_cons|對照：反轉的結構引理——遞迴證明的第一步}}
+
+    <div class="box note">
+      <div class="hd">結構遞迴 = 歸納證明</div>
+      <p>對列表的命題用歸納法：
+      先處理空列表，再假設尾部的結論、處理頭部。
+      這在 Lean 裡寫成 <code>induction l with</code>。</p>
+      <p>注意術語的巧合不是巧合：
+      「列表上的歸納」與「自然數上的歸納」是同一個原理的兩個實例。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">常見錯誤</div>
+      <p>只證明「有序」而忘了「是排列」——
+      那麼 <code>sort [3,1] = [1,3]</code> 與 <code>sort [3,1] = [1,1]</code>
+      都「有序」，但後者顯然是錯的排序。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>9.3 從證明抽出程式 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">Curry–Howard 對應</div>
+      <p>在 Curry–Howard 對應下：
+      型別是命題，值是證明，函數是蘊含，
+      <code>→</code> 是邏輯蘊含。</p>
+      <p>因此「一個函數 $\alpha\to\beta$」同時是
+      「一個把 $\alpha$ 證明變成 $\beta$ 證明的程序」——
+      也就是「一個接受 $\alpha$ 型輸入、輸出 $\beta$ 型結果的程式」。</p>
+      <p>第 13 冊《邏輯學》的自然演算法系統正是這件事的邏輯側。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">在 Lean 中如何運用</div>
+      <p>先寫型別（簽章），讓編譯器引導實作；
+      證明正確性時，把命題寫成可被引理拆解的形式。
+      這是「型別先行」的開發流程。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>9.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>正確性 = 前置條件 + 後置條件的命題。</li>
+      <li>排序需證明有序、排列、終止三件事。</li>
+      <li>Curry–Howard：型別是命題，函數是蘊含，程式與證明同構。</li>
+    </ul>
+  </div>
+</section>

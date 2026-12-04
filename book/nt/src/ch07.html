@@ -1,0 +1,91 @@
+<section class="sec" id="s1">
+  <h2>7.1 原根 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把循環群結構放進模 $p$ 的乘法群。</p>
+
+    <div class="box def">
+      <div class="hd">定義（原根）</div>
+      <p>$g$ 是模 $p$ 的原根，若它的乘法階是 $p-1$——
+      即 $\{g,g^2,\dots,g^{p-1}\}$ 遍歷所有非零剩餘。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（原根的存在）</div>
+      <p>對每個質數 $p$，模 $p$ 的乘法群 $(\mathbb{Z}/p\mathbb{Z})^\times$ 是循環群。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">這是個深刻的定理</div>
+      <p>有限域的乘法群是循環群——這在一般有限域上也成立
+      （第 3 冊《代數學》），但證明並不平凡。</p>
+      <p>有了原根，模 $p$ 的一切都可以寫成冪：$a\equiv g^k$。
+      這使「指數對數」成為可能。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>7.2 指標與剩餘系 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（指標）</div>
+      <p>對 $g$ 為原根、$a\equiv g^k$，定義 $a$ 模 $p$ 的<strong>指標</strong>為 $k$
+      （模 $p-1$）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">指標把乘法變成加法</div>
+      <p>$\operatorname{ind}(ab)\equiv\operatorname{ind}(a)+\operatorname{ind}(b)$，
+      $\operatorname{ind}(a^k)\equiv k\operatorname{ind}(a)$。</p>
+      <p>這就是「對數」的原始版本——
+      在乘法群與加法群之間搭橋。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">與高斯引理的關係</div>
+      <p>Legendre 符號 $\left(\frac{a}{p}\right)=(-1)^{\operatorname{ind}(a)}$
+      （當 $a$ 是剩餘時，$\operatorname{ind}(a)$ 為偶數）。
+      所以符號問題 = 指標的奇偶問題。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>7.3 Dirichlet 特徵 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（Dirichlet 特徵）</div>
+      <p>模 $n$ 的 Dirichlet 特徵是 $(\mathbb{Z}/n\mathbb{Z})^\times$ 上的一個群同態
+      $\chi:(\mathbb{Z}/n\mathbb{Z})^\times\to\mathbb{C}^\times$，
+      延伸到 $\{0,\dots,n-1\}$（約定 $\chi(a)=0$ 若 $\gcd(a,n)>1$）。</p>
+    </div>
+
+    {{lean:dirichlet_char|對照：Dirichlet 特徵的定義}}
+
+    <div class="box note">
+      <div class="hd">它把「乘性函數」系統化</div>
+      <p>Legendre 符號是模 $p$ 的特徵；一般地，模 $n$ 的特徵把算術函數
+      $a\mapsto\chi(a)$ 編碼成「群論物件」。</p>
+      <p>第 10 章的 Dirichlet 定理正是用這些特徵構造 $L$ 函數，
+      再用 $L$ 函數的解析性質證明等差級數中的質數分布。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">原根的現代角色</div>
+      <p>在密碼學中，原根用於 Diffie–Hellman 與 ElGamal 加密；
+      在現代代數中，$\mathbb{F}_p^\times\cong\mathbb{Z}/(p-1)\mathbb{Z}$
+      的同構是「有限域算術」的基本工具。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>7.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>原根存在：$\mathbb{F}_p^\times$ 是循環群。</li>
+      <li>指標把乘法變成加法；Legendre 符號 = 指標的奇偶。</li>
+      <li>Dirichlet 特徵是更一般的編碼，為第 10 章鋪路。</li>
+    </ul>
+  </div>
+</section>

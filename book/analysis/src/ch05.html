@@ -1,0 +1,157 @@
+<section class="sec" id="s1">
+  <h2>5.1 連續的定義 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">連續性就是「極限與函數值互換」。</p>
+
+    <div class="box def">
+      <div class="hd">定義（$\varepsilon$–$\delta$ 定義）</div>
+      <p>$f$ 在 $a$ 連續，若對每個 $\varepsilon>0$ 存在 $\delta>0$ 使
+      $|x - a| < \delta \Rightarrow |f(x) - f(a)| < \varepsilon$。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（序列判準）</div>
+      <p>$f$ 在 $a$ 連續 $\iff$ 每個 $x_n \to a$ 都有 $f(x_n)\to f(a)$。</p>
+    </div>
+
+    {{lean:continuous|對照：mathlib 中的連續性（以濾子表達）}}
+
+    <div class="box note">
+      <div class="hd">底層：度量空間</div>
+      <p>連續性的最簡單版本來自度量空間：一個集合 $X$ 配上距離 $d$，
+      使得「$x$ 靠近 $y$」有精確意義。實數上的 $\varepsilon$–$\delta$
+      定義就是度量空間定義的特例。</p>
+    </div>
+
+    {{lean:metric|對照：度量空間的類別}}
+
+    <div class="box note">
+      <div class="hd">兩種定義等價嗎</div>
+      <p>在 $\mathbb{R}$ 上等價，但<strong>證明並不平凡</strong>：
+      要把「任意接近 $a$ 的點」變成「某個子序列」，
+      需要 Bolzano–Weierstrass 與完备性。</p>
+      <p>這就是「序貫判準」在一般度量空間需要小心的地方：
+      要用「有聚點的子序列」而不是「任意的 $x\to a$ 序列」。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$f(x)=x^2$ 在 $0$ 連續</div>
+      <p>$|x^2 - 0| = |x|^2$。取 $\delta = \min(1,\sqrt{\varepsilon})$，
+      則 $|x|<\delta \Rightarrow |x^2| < \varepsilon$。</p>
+      <p>技巧：先限制 $|x| < 1$，這樣 $|x^2| = |x|\cdot|x| \le |x|$，
+      再取 $|x| < \varepsilon$。這是「先建立局部有界性」的典型手法。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>5.2 連續函數的運算 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>若 $f, g$ 在 $a$ 連續，則：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$f + g$、$f - g$、$fg$ 在 $a$ 連續；</li>
+        <li>若 $g(a) \ne 0$，則 $f/g$ 在 $a$ 連續；</li>
+        <li>若 $f : \mathbb{R}\to\mathbb{R}$ 連續且 $f(a) < y < f(b)$，
+          則存在 $c$ 使 $f(c) = y$（介值定理，第 6 章）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">在集合上的連續</div>
+      <p>很多時候我們只关心函數在某個集合 $s$ 上的行為。
+      mathlib 的 <code>ContinuousOn f s</code> 表示：
+      $f$ 在 $s$ 的每個相對鄰域上連續。</p>
+    </div>
+
+    {{lean:continuous_on|對照：集合上的連續性}}
+
+    <div class="box ex">
+      <div class="hd">例子：複合函數</div>
+      <p>若 $f$ 在 $a$ 連續、$g$ 在 $f(a)$ 連續，則 $g\circ f$ 在 $a$ 連續。</p>
+      <p>證明要「串接 $\delta$」：先找 $\delta_2$ 使
+      $|f(x)-f(a)|<\delta_2 \Rightarrow |g(f(x))-g(f(a))|<\varepsilon$，
+      再找 $\delta_1$ 使 $|x-a|<\delta_1 \Rightarrow |f(x)-f(a)|<\delta_2$，
+      取 $\delta = \min(\delta_1,\delta_2)$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>5.3 極限與連續的關係 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（極限存在）</div>
+      <p>$\lim_{x\to a} f(x) = L$：對每個 $\varepsilon>0$ 存在 $\delta>0$ 使
+      $0 < |x-a| < \delta \Rightarrow |f(x)-L| < \varepsilon$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$f$ 在 $a$ 連續 $\iff$ $\lim_{x\to a}f(x) = f(a)$；</li>
+        <li>若 $\lim_{x\to a}f(x) = L$，則把 $f(a)$ 重新定義成 $L$
+          會使函數在 $a$ 連續（這是「 removable discontinuity 」的處理）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「刪掉 $a$」的必要性</div>
+      <p>極限只看「$a$ 附近但不是 $a$」的行為，
+      所以 $f(a)$ 的值完全不影響 $\lim_{x\to a}f(x)$。</p>
+      <p>這解釋了為什麼 $\frac{x^2-1}{x-1}$ 在 $x=1$ 處的極限是 $2$，
+      雖然函數在該點無定義：因為極限與函數值是兩件事。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：連續函數的像</div>
+      <p>若 $f$ 連續，則 $f$ 把連通集映成連通集。
+      對 $\mathbb{R}$ 上的區間而言，「連通集」就是區間，
+      所以<strong>連續函數把區間映成區間</strong>——這是第 6 章介值定理的推廣。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>5.4 一致連續 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（一致連續）</div>
+      <p>$f$ 在 $S$ 上一致連續，若對每個 $\varepsilon>0$ 存在 $\delta>0$
+      （<strong>不依賴 $x$</strong>）使 $x,y \in S$、$|x-y|<\delta \Rightarrow |f(x)-f(y)|<\varepsilon$。</p>
+    </div>
+
+    {{lean:uniform_cont|對照：mathlib 中的一致連續性}}
+
+    <div class="box note">
+      <div class="hd">連續 vs 一致連續</div>
+      <ul style="margin:.2rem 0 0">
+        <li>連續：$\delta$ 可以依賴 $a$（點在哪裡）；</li>
+        <li>一致連續：$\delta$ 只依賴 $\varepsilon$。</li>
+      </ul>
+      <p>在<strong>緊</strong>集上，連續 $\Rightarrow$ 一致連續（Heine–Cantor 定理）。
+      在整個 $\mathbb{R}$ 上則不然：$f(x) = x^2$ 連續但不一致連續。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$x^2$ 為何不一致連續</div>
+      <p>取 $\varepsilon = 1$。對任何 $\delta > 0$，令
+      $x = N$、$y = N + \delta/2$（$N$ 夠大），則
+      $|x-y| = \delta/2 < \delta$，但
+      $|x^2 - y^2| = |x-y||x+y| > 1$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>5.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>連續 $\iff$ 極限與函數值互換；$\varepsilon$–$\delta$ 與序貫判準等價。</li>
+      <li>連續函數保持四則運算（分母非零時）與複合。</li>
+      <li>$\lim_{x\to a}f(x)$ 與 $f(a)$ 是兩件事。</li>
+      <li><strong>一致連續</strong>的 $\delta$ 不依賴點；緊集上連續 $\Rightarrow$ 一致連續。</li>
+    </ul>
+  </div>
+</section>

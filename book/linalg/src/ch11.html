@@ -1,0 +1,133 @@
+<section class="sec" id="s1">
+  <h2>11.1 對偶空間 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">每個向量空間都有「另一個空間」：線性函數的空間。</p>
+
+    <div class="box def">
+      <div class="hd">定義（對偶）</div>
+      <p>$M^*$ 是 $M$ 上所有 $R$-線性映射 $M \to R$ 所成的模。</p>
+    </div>
+
+    {{lean:dual|對照：mathlib 的對偶空間定義}}
+
+    <div class="box ex">
+      <div class="hd">例子：$R^n$ 的對偶</div>
+      <p>每個線性函數由它在標準基上的值唯一決定，
+      所以 $\varphi(x) = \sum_i \varphi(e_i)x_i$。
+      因此 $V^* \cong V$（透過 $\varphi \mapsto (\varphi(e_1),\dots,\varphi(e_n))$）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">對偶的威力</div>
+      <p>對偶讓我們把「關於子空間的陳述」變成「關於商空間的陳述」：
+      $W \subseteq V$ $\iff$ $W^\perp \subseteq V^*$，且 $\dim W + \dim W^\perp = \dim V$。</p>
+      <p>這就是「用行化簡算秩等於用列化簡算秩」的真正原因：
+      兩者透過對偶互相轉換。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>11.2 雙線性形式 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（雙線性形式）</div>
+      <p>$B : V \times V \to R$ 是雙線性的，若對每個變數都線性。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（對稱、反對稱、非退化）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$B$ 對稱若 $B(x,y) = B(y,x)$；</li>
+        <li>$B$ 反對稱若 $B(x,y) = -B(y,x)$；</li>
+        <li>$B$ 非退化若 $B(x,\cdot) = 0 \Rightarrow x = 0$。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：矩陣形式</div>
+      <p>固定基後，雙線性形式對應到矩陣 $M$：$B(x,y) = x^T M y$。</p>
+      <ul style="margin:.2rem 0 0">
+        <li>對稱 $\iff$ $M = M^T$；</li>
+        <li>反對稱 $\iff$ $M = -M^T$；</li>
+        <li>非退化 $\iff$ $\det M \ne 0$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">內積是對稱的雙線性形式</div>
+      <p>第 9 章的內積其實就是一個特殊的雙線性形式。
+      差別在於：內積額外要求正定，雙線性形式不需要。</p>
+      <p>不需要正定，就有了辛形式、反對稱形式——它們在力學（辛幾何）
+      與數論（配對）中是核心工具。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>11.3 轉置算子 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">轉置</div>
+      <p>給定線性映射 $T : V \to W$，定義<strong>轉置</strong>
+      $T^* : W^* \to V^*$，$(T^*\varphi)(v) = \varphi(Tv)$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：矩陣的轉置</div>
+      <p>在有限維，$T^*$ 對應的矩陣是 $T$ 的轉置矩陣 $T^T$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（$T^T T$ 正定）</div>
+      <p>若 $T$ 單射，則 $T^T T$ 是正定對稱矩陣。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要有「*」這個記號</div>
+      <p>因為轉置是<strong>反involutive</strong>的：$(ST)^* = T^*S^*$（順序反了）。
+      所以它是「反范畴」裡的函子。</p>
+      <p>更漂亮的說法：$T \mapsto T^*$ 是把 $V \to W$ 變成 $W^* \to V^*$ 的
+      對偶函子，這在第 12 冊《範疇論導論》的語言裡是自然的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>11.4 辛形式 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（辛形式）</div>
+      <p>非退化反對稱雙線性形式 $\omega$ 稱為<strong>辛形式</strong>；
+      配了辛形式的向量空間稱為<strong>辛向量空間</strong>。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$\mathbb{R}^{2n}$</div>
+      <p>標準辛形式：</p>
+      <div class="math-block">$$\omega(x,y) = \sum_{i=1}^n (x_i y_{n+i} - x_{n+i} y_i)$$</div>
+      <p>它的矩陣是 $\begin{pmatrix}0&I\\-I&0\end{pmatrix}$，行列式為 $1$，
+      所以非退化。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼辛幾何重要</div>
+      <p>Hamilton 的力學用辛形式描述相空間：
+      哈密頓方程 $\dot q = \partial H/\partial p$、$\dot p = -\partial H/\partial q$
+      就是「關於辛形式 $\mathrm{d}q \wedge \mathrm{d}p$ 的旋轉」。</p>
+      <p>辛形式與辛流形是第 7 冊《幾何學》的主題之一。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>11.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li><strong>對偶</strong> $V^*$：線性函數的空間；$\dim V^* = \dim V$。</li>
+      <li><strong>雙線性形式</strong>：矩陣 $M$ 給出 $B(x,y)=x^TMy$；正定是內積的額外要求。</li>
+      <li><strong>轉置</strong> $T^*$：$(T^*\varphi)(v)=\varphi(Tv)$，反轉合成順序。</li>
+      <li><strong>辛形式</strong>：非退化反對稱形式，力學的舞台。</li>
+    </ul>
+  </div>
+</section>

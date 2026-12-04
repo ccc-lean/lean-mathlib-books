@@ -1,0 +1,152 @@
+<section class="sec" id="s1">
+  <h2>2.1 群：每個元素都能被「撤回」 <span class="tag">定義</span></h2>
+  <div class="body">
+    <p class="lead">半群加上「每個元素都有逆元」，就成了我們最熟悉的結構。</p>
+
+    <div class="box def">
+      <div class="hd">定義（群）</div>
+      <p>幺半群 $(G, \cdot, 1)$ 若每個 $a \in G$ 都有元素 $a^{-1}$ 滿足</p>
+      <div class="math-block">$$a \cdot a^{-1} = a^{-1} \cdot a = 1$$</div>
+      <p>則稱為<strong>群</strong>（group）。</p>
+    </div>
+
+    {{lean:group|對照：群的定義}}
+
+    <p>「群」這個名字來自 Lagrange 的說法：它是「可逆元封閉的運算」的世界。
+    在群裡，每個方程 $a \cdot x = b$ 都有唯一解 $x = a^{-1} \cdot b$——
+    <strong>消去律</strong>成立。</p>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$(\mathbb{Z}, +, 0)$：群；</li>
+        <li>$(\mathbb{Q}^{\times}, \times, 1)$：群；</li>
+        <li>$(\mathbb{R}^{\times}, \times, 1)$：群；</li>
+        <li>$(S_3, \circ)$：置換群；</li>
+        <li>$(GL_n(\mathbb{R}), \times, I)$：可逆矩陣群（第 5 冊《線性代數》的主角）。</li>
+      </ul>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">不是群的三個常見例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$(\mathbb{N}, +, 0)$：是幺半群但<strong>不是</strong>群（$1$ 沒有逆元）；
+          $(\mathbb{Z}, +, 0)$ 才是群。</li>
+        <li>$(0, \cdot)$：平凡群（只有一個元素），它<strong>是</strong>群——
+          很多定理會單獨把它拿出來說。</li>
+        <li>$(\mathbb{R}, \times, 1)$：不是群（$0$ 沒有逆元）——
+          這正是為什麼我們要單獨談「非零實數」。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>2.2 群的基本性質 <span class="tag">定理</span></h2>
+  <div class="body">
+    <p>群的公理很少，但推論很多。以下幾條是最基本的：</p>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>唯一性</strong>：$a$ 的逆元唯一；</li>
+        <li><strong>消去律</strong>：$a \cdot b = a \cdot c \Rightarrow b = c$；</li>
+        <li><strong>冪的律</strong>：$a^{m+n} = a^m \cdot a^n$，$(a^m)^n = a^{mn}$；</li>
+        <li><strong>順序</strong>：$a^m = a^n \iff m \equiv n \pmod{\mathrm{ord}(a)}$
+          （當 $a$ 有有限階時）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">唯一逆元的證明：三行</div>
+      <p>若 $a \cdot b = 1 = a \cdot c$，則由消去律 $b = c$。
+      而 $b = b \cdot 1 = b \cdot (a \cdot c) = (b \cdot a) \cdot c = 1 \cdot c = c$。</p>
+      <p>整個證明只用到結合律與單位元——
+      <strong>「唯一性」幾乎從來不需要「存在性」以外的東西</strong>。
+      這是第 1 冊《邏輯》第 4 章「外延性」想法的又一次出現：
+      元素一旦存在，它的性質就決定了它。</p>
+    </div>
+
+    <h3>元素的階</h3>
+
+    <div class="box def">
+      <div class="hd">定義（階）</div>
+      <p>$a \in G$ 的<strong>階</strong>（order）是最小的正整數 $n$ 使 $a^n = 1$；
+      若不存在，則 $a$ 有<strong>無限階</strong>。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>在 $(\mathbb{Z}, +, 0)$ 中每個非零元素的階都是無限的；
+      在 $(\mathbb{Z}/n\mathbb{Z}, +)$ 中，元素 $[k]$ 的階是 $n/\gcd(k,n)$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>2.3 交換群 <span class="tag">定義</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（交換群、Abel 群）</div>
+      <p>若群還滿足 $a \cdot b = b \cdot a$，則稱為<strong>交換群</strong>
+      （commutative group，或 Abel 群，以紀念 Niels Abel）。</p>
+    </div>
+
+    {{lean:commgroup|對照：交換群}}
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$(\mathbb{Z}, +, 0)$、$(\mathbb{Q}^{\times}, \times)$；</li>
+        <li>$(\mathbb{Z}/n\mathbb{Z}, +)$：循環群（第 10 冊《數論》的主角）；</li>
+        <li>$S_n$（$n \ge 3$）<strong>不是</strong>交換群
+          （因為 $\sigma \circ \tau \ne \tau \circ \sigma$）；</li>
+        <li>$\mathrm{GL}_n(\mathbb{R})$（$n \ge 2$）也不是交換群。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼 Abel 群特別好處理</div>
+      <p>因為交換性讓「次序」不再重要：
+      運算的先後順序不影響結果，所以可以把一堆元素「重新排列」，
+      從而定義<strong>對稱函數</strong>之類的東西。</p>
+      <p>第 7 章的算術基本定理、第 8 章的 Galois 理論，
+      都在交換的（甚至是 commutative）背景下展開。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>2.4 群的符號慣例 <span class="tag">實務</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">為什麼加法用 $+$、乘法用 $\times$</div>
+      <p>這是歷史與直覺的結果：加法的單位元寫成 $0$ 比較自然
+      （表示「什麼都沒加」），而乘法的單位元寫成 $1$（表示「乘了什麼都沒變」）。</p>
+      <p>在 Lean 裡，兩者的區別是<strong>類別繼承</strong>：
+      <code>AddGroup</code> 有 <code>nsmul</code>（整數倍）與 <code>zsmul</code>，
+      <code>Group</code> 有 <code>zpow</code>（整數次冪，含負次）。
+      兩者的定理幾乎平行，只是符號不同。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：有限群裡的 Lagrange 定理（预告）</div>
+      <p>「群的元素個數是每個元素階的倍數」——這是 Lagrange 定理。
+      它把「群的階」與「元素的階」聯繫起來，是第 10 章有限群理論的第一塊磚。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>2.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li><strong>群</strong> = 幺半群 + 每個元素有逆元；因此消去律成立。</li>
+      <li>逆元唯一、冪的律、順序定理，都是群公理直接推出的。</li>
+      <li><strong>階</strong>是使 $a^n = 1$ 的最小正整數；有限群理論的核心量。</li>
+      <li><strong>交換群</strong>（Abel 群）好處理得多，因為可以重排元素。</li>
+      <li>加法與乘法在 Lean 裡是不同類別（<code>AddGroup</code> vs <code>Group</code>），
+        定理平行但符號不同。</li>
+    </ul>
+  </div>
+</section>

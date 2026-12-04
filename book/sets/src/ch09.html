@@ -1,0 +1,175 @@
+<section class="sec" id="s1">
+  <h2>9.1 基數的加法與乘法 <span class="tag">定義</span></h2>
+  <div class="body">
+    <p class="lead">基數的運算是「集合有多少個」的自然運算。</p>
+
+    <div class="box def">
+      <div class="hd">定義</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>加法</strong> $|A| + |B| = |A \sqcup B|$（並排放置的 disjoint union）；</li>
+        <li><strong>乘法</strong> $|A| \cdot |B| = |A \times B|$（笛卡兒積）；</li>
+        <li><strong>冪</strong> $|A|^{|B|} = |B \to A|$（從 $B$ 到 $A$ 的函數集合）。</li>
+      </ul>
+    </div>
+
+    {{lean:mk_prod|對照：基數的乘法}}
+
+    <div class="box note">
+      <div class="hd">為什麼乘法是笛卡兒積</div>
+      <p>因為「$A$ 的元素配 $B$ 的元素」正是有序對；
+      而 $|\alpha \times \beta|$ 就是「有多少種配法」。</p>
+      <p>這個定義的好處是它<strong>自動處理了無窮</strong>：
+      $|A| \cdot |B|$ 就是「$A$ 的元素 × $B$ 的元素」的個數，
+      不管它們是否有限。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\aleph_0 + \aleph_0 = \aleph_0$（把兩個可數集並排，仍然可數）；</li>
+        <li>$\aleph_0 \cdot \aleph_0 = \aleph_0$（$\mathbb{N}\times\mathbb{N}$ 可數）；</li>
+        <li>$2^{\aleph_0} > \aleph_0$（Cantor 定理）。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>9.2 提升：處理「不同層次」的基數 <span class="tag">技術</span></h2>
+  <div class="body">
+    <p class="lead">基數有「層次」，所以運算時要先把它們拉到同一層。</p>
+
+    <div class="box def">
+      <div class="hd">定義（提升，lifting）</div>
+      <p>若 $\alpha \le \beta$，則 $\kappa \mapsto \kappa \times \beta$ 給出
+      一個從 $\le \beta$ 的基數到 $\le \beta \times \beta$ 的基數的嵌入，
+      稱為<strong>提升</strong>（lifting）。</p>
+    </div>
+
+    {{lean:cardinal_lift|對照：基數的提升}}
+
+    <div class="box note">
+      <div class="hd">為什麼需要這麼麻煩</div>
+      <p>因為基數是<strong>依賴於宇宙層次</strong>的對象。
+      $\aleph_0$ 在每個層次都有一個版本，
+      而「$A$ 是可數的」這件事在不同的 $A$ 裡可能需要不同的宇宙。</p>
+      <p>提升把較低層的基數「塞進」較高層，使得運算可以進行。
+      這在形式化裡是很典型的麻煩：把「大小」這種直覺上的東西
+      變成可以操作的物件時，技術細節會冒出來。</p>
+      <p>好消息是：提升在大多數情況下<strong>不影響答案</strong>——
+      $\aleph_0$ 提升之後還是 $\aleph_0$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>9.3 Aleph 系列 <span class="tag">結構</span></h2>
+  <div class="body">
+    <p class="lead">不可數的基數也有「大小」，它們被 Aleph 系列窮盡。</p>
+
+    <div class="box def">
+      <div class="hd">定義（Aleph）</div>
+      <p>$\aleph_\alpha$ 定義為第 $\alpha$ 個<strong>不可數</strong>基數
+      （$\alpha$ 為序數）；$\aleph_0$ 是最小的無限基數。</p>
+    </div>
+
+    {{lean:aleph|對照：Aleph 函數}}
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\aleph_0$：可數無窮；</li>
+        <li>$\aleph_1$：最小的不可數基數；</li>
+        <li>$\aleph_2$：第二個不可數基數；</li>
+        <li>$\aleph_\omega = \sup_{\alpha<\omega}\aleph_\alpha$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「$\aleph_1$ 存在嗎」是個好問題</div>
+      <p>$\aleph_1$ 是最小不可數基數。它<strong>一定存在</strong>
+      （因為由 Cantor 定理，可數集的全體仍可數？——不對，
+      可數集的全體是 $\mathcal{P}(\mathbb{N})$，不可數，所以確實有不可數基數；
+      而 $\aleph_1$ 是它們之中最小的一個，這需要選擇公理來保證最小值存在）。</p>
+      <p>有趣的是，「$\aleph_1$ 是不是 $\mathbb{R}$ 的基數」就是
+      <strong>連續性假設</strong>——第 11 章的主題。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>9.4 連續統 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（連續統）</div>
+      <div class="math-block">$$\mathfrak{c} = 2^{\aleph_0}$$</div>
+      <p>也就是「從自然數到 $\{0,1\}$ 的函數」的數目，
+      或者等價地「$\mathbb{N}$ 的所有子集」的數目，
+      或者「$\mathbb{R}$」的基數。</p>
+    </div>
+
+    {{lean:two_power_aleph0|對照：連續統是 $2^{\aleph_0}$}}
+
+    <div class="box note">
+      <div class="hd">為什麼 $2^{\aleph_0}$ 是實數的基數</div>
+      <p>因為每個實數都可以寫成二進位小數，而二進位展開就是
+      一個 $\mathbb{N} \to \{0,1\}$ 的函數（除了二進位展開不唯一這點，
+      但那只影響可數多個數）。</p>
+      <p>更精確地說：$|\mathbb{R}| = |(0,1)| = |2^{\mathbb{N}}| = 2^{\aleph_0}$。
+      這個定理在 mathlib 裡是 <code>Cardinal.mk_real</code>，第 11 章會引用。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">一個漂亮的等式</div>
+      <div class="math-block">$$\mathfrak{c} + \aleph_0 = \mathfrak{c}, \qquad \mathfrak{c} \cdot \aleph_0 = \mathfrak{c}$$</div>
+      <p>它們的直覺是：「可數集合對一個連續統大小的集合不產生影響」——
+      把 $\mathbb{R}$ 和 $\mathbb{N}$ 放在一起，個數不變；
+      把 $\mathbb{R}$ 和 $\mathbb{N}$ 配對，個數也不變。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>9.5 有限與無窮的算術 <span class="tag">整理</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（基數算術的基本規則）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\aleph_0 + \kappa = \kappa$（對任何無限 $\kappa$）；</li>
+        <li>$\kappa \cdot \aleph_0 = \kappa$（對任何無限 $\kappa \ge \aleph_0$）；</li>
+        <li>$2^\kappa > \kappa$（Cantor）；</li>
+        <li>$\aleph_0^{\aleph_0} = 2^{\aleph_0}$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼 $\aleph_0^{\aleph_0} = 2^{\aleph_0}$</div>
+      <p>兩邊都是「$\mathbb{N}$ 的函數到 $\mathbb{N}$」與
+      「$\mathbb{N}$ 的函數到 $\{0,1\}$」的個數，而它們等勢——
+      因為可以把函數 $f : \mathbb{N}\to\mathbb{N}$ 編碼成一串 $0/1$，
+      再把 $0/1$ 串解碼成自然數（用分隔符）。</p>
+      <p>這是第 11 章會用到的一個技術：
+      <strong>把無窮序列編碼成單一的序列</strong>。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">這裡有一道「文憑」的鴻溝</div>
+      <p>以上規則在 ZFC 裡成立。有些規則在沒有選擇公理時會失效
+      （例如「每個無窮基數都等於某個 $\aleph_\alpha$」）。</p>
+      <p>第 11 章會看到：連續性假設的獨立性，就是這條鴻溝最著名的例子。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>9.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>基數的加、乘、冪分別來自 disjoint union、笛卡兒積、函數集合。</li>
+      <li><strong>提升</strong>處理宇宙層次問題，多數情況下不影響答案。</li>
+      <li><strong>Aleph 系列</strong>窮盡所有基數；$\aleph_0$ 是最小的無限基數。</li>
+      <li><strong>連續統</strong> $\mathfrak{c} = 2^{\aleph_0} = |\mathbb{R}|$。</li>
+      <li>$\aleph_0 + \kappa = \kappa$、$\kappa\cdot\aleph_0 = \kappa$、$\aleph_0^{\aleph_0} = 2^{\aleph_0}$。</li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,86 @@
+{
+  "prime": {
+    "file": "Mathlib/Data/Nat/Prime/Defs.lean",
+    "start": "^def Prime "
+  },
+  "gcd": {
+    "file": "Mathlib/Data/Nat/GCD/Basic.lean",
+    "start": "^theorem gcd_greatest "
+  },
+  "mod_eq": {
+    "file": "Mathlib/Data/Int/ModEq.lean",
+    "start": "^def Int\\.ModEq "
+  },
+  "factorization": {
+    "file": "Mathlib/Data/Nat/Factorization/Defs.lean",
+    "start": "^def factorization "
+  },
+  "exists_primes": {
+    "file": "Mathlib/Data/Nat/Prime/Infinite.lean",
+    "start": "^theorem exists_infinite_primes "
+  },
+  "factorial": {
+    "file": "Mathlib/Data/Nat/Factorial/Basic.lean",
+    "start": "^def factorial "
+  },
+  "crt_lt": {
+    "file": "Mathlib/Data/Nat/ChineseRemainder.lean",
+    "start": "^theorem chineseRemainderOfList_lt_prod "
+  },
+  "crt_unique": {
+    "file": "Mathlib/Data/Nat/ChineseRemainder.lean",
+    "start": "^theorem chineseRemainderOfList_modEq_unique "
+  },
+  "zmod": {
+    "file": "Mathlib/Data/ZMod/Defs.lean",
+    "start": "^def ZMod "
+  },
+  "pow_card": {
+    "file": "Mathlib/FieldTheory/Finite/Basic.lean",
+    "start": "^theorem pow_card \\(a : K\\) : a \\^ q = a"
+  },
+  "legendre": {
+    "file": "Mathlib/NumberTheory/LegendreSymbol/Basic.lean",
+    "start": "^def legendreSym "
+  },
+  "euler_criterion": {
+    "file": "Mathlib/NumberTheory/LegendreSymbol/Basic.lean",
+    "start": "^theorem euler_criterion \\{a : ZMod p\\}"
+  },
+  "reciprocity": {
+    "file": "Mathlib/NumberTheory/LegendreSymbol/QuadraticReciprocity.lean",
+    "start": "^theorem quadratic_reciprocity "
+  },
+  "dirichlet_char": {
+    "file": "Mathlib/NumberTheory/DirichletCharacter/Basic.lean",
+    "start": "^abbrev DirichletCharacter "
+  },
+  "arithmetic_function": {
+    "file": "Mathlib/NumberTheory/ArithmeticFunction/Defs.lean",
+    "start": "^def ArithmeticFunction "
+  },
+  "riemann_zeta": {
+    "file": "Mathlib/NumberTheory/LSeries/RiemannZeta.lean",
+    "start": "^def riemannZeta "
+  },
+  "flt": {
+    "file": "Mathlib/NumberTheory/FLT/Basic.lean",
+    "start": "^def FermatLastTheoremWith "
+  },
+  "modular_form": {
+    "file": "Mathlib/NumberTheory/ModularForms/Basic.lean",
+    "start": "^structure ModularForm extends"
+  },
+  "hensel": {
+    "file": "Mathlib/NumberTheory/Padics/Hensel.lean",
+    "start": "^theorem hensels_lemma "
+  },
+  "padic_int": {
+    "file": "Mathlib/NumberTheory/Padics/PadicIntegers.lean",
+    "start": "^def PadicInt : Type :="
+  },
+  "coprime": {
+    "file": "Mathlib/Data/Nat/GCD/Basic.lean",
+    "start": "^theorem coprime_add_self_right "
+  }
+}

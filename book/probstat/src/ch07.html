@@ -1,0 +1,82 @@
+<section class="sec" id="s1">
+  <h2>7.1 聯合分布 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">多個變數的資訊不能被各自的分布完全決定。</p>
+
+    <div class="box def">
+      <div class="hd">定義（聯合分布）</div>
+      <p>$(X,Y)$ 的聯合分布是 $\mathbb{R}^2$ 上的測度 $\mu_{X,Y}$：
+      $\mu_{X,Y}(B)=\mathbb{P}((X,Y)\in B)$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">邊際分布</div>
+      <p>$X$ 的分布可由聯合分布推出：
+      $\mu_X(B)=\mu_{X,Y}(B\times\mathbb{R})$。</p>
+      <p>關鍵事實：<strong>聯合分布決定邊際，但邊際不決定聯合</strong>。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：邊際相同，聯合不同</div>
+      <p>令 $U$ 均勻於 $[0,1]$，取 $(X,Y)=(U,U)$ 或 $(X,Y)=(U,1-U)$。
+      兩者 $X$、$Y$ 的邊際都是 Uniform$[0,1]$，但一個永遠 $X+Y=1$，另一個 $X+Y=2U$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>7.2 獨立性與乘積 <span class="tag">核心</span></h2>
+  <div class="box thm">
+    <div class="hd">定理</div>
+    <ul style="margin:.2rem 0 0">
+      <li>$X,Y$ 獨立 $\Leftrightarrow \mu_{X,Y}=\mu_X\times\mu_Y$；</li>
+      <li>若有密度 $f_{X,Y}(x,y)$，獨立 $\Leftrightarrow f_{X,Y}=f_X f_Y$（a.e.）；</li>
+      <li>獨立時 $\mathbb{E}[XY]=\mathbb{E}[X]\mathbb{E}[Y]$，且變異數可加。</li>
+    </ul>
+  </div>
+
+    <div class="box note">
+      <div class="hd">用 CDF 表達獨立</div>
+      <p>對連續型變數，$X,Y$ 獨立 $\Leftrightarrow$</p>
+      <div class="math-block">$$F_{X,Y}(x,y)=F_X(x)F_Y(y)$$</div>
+      <p>這個「乘積性」是判斷獨立的實用判準。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>7.3 條件分布 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（條件分布）</div>
+      <p>給定 $Y=y$ 的條件分布記作 $\mu_{X|Y=y}$，
+      滿足對每個可測 $B$：</p>
+      <div class="math-block">$$\mathbb{P}(X\in B \mid Y=y) = \frac{\mathbb{P}(X\in B,\ Y=y)}{\mathbb{P}(Y=y)}$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">密度版本</div>
+      <p>若 $f_{X,Y}$ 與 $f_Y$ 都存在，則</p>
+      <div class="math-block">$$f_{X|Y=y}(x) = \frac{f_{X,Y}(x,y)}{f_Y(y)}$$</div>
+      <p>這就是 Bayes 公式的連續版本，也是第 15 章貝氏計算的入口。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">零測事件的條件機率</div>
+      <p>$\mathbb{P}(Y=y)=0$ 時，上式是 $0/0$，沒有意義。
+      正確做法是取<strong>正則條件機率</strong>（用極限定義），
+      它只在「幾乎所有 $y$」上唯一確定——這就是第 8 章條件期望的深水區。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>7.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>聯合分布決定邊際，反之不然。</li>
+      <li>獨立 $\Leftrightarrow$ 聯合 = 邊際之積。</li>
+      <li>條件分布 = 聯合除以邊際；零測情形需正則化。</li>
+    </ul>
+  </div>
+</section>

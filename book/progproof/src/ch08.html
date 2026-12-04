@@ -1,0 +1,85 @@
+<section class="sec" id="s1">
+  <h2>8.1 等價 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">兩個型別其實是同一個，只是看法不同。</p>
+
+    {{lean:equiv|對照：Equiv——雙射加兩條逆向公理}}
+
+    {{lean:equiv_inj|對照：等價映射在函數上是單射——所以可以放心當作同一個}}
+
+    <div class="box note">
+      <div class="hd">等價與雙射</div>
+      <p>一個等價 (equivalence) 是雙射，並且它的逆函數確實是逆。</p>
+      <p>有了等價，你可以把兩種表述的東西互相轉換，
+      在其中一邊證明性質，再轉回另一邊——
+      這是數學中「換個角度看」的形式化。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：有限集合與 $\texttt{Fin}\,n$</div>
+      <p>大小為 $n$ 的集合等價於 $\texttt{Fin}\,n$：
+      給定一個 $n$ 元集合與一個起點，可以唯一地把它排列並編號。</p>
+      <p>這個等價是「排列與組合」的基礎。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>8.2 雙射與重構 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:bijective|對照：雙射——單射且滿射}}
+
+    <div class="box note">
+      <div class="hd">重構引理</div>
+      <p>若 $f:A\to B$ 是雙射，則任何關於 $A$ 的性質都可以搬到 $B$。</p>
+      <p>在 Lean 裡重構引理是自動的：
+      <code>cases</code> 一個等價會把目標改寫成另一邊的目標，
+      <code>simpa</code> 用等價改寫兩邊。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">外延性 vs 內涵性</div>
+      <p>第 2 冊《集合論》裡區分「外延性公理」（集合由元素決定）
+      與「內涵性觀點」（用描述來定義集合）。</p>
+      <p>在型別理論裡這個區別以「定義等價」的形式回歸：
+      兩種定義若可證等價，就可以在任一邊工作。
+      這讓「先定義成一個形式，再證明它有某種直觀意義」的做法合法化。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>8.3 函數更新 <span class="tag">延伸</span></h2>
+  <div class="body">
+    {{lean:function_update|對照：update——把函數在某一點的值改掉}}
+
+    {{lean:update_apply|對照：update 在指定點的作用}}
+
+    <div class="box note">
+      <div class="hd">為什麼要有 update</div>
+      <p>因為函數的值空間常常是一個子型：
+      <code>update</code> 保證「在新值處得到新值，
+      其他地方保持不變」，而且型別保證新值符合要求。</p>
+      <p>這讓「修改資料結構中的一個欄位」變成安全操作——
+      程式設計中常見的「部分更新」問題。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">泛函的版本</div>
+      <p>「更新函數」在泛函分析裡對應「點態修改」：
+      若 $f=g$ 幾乎處處則改一個點不改變積分（第 9 冊《泛函分析與傅立葉》
+      的「等價幾乎處處」）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>8.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Equiv = 雙射 + 逆；可用來在兩種表述間自由切換。</li>
+      <li>重構引理在 Lean 中是自動的。</li>
+      <li>update 把「部分修改」變成安全操作。</li>
+    </ul>
+  </div>
+</section>

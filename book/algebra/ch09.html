@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 9 章　伽瑪瓦理論 — 代數學</title>
+<meta name="description" content="把根式解問題翻譯成群論問題：固定域與可解群。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">代數學</a></h1>
+  <span class="sub">第 9 章　伽瑪瓦理論</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch09.html">第 9 章</a>
+  <a class="btn" href="ch08.html">← 上章</a>
+  <a class="btn" href="ch10.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>9.1 Galois 擴張：把對稱性攤開 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">Galois 理論回答一個樸素的問題：哪些方程可以用根式解出？</p>
+
+    <p>想想三次方程 $x^3 - 2 = 0$。它的根是 $\sqrt[3]{2}$ 與兩個複數。
+    Cardano 在 16 世紀給出了根式解，但他的公式裡出現了 $\sqrt{-3}$，
+    也就是「中間步驟跑到了別的地方去」。</p>
+
+    <p>Galois 的洞見是：方程的根之間有一個對稱群（置換群），
+    而「能不能用根式解」其實等價於「這個對稱群是不是可解群」。
+    這把一個技術問題變成了群論問題。</p>
+
+    <div class="box note">
+      <div class="hd">一句話總結</div>
+      <p>Galois 理論把「多項式的根」翻譯成「有限群」，並證明
+      <strong>多項式可解 ⇔ 對應的群可解</strong>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>9.2 定義 <span class="tag">形式化</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（Galois 擴張）</div>
+      <p>擴張 $L/k$ 稱為 <strong>Galois</strong>，若：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$L/k$ 是有限擴張；</li>
+        <li>每個把 $k$ 固定的自同態 $L \to L$ 都是自同構（<strong>正規</strong>）；</li>
+        <li>$|\operatorname{Aut}(L/k)| = [L : k]$（<strong>可分</strong>）。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 中的 Galois 擴張<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/FieldTheory/Galois/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/FieldTheory/Galois/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">IsGalois</span> : Prop <span class="kw">where</span>
+  [<span class="bi">to_isSeparable</span> : <span class="bi">Algebra</span>.<span class="bi">IsSeparable</span> <span class="bi">F</span> <span class="bi">E</span>]
+  [<span class="bi">to_normal</span> : <span class="bi">Normal</span> <span class="bi">F</span> <span class="bi">E</span>]</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">兩個條件的意思</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>正規</strong>：把 $L$ 看作 $k$ 上的代數，
+          所有 $k$-嵌入都把 $L$ 送到 $L$ 裡（而不是送到別的同型擴張）；
+          等價地，$L$ 是某個多項式在 $k$ 上的分裂域。</li>
+        <li><strong>可分</strong>：沒有「重根」的退化情形；
+          對有限域上的有限擴張自動成立（因此 char 0 的情形最簡單）。</li>
+      </ul>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（基本定理）</div>
+      <p>若 $L/k$ 是有限 Galois 擴張，則存在群同構</p>
+      <div class="math-block">$$\operatorname{Gal}(L/k) \cong \operatorname{Sub}(L/k), \qquad
+        H \mapsto L^H := \{x \in L \mid \sigma(x) = x \ \forall \sigma \in H\}$$</div>
+      <p>且此對應是<strong>序反</strong>（取子群給固定域，取固定域給子群）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>9.3 固定域與子群 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$H \le \operatorname{Gal}(L/k)$ 的<strong>固定域</strong> $L^H = \{x \mid \forall \sigma \in H, \sigma(x) = x\}$；</li>
+        <li>$k \subseteq L$ 的<strong>固定子群</strong> $\operatorname{Gal}(L/k) = \{\sigma \mid \sigma|_k = \mathrm{id}\}$。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：Galois 群作為子群<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Group/Subgroup/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Group/Subgroup/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Subgroup</span> (<span class="bi">G</span> : Type*) [<span class="bi">Group</span> <span class="bi">G</span>] extends <span class="bi">Submonoid</span> <span class="bi">G</span> <span class="kw">where</span>
+  <span class="cm">/-- `G` is closed under inverses -/</span>
+  inv_mem' {x} : x ∈ <span class="bi">carrier</span> → x⁻¹ ∈ <span class="bi">carrier</span></code></pre>
+</details>
+
+    <div class="box thm">
+      <div class="hd">定理（伽瑪瓦對應）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>若 $L/k$ 是有限 Galois 擴張，則 $[L : L^H] = |H|$；</li>
+        <li>由 $L^H$ 重建 $H$：$H = \operatorname{Gal}(L/L^H)$；</li>
+        <li>由 $H$ 重建 $L^H$：$L^H = L^{\operatorname{Gal}(L/L^H)}$。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$\mathbb{Q}(\sqrt2)/\mathbb{Q}$</div>
+      <p>$\operatorname{Gal} = \{1, \sigma\}$，$\sigma(\sqrt2) = -\sqrt2$。</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$L^{\operatorname{Gal}} = \mathbb{Q}$（被 $\sigma$ 固定的元素）；</li>
+        <li>$L^{\{1\}} = L$。</li>
+      </ul>
+      <p>固定域把「多項式的根有幾個對稱」翻譯成「群的子群有幾個」——
+      這正是把代數問題變成計數問題的魔法。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">子群–子 Galois 對應</div>
+      <p>當 $k$ 本身是域 $K$ 的子域時，$K$ 與 $k$ 之間的中間域
+      $\left(k, K\right)$ 對應於 $\operatorname{Gal}(K/k)$ 的子群 $H$。</p>
+      <p> Galois 理論的威力就在於：
+      <strong>中間域的個數</strong>等於<strong>子群的個數</strong>。
+      於是「有多少個二次擴張」變成「有多少個階為 $2$ 的子群」——
+      後者用 Cauchy 定理就解決了。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>9.4 可解群與根式 <span class="tag">結論</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（可解群）</div>
+      <p>群 $G$ 若存在子群鏈</p>
+      <div class="math-block">$$G = G_0 \triangleright G_1 \triangleright \cdots \triangleright G_n = \{1\}$$</div>
+      <p>使得每個 $G_{i+1}$ 在 $G_i$ 中<strong>正規</strong>且
+      $G_i/G_{i+1}$ 是<strong>交換群</strong>，則 $G$ 稱為<strong>可解群</strong>。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Galois 的判準）</div>
+      <p>設 $f \in k[x]$ 不可約，$L$ 是 $f$ 在 $k$ 上的分裂域。
+      則 $f$ 可以用根式（radicals）解出 $\iff$ $\operatorname{Gal}(L/k)$ 是可解群。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$x^3 - 2$：$\operatorname{Gal} \cong S_3$，而 $S_3$ 可解
+          （其子群鏈 $S_3 \triangleright A_3 \triangleright \{1\}$），
+          所以可用根式解出（Cardano 公式）。</li>
+        <li>五次一般方程：$\operatorname{Gal} \cong S_5$，而 $S_5$ <strong>不可解</strong>
+          （$S_5$ 含有 $A_5$，而 $A_5$ 是單群且非交換），
+          所以一般五次方程<strong>不能</strong>用根式解出。</li>
+      </ul>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">「不可解」不等於「沒法寫出來」</div>
+      <p>不可解只是說「沒有一個固定的公式只含根式與有理運算」。
+      個別的五次方程仍可能有特別的根式解（例如 $x^5 - 5x + 12 = 0$ 就是可解的）。
+      不可解是<strong>一般</strong>方程的性質。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>9.5 在 Lean 裡 <span class="tag">實務</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">mathlib 的 Galois 理論</div>
+      <p>mathlib 在 <code>Mathlib/FieldTheory/Galois/</code> 下提供：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><code>IsGalois</code>：擴張是 Galois 的謂詞；</li>
+        <li><code>GaloisGroup</code>：自同構群；</li>
+        <li><code>intermediateFieldEquivSubgroup</code>：固定域與子群的對應；</li>
+        <li><code>fixingSubgroup</code>、<code>fixedField</code>：互逆的兩半。</li>
+      </ul>
+      <p>這套 API 的設計正是上面定理的形式化：
+      把「固定域」與「子群」做成一個等價（equivalence），
+      就能直接用等價的性質推出伽瑪瓦對應的定理。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>9.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Galois 擴張 = 有限 + 正規 + 可分。</li>
+      <li><strong>伽瑪瓦對應</strong>：子群 ↔ 中間域，序反；固定域把「根的對稱」變成「群的計數」。</li>
+      <li><strong>可解群</strong>：有交換商的正規子群鏈。</li>
+      <li>Galois 判準：多項式可用根式解 ⇔ Galois 群可解；$S_5$ 不可解 ⇒ 五次方程無根式解。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch08.html"><span class="lbl">← 第 8 章</span>域與域擴張</a>
+<a class="next" href="ch10.html"><span class="lbl">第 10 章 →</span>有限群</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>半群與幺半群</a>
+<a href="ch02.html"><span class="n">02</span>群</a>
+<a href="ch03.html"><span class="n">03</span>同態、子群與商群</a>
+<a href="ch04.html"><span class="n">04</span>群的作用</a>
+<a href="ch05.html"><span class="n">05</span>環與理想</a>
+<a href="ch06.html"><span class="n">06</span>多項式環</a>
+<a href="ch07.html"><span class="n">07</span>唯一分解</a>
+<a href="ch08.html"><span class="n">08</span>域與域擴張</a>
+<a href="ch09.html" class="active"><span class="n">09</span>伽瑪瓦理論</a>
+<a href="ch10.html"><span class="n">10</span>有限群</a>
+<a href="ch11.html"><span class="n">11</span>對稱群與多面體</a>
+<a href="ch12.html"><span class="n">12</span>範疇論導論</a>
+<a href="ch13.html"><span class="n">13</span>結構的階層</a>
+<a href="ch14.html"><span class="n">14</span>有限域</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

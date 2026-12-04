@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 7 章　雙曲三角形 — 非歐幾何</title>
+<meta name="description" content="內角和 < π、兩類平行線、超理想三角形與面積公式。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">非歐幾何</a></h1>
+  <span class="sub">第 7 章　雙曲三角形</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch07.html">第 7 章</a>
+  <a class="btn" href="ch06.html">← 上章</a>
+  <a class="btn" href="ch08.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>7.1 內角和定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（雙曲幾何的內角和定理）</div>
+      <p>在雙曲幾何中：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>(i) 每個三角形的內角和 $<\pi$；</li>
+        <li>(ii) 對每個 $\varepsilon>0$，存在三角形其內角和 $>\pi-\varepsilon$；
+          更強地，內角和可以取遍 $(0,\pi)$ 中的任意值。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的兩條路線</div>
+      <p><strong>路線一（模型計算，透明且可檢查）</strong>：
+      用第 6 章的圓盤模型與雙曲餘弦定理直接算出結果（見本節末的方框）。</p>
+      <p><strong>路線二（公理化，Legendre 的方法）</strong>：
+      核心是把「不相交」翻譯成<strong>角度上的嚴格不等式</strong>。
+      技術路線是：</p>
+      <ol style="margin:.2rem 0 0">
+        <li>假設平行公理失敗，則依第 4.3 節，存在<strong>超平行線</strong>
+          （兩條互不相交、且沒有共同極限點的直線）$l$ 與 $m$。</li>
+        <li>用中性幾何的<strong>共同垂線引理</strong>：
+          存在線段 $PQ$ 垂直於 $l$ 與 $m$，$P\in l$、$Q\in m$，
+          且 $PQ$ 是兩者間的最短路徑。</li>
+        <li>由此構造一個「梯形」，再用 EAT 與角度比較，
+          得到某個三角形的三個角中有一個嚴格小於對應的歐氏角，
+          從而內角和嚴格小於 $\pi$。</li>
+        <li>再用<strong>連續性公理</strong>把頂角連續變化，
+          使內角和取遍 $(0,\pi)$ 中的一個區間。</li>
+      </ol>
+      <p>路線二的第 3 步是整個論證最精細之處：
+      它要把「幾何上的不相交」轉成「角度上的 $\varepsilon>0$」，
+      而所用的工具只有 EAT 與「角度可以搬運、比較」這些中性工具。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一個更漂亮的做法：模型計算</div>
+      <p>用第 6 章的圓盤模型可以直接算出結果（第 6.3 節）：
+      雙曲餘弦定理給出 $\cosh c = \cosh a\cosh b - \sinh a\sinh b\cos\gamma$，
+      而把圓盤模型的距離公式代入，會發現
+      $\cosh c < \cosh a\cosh b + \sinh a\sinh b$，
+      因此 $\cos\gamma > -1$，即 $\gamma < \pi$。</p>
+      <p>兩種方法的對比很有教育意義：
+      <strong>公理化</strong>的方法要小心處理「存在一個嚴格不等式」，
+      <strong>模型</strong>的方法則是直接計算。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：雙曲餘弦公式（內角和計算的基礎）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/UpperHalfPlane/Metric.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/UpperHalfPlane/Metric.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">cosh_dist</span> (z w : ℍ) : cosh (<span class="bi">dist</span> z w) = <span class="num">1</span> + <span class="bi">dist</span> (z : ℂ) w ^ <span class="num">2</span> / (<span class="num">2</span> * z.im * w.im) := <span class="kw">by</span>
+  <span class="kw">rw</span> [<span class="bi">dist_eq</span>, cosh_two_mul, cosh_sq', add_assoc, ← two_mul, sinh_arsinh, div_pow, mul_pow,
+    sq_sqrt, sq (<span class="num">2</span> : ℝ), mul_assoc, ← mul_div_assoc, mul_assoc, mul_div_mul_left] &lt;;&gt; positivity</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>7.2 平行線的兩種行為 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義</div>
+      <p>給定雙曲直線 $l$ 與線外點 $P$，不通過 $P$ 且與 $l$ 不相交的雙曲直線分成：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>極限平行線</strong>：與 $l$ 有共同的「極限點」（ideal point）；
+          在圓盤模型中，「極限點」是邊界上的一點，兩條直線都趨近它。</li>
+        <li><strong>超平行線</strong>：與 $l$ 沒有共同極限點。</li>
+      </ul>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（三條平行線定理，Rosenberg）</div>
+      <p>給定雙曲直線 $l$ 與不在 $l$ 上的點 $P$：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>通過 $P$ 有<strong>恰好兩條</strong>極限平行線（對應 $l$ 的兩個極限點）；</li>
+        <li>通過 $P$ 有<strong>無窮多條</strong>超平行線。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">直覺（用圓盤模型）</div>
+      <p>設 $l$ 是一條雙曲直線，與邊界交於 $\xi_-, \xi_+$。
+      過 $P$ 且與 $l$ 「共用極限點 $\xi_+$」的直線恰有一條：
+      它就是通過 $P$ 與 $\xi_+$ 的那條圓弧。
+      對 $\xi_-$ 同理。這兩條是極限平行線。</p>
+      <p>其餘的：取邊界上任何 $\eta \notin\{\xi_-,\xi_+\}$，
+      通過 $P$ 與 $\eta$ 的直線與 $l$ 不相交，且不共用極限點 ⇒ 超平行線。
+      這樣就得到無窮多條 ✓。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「極限點」需要小心</div>
+      <p>「兩條直線趨近同一個邊界點」這個直覺在嚴格的公理化處理中很 delicate：
+      要證明「若兩條超平行線無法用同一個極限點描述」，
+      需要用中性幾何的角度比較把「趨近同一點」轉化成「內錯角和趨近 $\pi$」，
+      再用連續性公理把「趨近」變成真正的極限。
+      這是雙曲幾何裡最需要「耐心」的部分之一。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>7.3 退化三角形與面積公式 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>超理想三角形</strong>（ultraideal triangle）：三條邊都是<strong>超平行線</strong>，
+          頂點在圓盤內；</li>
+        <li><strong>理想三角形</strong>（ideal triangle）：三個頂點都在邊界上，
+          三條邊是雙曲直線。</li>
+      </ul>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（退化三角形的內角和）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>(i) 理想三角形的內角和 $= 0$；</li>
+        <li>(ii) 超理想三角形的內角和 $\le 0$。</li>
+      </ul>
+      <p>結合 Saccheri–Legendre（內角和 $\le\pi$）與本節結果，
+      可知雙曲幾何中的內角和能取到的值充滿 $(-\infty,\pi)$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（雙曲三角形的面積公式）</div>
+      <p>在曲率 $-1$ 的雙曲平面中，若三角形的內角為 $\alpha,\beta,\gamma$，
+      則</p>
+      <div class="math-block">$$\mathrm{Area} = \pi - (\alpha+\beta+\gamma) .$$</div>
+      <p>特別地，面積 $< \pi$；理想三角形的面積恰為 $\pi$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">公式的來源</div>
+      <p>這是 <strong>Gauss–Bonnet 定理</strong>在雙曲平面上的樣子
+      （見本書系列的《微分幾何》第 9 章）：
+      對曲率 $K=-1$ 的曲面，$\int_T K\,dA + \sum_i(\pi-\theta_i) = 2\pi$，
+      其中 $\theta_i$ 是內角。代入 $K=-1$ 得
+      $-\mathrm{Area} + 3\pi - (\alpha+\beta+\gamma) = 2\pi$，
+      即 $\mathrm{Area} = \pi - (\alpha+\beta+\gamma)$ ✓。</p>
+      <p>用圓盤模型也可以直接驗證：
+      以原點為頂點的等邊三角形，
+      面積 $=\int_0^{r}\int_0^{2\pi}\sinh t\,d\theta\,dt = 2\pi(\cosh r - 1)$，
+      而內角 $\alpha$ 滿足 $\alpha = 2\arcsin(\tanh r)$；
+      代入即得 $\mathrm{Area} = \pi - 3\alpha$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>7.4 陷阱與要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box warn">
+      <div class="hd">陷阱：說「雙曲幾何裡角度也變小了」</div>
+      <p>更精確的說法是：每個內角都比對應的歐氏角<strong>小</strong>，
+      但三角形可以在圓盤模型中任意「放大」，
+      所以內角可以任意接近 $\pi$。真正的不變是：
+      <strong>內角和小於 $\pi$</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>內角和 $<\pi$；且可取遍 $(0,\pi)$。</li>
+        <li>極限平行線（2 條）vs 超平行線（無窮多條）；三條平行線定理。</li>
+        <li>理想三角形內角和 $=0$、面積 $=\pi$；超理想三角形內角和 $\le0$。</li>
+        <li>面積公式 $\mathrm{Area}=\pi-(\alpha+\beta+\gamma)$（Gauss–Bonnet）。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：$e^{d/2}$ 的公式<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/UpperHalfPlane/Metric.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/UpperHalfPlane/Metric.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">exp_half_dist</span> (z w : ℍ) :
+    exp (<span class="bi">dist</span> z w / <span class="num">2</span>) = (<span class="bi">dist</span> (z : ℂ) w + <span class="bi">dist</span> (z : ℂ) (conj ↑w)) / (<span class="num">2</span> * √(z.im * w.im)) := <span class="kw">by</span>
+  <span class="kw">rw</span> [← sinh_add_cosh, <span class="bi">sinh_half_dist</span>, <span class="bi">cosh_half_dist</span>, add_div]</code></pre>
+</details>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch06.html"><span class="lbl">← 第 6 章</span>龐加萊圓盤模型</a>
+<a class="next" href="ch08.html"><span class="lbl">第 8 章 →</span>球面幾何</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>問題的歷史</a>
+<a href="ch02.html"><span class="n">02</span>公理化幾何</a>
+<a href="ch03.html"><span class="n">03</span>中性幾何</a>
+<a href="ch04.html"><span class="n">04</span>平行公理的等價形式</a>
+<a href="ch05.html"><span class="n">05</span>歐氏幾何與唯一性</a>
+<a href="ch06.html"><span class="n">06</span>龐加萊圓盤模型</a>
+<a href="ch07.html" class="active"><span class="n">07</span>雙曲三角形</a>
+<a href="ch08.html"><span class="n">08</span>球面幾何</a>
+<a href="ch09.html"><span class="n">09</span>模型與獨立性</a>
+<a href="ch10.html"><span class="n">10</span>雙曲幾何的度量理論</a>
+<a href="ch11.html"><span class="n">11</span>非歐幾何與物理</a>
+<a href="appA.html"><span class="n">A</span>mathlib 非歐幾何 API 導覽</a>
+<a href="appB.html"><span class="n">B</span>進階主題與文獻</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

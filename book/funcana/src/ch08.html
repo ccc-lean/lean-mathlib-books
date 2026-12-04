@@ -1,0 +1,94 @@
+<section class="sec" id="s1">
+  <h2>8.1 正交系 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把函數空間「展開」成一組互相獨立的成分。</p>
+
+    <div class="box def">
+      <div class="hd">定義（正交、標準正交）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$x\perp y$ 若 $\langle x,y\rangle=0$；</li>
+        <li>$\{e_i\}$ 標準正交若 $\langle e_i,e_j\rangle=\delta_{ij}$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「標準化」的意義</div>
+      <p>把每個向量除以自己的長度，就得到單位長度；
+      再對一個非零向量，其正交補是 $(n-1)$ 維的。
+      這使「座標」變成可以計算的東西。</p>
+    </div>
+
+    {{lean:orthonormal|對照：正交基的結構}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>8.2 Bessel 不等式與 Parseval <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Bessel 不等式）</div>
+      <p>若 $\{e_i\}$ 標準正交，則對任意 $x$：</p>
+      <div class="math-block">$$\sum_i|\langle x,e_i\rangle|^2\le\|x\|^2$$</div>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Parseval 等式）</div>
+      <p>若 $\{e_i\}$ 是<strong>完全</strong>標準正交系（沒有非零的正交向量），
+      則等號成立：$\sum_i|\langle x,e_i\rangle|^2=\|x\|^2$。</p>
+    </div>
+
+    {{lean:parseval|對照：Parseval 等式的形式化}}
+
+    <div class="box note">
+      <div class="hd">解讀</div>
+      <p>Parseval 說明：Hilbert 空間中的每個向量，可以<strong>能量守恆</strong>地
+      分解到正交成分上——總能量等於各成分能量之和。</p>
+      <p>這正是傅立葉分析的物理直覺：把波形拆成不同頻率，
+      總功率是各頻率功率之和。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">完全性的重要</div>
+      <p>若正交系不完全，就存在「看不到的」正交成分；
+      傅立葉級數只能重建正交補為零的那部分。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>8.3 Fourier–Hilbert 與實例 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">標準正交基的存在</div>
+      <p>可分 Hilbert 空間有可數的標準正交基；
+      不可分的則用 $\{e_i\}_{i\in I}$（$I$ 不可數）。</p>
+      <p>構造方法：Gram–Schmidt（第 4 冊《線性代數》第 10 章）在
+      函數空間上的應用。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$L^2([0,2\pi])$ 的三角基</div>
+      <p>$\{1/\sqrt{2\pi}, \cos(nt)/\sqrt\pi, \sin(nt)/\sqrt\pi\}_{n\ge1}$
+      是 $L^2([0,2\pi])$ 的標準正交基。</p>
+      <p>Parseval 給出：對連續 $f$，$\frac{1}{\pi}\int|f|^2 = a_0^2/2+\sum(a_n^2+b_n^2)$，
+      這正是 Parseval 定理（同名，但這裡是它的 Hilbert 空間版本）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">$L^2$ 與 $L^1$ 的差異</div>
+      <p>在 $L^1$ 中無法用正交基展開——因為 $L^1$ 不是 Hilbert 空間，
+      沒有正交性可用。這說明 Hilbert 結構不是裝飾，而是技術的引擎。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>8.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>標準正交系：互相垂直且長度為 1。</li>
+      <li>Bessel：係數平方和 $\le$ 能量；完全時 Parseval 取等。</li>
+      <li>Parseval 是「能量守恆」的 Hilbert 版本。</li>
+    </ul>
+  </div>
+</section>

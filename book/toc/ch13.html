@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 13 章　複雜度與附錄 — 計算理論</title>
+<meta name="description" content="P 與 NP、NP 完全性、複雜度類與形式化現況。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">計算理論</a></h1>
+  <span class="sub">第 13 章　複雜度與附錄</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch13.html">第 13 章</a>
+  <a class="btn" href="ch12.html">← 上章</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>13.1 P 與 NP <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">「驗證答案容易，找答案會不會也容易？」</p>
+
+    <div class="box def">
+      <div class="hd">定義（P、NP）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$P$：多項式時間可判定的語言；</li>
+        <li>$NP$：解可在多項式時間內<strong>驗證</strong>的語言。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">現況</div>
+      <p>$P\subseteq NP$，是否相等未知。
+      若相等，則所有 NP 問題都有高效演算法；
+      若不等，則存在沒有高效演算法的 NP 問題。</p>
+      <p>這是「計算理論最著名的未解問題」。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">NP 完全性</div>
+      <p>Cook–Levin 定理：SAT 是 NP 完全的；
+      Karp 定理給出許多其他例子（-cliQUE、數目分割、路由問題……）。</p>
+      <p>實務含義：NP 完全問題若有多項式演算法，
+      則大量實際問題都會變得可解——這解釋了為何它們「通常很快」，
+      也解釋了為何 SAT 求解器在工業界如此重要。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">誤區</div>
+      <p>NP 不是「非多項式」。NP = 非確定性多項式時間。
+      NP 完全的問題在實務上常是<strong>難</strong>的，
+      但「難」不等於「沒有演算法」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>13.2 其他複雜度類 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">空間與時間</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\mathrm{PACE}$、$\mathrm{PSPACE}$：用多項式空間可解；</li>
+        <li>$\mathrm{EXPTIME}$：用 $2^{\mathrm{poly}(n)}$ 時間可解；</li>
+        <li>$\mathrm{EXP} \subsetneq \mathrm{EXPTIME} \subsetneq \mathrm{EXPSPACE}$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">對數空間與層次定理</div>
+      <p>$\mathrm{L}=\mathrm{NL}$（Immerman–Szelepcsényi）；
+      對數空間能模擬多項式時間機器。</p>
+      <p>層次定理（時間–空間層次定理）說明：
+      嚴格的包含關係真的存在——例如
+      $\mathrm{SPACE}(n)\subsetneq\mathrm{SPACE}(n\log n)$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>13.3 mathlib 裡有什麼 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">形式化的部分</div>
+      <p>mathlib 的 <code>Mathlib/Computability/</code> 涵蓋了
+      語言、DFA/NFA、正則表達式、Myhill–Nerode、上下文無關文法、
+      圖靈機、可判定性、停止問題、Rice 定理、歸約與圖靈度數、
+      以及 Ackermann 函數。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：正則語言的定義（存在 DFA 接受它）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Computability/DFA.lean" target="_blank" rel="noopener">mathlib/Mathlib/Computability/DFA.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">IsRegular</span> {<span class="bi">T</span> : Type u} (<span class="bi">L</span> : <span class="bi">Language</span> <span class="bi">T</span>) : Prop :=
+  ∃ σ : Type, ∃ _ : <span class="bi">Fintype</span> σ, ∃ <span class="bi">M</span> : <span class="bi">DFA</span> <span class="bi">T</span> σ, <span class="bi">M</span>.<span class="bi">accepts</span> = <span class="bi">L</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：上下文無關語言的定義（存在 CFG 生成它）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Computability/ContextFreeGrammar.lean" target="_blank" rel="noopener">mathlib/Mathlib/Computability/ContextFreeGrammar.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">Language</span>.<span class="bi">IsContextFree</span> (<span class="bi">L</span> : <span class="bi">Language</span> <span class="bi">T</span>) : Prop :=
+  ∃ g : <span class="bi">ContextFreeGrammar</span> <span class="bi">T</span>, g.<span class="bi">language</span> = <span class="bi">L</span></code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">尚未形式化的部分</div>
+      <p>複雜度類、NP 完全性、時間–空間層次定理幾乎完全未被形式化；
+      原因不只是技術困難，更是因為「P vs NP」本身就是未解問題——
+      能被形式化的部分，往往是已經有答案的部分。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">可以自己做的練習</div>
+      <ol style="margin:.2rem 0 0">
+        <li>用 <code>dfa_union</code> 證明兩個正則語言的並仍正則；</li>
+        <li>用 <code>nfa_toDFA_correct</code> 與 <code>dfa_compl</code>
+          證明「正則語言的補仍正則」；</li>
+        <li>用 <code>manyone</code> 把停止問題歸約到「某個程式碼集合」，
+          再用 <code>rice</code> 說明其不可判定性。</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>13.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>$P\subseteq NP$，是否相等是未解問題；NP 完全性由 Cook–Levin 與 Karp 給出。</li>
+      <li>空間類、層次定理給出嚴格包含的例子。</li>
+      <li>mathlib 形式化了可判定性與自動機理論，但複雜度類幾乎沒有。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch12.html"><span class="lbl">← 第 12 章</span>Ackermann 函數</a>
+<a class="next" href="index.html"><span class="lbl">讀完了 →</span>回到本書目錄</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>語言、演算法與編碼</a>
+<a href="ch02.html"><span class="n">02</span>有限自動機</a>
+<a href="ch03.html"><span class="n">03</span>泵引理與自動機代數</a>
+<a href="ch04.html"><span class="n">04</span>正則表達式</a>
+<a href="ch05.html"><span class="n">05</span>非確定性自動機</a>
+<a href="ch06.html"><span class="n">06</span>Myhill–Nerode 定理</a>
+<a href="ch07.html"><span class="n">07</span>上下文無關文法</a>
+<a href="ch08.html"><span class="n">08</span>圖靈機</a>
+<a href="ch09.html"><span class="n">09</span>可判定與可枚舉</a>
+<a href="ch10.html"><span class="n">10</span>停止問題與 Rice 定理</a>
+<a href="ch11.html"><span class="n">11</span>歸約與圖靈度數</a>
+<a href="ch12.html"><span class="n">12</span>Ackermann 函數</a>
+<a href="ch13.html" class="active"><span class="n">13</span>複雜度與附錄</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

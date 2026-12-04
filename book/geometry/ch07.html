@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 7 章　圓錐曲線 — 幾何學</title>
+<meta name="description" content="橢圓、雙曲線、拋物線的標準形與性質。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">幾何學</a></h1>
+  <span class="sub">第 7 章　圓錐曲線</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch07.html">第 7 章</a>
+  <a class="btn" href="ch06.html">← 上章</a>
+  <a class="btn" href="ch08.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>7.1 拋物線 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">三種圓錐曲線，是同一個二次方程的不同切片。</p>
+
+    <div class="box def">
+      <div class="hd">定義（拋物線）</div>
+      <p>與焦點的距離等於到準線的距離的點集。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">標準形</div>
+      <p>焦點 $(0,p)$、準線 $y=-p$ 的拋物線：$x^2 = 4py$。</p>
+      <p>驗證：$(x,y)$ 到焦點的距離平方 $x^2+(y-p)^2$，
+      到準線的距離平方 $(y+p)^2$。令兩者相等：
+      $x^2 + y^2-2py+p^2 = y^2+2py+p^2 \Rightarrow x^2 = 4py$。✓</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>7.2 橢圓與雙曲線 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">圓周率的兩種定義</div>
+      <p>$\pi$ 可以定義為「圓周長 / 直徑」，也可以定義為「面積 / 半徑平方」——
+      兩者相等是 Archimedes 的定理。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：圓周率的定義（弧長）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/SpecialFunctions/Trigonometric/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/SpecialFunctions/Trigonometric/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">protected</span> <span class="kw">noncomputable</span> <span class="kw">def</span> <span class="bi">pi</span> : ℝ :=
+  <span class="num">2</span> * <span class="bi">Classical</span>.choose <span class="bi">exists_cos_eq_zero</span>
+
+@[inherit_doc]</code></pre>
+</details>
+
+    <div class="box def">
+      <div class="hd">定義（橢圓）</div>
+      <p>到兩焦點的距離之和為常數 $2a$ 的點集。
+      標準形：$\frac{x^2}{a^2}+\frac{y^2}{b^2}=1$（$a>b$）。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（雙曲線）</div>
+      <p>到兩焦點的距離之差的絕對值為常數 $2a$ 的點集。
+      標準形：$\frac{x^2}{a^2}-\frac{y^2}{b^2}=1$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">三者統一：切平面與圓錐</div>
+      <p>切圓錐與平面相交，得到的曲線依平面角度不同而分為：
+      圓（垂直）、橢圓（斜切）、拋物線（平行於母線）、雙曲線（切穿兩葉）。</p>
+      <p>代數上，三者都是二次方程 $\mathbf{x}^TA\mathbf{x} + \mathbf{b}^T\mathbf{x} + c = 0$，
+      差別在 $A$ 的<strong>符號特徵</strong>：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>兩正一負（$A$ 正定）：橢圓或點；</li>
+        <li>一正一負：雙曲線；</li>
+        <li>一正兩零：拋物線；</li>
+        <li>兩負：空集。</li>
+      </ul>
+      <p>這就是「二次型理論」（第 12 冊《數論》第 8 章）的基本分類。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>7.3 焦點與直線 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（橢圓的性質）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>焦點在 $(c,0)$、$c=\sqrt{a^2-b^2}$；</li>
+        <li>離心率 $e = c/a < 1$；</li>
+        <li>對任意點 $P$，$PF_1 + PF_2 = 2a$。</li>
+      </ul>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（雙曲線的性質）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$c=\sqrt{a^2+b^2}$、離心率 $e=c/a>1$；</li>
+        <li>$|PF_1 - PF_2| = 2a$；</li>
+        <li>漸近線：$y=\pm\frac{b}{a}x$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">拋物線的拋物線定義</div>
+      <p>「拋物線」這個名字來自希臘人：它像拋出的石頭的路徑。
+      石頭水平抛出，速度是 $(v,0)$，重力加速度 $(0,-g)$：
+      $x=vt$、$y=\frac12gt^2$，消去 $t$ 得 $y = \frac{g}{2v^2}x^2$——正是拋物線。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：反射性質</div>
+      <p>拋物線的焦點反射到準線；橢圓從一個焦點發出的光反射到另一個焦點。</p>
+      <p>後者解釋了天文望遠鏡與跑道的光學設計。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>7.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>拋物線 $x^2=4py$、橢圓 $\frac{x^2}{a^2}+\frac{y^2}{b^2}=1$、雙曲線 $\frac{x^2}{a^2}-\frac{y^2}{b^2}=1$。</li>
+      <li>三者都是二次型；分類由 $A$ 的符號特徵決定。</li>
+      <li>拋物線 = 自由落體軌跡；橢圓的光學反射性質。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch06.html"><span class="lbl">← 第 6 章</span>座標幾何</a>
+<a class="next" href="ch08.html"><span class="lbl">第 8 章 →</span>向量幾何</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>歐氏幾何的公理</a>
+<a href="ch02.html"><span class="n">02</span>三角形與全等</a>
+<a href="ch03.html"><span class="n">03</span>相似與比例</a>
+<a href="ch04.html"><span class="n">04</span>圓與角</a>
+<a href="ch05.html"><span class="n">05</span>面積</a>
+<a href="ch06.html"><span class="n">06</span>座標幾何</a>
+<a href="ch07.html" class="active"><span class="n">07</span>圓錐曲線</a>
+<a href="ch08.html"><span class="n">08</span>向量幾何</a>
+<a href="ch09.html"><span class="n">09</span>仿射幾何</a>
+<a href="ch10.html"><span class="n">10</span>射影幾何</a>
+<a href="ch11.html"><span class="n">11</span>非歐幾何</a>
+<a href="ch12.html"><span class="n">12</span>附錄：黎曼幾何導論</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

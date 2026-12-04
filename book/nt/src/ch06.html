@@ -1,0 +1,79 @@
+<section class="sec" id="s1">
+  <h2>6.1 互反律 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「$a$ 模 $p$ 的剩餘性」換成「$p$ 模 $a$ 的剩餘性」。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（二次互反律）</div>
+      <p>對互異的奇質數 $p,q$：</p>
+      <div class="math-block">$$\left(\frac{p}{q}\right)\left(\frac{q}{p}\right)=(-1)^{\frac{p-1}{2}\frac{q-1}{2}}$$</div>
+      <p>特別地：兩者都 $\equiv3\pmod4$ 時符號相反；
+      否則相同。</p>
+    </div>
+
+    {{lean:reciprocity|對照：二次互反律的形式化}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>6.2 Gauss 引理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（Gauss 引理）</div>
+      <p>對互質的 $a,m$：令 $S$ 為滿足
+      $r\equiv ma\pmod m$ 且 $r$ 為絕對值 $\le m/2$ 的整數所成的集合，
+      則</p>
+      <div class="math-block">$$\left(\frac{a}{m}\right)=(-1)^{|S|}$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼 Gauss 引理重要</div>
+      <p>它把符號的值化為「計數問題」——
+      數一數有多少個倍數落在區間的中間。這可以用「格子點計數」
+      的幾何方法處理，而不必碰高深的群論。</p>
+      <p>互反律的證明正是用它，加上對格點對稱的計數。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">另一個證明路線</div>
+      <p>用 $p$-進展開與 Wilson 定理也可以證明互反律；
+      或者用第 7 章的二元型與類群（第 8 章）——
+      互反律在那些語言裡是「基本關係」的推論。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>6.3 應用 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box ex">
+      <div class="hd">例子：計算 $\left(\frac{2}{p}\right)$</div>
+      <p>由補充律直接得；或用 Gauss 引理數 $2,4,\dots,p-1$ 中「越過 $p/2$」的個數：
+      恰好是 $\lfloor(p^2-1)/8\rfloor$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$x^2\equiv2\pmod p$ 是否可解</div>
+      <p>用互反律把 $\left(\frac{2}{p}\right)$ 化為 $\left(\frac{p}{2}\right)$，
+      再用補充律——整個計算只需模運算。</p>
+      <p>這正是互反律的實用價值：把大模數的問題化為小模數的問題。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">歷史</div>
+      <p>互反律由 Gauss 於 1801 年發現，他說這個定理開啟了「新的探索領域」。
+      它是二次剩餘理論的核心，也推動了二次型理論（第 8 章）的發展。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>6.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>互反律交換分子分母；符號只依賴模 $4$ 類別。</li>
+      <li>Gauss 引理把符號化為計數問題。</li>
+      <li>實用意義：把大模數問題化為小模數問題。</li>
+    </ul>
+  </div>
+</section>

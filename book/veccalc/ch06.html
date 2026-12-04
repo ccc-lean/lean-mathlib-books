@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 6 章　微分形式的統一 — 向量微積分</title>
+<meta name="description" content="$d$ 算子、拉回、廣義 Stokes 定理與 Poincaré 引理。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">向量微積分</a></h1>
+  <span class="sub">第 6 章　微分形式的統一</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch06.html">第 6 章</a>
+  <a class="btn" href="ch05.html">← 上章</a>
+  <a class="btn" href="ch07.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>6.1 為什麼要換語言 <span class="tag">動機</span></h2>
+  <div class="body">
+    <p class="lead">三個定理用了三套記號；微分形式把它們變成同一個句子。</p>
+
+    <div class="box note">
+      <div class="hd">目前的狀況</div>
+      <ul style="margin:.2rem 0 0">
+        <li>格林定理：$n=2$，$P\,dx+Q\,dy$，右邊是 $dx\wedge dy$；</li>
+        <li>斯托克斯定理：$n=3$，$X\cdot dr$，右邊是 $(curl X)\cdot n\,dS$；</li>
+        <li>高斯定理：$n=3$，通量 vs 散度。</li>
+      </ul>
+      <p>三者的結構相同：<strong>「$k$ 形式的外微分」在「$k+1$ 維區域」上積分 = 「它的邊界上」的積分</strong>。
+      只是「旋度」與「散度」的記號只在 $n=3$ 方便。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（微分形式）</div>
+      <p>流形 $M$ 上的 <strong>$k$-形式</strong>是一個光滑的 $(0,k)$-型張量場。
+      在座標 $(x^1,\dots,x^n)$ 下：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$0$-形式：光滑函數 $f$；</li>
+        <li>$1$-形式：$\omega = \sum_i P_i\,dx^i$；</li>
+        <li>$2$-形式：$\omega = \sum_{i<j} P_{ij}\,dx^i\wedge dx^j$；</li>
+        <li>$k$-形式：$\omega = \sum_{i_1<\cdots<i_k} P_{i_1\cdots i_k}\,dx^{i_1}\wedge\cdots\wedge dx^{i_k}$。</li>
+      </ul>
+      <p>在 ℝ³ 中，$2$-形式可寫成 $\omega = P\,dy\wedge dz + Q\,dz\wedge dx + R\,dx\wedge dy$；
+      配上體積形式 $dx\wedge dy\wedge dz$，它就對應到一個向量場
+      （$(P,Q,R)$）——這正是向量微積分的記號。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>6.2 外微分 $d$ <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（外微分）</div>
+      <p>對 $k$-形式 $\omega$，定義 $(k+1)$-形式 $d\omega$。座標公式：</p>
+      <div class="math-block">$$d\left(\sum_{|I|=k}P_I\,dx^I\right) = \sum_j\sum_{|I|=k}\frac{\partial P_I}{\partial x^j}\,dx^j\wedge dx^I .$$</div>
+      <p>特別地：$df = \sum_i \frac{\partial f}{\partial x^i}dx^i$（就是梯度）；
+      $d(P\,dx + Q\,dy) = (\partial_xQ - \partial_yP)\,dx\wedge dy$（正是格林定理的右邊！）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">對照：向量微積分的四個算子</div>
+      <table style="width:100%;border-collapse:collapse;font-size:.94em">
+        <tr style="text-align:left;border-bottom:1px solid var(--line)">
+          <th style="padding:.3rem .4rem">向量寫法</th>
+          <th style="padding:.3rem .4rem">形式寫法（ℝ³）</th>
+          <th style="padding:.3rem .4rem">備註</th>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">$\nabla f$</td>
+          <td style="padding:.3rem .4rem">$df$</td>
+          <td style="padding:.3rem .4rem">$0$-形式的微分是 $1$-形式</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">$\nabla\cdot X$</td>
+          <td style="padding:.3rem .4rem">$d(X^\flat \wedge \mathrm{vol})$</td>
+          <td style="padding:.3rem .4rem">$X^\flat$ 是 $X$ 的度规對偶</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">$\nabla\times X$</td>
+          <td style="padding:.3rem .4rem">$dX^\flat$</td>
+          <td style="padding:.3rem .4rem">只在 $n=3$ 有意義</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">$\Delta f$</td>
+          <td style="padding:.3rem .4rem">$d(df)$</td>
+          <td style="padding:.3rem .4rem">Laplacian 是「二次外微分」</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（$d^2 = 0$）</div>
+      <p>對任意形式 $\omega$：$d(d\omega) = 0$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明</div>
+      <p>在座標下計算：</p>
+      <div class="math-block">$$d\omega = \sum_{j,I}\partial_j P_I\; dx^j\wedge dx^I,
+      \qquad d(d\omega) = \sum_{j,\ell,I}\partial_\ell\partial_j P_I\; dx^\ell\wedge dx^j\wedge dx^I .$$</div>
+      <p>交換 $j,\ell$（混合偏導可交換）使這兩項互為相反數，故和為零 ✓。
+      這正是《微分幾何》專著第 6.2 節的同一個計算——形式語言的優點是
+      它把這個計算<strong>一次</strong>做完，然後所有維度、所有流形都自動成立。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>6.3 拉回與廣義 Stokes 定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（拉回）</div>
+      <p>設 $\Phi : M \to N$ 光滑，$\omega$ 是 $N$ 上的 $k$-形式。
+      則 $\Phi^*\omega$ 是 $M$ 上的 $k$-形式，定義為</p>
+      <div class="math-block">$$(\Phi^*\omega)_{p}(v_1,\dots,v_k) = \omega_{\Phi(p)}\bigl(d\Phi_p(v_1),\dots,d\Phi_p(v_k)\bigr).$$</div>
+      <p>在座標下，若 $\Phi(x) = (\Phi^1(x),\dots,\Phi^n(x))$，則
+      $$\Phi^*(P\,dy) = \left(\sum_i P(\Phi(x))\frac{\partial \Phi^i}{\partial x^j}dx^j\right).$$</div>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（廣義 Stokes 定理）</div>
+      <p>設 $M$ 是定向的 $n$ 維流形（可帶邊界），$\omega$ 是 $(n-1)$-形式。則</p>
+      <div class="math-block">$$\int_M d\omega = \int_{\partial M}\omega .$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">三個古典定理都是它的特例</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>格林</strong>：取 $\omega = P\,dx+Q\,dy$，
+          則 $d\omega = (\partial_xQ-\partial_yP)\,dx\wedge dy$ ✓。</li>
+        <li><strong>高斯</strong>：取 $\omega = X^\flat\wedge\mathrm{vol}$，
+          則 $d\omega = (\nabla\cdot X)\mathrm{vol}$ ✓。</li>
+        <li><strong>斯托克斯</strong>：取 $\omega = X^\flat$，
+          則 $d\omega = (\nabla\times X)^\flat$，
+          而 $\int_S d\omega = \int_S (\nabla\times X)\cdot n\,dS$ ✓。</li>
+      </ul>
+      <p>唯一的差別是記號：形式不需要「旋度」「散度」這些只在三維 convenient 的名字。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：1-形式沿路徑的積分（形式的語言）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Integral/CurveIntegral/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Integral/CurveIntegral/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">curveIntegral_def</span> [<span class="bi">NormedSpace</span> ℝ <span class="bi">F</span>] (ω : <span class="bi">E</span> → <span class="bi">E</span> →<span class="bi">L</span>[𝕜] <span class="bi">F</span>) (γ : <span class="bi">Path</span> a b) :
+    <span class="bi">curveIntegral</span> ω γ = ∫ t <span class="kw">in</span> <span class="num">0</span>..<span class="num">1</span>, <span class="bi">curveIntegralFun</span> ω γ t := <span class="kw">by</span>
+  <span class="kw">simp</span> +instances only [<span class="bi">curveIntegral</span>, <span class="bi">NormedSpace</span>.restrictScalars_eq]</code></pre>
+</details>
+    <details class="lean">
+<summary>對照：閉形式沿同倫不變的曲線族積分相等<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Integral/CurveIntegral/Poincare.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Integral/CurveIntegral/Poincare.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">curveIntegral_add_curveIntegral_eq_of_diffContOnCl</span>
+    {ω : <span class="bi">E</span> → <span class="bi">E</span> →<span class="bi">L</span>[𝕜] <span class="bi">F</span>} (φ : γ₁.toContinuousMap.<span class="bi">Homotopy</span> γ₂.toContinuousMap)
+    (hφt : ∀ a ∈ <span class="bi">Ioo</span> <span class="num">0</span> <span class="num">1</span>, ∀ b ∈ <span class="bi">Ioo</span> <span class="num">0</span> <span class="num">1</span>, φ (a, b) ∈ t)
+    (hω : <span class="bi">DiffContOnCl</span> ℝ ω t)
+    (hdω_symm : ∀ x ∈ t, ∀ u ∈ tangentConeAt ℝ t x, ∀ v ∈ tangentConeAt ℝ t x,
+      fderivWithin ℝ ω t x u v = fderivWithin ℝ ω t x v u)
+    (hcontdiff : <span class="bi">ContDiffOn</span> ℝ <span class="num">2</span>
+      (<span class="kw">fun</span> xy : ℝ × ℝ ↦ <span class="bi">Set</span>.<span class="bi">IccExtend</span> zero_le_one (φ.extend xy.<span class="num">1</span>) xy.<span class="num">2</span>) (<span class="bi">Icc</span> <span class="num">0</span> <span class="num">1</span>)) :
+    ∫ᶜ x <span class="kw">in</span> γ₁, ω x + ∫ᶜ x <span class="kw">in</span> φ.evalAt <span class="num">1</span>, ω x = ∫ᶜ x <span class="kw">in</span> γ₂, ω x + ∫ᶜ x <span class="kw">in</span> φ.evalAt <span class="num">0</span>, ω x :=
+  φ.<span class="bi">curveIntegral_add_curveIntegral_eq_of_hasFDerivWithinAt</span>
+    hφt (<span class="kw">fun</span> t ht ↦ (hω.differentiableOn t ht).hasFDerivWithinAt) hω.continuousOn
+    hdω_symm hcontdiff</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>6.4 閉、恰與 Poincaré 引理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$k$-形式 $\omega$ 是<strong>閉</strong>的，若 $d\omega = 0$；</li>
+        <li>是<strong>恰</strong>的，若 $\omega = d\eta$。</li>
+      </ul>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Poincaré 引理）</div>
+      <p>若 $\Omega\subseteq\mathbb{R}^n$ 是<strong>星形</strong>區域
+      （每點都能用線段連到某個固定點），則 $\Omega$ 上的閉形式都是恰的。</p>
+      <p>更一般的版本：若 $\Omega$ 是<strong>單連通</strong>且 $n\ge2$，
+      閉的 $1$-形式必是恰的。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的想法（向量語言）</div>
+      <p>以 $1$-形式 $\omega = P\,dx + Q\,dy$（$n=2$）為例。
+      閉性給出 $\partial_xQ = \partial_yP$。
+      我們要構造 $\varphi$ 使 $\partial_x\varphi = P$、$\partial_y\varphi = Q$。
+      定義</p>
+      <div class="math-block">$$\varphi(x,y) = \int_{x_0}^{x} P(s,y_0)\,ds + \int_{y_0}^{y} Q(x,t)\,dt$$</div>
+      <p>（沿折線積分）。直接計算得
+      $\partial_x\varphi = P(x,y) + \int_{y_0}^y \partial_x Q(x,t)dt$
+      $= P(x,y) + \int_{y_0}^y \partial_t P(x,t)dt = P(x,y)+P(x,y)-P(x,y_0)$，
+      用 $\varphi$ 的定義對 $x$ 的偏導修正即得 $\partial_x\varphi = P$ ✓；
+      $\partial_y\varphi = Q$ 直接由定義得 ✓。</p>
+      <p>這裡用到的正是「閉性」把 $\partial_xQ$ 換成 $\partial_yP$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">同倫不變性：mathlib 已經證明的部分</div>
+      <p>mathlib 的 <code>CurveIntegral/Poincare.lean</code> 證明了：
+      若 $\omega$ 是閉的 $1$-形式，且 $\gamma_0, \gamma_1$ 是兩條以同倫相連的路徑，
+      則兩者的曲線積分相等。</p>
+      <p>這是 Poincaré 引理的核心機制：
+      「以同倫相連的路徑」意味著它們可以連續地變形，
+      而閉性保證積分在變形過程中不變；
+      若區域是單連通的，任何兩點間的路徑都同倫相連，
+      故積分只依賴端點——也就是位勢函數存在 ✓。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>6.5 與上同調的接口 <span class="tag">進階</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">閉形式模掉恰形式</div>
+      <p>$H^k_{dR}(M) := \{\text{閉的 }k\text{-形式}\}/\{\text{恰的 }k\text{-形式}\}$
+      是流形的<strong>拓撲不變量</strong>（de Rham 定理）。
+      在 ℝⁿ 上，因為 Poincaré 引理，所有閉形式都恰，故 $H^k_{dR}(\mathbb{R}^n)=0$（$k>0$）——
+      這與「ℝⁿ 上沒有非平凡的拓撲障礙」完全一致。</p>
+      <p>在有洞的區域上（例如 $\mathbb{R}^2\setminus\{0\}$），
+      閉但非恰的 $1$-形式給出非零的上同調：
+      $\omega = \frac{-y\,dx+x\,dy}{x^2+y^2}$ 是閉的，
+      沿單位圓的積分是 $2\pi$，
+      而它不是恰的（第 4.3 節已用保守場的判準看過這件事）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>6.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>$k$-形式 = $(0,k)$-型張量場；$d$ 是座標無關的外微分，$d^2=0$。</li>
+        <li>向量寫法與形式寫法的對照：$\nabla f\leftrightarrow df$、$\nabla\times X\leftrightarrow dX^\flat$、$\nabla\cdot X\leftrightarrow d(X^\flat\wedge\mathrm{vol})$。</li>
+        <li><strong>廣義 Stokes</strong>：$\int_M d\omega=\int_{\partial M}\omega$ 統一了格林、斯托克斯、高斯。</li>
+        <li>閉 vs 恰；<strong>Poincaré 引理</strong>：星形區域上閉形式必恰。</li>
+        <li>mathlib 已證明曲線積分的<strong>同倫不變性</strong>，這是 Poincaré 引理的引擎。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch05.html"><span class="lbl">← 第 5 章</span>三大定理</a>
+<a class="next" href="ch07.html"><span class="lbl">第 7 章 →</span>Helmholtz 分解</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>向量與向量場</a>
+<a href="ch02.html"><span class="n">02</span>重積分與換元</a>
+<a href="ch03.html"><span class="n">03</span>曲線與曲面</a>
+<a href="ch04.html"><span class="n">04</span>線積分與面積分</a>
+<a href="ch05.html"><span class="n">05</span>三大定理</a>
+<a href="ch06.html" class="active"><span class="n">06</span>微分形式的統一</a>
+<a href="ch07.html"><span class="n">07</span>Helmholtz 分解</a>
+<a href="ch08.html"><span class="n">08</span>格林函數與基本解</a>
+<a href="ch09.html"><span class="n">09</span>曲線坐標系</a>
+<a href="ch10.html"><span class="n">10</span>物理應用</a>
+<a href="ch11.html"><span class="n">11</span>張量記號</a>
+<a href="appA.html"><span class="n">A</span>mathlib 向量微積分 API 導覽</a>
+<a href="appB.html"><span class="n">B</span>進階主題與文獻</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

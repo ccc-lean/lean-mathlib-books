@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 8 章　度量空間 — 拓撲學</title>
+<meta name="description" content="度量、序列收斂與完备度量空間。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">拓撲學</a></h1>
+  <span class="sub">第 8 章　度量空間</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch08.html">第 8 章</a>
+  <a class="btn" href="ch07.html">← 上章</a>
+  <a class="btn" href="ch09.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>8.1 度量空間 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把距離加回來，得到最常用的拓撲空間。</p>
+
+    <div class="box def">
+      <div class="hd">定義（度量）</div>
+      <p>$d:X\times X\to[0,\infty)$ 滿足：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$d(x,y)=0\iff x=y$；</li>
+        <li>$d(x,y)=d(y,x)$；</li>
+        <li>三角不等式 $d(x,z)\le d(x,y)+d(y,z)$。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：度量空間的類別<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/MetricSpace/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/MetricSpace/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">MetricSpace</span> (α : Type u) : Type u extends <span class="bi">PseudoMetricSpace</span> α <span class="kw">where</span>
+  <span class="bi">eq_of_dist_eq_zero</span> : ∀ {x y : α}, dist x y = <span class="num">0</span> → x = y</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">度量決定拓撲</div>
+      <p>開集 = 對每個點都有「足夠小的球」包含的集合：
+      $B(x,r)=\{y: d(x,y)<r\}$。</p>
+      <p>兩個度量可能給出不同的拓撲（即使集合相同），
+      例如 $\mathbb{R}$ 的通常度量與 $d'(x,y)=|x-y|^2$ 給出相同拓撲，
+      但 $|f(x)-f(y)|$ 與 $|f(x)^2-f(y)^2|$ 給出不同的連續函數。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>8.2 序列與收斂 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（收斂）</div>
+      <p>$x_n\to x$ 若 $\forall\varepsilon>0,\ \exists N,\ \forall n\ge N: d(x_n,x)<\varepsilon$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">度量空間的好處</div>
+      <p>在度量空間中，序列收斂<strong>充分刻画</strong>閉包：
+      $x\in\overline A\iff$ 存在 $A$ 中的一列點趨近 $x$。</p>
+      <p>這讓我們能用「數列」的語言處理「集合」的問題，
+      是分析中最重要的技術便利。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（連續的序列刻畫）</div>
+      <p>$f$ 連續 $\iff$ 對每個收斂序列 $x_n\to x$，
+      都有 $f(x_n)\to f(x)$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>8.3 完备度量空間 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（Cauchy 序列、完備）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$(x_n)$ 是 Cauchy 的，若對每個 $\varepsilon>0$，
+          存在 $N$ 使得 $m,n\ge N$ 時 $d(x_m,x_n)<\varepsilon$；</li>
+        <li>$X$ 完備，若每個 Cauchy 序列都收斂到 $X$ 中的某點。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：完備性<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/UniformSpace/Cauchy.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/UniformSpace/Cauchy.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">CompleteSpace</span> (α : Type u) [<span class="bi">UniformSpace</span> α] : Prop <span class="kw">where</span>
+  <span class="cm">/-- In a complete uniform space, every Cauchy filter converges. -/</span>
+  <span class="bi">complete</span> : ∀ {f : <span class="bi">Filter</span> α}, <span class="bi">Cauchy</span> f → ∃ x, f ≤ 𝓝 x</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">兩個例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\mathbb{R}$ 完備，$\mathbb{Q}$ 不完备（$\sqrt2$ 的逼近是 Cauchy 但不收斂）；</li>
+        <li>$\mathbb{R}^n$ 完备（Bolzano–Weierstrass 定理）。</li>
+      </ul>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Baire 類性質）</div>
+      <p>完備度量空間是 Baire 空間：可數個閉集的交在每個開集中都稠密。
+      這使得「逐點逼近」可以升級為「一致逼近」。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">不完備的後果</div>
+      <p>在不完備空間上，「連續函數存在」與「極限存在」不再是自動的。
+      第 5 冊《分析》的存在性定理（如 Banach 固定點定理）都需要完备性。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>8.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>度量確定拓撲，但不止於此（連續函數可能不同）。</li>
+      <li>度量空間中，序列可以刻畫閉包與連續性。</li>
+      <li>完備性 = Cauchy 序列都收斂；帶來 Baire 性質。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch07.html"><span class="lbl">← 第 7 章</span>Hausdorff、規則、正規</a>
+<a class="next" href="ch09.html"><span class="lbl">第 9 章 →</span>序列空間與第一可數性</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>拓撲的動機</a>
+<a href="ch02.html"><span class="n">02</span>開集與閉集</a>
+<a href="ch03.html"><span class="n">03</span>連續映射</a>
+<a href="ch04.html"><span class="n">04</span>子空間、乘積、粘合</a>
+<a href="ch05.html"><span class="n">05</span>連通性</a>
+<a href="ch06.html"><span class="n">06</span>緊緻性</a>
+<a href="ch07.html"><span class="n">07</span>Hausdorff、規則、正規</a>
+<a href="ch08.html" class="active"><span class="n">08</span>度量空間</a>
+<a href="ch09.html"><span class="n">09</span>序列空間與第一可數性</a>
+<a href="ch10.html"><span class="n">10</span>局部性質與覆蓋</a>
+<a href="ch11.html"><span class="n">11</span>選擇公理與 Tychonoff 定理</a>
+<a href="ch12.html"><span class="n">12</span>基本群與同倫</a>
+<a href="ch13.html"><span class="n">13</span>附錄：覆蓋空間與 Euler 示性數</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

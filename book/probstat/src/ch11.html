@@ -1,0 +1,85 @@
+<section class="sec" id="s1">
+  <h2>11.1 四種收斂 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">「$X_n\to X$」在機率論裡有四種意思，它們互相關聯但不等價。</p>
+
+    <div class="box def">
+      <div class="hd">定義（四種收斂）</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>依概率</strong>（$\to\mathbb{P}$）：$\forall\varepsilon,\ \mathbb{P}(|X_n-X|>\varepsilon)\to0$；</li>
+        <li><strong>幾乎必然</strong>（$\to$ a.s.）：壞事件只發生有限次；</li>
+        <li><strong>依分佈</strong>（$\to_d$）：CDF 逐點收斂（有限度的跳躍點除外）；</li>
+        <li><strong>依 $L^p$</strong>：$\mathbb{E}|X_n-X|^p\to0$。</li>
+      </ul>
+    </div>
+
+    {{lean:conv_measure|對照：依測度收斂的定義}}
+
+    {{lean:conv_dist|對照：依分佈收斂的積分刻畫}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>11.2 關係圖 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（收斂模式之間的包含）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>幾乎必然 $\Rightarrow$ 依概率 $\Rightarrow$ 依分佈；</li>
+        <li>$L^p$ 收斂 $\Rightarrow$ 依概率 $\Rightarrow$ 依分佈；</li>
+        <li>依概率 + 有界（被某個可積隨機變數控制）$\Rightarrow$ 依分佈；
+        </li>
+        <li>依分佈 + 極限為常數 $\Rightarrow$ 依概率。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：依分佈不推出依概率</div>
+      <p>令 $X_n$ 在 $\mathbb{N}$ 上均勻取值 $\{1,\dots,n\}$。
+      對每個固定的 $k$，$\mathbb{P}(X_n=k)\to0$，所以 $X_n\to0$ 依分佈；
+      但對 $\varepsilon=1/2$，$\mathbb{P}(|X_n|>1/2)=1$ 對每個 $n$，
+      不依概率收斂。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Skorokhod 表示</div>
+      <p>在適當條件下，依分佈收斂可以「改造」成幾乎必然收斂——
+      這說明依分佈資訊其實相當豐富。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>11.3 應用：連續映射定理 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（連續映射定理）</div>
+      <p>若 $X_n\to X$ 依概率（或依分佈）且 $g$ 連續，則 $g(X_n)\to g(X)$ 依概率。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼 CLT 只用「依分佈」</div>
+      <p>因為 CLT 斷言的是分布的性質，不是「樣本路徑」的性質。
+      用 Skorokhod 定理可以把依分佈轉成幾乎必然，再套用連續映射定理——
+      這是證明 CLT 的標準策略。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">連續性假設不可去</div>
+      <p>若 $g$ 不連續，結論可能失敗：
+      令 $X_n\equiv X$，則 $X_n\to X$ 依分佈，
+      但若 $g$ 在 $X$ 的值處不連續，$g(X_n)$ 可能不收斂到 $g(X)$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>11.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>四種收斂：a.s.、依概率、依分佈、$L^p$。</li>
+      <li>a.s. 與 $L^p$ 都推出依概率；依概率推出依分佈。</li>
+      <li>連續映射定理把收斂性傳給極限。</li>
+    </ul>
+  </div>
+</section>

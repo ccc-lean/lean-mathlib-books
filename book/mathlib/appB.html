@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>附錄 B　速查與陷阱 — mathlib</title>
+<meta name="description" content="類別階層表、策略速查、常見的十個坑。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">mathlib</a></h1>
+  <span class="sub">附錄 B　速查與陷阱</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="appB.html">附錄 B</a>
+  <a class="btn" href="appA.html">← 上章</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>B.1 類別階層速查 <span class="tag">速查</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">代數</div>
+      <div class="math-block">$$\texttt{AddMonoid} \to \texttt{Monoid} \to \texttt{Group} \to \texttt{CommGroup}$$
+      $$\texttt{Semiring} \to \texttt{Ring} \to \texttt{CommRing} \quad(\text{整環} = \texttt{CommRing} + \texttt{IsDomain})$$
+      $$\texttt{DivisionRing} \to \texttt{Field}\quad(\texttt{Semifield} = \texttt{CommSemiring} + \texttt{DivisionSemiring})$$
+      $$\texttt{Module} R M \quad(\text{向量空間} = \text{域上的模}) \qquad \texttt{Algebra} R A$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">序與格</div>
+      <div class="math-block">$$\texttt{LE} \to \texttt{Preorder} \to \texttt{PartialOrder} \to \texttt{LinearOrder}$$
+      $$\texttt{Lattice} \to \texttt{DistribLattice} \to \texttt{CompleteLattice}$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">拓撲與分析</div>
+      <div class="math-block">$$\texttt{TopologicalSpace},\ \texttt{UniformSpace},\ \texttt{CompactSpace},\ \texttt{HausdorffSpace}$$
+      $$\texttt{NormedAddCommGroup} \to \texttt{NormedSpace} \to \texttt{InnerProductSpace}$$
+      $$\texttt{ContinuousLinearMap},\ \texttt{HasDerivAt},\ \texttt{ContDiff}$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">測度論</div>
+      <div class="math-block">$$\texttt{MeasurableSpace},\ \texttt{Measure},\ \texttt{MeasurableSet},\ \texttt{Measurable}$$
+      $$\texttt{integral}\ (\text{Bochner}),\ \texttt{Lp},\ \texttt{LpSpace}$$</div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>B.2 戰術速查 <span class="tag">速查</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">常用戰術與它們的用途</div>
+      <table style="width:100%;border-collapse:collapse;font-size:.93em">
+        <tr style="text-align:left;border-bottom:1px solid var(--line)">
+          <th style="padding:.3rem .4rem">戰術</th>
+          <th style="padding:.3rem .4rem">用途</th>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem"><code>intro</code> / <code>rcases</code></td>
+          <td style="padding:.3rem .4rem">拆 $\forall$、$\exists$、合取、析取</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem"><code>rw</code> / <code>calc</code></td>
+          <td style="padding:.3rem .4rem">改寫引理、分步推理</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem"><code>simp</code> / <code>simp only</code></td>
+          <td style="padding:.3rem .4rem">用 $[simp]$ 引理化簡；<code>only</code> 控制範圍</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem"><code>ring</code> / <code>ring_nf</code></td>
+          <td style="padding:.3rem .4rem">多項式恆等式（在整環上）</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem"><code>linarith</code> / <code>polyrith</code></td>
+          <td style="padding:.3rem .4rem">線性（多項式）不等式</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem"><code>field_simp</code></td>
+          <td style="padding:.3rem .4rem">含除法的等式（先清分母）</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem"><code>positivity</code></td>
+          <td style="padding:.3rem .4rem">證明非負／正性</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem"><code>norm_num</code> / <code>norm_num1</code></td>
+          <td style="padding:.3rem .4rem">數值目標（含正規化）</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem"><code>decide</code> / <code>native_decide</code></td>
+          <td style="padding:.3rem .4rem">可判定命題的直接計算</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem"><code>aesop</code></td>
+          <td style="padding:.3rem .4rem">自動找矛盾／拆解（最後手段）</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem"><code>exact?</code> / <code>apply?</code></td>
+          <td style="padding:.3rem .4rem">讓 Lean 猜哪個引理可用</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem"><code>refine</code></td>
+          <td style="padding:.3rem .4rem">留下目標給你、給 Lean 填空</td>
+        </tr>
+        <tr>
+          <td style="padding:.3rem .4rem"><code>exact</code> + <code>by_cases</code> + <code>induction</code></td>
+          <td style="padding:.3rem .4rem">分類討論與歸納法的標準骨架</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>B.3 十個常見的坑 <span class="tag">陷阱</span></h2>
+  <div class="body">
+    <div class="box warn">
+      <div class="hd">一：忘了加前提</div>
+      <p>「$f$ 是連續的」需要 <code>Continuous f</code>；
+      「$G$ 是有限群」需要 <code>[Fintype G]</code>；
+      「集合 $s$ 可測」需要 <code>[MeasurableSet s]</code>。
+      很多「數學上顯然」的陳述其實需要這些前提。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">二：把兩種「有限」搞混</div>
+      <p><code>Finset s</code>（集合有限）與 <code>Fintype α</code>（類型有限）
+      是不同的東西，見第 11 章。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">三：以为「連續線性映射」自動存在</div>
+      <p>在一般的範數空間上，線性映射可能不連續；
+      需要 <code>ContinuousLinearMap</code> 或有限維假設。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">四：忘了 Hausdorff</div>
+      <p>「連續函數把閉集映成閉集」需要 Hausdorff 空間；
+      「極限唯一」也是。見第 6 章。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">五：在流形上寫座標依賴的話</div>
+      <p>用 <code>mfderiv</code>、<code>ContMDiff</code> 這類座標無關的 API，
+      或明確使用 <code>Within</code> 版本。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">六：$0 \neq 1$ 的問題</div>
+      <p>在 <code>Semiring</code> 上 <code>0 = 1</code> 是允許的（$\mathbb{N}$ 就是）。
+      需要非平凡性時要加 <code>[Nontrivial R]</code>。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">七：用了 <code>Classical</code> 就失去可計算性</div>
+      <p>若你希望定理能被 <code>decide</code> 檢查，就不要引入 <code>Classical</code>。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">八：忘記「幾乎處處」</div>
+      <p>測度論的定理幾乎都是「幾乎處處」成立；
+      在 Lean 裡它出現在前提的濾中，別忽略。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">九：跨領域同名類別</div>
+      <p><code>Subring</code>、<code>Ideal</code>、<code>Group</code> 在不同領域含義不同；
+      引用時用具體命名空間。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">十：把 <code>aesop</code> 當萬靈丹</div>
+      <p>可讀性是 mathlib 的核心要求；
+      一個只用 <code>aesop</code> 的證明通常不如一個手寫的清楚。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>B.4 一張「從哪裡開始」速查 <span class="tag">速查</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">我想學……</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>群論</strong>：<code>Mathlib/GroupTheory/Basic.lean</code> →
+          <code>Subgroup/</code> → <code>Quotient/</code> → <code>Sylow.lean</code>；</li>
+        <li><strong>環論</strong>：<code>Mathlib/Algebra/Ring/Basic.lean</code> →
+          <code>Mathlib/RingTheory/Ideal/</code> → <code>Prime/</code>；</li>
+        <li><strong>域與伽瑪瓦</strong>：<code>Mathlib/FieldTheory/Separable.lean</code> →
+          <code>SplittingField/</code> → <code>Galois/Basic.lean</code>；</li>
+        <li><strong>拓撲</strong>：<code>Mathlib/Topology/Basic.lean</code> →
+          <code>Topology/Defs/</code> → <code>ContinuousMap.lean</code>；</li>
+        <li><strong>微積分</strong>：<code>Mathlib/Analysis/Calculus/Deriv/Basic.lean</code> →
+          <code>FDeriv/</code> → <code>ContDiff/</code>；</li>
+        <li><strong>測度論</strong>：<code>Mathlib/MeasureTheory/Measure/</code> →
+          <code>Integral/Bochner/Basic.lean</code>；</li>
+        <li><strong>流形</strong>：<code>Mathlib/Geometry/Manifold/IsManifold/Basic.lean</code> →
+          <code>ContMDiff/</code> → <code>MFDeriv/</code>；</li>
+        <li><strong>範疇論</strong>：<code>Mathlib/CategoryTheory/Category/Basic.lean</code> →
+          <code>Functor/Basic.lean</code> → <code>Limits/</code>。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="appA.html"><span class="lbl">← 附錄 A</span>mathlib 檔案地圖</a>
+<a class="next" href="index.html"><span class="lbl">讀完了 →</span>回到本書目錄</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>全景：mathlib 是什麼</a>
+<a href="ch02.html"><span class="n">02</span>類別系統：數學的通用語</a>
+<a href="ch03.html"><span class="n">03</span>代數階層 I：群、環、域</a>
+<a href="ch04.html"><span class="n">04</span>代數階層 II：模、向量空間、序與格</a>
+<a href="ch05.html"><span class="n">05</span>邏輯與集合論：地基</a>
+<a href="ch06.html"><span class="n">06</span>拓撲的兩種語言</a>
+<a href="ch07.html"><span class="n">07</span>分析 I：范數空間與微積分</a>
+<a href="ch08.html"><span class="n">08</span>分析 II：測度論與積分</a>
+<a href="ch09.html"><span class="n">09</span>幾何：歐氏空間與流形</a>
+<a href="ch10.html"><span class="n">10</span>代數的深水區</a>
+<a href="ch11.html"><span class="n">11</span>資料、有限與組合</a>
+<a href="ch12.html"><span class="n">12</span>範疇論與策略</a>
+<a href="appA.html"><span class="n">A</span>mathlib 檔案地圖</a>
+<a href="appB.html" class="active"><span class="n">B</span>速查與陷阱</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

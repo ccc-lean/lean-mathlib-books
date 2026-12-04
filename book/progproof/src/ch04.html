@@ -1,0 +1,88 @@
+<section class="sec" id="s1">
+  <h2>4.1 型別類 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「有哪些運算」也當成參數。</p>
+
+    <div class="box def">
+      <div class="hd">定義（型別類）</div>
+      <p>一個型別類是「一個型別加上一些運算與公理」的打包；
+      泛型函數對「具有這些能力」的型別皆可使用。</p>
+    </div>
+
+    {{lean:group_class|對照：Group 類——乘法、逆元與結合律的打包}}
+
+    {{lean:partial_order|對照：PartialOrder 類——偏序的三條公理}}
+
+    <div class="box note">
+      <div class="hd">為什麼要有型別類</div>
+      <p>因為很多結構「形狀相同但成分不同」：
+      群可以是 $\mathbb{Z}$、$S_3$、矩陣群；
+      偏序可以是實數的大小、集合的包含、資料結構的子型關係。</p>
+      <p>有了型別類，同一份代數可以對所有這些結構重複使用——
+      這正是第 3 冊《代數學》與第 11 冊《拓撲學》能共享同一套引理的原因。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>4.2 多態 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">兩種多態</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>參數多態</strong>：<code>{α : Type}</code>，型別全部相同；</li>
+        <li><strong>類別多態</strong>：<code>[Monoid α]</code>，每個實例自帶運算。</li>
+      </ul>
+      <p>類別多態比參數多態更強：
+      它可以根據實例選擇不同的實作（字典傳遞）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">字典傳遞的代價</div>
+      <p>類別參數在執行期其實被當作字典（hashtable）查找。
+      所以：類別多態寫起來方便，執行期較慢；
+      對效能敏感的程式，mathlib 提供 <code> specializes</code> 註記讓編譯器特化。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>不要為了「通用」而過度抽象。
+      類別多態的抽象邊界若猜錯，會導致大量特例化麻煩。
+      實務上：先寫具體版本，有第二個使用者時再抽成類別。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>4.3 把類別當成介面 <span class="tag">延伸</span></h2>
+  <div class="body">
+    {{lean:dfunlike|對照：DFunLike——把「像函數一樣使用」的抽象成類別}}
+
+    <div class="box note">
+      <div class="hd">類別也可以是「行為」</div>
+      <p>有些型別應該「像函數一樣被呼叫」（同倫、映射、態射）。
+      mathlib 用 <code>FunLike</code>／<code>DFunLike</code> 抽象這件事：
+      提供 <code>toFun</code> 與證明它符合 lawfulness。</p>
+      <p>這讓同倫映射可以像函數一樣相乘、相合成，
+      而底下可能是完全不同的資料結構。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">lawfulness 欄位為什麼重要</div>
+      <p>類別的欄位不只是「有這個方法」，還包括「這個方法遵守哪些定律」。
+      <code>DFunLike</code> 要求 <code>toFun</code> 對相等保持等價；
+      沒有這條，定理會出現反例。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>4.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>型別類 = 型別 + 運算 + 公理；支撐跨領域的共用引理。</li>
+      <li>類別多態更強但有字典傳遞的執行期成本。</li>
+      <li>類別欄位包含「lawfulness」，這是定理成立的前提。</li>
+    </ul>
+  </div>
+</section>

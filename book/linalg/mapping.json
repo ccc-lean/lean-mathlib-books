@@ -1,0 +1,84 @@
+{
+  "module": {
+    "name": "Module"
+  },
+  "submodule": {
+    "name": "Submodule"
+  },
+  "linear_map": {
+    "name": "LinearMap"
+  },
+  "linear_equiv": {
+    "name": "LinearEquiv"
+  },
+  "lin_indep": {
+    "name": "LinearIndependent"
+  },
+  "basis": {
+    "name": "Module.Basis"
+  },
+  "finrank": {
+    "name": "Module.finrank"
+  },
+  "matrix": {
+    "name": "Matrix"
+  },
+  "matrix_mul": {
+    "file": "Mathlib/Data/Matrix/Mul.lean",
+    "start": "^instance \\[Fintype m\\] \\[Mul α\\] \\[AddCommMonoid α\\] :"
+  },
+  "matrix_mul_apply": {
+    "name": "Matrix.mul_apply"
+  },
+  "std_basis": {
+    "name": "Matrix.stdBasis"
+  },
+  "det": {
+    "name": "Matrix.det"
+  },
+  "det_mul": {
+    "name": "Matrix.det_mul"
+  },
+  "linear_det": {
+    "name": "LinearMap.det"
+  },
+  "adjugate": {
+    "name": "adjugate"
+  },
+  "ker": {
+    "name": "LinearMap.ker"
+  },
+  "range": {
+    "name": "LinearMap.range"
+  },
+  "dual": {
+    "name": "Module.Dual"
+  },
+  "inner_space": {
+    "name": "InnerProductSpace"
+  },
+  "norm": {
+    "name": "Norm"
+  },
+  "inner_self": {
+    "name": "inner_self_eq_norm_sq"
+  },
+  "gram_schmidt": {
+    "name": "InnerProductSpace.gramSchmidt"
+  },
+  "eigenspace": {
+    "name": "Module.End.eigenspace"
+  },
+  "charpoly": {
+    "name": "Matrix.charpoly"
+  },
+  "tensor": {
+    "name": "Module.tensorProduct"
+  },
+  "exterior": {
+    "name": "ExteriorAlgebra"
+  },
+  "jordan": {
+    "name": "IsJordan"
+  }
+}

@@ -1,0 +1,209 @@
+<section class="sec" id="s1">
+  <h2>3.1 蘊含的四種等價形式 <span class="tag">定理</span></h2>
+  <div class="body">
+    <p class="lead">一條蘊含可以寫成四種樣子，而它們全都等價。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（蘊含的四種形式）</div>
+      <p>以下四條互相等價：</p>
+      <div class="math-block">$$
+\begin{aligned}
+& (1)\quad p \to q \\
+& (2)\quad \neg q \to \neg p \qquad \text{（逆否命題）} \\
+& (3)\quad \neg p \vee q \qquad \text{（析取形式）} \\
+& (4)\quad p \wedge \neg q \to \bot \qquad \text{（否定形式）}
+\end{aligned}$$</div>
+    </div>
+
+    <p>第 (3) 條值得停下來看：它把蘊含「打開」成一個析取。
+    直覺是：$p \to q$ 失敗的唯一情形是「$p$ 成立而 $q$ 不成立」；
+    所以「$p \to q$ 成立」等價於「不處於那種情形」，也就是「$\neg p$ 或 $q$」。</p>
+
+    <div class="math-block">$$
+\begin{array}{c|c|c|c}
+p & q & p \to q & \neg p \vee q \\ \hline
+T & T & T & T \\
+T & F & F & F \\
+F & T & T & T \\
+F & F & T & T
+\end{array}$$</div>
+
+    <p>兩欄完全一樣。這就是「機械推理」的典型樣子：一旦把蘊含拆成
+    只有否定與析取的語言，剩下的問題就變成純粹的真值表作業。</p>
+
+    {{lean:not_imp_iff_and_not|對照：蘊含的否定形式}}
+
+    <p>這條定理的敘述是「$\neg(a \to b) \iff a \wedge \neg b$」，
+    正是第 (4) 條的等價版本：蘊含失敗，等價於「前提成立而結論不成立」。</p>
+
+    <h3>逆否命題為什麼特別有用</h3>
+
+    <p>第 (2) 條是實戰中最常被使用的形式。它的直覺是：
+    「如果 $p$ 就會 $q$」這句話，可以改寫成「如果沒有 $q$，那麼 $p$ 也不會發生」。</p>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>「如果 $n$ 是偶數，那麼 $n^2$ 是偶數。」</p>
+      <p>逆否形式：「如果 $n^2$ 不是偶數，那麼 $n$ 不是偶數。」
+      這個版本往往更容易證，因為「不是偶數」可以拆成「是奇數」，
+      而奇偶性可以用模運算的語言處理。</p>
+    </div>
+
+    <p>另一個更實際的用途是<strong>集合包含</strong>的翻譯：
+    $A \subseteq B$ 的意思是「$x \in A \Rightarrow x \in B$」，
+    所以它也可以寫成「$x \notin B \Rightarrow x \notin A$」。
+    第 3 冊《集合論》會把這件事說得更完整。</p>
+
+    {{lean:not_imp_comm|對照：蘊含的對偶形式}}
+
+    <p>Lean 裡這條定理寫成 $(\neg a \to b) \leftrightarrow (\neg b \to a)$。
+    把 $b$ 換成 $\neg b$ 就得到逆否命題。Lean 裡這種「換個變數」是自由的，
+    所以我們可以讓電腦幫我們做這類代換。</p>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>3.2 證明：從前提到結論 <span class="tag">定義</span></h2>
+  <div class="body">
+    <p class="lead">證明就是一串推理，每一步都必須有理由。</p>
+
+    <div class="box def">
+      <div class="hd">定義（推導、證明）</div>
+      <p>在前提 $p_1, \dots, p_n$ 之下<strong>推出</strong>結論 $q$，
+      記作 $p_1, \dots, p_n \vdash q$，是指存在一個有限的推理序列，
+      每一推理步都從前面已得的結論、假設、或邏輯規則得出。</p>
+    </div>
+
+    <p>注意 <code>⊢</code> 這個符號：它<strong>不是</strong>真值，
+    而是一種<strong>判斷</strong>：「給定這些前提，可以推出這個結論嗎？」</p>
+
+    <p>把邏輯想成一個「計算」系統，有兩個好處：</p>
+    <ul>
+      <li>它把「證明」變成可以<strong>一步一步檢查</strong>的東西；</li>
+      <li>它讓我們問一個新問題：哪些結論是<em>可以</em>推出的？
+        這個問題的答案（第 7 章）出乎意料地漂亮。</li>
+    </ul>
+
+    <div class="box note">
+      <div class="hd">兩種證明法的分工</div>
+      <p><strong>直接證明</strong>：假設前提，推到結論。
+      <strong>反證法</strong>：假設結論的否定，推出矛盾。</p>
+      <p>反證法之所以常常更省力，是因為「$q$ 的否定」有時比「$q$」本身好處理得多。
+      例如要證明「$\sqrt{2}$ 是無理數」，反證法讓你假設
+      $\sqrt2 = a/b$，然後利用「奇數的平方是奇數」推出矛盾。</p>
+    </div>
+
+    {{lean:by_contradiction|對照：反證法的形式化}}
+
+    <p>這是 Lean 的<strong>排中律</strong>：任何命題 $p$，要嘛 $p$ 成立，
+    要嘛 $\neg p$ 成立。注意在 Lean 裡要「用」這條定理並不需要假設——
+    它是內建好的。而第 4 章我們會看到，這正是我們整套系統裡
+    唯一「不白送」的公理。</p>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>3.3 反證法的兩種做法 <span class="tag">技巧</span></h2>
+  <div class="body">
+    <p class="lead">同樣是反證法，寫法可以差很多，選擇合適的那種很重要。</p>
+
+    <h3>做法一：回到 $\bot$</h3>
+    <p>假設 $\neg q$，然後<strong>直接推出 $\bot$</strong>。
+    這是最乾淨的版本，因為「矛盾」有明確的形狀：
+    在 Lean 裡 $\bot$ 就是 <code>False</code>，是整個邏輯的<strong>無 inhabitant</strong> 型別。</p>
+
+    <h3>做法二：回到某個已知為真的東西</h3>
+    <p>假設 $\neg q$ 之後推出某個已經成立的命題 $r$，再推出 $\neg r$，
+    於是得到 $\bot$。這在實務上更常見，因為你手上通常已經有一堆已知的定理。</p>
+
+    <div class="box warn">
+      <div class="hd">常見錯誤：把「我不確定」當成「否定」</div>
+      <p>反證法的第一步「假設 $\neg q$」是一個<strong>技術假設</strong>，
+      不是一個新的事實。整個推理必須在這個假設下進行，最後用矛盾把它消掉。</p>
+      <p>初学者最常犯的錯是：假設了 $\neg q$，然後在推理過程中悄悄把它忘記，
+      好像它是真的。這在形式化裡是<strong>不可能</strong>的：
+      假設會被標記成紅色，任何用它的地方都看得出來。</p>
+    </div>
+
+    <h3>什麼時候該用反證法？</h3>
+    <p>三個實用的判斷準則：</p>
+    <ol style="margin:.3rem 0 0">
+      <li><strong>結論是否定形式</strong>（$\exists x\, P(x)$、不等式、不整除……）
+        → 反證法通常更順；</li>
+      <li><strong>是否需要用到某個對象的「存在性」</strong> →
+        反證法可以避免麻煩地構造它；</li>
+      <li><strong>是否想用逆否命題</strong> → 把逆否命題證了，原命題自動成立。</li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>3.4 蘊含的別的兩種等價形式 <span class="tag">定理</span></h2>
+  <div class="body">
+    <p class="lead">還有兩條形式，在處理「蘊含套嵌在等價裡」時特別好用。</p>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <div class="math-block">$$p \to (q \to r) \;\iff\; (q \to r) \to p?$$</div>
+      <p>更常用的兩條是：</p>
+      <div class="math-block">$$(b \leftrightarrow a \to b) \;\iff\; (a \vee b)$$</div>
+      <p>以及「左結合」與「右結合」的關係：</p>
+      <div class="math-block">$$p \to (q \to r) \;\iff\; (p \wedge q) \to r \;\iff\; p \to (q \to r).$$</div>
+    </div>
+
+    <p>第一條的直覺：$b \leftrightarrow (a \to b)$ 說的是「$b$ 等價於『只要 $a$ 就得到 $b$』」。
+    當 $a$ 不成立時，右邊自動為真，所以右邊等價於 $b$；
+    當 $a$ 成立時，右邊等價於 $b$。兩種情況合起來，右邊就是「$a$ 或 $b$」。</p>
+
+    {{lean:imp_iff_left_iff|對照：等價與蘊含的互換}}
+
+    <p>第二條則告訴我們：連續的蘊含可以「打包」。
+    $p \to (q \to r)$ 是「先要 $p$，再要 $q$，才有 $r$」，
+    等價於「$p$ 和 $q$ 一起才有 $r$」。</p>
+
+    {{lean:or_iff_not_imp_left|對照：析取與蘊含的互換}}
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>3.5 蘊含與集合 <span class="tag">連結</span></h2>
+  <div class="body">
+    <p class="lead">蘊含不只活在命題裡，它就是集合包含。</p>
+
+    <div class="box def">
+      <div class="hd">定義（包含）</div>
+      <p>$A \subseteq B$ 當且僅當對每個 $x$：$x \in A \Rightarrow x \in B$。</p>
+    </div>
+
+    <p>所以「蘊含的各種等價形式」立刻翻譯成「包含的各種等價形式」：</p>
+    <div class="math-block">$$
+A \subseteq B \iff B^c \subseteq A^c \iff A^c \cup B = X \iff A \cap B^c = \varnothing
+$$</div>
+
+    <p>這就是為什麼邏輯和集合是同一套語言：</p>
+    <pre class="mermaid">
+flowchart LR
+  A["蘊含 p → q"] --> B["包含 A ⊆ B"]
+  A --> C["函數的像 f(A) ⊆ f(B)"]
+  A --> D["同態：f 保持蘊含"]
+  A --> E["商的包含 A/N ⊆ B/N"]
+    </pre>
+
+    <p>第 3 冊《集合論》會把這張圖展開成完整的章節；
+    第 4 冊《代數學》與第 5 冊《線性代數》則會把它用在群、環與子空間上。</p>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>3.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>蘊含有四種等價形式，其中<strong>逆否命題</strong>（$\neg q \to \neg p$）最實用。</li>
+      <li>把蘊含寫成 $\neg p \vee q$，就把它化成了只有否定與析取的語言。</li>
+      <li>證明就是<strong>推導</strong>：$p_1,\dots,p_n \vdash q$，其中每一步都有理由。</li>
+      <li>反證法的骨架是<strong>爆炸原理</strong>：推出 $\bot$ 就足以證明任何結論。</li>
+      <li>反證法的技術假設必須全程保留；在 Lean 裡這是被強制的。</li>
+      <li>集合包含就是蘊含；邏輯與集合論是同一套語言的兩種穿法。</li>
+    </ul>
+  </div>
+</section>

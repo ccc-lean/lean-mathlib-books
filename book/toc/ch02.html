@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 2 章　有限自動機 — 計算理論</title>
+<meta name="description" content="DFA 的結構、運行與接受語言。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">計算理論</a></h1>
+  <span class="sub">第 2 章　有限自動機</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch02.html">第 2 章</a>
+  <a class="btn" href="ch01.html">← 上章</a>
+  <a class="btn" href="ch03.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>2.1 有限自動機 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">有限個狀態的機器，讀完一個字串後決定接受或拒絕。</p>
+
+    <div class="box def">
+      <div class="hd">定義（DFA）</div>
+      <p>五元組 $(Q,\Sigma,\delta,q_0,F)$：狀態集、字母表、轉移函數、
+      起始狀態、接受狀態集。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：DFA 的結構定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Computability/DFA.lean" target="_blank" rel="noopener">mathlib/Mathlib/Computability/DFA.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">DFA</span> (α : Type u) (σ : Type v) <span class="kw">where</span>
+  <span class="cm">/-- A transition function from state to state labelled by the alphabet. -/</span>
+  <span class="bi">step</span> : σ → α → σ
+  <span class="cm">/-- Starting state. -/</span>
+  <span class="bi">start</span> : σ
+  <span class="cm">/-- Set of acceptance states. -/</span>
+  <span class="bi">accept</span> : <span class="bi">Set</span> σ</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">計算方式</div>
+      <p>從 $q_0$ 出發，逐字讀入，每讀一個字就跳一次；
+      讀完後停在 $F$ 裡就接受。</p>
+      <p>這就是「記憶體只有 $n$ 個格」的計算——
+      也就是正則表達式的匹配程式（第 4 章）。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：DFA 的運行——從起始狀態讀完整個字串<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Computability/DFA.lean" target="_blank" rel="noopener">mathlib/Mathlib/Computability/DFA.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">eval</span> : List α → σ :=
+  <span class="bi">M</span>.<span class="bi">evalFrom</span> <span class="bi">M</span>.<span class="bi">start</span>
+
+@[<span class="kw">simp</span>]</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>2.2 接受 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：接受的定義——運行結束落在接受狀態<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Computability/DFA.lean" target="_blank" rel="noopener">mathlib/Mathlib/Computability/DFA.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">mem_accepts</span> {x : List α} : x ∈ <span class="bi">M</span>.<span class="bi">accepts</span> ↔ <span class="bi">M</span>.<span class="bi">eval</span> x ∈ <span class="bi">M</span>.<span class="bi">accept</span> := <span class="kw">by</span> <span class="kw">rfl</span></code></pre>
+</details>
+
+    <div class="box ex">
+      <div class="hd">例子：$L=\{w\in\{a,b\}^* : w\text{ 中 }a\text{ 的個數為偶數}\}$</div>
+      <p>兩個狀態：$q_0$（偶數個 $a$，接受）與 $q_1$（奇數個 $a$）。
+      讀 $a$ 切換狀態，讀 $b$ 不動。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">有限自動機的關鍵性質</div>
+      <ul style="margin:.2rem 0 0">
+        <li>每步只需 O(1) 時間，故判斷一個長度 $n$ 的字串只需 O(n) 步；</li>
+        <li>「記憶」有上限：狀態數固定；</li>
+        <li>因此它只能做「局部計數」這類事情——無法數到任意大的數。</li>
+      </ul>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">不能表達的例子</div>
+      <p>$\{a^n b^n : n\ge0\}$（$a$ 與 $b$ 個數相同）
+      不正則：需要記住 $n$，但自動機只有有限個狀態。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>2.3 為什麼要有自動機 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">它把「正則性」變成可檢查的性質</div>
+      <p>「這個語言正則嗎？」若只給一個 DFA，答案是顯然的；
+      但我們想知道的是「有沒有一個 DFA 能接受它」——
+      這需要第 6 章的 Myhill–Nerode 定理給出判準。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">與真實計算的關係</div>
+      <p>DFA 是文字搜尋、詞法分析、硬體狀態機的模型。
+      現代編譯器的詞法分析器基本上就是確定性自動機
+      （或它的推廣：正則表達式引擎）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>2.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>DFA：有限狀態、逐步轉移、最後看是否停在接受狀態。</li>
+      <li>判斷時間 O(n)；正則語言的最小模型。</li>
+      <li>有限記憶 → 只能做局部計數。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch01.html"><span class="lbl">← 第 1 章</span>語言、演算法與編碼</a>
+<a class="next" href="ch03.html"><span class="lbl">第 3 章 →</span>泵引理與自動機代數</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>語言、演算法與編碼</a>
+<a href="ch02.html" class="active"><span class="n">02</span>有限自動機</a>
+<a href="ch03.html"><span class="n">03</span>泵引理與自動機代數</a>
+<a href="ch04.html"><span class="n">04</span>正則表達式</a>
+<a href="ch05.html"><span class="n">05</span>非確定性自動機</a>
+<a href="ch06.html"><span class="n">06</span>Myhill–Nerode 定理</a>
+<a href="ch07.html"><span class="n">07</span>上下文無關文法</a>
+<a href="ch08.html"><span class="n">08</span>圖靈機</a>
+<a href="ch09.html"><span class="n">09</span>可判定與可枚舉</a>
+<a href="ch10.html"><span class="n">10</span>停止問題與 Rice 定理</a>
+<a href="ch11.html"><span class="n">11</span>歸約與圖靈度數</a>
+<a href="ch12.html"><span class="n">12</span>Ackermann 函數</a>
+<a href="ch13.html"><span class="n">13</span>複雜度與附錄</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

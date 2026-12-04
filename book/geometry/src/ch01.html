@@ -1,0 +1,94 @@
+<section class="sec" id="s1">
+  <h2>1.1 幾何學的兩種風格 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">幾何學有兩條路線：直覺的（畫圖）與形式的（公理 + 代數）。</p>
+
+    <div class="box note">
+      <div class="hd">Hilbert 的計畫</div>
+      <p>1899 年，Hilbert 提議把幾何學全部建立在<strong>五條公理</strong>之上，
+      然後用邏輯推導所有定理——包括「平行公設是否可由其他公理推出」這個問題。</p>
+      <p>這個計畫成功了：幾何學從此有了兩種證明方式：
+      直覺的（幫助理解）與形式的（確保正確）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">本書的路線</div>
+      <p>我們走「座標化」的路線：
+      把點變成數，把直線變成方程，把幾何變成代數。</p>
+      <p>好處是：一旦點是數，畢氏定理、餘弦定理、面積公式全都變成一行代數；
+      而且可以用電腦驗證。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>1.2 公理系統 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">歐氏幾何的五條公理（Hilbert 表述的精簡版）</div>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>關聯公理</strong>：任意兩點唯一決定一條直線；</li>
+        <li><strong>順序公理</strong>：在直線上可以定義「介於」；</li>
+        <li><strong>全等公理</strong>：可以平移、旋轉、翻轉，把一組點對到另一組；</li>
+        <li><strong>平行公設</strong>：過直線外一點，有且只有一條直線與它平行；</li>
+        <li><strong>連續公理</strong>：線段可以任意細分（Completeness）。</li>
+      </ol>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「兩直線只交於一點」的可形式化版本</div>
+      <p>在 Lean 與 mathlib 中，幾何學有兩種常見做法：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>仿射幾何</strong>（<code>AffineSpace</code>）：點是「向量 + 原點」，
+          直線是「$p + \mathbb{R}\cdot v$」；</li>
+        <li><strong>歐氏幾何</strong>（<code>Mathlib/Geometry/Euclidean/</code>）：
+          在仿射幾何上加上內積與角度。</li>
+      </ul>
+      <p>這就是「先把點變成數」的正式版本。</p>
+    </div>
+
+    {{lean:affine_map|對照：仿射映射（幾何中的「保持直線的映射」）}}
+
+    <div class="box note">
+      <div class="hd">底層：度量與等距</div>
+      <p>「兩點距離」是幾何的基本概念；保持距離的映射叫<strong>等距映射</strong>，
+      它們構成歐氏幾何的對稱群（第 2 章全等的嚴格版本）。</p>
+    </div>
+
+    {{lean:metric|對照：度量空間的類別}}
+
+    {{lean:isometry|對照：等距映射}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>1.3 平行公設的命運 <span class="tag">預告</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">第 11 章的主題</div>
+      <p>平行公設既不能從其他公理推出（相容於雙曲幾何），
+      也不能被推翻（相容於歐氏幾何）。</p>
+      <p>更精確地：所有這些模型都滿足其餘公理，
+      而平行公設可獨立替換為「存在兩條以上的平行線」，
+      得到雙曲幾何。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">為什麼這很重要</div>
+      <p>它是「公理系統的獨立性」的第一個例子，
+      也是「模型論」的精神（第 1 冊《邏輯學》第 8 章）：
+      一個命題的不可證性，是透過<strong>建模型</strong>來證明的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>1.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Hilbert 的計畫：幾何學的五條公理與形式化證明。</li>
+      <li>仿射幾何 = 把點變成向量；歐氏幾何再加上內積與角度。</li>
+      <li>平行公設的獨立性預告了非歐幾何。</li>
+    </ul>
+  </div>
+</section>

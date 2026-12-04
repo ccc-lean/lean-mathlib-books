@@ -1,0 +1,147 @@
+<section class="sec" id="s1">
+  <h2>7.1 差商與導數 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">導數是差商的極限。</p>
+
+    <div class="box def">
+      <div class="hd">定義（導數）</div>
+      <p>$f'(a) = \lim_{h\to 0}\frac{f(a+h)-f(a)}{h}$（若極限存在）。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（mathlib 的版本）</div>
+      <p><code>HasDerivAt f f' a</code> 表示 $f$ 在 $a$ 的導數是 $f'$，
+      用一個明確的極限來表達。</p>
+    </div>
+
+    {{lean:has_deriv|對照：mathlib 中的導數定義}}
+
+    {{lean:deriv|對照：導數函數 <code>deriv</code>}}
+
+    <div class="box note">
+      <div class="hd">差商的直覺</div>
+      <p>$\frac{f(a+h)-f(a)}{h}$ 是從 $a$ 到 $a+h$ 的<strong>割線斜率</strong>。
+      令 $h\to 0$，割線變成切線。</p>
+      <p>注意 $h$ 可以是負的——這就是「斜率」而非「上升速度」，
+      也是為什麼 $f'(a)$ 可以為負。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$f(x)=x^2$</div>
+      <p>$\frac{(a+h)^2 - a^2}{h} = \frac{2ah + h^2}{h} = 2a + h \to 2a$。</p>
+      <p>所以 $(x^2)' = 2x$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>7.2 導數的運算律 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>若 $f, g$ 在 $a$ 可導，則：</p>
+      <div class="math-block">$$(f+g)'(a) = f'(a) + g'(a), \qquad
+        (fg)'(a) = f'(a)g(a) + f(a)g'(a)$$</div>
+      <p>且若 $g(a)\ne 0$，則 $\left(\frac fg\right)'(a) = \frac{f'(a)g(a)-f(a)g'(a)}{g(a)^2}$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">乘積法則的證明</div>
+      <p>關鍵是把差商拆成兩項：</p>
+      <div class="math-block">$$\frac{f(a+h)g(a+h)-f(a)g(a)}{h}
+        = \frac{f(a+h)-f(a)}{h}\,g(a+h) + f(a)\,\frac{g(a+h)-g(a)}{h}$$</div>
+      <p>這就是「把誤差拆成可估計的兩塊」的技巧——
+      與第 3 章極限的乘法極限定理完全同構。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$(x^n)' = nx^{n-1}$（歸納法 + 乘積法則）；</li>
+        <li>$\left(\frac{1}{x}\right)' = -\frac{1}{x^2}$；</li>
+        <li>$(\sin x)' = \cos x$、$(\cos x)' = -\sin x$（第 11 章）。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>7.3 鏈式法則 <span class="tag">核心</span></h2>
+  <div class="box thm">
+    <div class="hd">定理（鏈式法則）</div>
+    <p>若 $f$ 在 $a$ 可導、$g$ 在 $f(a)$ 可導，則
+    $(g\circ f)'(a) = g'(f(a))\,f'(a)$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼是乘法</div>
+      <p>因為變化率是「相乘」的：
+      $f$ 每走一單位，$g$ 改變 $g'(f(a))$；
+      而 $f$ 自己每走一單位改變 $f'(a)$。
+      所以 $g\circ f$ 每走一單位改變兩者的乘積。</p>
+      <p>這是「微分」這個概念的威力：把複合函數的複雜行為
+      壓縮成局部線性資訊的乘積。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>$(\sin x^2)' = \cos(x^2)\cdot 2x$；
+      $\left((1+x^3)^{1/2}\right)' = \frac{3x^2}{2\sqrt{1+x^3}}$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>7.4 隱函數求導 <span class="tag">應用</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（隱函數定理的微分部分）</div>
+      <p>若 $F(x,y)=0$ 定義了 $y = y(x)$，且 $F_y \ne 0$，則</p>
+      <div class="math-block">$$y' = -\frac{F_x}{F_y}$$</div>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：圓</div>
+      <p>$x^2 + y^2 = 1$：$2x + 2y y' = 0 \Rightarrow y' = -x/y$。</p>
+      <p>幾何上，這正是「切線垂直於半徑」的代數版本。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$x^3 + y^3 = 6xy$</div>
+      <p>$3x^2 + 3y^2 y' = 6y + 6x y'$，
+      解得 $y' = \frac{2y - x^2}{y^2 - 2x}$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>7.5 多項式的導數 <span class="tag">形式化</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">mathlib 的導數</div>
+      <p>mathlib 對多項式有專門的導數運算 <code>Polynomial.deriv</code>，
+      因為多項式可以「形式地」求導——不需要極限。</p>
+    </div>
+
+    {{lean:poly_deriv|對照：mathlib 中的多項式導數}}
+
+    <div class="box note">
+      <div class="hd">形式導數與解析導數</div>
+      <p>對多項式，兩者一致。但形式導數可以延伸到任意形式的冪級數，
+      這在第 9 章（冪級數）與第 12 冊《數論》中（形式的冪級數環）
+      非常重要。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>7.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>導數 = 差商的極限；切線是割線的極限。</li>
+      <li>四則運算律；證明的核心是「拆成兩塊估計」。</li>
+      <li><strong>鏈式法則</strong>：變化率相乘。</li>
+      <li>隱函數求導 $y' = -F_x/F_y$；多項式有形式導數。</li>
+    </ul>
+  </div>
+</section>

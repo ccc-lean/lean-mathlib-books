@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 5 章　可解群 — 伽瑪瓦理論</title>
+<meta name="description" content="導出群列：把「可解」定義成一個可以計算的物件。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">伽瑪瓦理論</a></h1>
+  <span class="sub">第 5 章　可解群</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch05.html">第 5 章</a>
+  <a class="btn" href="ch04.html">← 上章</a>
+  <a class="btn" href="ch06.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>5.1 交換子與導出群 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">「可解」的意思是：群可以一層一層地拆下去，每一層的商群都是交換群。</p>
+
+    <div class="box def">
+      <div class="hd">定義（交換子）</div>
+      <p>群 $G$ 中兩元素的<strong>交換子</strong>（commutator）為</p>
+      <div class="math-block">$$[a,b] := aba^{-1}b^{-1}.$$</div>
+      <p>所有交換子生成的子群記 $G'$（或 $[G,G]$），稱為 $G$ 的<strong>導出群</strong>
+      （derived subgroup / commutator subgroup）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">導出群的四個性質</div>
+      <ul style="margin:.2rem 0 0">
+        <li>(i) $G'$ 是 $G$ 的<strong>正規</strong>子群；</li>
+        <li>(ii) $G/G'$ 是<strong>交換群</strong>（這是 $G'$ 的定義的直接結果：商群中所有交換子都是 $1$）；</li>
+        <li>(iii) 若 $\varphi : G \to Q$ 是同態，則 $\varphi(G') \subseteq Q'$；
+          特別地，若 $Q$ 交換則 $G' \subseteq \ker\varphi$；</li>
+        <li>(iv) $G$ 交換 $\iff G' = \{1\}$。</li>
+      </ul>
+      <p><strong>(i) 的證明</strong>：對 $\sigma \in G$，
+      $\sigma[a,b]\sigma^{-1} = [\sigma a, \sigma b]$，所以 $\sigma G'\sigma^{-1} \subseteq G'$；
+      令 $\sigma$ 遍歷 $G$ 得等號，故 $G'$ 正規。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（導出群列）</div>
+      <p>遞迴定義 $G^{(0)} = G$，$G^{(n+1)} = (G^{(n)})'$。稱
+      $G^{(0)} \ge G^{(1)} \ge G^{(2)} \ge \cdots$ 為 $G$ 的<strong>導出群列</strong>
+      （derived series）。每一項都是前一項的正規子群。</p>
+    </div>
+
+    <p>導出群列的直覺：$G^{(1)}$ 是「不參與任何交換」的（最粗糙的）資訊；
+    $G^{(2)}$ 是 $G^{(1)}$ 中同樣意義的資訊；如此類推。
+    若導出群列終止於 $\{1\}$，則 $G$ 的所有資訊都是「交換的」，也就是「可解的」。</p>
+
+    <details class="lean">
+<summary>對照：導出群列的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/GroupTheory/Solvable.lean" target="_blank" rel="noopener">mathlib/Mathlib/GroupTheory/Solvable.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">derivedSeries</span> : ℕ → <span class="bi">Subgroup</span> <span class="bi">G</span>
+  | <span class="num">0</span> =&gt; ⊤
+  | n + <span class="num">1</span> =&gt; ⁅<span class="bi">derivedSeries</span> n, <span class="bi">derivedSeries</span> n⁆
+
+@[to_additive (attr := <span class="kw">simp</span>)]</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>5.2 可解群 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（可解群）</div>
+      <p>群 $G$ 稱為<strong>可解群</strong>（solvable group），若存在 $n \ge 0$ 使 $G^{(n)} = \{1\}$。</p>
+      <p>等價地（對有限群）：存在子群鏈</p>
+      <div class="math-block">$$G = G_0 \triangleright G_1 \triangleright \cdots \triangleright G_n = \{1\},$$</div>
+      <p>其中每個 $G_{i+1}$ 在 $G_i$ 中<strong>正規</strong>，且每個 $G_i/G_{i+1}$ <strong>交換</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">兩種定義等價的理由</div>
+      <p>由導出群列給出的鏈顯然滿足條件（$G^{(i+1)} = (G^{(i)})'$ 是 $G^{(i)}$ 的正規子群，
+      且 $G^{(i)}/G^{(i+1)} = G^{(i)}/(G^{(i)})'$ 是交換群）。</p>
+      <p>反之，給定這樣的鏈，歸納證明 $G^{(i)} \subseteq G_i$：
+      $G^{(0)} = G = G_0$；
+      若 $G^{(i)} \subseteq G_i$，則 $G^{(i+1)} = (G^{(i)})' \subseteq G_i' \subseteq G_{i+1}$
+      （因為 $G_{i+1} \trianglelefteq G_i$ 且 $G_i/G_{i+1}$ 交換，
+      故 $[G_i,G_i]\subseteq G_{i+1}$）。於是 $\{1\} = G^{(n)} \subseteq G_n = \{1\}$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">可解群的「封閉性」判準</div>
+      <p>下列每一條都可用上面的性質推出：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>交換群可解；單元素群可解；</li>
+        <li>$G$ 的子群可解 $\iff$ $G$ 可解（更精確：$G$ 可解 $\Rightarrow$ 每個子群可解，
+          且 $G$ 可解 $\iff$ 每個<strong>有限</strong>子群可解）；</li>
+        <li>$G/N$ 可解且 $N \trianglelefteq G$ 可解 $\Rightarrow$ $G$ 可解；</li>
+        <li>若 $N \trianglelefteq G$ 且 $N$、$G/N$ 都可解，則 $G$ 可解；</li>
+        <li>$G$ 可解 $\iff$ 存在<strong>可解</strong>子群 $H$ 使得 $G/H$ 交換；
+          （更常用：$G$ 可解 $\iff$ 存在 $H \trianglelefteq G$ 使 $H$ 可解且 $G/H$ 交換）</li>
+        <li>有限可解群的導出群列長度有限；$G$ 可解 $\iff$ $G$ 的所有子群都滿足「任一非平凡子群都含有某個特徵子群」……（略）</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：可解群的類別定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/GroupTheory/Solvable.lean" target="_blank" rel="noopener">mathlib/Mathlib/GroupTheory/Solvable.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">IsSolvable</span> : Prop <span class="kw">where</span>
+  <span class="cm">/-- A group `G` is solvable if its derived series is eventually trivial. -/</span>
+  <span class="bi">solvable</span> : ∃ n : ℕ, <span class="bi">Subgroup</span>.<span class="bi">derivedSeries</span> <span class="bi">G</span> n = ⊥
+
+@[deprecated (since := <span class="str">"2026-07-16"</span>)]
+alias _root_.<span class="bi">IsSolvable</span> := <span class="bi">Group</span>.<span class="bi">IsSolvable</span>
+
+@[deprecated (since := <span class="str">"2026-07-17"</span>)]
+alias _root_.isSolvable_def := <span class="bi">Group</span>.isSolvable_def
+
+@[to_additive]</code></pre>
+</details>
+    <details class="lean">
+<summary>對照：子群–商群的判準<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/GroupTheory/Solvable.lean" target="_blank" rel="noopener">mathlib/Mathlib/GroupTheory/Solvable.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">isSolvable_iff_subgroup_quotient</span> (<span class="bi">H</span> : <span class="bi">Subgroup</span> <span class="bi">G</span>) [<span class="bi">H</span>.<span class="bi">Normal</span>] :
+    <span class="bi">IsSolvable</span> <span class="bi">G</span> ↔ <span class="bi">IsSolvable</span> <span class="bi">H</span> ∧ <span class="bi">IsSolvable</span> (<span class="bi">G</span> ⧸ <span class="bi">H</span>) :=
+  ⟨<span class="kw">fun</span> _ ↦ ⟨inferInstance, inferInstance⟩, <span class="kw">fun</span> ⟨_, _⟩ ↦
+    <span class="bi">isSolvable_of_ker_le_range</span> <span class="bi">H</span>.subtype (<span class="bi">QuotientGroup</span>.mk' <span class="bi">H</span>) (<span class="kw">by</span> <span class="kw">simp</span>)⟩
+
+@[to_additive]</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2b">
+  <h2>5.3 一個關鍵引理：可解群的導出群是真子群 <span class="tag">技術</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">引理</div>
+      <p>若 $G$ 是有限可解群且 $G \neq \{1\}$，則 $G' \neq G$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明</div>
+      <p>反設 $G' = G$。因為 $G$ 可解，存在 $n$ 使 $G^{(n)} = \{1\}$。
+      但 $G^{(1)} = G' = G = G^{(0)}$，由遞迴 $G^{(k)} = G^{(0)} = G$ 對所有 $k$ 成立，
+      與 $G^{(n)} = \{1\}$ 矛盾。$\square$</p>
+      <p>更強的版本（用於 $A_5$）：若 $G$ 有限可解且 $N \trianglelefteq G$ 滿足 $N \neq \{1\}$，
+      則 $N' \neq N$。證明：$N'$ 是 $N$ 的特徵子群（因為特徵子群對自同態保持不變），
+      故 $N' \trianglelefteq G$；$N$ 可解 $\Rightarrow$ $N$ 有某個特徵子群 $N'$ 真包含…… 
+      標準證明是：$N$ 可解 $\Rightarrow$ $N'$ 是 $N$ 中某個非平凡的特徵子群，
+      由 $N$ 的極小性可證 $N' \neq N$。實際上常用的版本是：
+      <strong>有限可解群的任一非平凡子群都含有某個非平凡的特徵子群</strong>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>5.4 對稱群 $S_n$ 何時可解 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>$S_n$ 可解 $\iff n \le 4$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明</div>
+      <p><strong>$n \le 4$ 的情形</strong>：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$n \le 2$：$S_n$ 交換。</li>
+        <li>$n = 3$：$S_3' = A_3$（因為 $[(12),(23)] = (123)$，而 $A_3$ 交換），
+          所以導出群列 $S_3 \triangleright A_3 \triangleright \{1\}$ 終止。</li>
+        <li>$n = 4$：$S_4' = A_4$（因為 $A_4$ 由 $3$-循環生成，而 $3$-循環是兩個對換的交換子），
+          $A_4' = V_4$（Klein 四元群：$\{1,(12)(34),(13)(24),(14)(23)\}$，
+          它是交換的），而 $V_4' = \{1\}$。所以
+          $S_4 \triangleright A_4 \triangleright V_4 \triangleright \{1\}$，可解。</li>
+      </ul>
+      <p><strong>$n \ge 5$ 的情形</strong>：$A_n$ 是 $S_n$ 的正規子群（$A_n$ 是符號同態的核）。
+      若 $S_n$ 可解，則其子群 $A_n$ 可解。但 $A_n$（$n\ge5$）是<strong>單群</strong>
+      且非交換，故不可解（因為非平凡的單群若可解，由引理其導出群必為真子群，
+      但 $A_n' \trianglelefteq A_n$ 且 $A_n$ 單，所以 $A_n' \in \{1, A_n\}$；
+      $A_n' \neq \{1\}$ 因 $A_n$ 非交換，故 $A_n' = A_n$，與引理矛盾）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">$A_n$ 的單性（$n \ge 5$）</div>
+      <p>標準證明（用共軛類）：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>引理 1</strong>：$A_n$ 的共軛類由循環型決定：兩個偶置換在 $A_n$ 中共軛
+          $\iff$ 它們有相同的循環型（把 $S_n$ 中的共軛限制到 $A_n$ 上，
+          需要一個奇置換去「修正」——這是關鍵技巧）。</li>
+        <li><strong>引理 2</strong>：對 $n \ge 5$，$A_n$ 中每個非恆等元素的共軛類大小 $\ge 3$：
+          若一個共軛類只有 $1$ 個或 $2$ 個元素，則用共軛類大小公式
+          $|C_{A_n}(x)| = |A_n|/|x^{A_n}|$ 與 $|A_n| = n!/2$ 可推出 $n \le 4$。</li>
+        <li><strong>引理 3</strong>：若 $N \trianglelefteq A_n$ 且 $N \neq \{1\}$，
+          則 $N$ 包含一個 $3$-循環：因為 $N$ 包含某個非恆等元 $\sigma$；
+          用引理 1，$N$ 包含 $\sigma$ 的所有共軛；取 $\sigma$ 的冪與適當共軛，
+          可以造出一個 $3$-循環（這一步是技術核心，標準做法是考慮 $\sigma$ 的循環型
+          分情況討論）。</li>
+        <li><strong>引理 4</strong>：所有 $3$-循環生成 $A_n$（因為任何偶置換都能寫成
+          對換的乘積，而兩個對換的乘積是 $3$-循環或兩個不相交對換的乘積，
+          後者又可寫成兩個 $3$-循環的乘積）。</li>
+        <li><strong>結論</strong>：$N$ 包含所有 $3$-循環，故 $N = A_n$。
+        所以 $A_n$ 只有 $\{1\}$ 與 $A_n$ 兩個正規子群，即 $A_n$ 單。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：$S_n$ 在 $n \le 4$ 時可解<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/GroupTheory/SpecificGroups/Alternating/Simple.lean" target="_blank" rel="noopener">mathlib/Mathlib/GroupTheory/SpecificGroups/Alternating/Simple.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">isSolvable</span> {α : Type*} [<span class="bi">Finite</span> α] (hα : Nat.card α ≤ <span class="num">4</span>) :
+    <span class="bi">Group</span>.<span class="bi">IsSolvable</span> (<span class="bi">Equiv</span>.<span class="bi">Perm</span> α) := <span class="kw">by</span>
+  classical
+  <span class="kw">cases</span> nonempty_fintype α
+  <span class="kw">have</span> : <span class="bi">Group</span>.<span class="bi">IsSolvable</span> (alternatingGroup α) := alternatingGroup.<span class="bi">isSolvable</span> hα
+  <span class="kw">have</span> : <span class="bi">IsMulCommutative</span> (<span class="bi">Equiv</span>.<span class="bi">Perm</span> α ⧸ alternatingGroup α) :=
+    <span class="bi">Subgroup</span>.<span class="bi">Normal</span>.quotient_commutative_iff_commutator_le.mpr alternatingGroup.commutator_perm_le
+  <span class="kw">exact</span> <span class="bi">Group</span>.isSolvable_of_subgroup_quotient (alternatingGroup α)</code></pre>
+</details>
+    <details class="lean">
+<summary>對照：$A_n$ 在 $n \ge 5$ 時是單群<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/GroupTheory/SpecificGroups/Alternating/Simple.lean" target="_blank" rel="noopener">mathlib/Mathlib/GroupTheory/SpecificGroups/Alternating/Simple.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">isSimpleGroup</span> (hα : <span class="num">5</span> ≤ Nat.card α) :
+    <span class="bi">IsSimpleGroup</span> (alternatingGroup α) <span class="kw">where</span>
+  <span class="bi">exists_pair_ne</span> := <span class="kw">by</span>
+    <span class="kw">rw</span> [← _root_.nontrivial_iff]
+    <span class="kw">refine</span> nontrivial_of_three_le_card ?_
+    simpa using le_trans (<span class="kw">by</span> <span class="kw">simp</span>) hα
+  eq_bot_or_eq_top_of_normal <span class="bi">H</span> _ := <span class="bi">normal_subgroup_eq_bot_or_eq_top</span> hα</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>5.5 陷阱 <span class="tag">注意</span></h2>
+  <div class="body">
+    <div class="box warn">
+      <div class="hd">陷阱一：「可解」不是「可解方程」</div>
+      <p>群的可解性（solvable）與方程的可解性（solvable by radicals）名字相同，
+      但意思完全不同。前者是群論概念（本章），後者是代數概念（第 6 章）。
+      伽瑪瓦定理正是把這兩者<strong>等同</strong>起來——這也是全書的關鍵。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱二：可解群不等於交換群</div>
+      <p>很多初学者以為「可解 $\Rightarrow$ 交換」。反例：$S_3$ 可解但不交換；
+      有限可解群的導出群列長度可以任意大（例如 Frobenius 群
+      $C_2 \wr C_2 \wr \cdots$），所以「可解」比「交換」弱得多。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱三：非交換的單群一定不可解，但可解群的子群未必可解？</div>
+      <p>正確的敘述：可解群的<strong>每個子群</strong>都可解；
+      可解群的<strong>每個商群</strong>都可解；
+      反過來，若 $G$ 的<strong>所有</strong>子群都可解，則 $G$ 可解（對有限群成立）。
+      最後一條在文獻中有不同表述（例如「$G$ 可解 $\iff$ 每個非平凡子群都有某個特徵子群」），
+      使用時要說清楚是有限群。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>5.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>導出群 $G' = [G,G]$：$G'$ 正規、$G/G'$ 交換。</li>
+      <li>導出群列 $G^{(0)} = G$，$G^{(n+1)} = (G^{(n)})'$。</li>
+      <li><strong>可解群</strong>：導出群列終止於 $\{1\}$；等價於有「正規 + 交換商」的子群鏈。</li>
+      <li>有限可解群 $G \neq 1$ 必有 $G' \neq G$。</li>
+      <li>$S_n$ 可解 $\iff n \le 4$；$A_n$（$n\ge5$）是單群。</li>
+      <li>Abel–Ruffini 的群論核心：$S_5$ 不可解。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch04.html"><span class="lbl">← 第 4 章</span>伽瑪瓦對應</a>
+<a class="next" href="ch06.html"><span class="lbl">第 6 章 →</span>準可解性定理</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>伽瑪瓦的問題</a>
+<a href="ch02.html"><span class="n">02</span>域與擴張</a>
+<a href="ch03.html"><span class="n">03</span>可分性與分裂域</a>
+<a href="ch04.html"><span class="n">04</span>伽瑪瓦對應</a>
+<a href="ch05.html" class="active"><span class="n">05</span>可解群</a>
+<a href="ch06.html"><span class="n">06</span>準可解性定理</a>
+<a href="ch07.html"><span class="n">07</span>Abel–Ruffini</a>
+<a href="ch08.html"><span class="n">08</span>三次與四次方程</a>
+<a href="ch09.html"><span class="n">09</span>伽瑪瓦群是置換群</a>
+<a href="ch10.html"><span class="n">10</span>函數域與 Kummer 理論</a>
+<a href="ch11.html"><span class="n">11</span>有限域與無窮伽瑪瓦</a>
+<a href="appA.html"><span class="n">A</span>mathlib 伽瑪瓦 API 導覽</a>
+<a href="appB.html"><span class="n">B</span>進階主題與文獻</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

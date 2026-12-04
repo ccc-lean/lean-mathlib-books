@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 14 章　附錄：mathlib 中的微分方程 — 微分方程</title>
+<meta name="description" content="形式化現況、未被涵蓋的部分與練習建議。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">微分方程</a></h1>
+  <span class="sub">第 14 章　附錄：mathlib 中的微分方程</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch14.html">第 14 章</a>
+  <a class="btn" href="ch13.html">← 上章</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>14.1 mathlib 裡有什麼 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">本書的 Lean 片段全部取自 mathlib 的 ODE 檔案。</p>
+
+    <div class="box note">
+      <div class="hd">核心檔案</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>Mathlib/Analysis/ODE/Basic.lean</code>：積分曲線的定義與基本引理；</li>
+        <li><code>Mathlib/Analysis/ODE/ExistUnique.lean</code>：存在唯一性定理；</li>
+        <li><code>Mathlib/Analysis/ODE/PicardLindelof.lean</code>：Picard–Lindelöf 結構；</li>
+        <li><code>Mathlib/Analysis/ODE/Gronwall.lean</code>、<code>DiscreteGronwall.lean</code>：估計工具；</li>
+        <li><code>Mathlib/Analysis/ODE/Transform.lean</code>：時間平移等變換；</li>
+        <li><code>Mathlib/Analysis/Normed/Algebra/MatrixExponential.lean</code>：矩陣指數。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：連續性——Picard–Lindelöf 的第一個假設<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/Defs/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/Defs/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Continuous</span> (f : <span class="bi">X</span> → <span class="bi">Y</span>) : Prop <span class="kw">where</span>
+  <span class="cm">/-- The preimage of an open set under a continuous function is an open set. Use `IsOpen.preimage`</span>
+  instead. -/
+  <span class="bi">isOpen_preimage</span> : ∀ s, <span class="bi">IsOpen</span> s → <span class="bi">IsOpen</span> (f ⁻¹' s)</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：指數函數的導數——最簡單的 ODE 的解<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/SpecialFunctions/Exponential.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/SpecialFunctions/Exponential.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">hasDerivAt_exp</span> {x : 𝕂} : <span class="bi">HasDerivAt</span> exp (exp x) x :=
+  <span class="bi">hasStrictDerivAt_exp</span>.hasDerivAt</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>14.2 形式化的界線 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box warn">
+      <div class="hd">還沒有被形式化的部分</div>
+      <ul style="margin:.2rem 0 0">
+        <li>相平面分析、平衡點分類、Lyapunov 定理的完整形式化；</li>
+        <li>Sturm 比較原理、格林函數；</li>
+        <li>數值方法及其收斂性誤差估計。</li>
+      </ul>
+      <p>這正是第 9 冊《泛函分析與傅立葉》與第 10 冊《微分幾何》
+      所提供的工具尚未被組裝起來的領域：
+      Banach 空間上的不動點定理已形式化（第 4 章的證明骨架），
+      但「流」與「不變集」的形式化尚在早期。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">可以自己做的練習</div>
+      <ol style="margin:.2rem 0 0">
+        <li>證明：若 $\gamma$ 是 $v$ 的積分曲線，則 $\gamma(t+s)$ 是 $\gamma$ 的時間平移曲線（用 <code>comp_add</code>）；</li>
+        <li>證明 $y(t)=Ce^t$ 滿足 $y'=y$（用 <code>hasDerivAt_exp</code>）；</li>
+        <li>證明 $y(t)=A\cos t+B\sin t$ 滿足 $y''=-y$（用 <code>deriv_sin</code> 與三角恆等式）。</li>
+      </ol>
+    </div>
+
+    <details class="lean">
+<summary>對照：正弦函數的導數——振盪方程的解<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/SpecialFunctions/Trigonometric/Deriv.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/SpecialFunctions/Trigonometric/Deriv.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">deriv_sin</span> (hc : <span class="bi">DifferentiableAt</span> ℝ f x) :
+    deriv (<span class="kw">fun</span> x =&gt; <span class="bi">Real</span>.sin (f x)) x = <span class="bi">Real</span>.cos (f x) * deriv f x :=
+  hc.hasDerivAt.sin.deriv</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>14.3 讀法建議 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">把數學與 Lean 對照著讀</div>
+      <p>每個 Lean 片段前面有「對照：」一行說明它對應書中的哪一步。
+      建議先讀中文建立直覺，再打開 Lean 檔案看形式化版本——
+      兩者的「資訊密度」很不一樣，但結構往往驚人地一致。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">數學家的抱怨與數學家的收穫</div>
+      <p>形式化會迫使你說清楚「連續」「Lipschitz」「導數」到底指什麼；
+      而一旦說清楚，很多模糊的直覺會顯出真正的內容——
+      例如「解越來越接近平衡點」在 Lean 裡必須寫成
+      $\forall\varepsilon>0\,\exists\delta>0\,\forall t\ge0,\dots$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>14.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>mathlib 的 ODE 內容集中在 <code>Analysis/ODE/</code> 與矩陣指數檔案。</li>
+      <li>定性理論、Sturm、格林函數、數值法尚未形式化。</li>
+      <li>形式化的最大收穫：把直覺變成可檢查的量化陳述。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch13.html"><span class="lbl">← 第 13 章</span>數值方法</a>
+<a class="next" href="index.html"><span class="lbl">讀完了 →</span>回到本書目錄</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>微分方程與積分曲線</a>
+<a href="ch02.html"><span class="n">02</span>一階方程</a>
+<a href="ch03.html"><span class="n">03</span>可代換降階的方程</a>
+<a href="ch04.html"><span class="n">04</span>存在與唯一性</a>
+<a href="ch05.html"><span class="n">05</span>線性方程組</a>
+<a href="ch06.html"><span class="n">06</span>矩陣指數</a>
+<a href="ch07.html"><span class="n">07</span>高階方程</a>
+<a href="ch08.html"><span class="n">08</span>相平面與平衡點</a>
+<a href="ch09.html"><span class="n">09</span>穩定性</a>
+<a href="ch10.html"><span class="n">10</span>Gronwall 與估計</a>
+<a href="ch11.html"><span class="n">11</span>邊值問題</a>
+<a href="ch12.html"><span class="n">12</span>Laplace 變換</a>
+<a href="ch13.html"><span class="n">13</span>數值方法</a>
+<a href="ch14.html" class="active"><span class="n">14</span>附錄：mathlib 中的微分方程</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

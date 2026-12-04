@@ -1,0 +1,171 @@
+{
+  "set_struct": {
+    "file": "Mathlib/Data/Set/Defs.lean",
+    "start": "^structure Set "
+  },
+  "set_ext": {
+    "file": "Mathlib/Data/Set/Defs.lean",
+    "start": "^theorem ext"
+  },
+  "set_subset": {
+    "file": "Mathlib/Data/Set/Defs.lean",
+    "start": "^protected def Subset"
+  },
+  "set_union": {
+    "file": "Mathlib/Data/Set/Defs.lean",
+    "start": "^protected def union"
+  },
+  "set_inter": {
+    "file": "Mathlib/Data/Set/Defs.lean",
+    "start": "^protected def inter"
+  },
+  "set_compl": {
+    "file": "Mathlib/Data/Set/Defs.lean",
+    "start": "^protected def compl"
+  },
+  "union_assoc": {
+    "file": "Mathlib/Data/Set/Basic.lean",
+    "start": "^theorem union_assoc"
+  },
+  "inter_comm": {
+    "file": "Mathlib/Data/Set/Basic.lean",
+    "start": "^theorem inter_comm"
+  },
+  "set_prod": {
+    "file": "Mathlib/Data/Set/Operations.lean",
+    "start": "^def prod"
+  },
+  "set_range": {
+    "file": "Mathlib/Data/Set/Operations.lean",
+    "start": "^def range \\("
+  },
+  "set_image": {
+    "file": "Mathlib/Data/Set/Defs.lean",
+    "start": "^def image"
+  },
+  "mem_range": {
+    "file": "Mathlib/Data/Set/Operations.lean",
+    "start": "theorem mem_range "
+  },
+  "setoid": {
+    "name": "core:Setoid"
+  },
+  "quotient_sound": {
+    "name": "core:Quotient.sound"
+  },
+  "quotient_ind": {
+    "file": "core:Init/Core",
+    "start": "^protected theorem ind "
+  },
+  "partial_order": {
+    "file": "Mathlib/Order/Defs/PartialOrder.lean",
+    "start": "^class PartialOrder"
+  },
+  "lattice": {
+    "file": "Mathlib/Order/Defs/Lattice.lean",
+    "start": "^class Lattice"
+  },
+  "is_least": {
+    "file": "Mathlib/Order/Bounds/Defs.lean",
+    "start": "^def IsLeast"
+  },
+  "zorn_le": {
+    "file": "Mathlib/Order/Zorn.lean",
+    "start": "^theorem zorn_le \\("
+  },
+  "zorn_subset": {
+    "file": "Mathlib/Order/Zorn.lean",
+    "start": "^theorem zorn_subset \\("
+  },
+  "axiom_of_choice": {
+    "name": "core:Classical.axiomOfChoice"
+  },
+  "ordinal": {
+    "file": "Mathlib/SetTheory/Ordinal/Basic.lean",
+    "start": "^def Ordinal"
+  },
+  "ordinal_wf": {
+    "file": "Mathlib/SetTheory/Ordinal/Basic.lean",
+    "start": "^instance lt_wf"
+  },
+  "is_well_order": {
+    "file": "Mathlib/Order/RelClasses.lean",
+    "start": "^class IsWellOrder"
+  },
+  "cardinal": {
+    "file": "Mathlib/SetTheory/Cardinal/Defs.lean",
+    "start": "^def Cardinal"
+  },
+  "cardinal_mk": {
+    "file": "Mathlib/SetTheory/Cardinal/Defs.lean",
+    "start": "^def mk"
+  },
+  "encard": {
+    "file": "Mathlib/Data/Set/Card.lean",
+    "start": "^noncomputable def encard"
+  },
+  "cardinal_cantor": {
+    "file": "Mathlib/SetTheory/Cardinal/Order.lean",
+    "start": "^theorem cantor"
+  },
+  "schroeder_bernstein": {
+    "file": "Mathlib/SetTheory/Cardinal/SchroederBernstein.lean",
+    "start": "^theorem schroeder_bernstein \\{"
+  },
+  "mk_prod": {
+    "file": "Mathlib/SetTheory/Cardinal/Defs.lean",
+    "start": "^theorem mk_prod"
+  },
+  "cardinal_lift": {
+    "file": "Mathlib/SetTheory/Cardinal/Defs.lean",
+    "start": "^def lift"
+  },
+  "aleph": {
+    "file": "Mathlib/SetTheory/Cardinal/Aleph.lean",
+    "start": "^def aleph"
+  },
+  "two_power_aleph0": {
+    "file": "Mathlib/SetTheory/Cardinal/Continuum.lean",
+    "start": "^theorem two_power_aleph0"
+  },
+  "zfset": {
+    "file": "Mathlib/SetTheory/ZFC/Basic.lean",
+    "start": "^def ZFSet"
+  },
+  "definable": {
+    "file": "Mathlib/SetTheory/ZFC/Basic.lean",
+    "start": "^class Definable"
+  },
+  "zf_rank": {
+    "file": "Mathlib/SetTheory/ZFC/Rank.lean",
+    "start": "^noncomputable def rank : ZFSet"
+  },
+  "continuum": {
+    "file": "Mathlib/SetTheory/Cardinal/Continuum.lean",
+    "start": "^def continuum"
+  },
+  "aleph0_lt_continuum": {
+    "file": "Mathlib/SetTheory/Cardinal/Continuum.lean",
+    "start": "^theorem aleph0_lt_continuum"
+  },
+  "mk_real": {
+    "file": "Mathlib/Analysis/Real/Cardinality.lean",
+    "start": "^theorem mk_real"
+  },
+  "zfclass": {
+    "file": "Mathlib/SetTheory/ZFC/Class.lean",
+    "start": "abbrev ZFClass"
+  },
+  "class_def": {
+    "file": "Mathlib/SetTheory/ZFC/Class.lean",
+    "start": "^def Class"
+  },
+  "class_powerset": {
+    "file": "Mathlib/SetTheory/ZFC/Class.lean",
+    "start": "^def powerset \\(x : ZFClass\\)"
+  },
+  "class_iota": {
+    "file": "Mathlib/SetTheory/ZFC/Class.lean",
+    "start": "^def iota \\(A : ZFClass\\)"
+  }
+}

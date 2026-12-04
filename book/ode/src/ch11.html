@@ -1,0 +1,87 @@
+<section class="sec" id="s1">
+  <h2>11.1 邊值問題 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">初值在兩端給出，而不是在一端。</p>
+
+    <div class="box def">
+      <div class="hd">定義（邊值問題, BVP）</div>
+      <p>$y''=f(x,y,y')$，$y(a)=\alpha$、$y(b)=\beta$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">與初值問題的差別</div>
+      <p>IVP 是「向前推」，BVP 要同時滿足兩端——
+      條件數多了，於是可能<strong>無解</strong>、<strong>多解</strong>或恰有一解。</p>
+      <p>線性情形：解 $y=y_1+y_2+y_3$，其中 $y_3$ 來自一個二階（邊界）問題；
+      唯一性取決於該問題的齊次解是否有非零解。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>11.2 Sturm 比較原理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Sturm 比較）</div>
+      <p>若 $q_1\le q_2$，則對應方程 $y''+q_1y=0$ 的相鄰零點距離
+      $\ge$ 方程 $y''+q_2y=0$ 的對應距離。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">直覺</div>
+      <p>「彈性係數越硬，振動越快」——
+      量子力學裡這正是本徵值的比較原理。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$y''+\lambda y=0$，$y(0)=0,\ y(\pi)=0$</div>
+      <p>非零解存在當且僅當 $\lambda=n^2$（$n=1,2,\dots$），
+      這是 Dirichlet 邊界條件的特徵值問題。</p>
+      <p>用 Sturm 比較可立刻證明：任何 $\lambda>1$ 必有解，
+      $\lambda<1$ 必無解。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>11.3 格林函數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（格林函數）</div>
+      <p>$Ly=f$ 的解寫成 $y(x)=\int_a^bG(x,\xi)f(\xi)\,d\xi$，
+      其中 $G$ 只依賴算子 $L$ 與邊界條件。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">構造</div>
+      <p>取齊次解 $u$（滿足左端條件）與 $v$（滿足右端條件），
+      則</p>
+      <div class="math-block">$$G(x,\xi)=\frac{u(\min(x,\xi))v(\max(x,\xi))}{W(u,v)}$$</div>
+      <p>其中 $W$ 是 Wronskian 行列式（此處為常數）。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">注意</div>
+      <p>格林函數把「解方程」變成「做一次積分」——
+      這是第 5 冊《向量微積分》第 8 章格林恆等式的同源思想，
+      也是數值法中「把微分方程轉成積分方程再迭代」的基礎。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">奇異性</div>
+      <p>格林函數在對角線上通常有跳躍（$G$ 的一階導數有 $\delta$ 型奇性），
+      這裡正是方程的「源項」$f$ 所在。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>11.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>BVP 可能無解/多解；線性情形可化為齊次邊界問題。</li>
+      <li>Sturm 比較：係數越大，零點間隔越短。</li>
+      <li>格林函數把方程求解化為一次積分。</li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,152 @@
+<section class="sec" id="s1">
+  <h2>10.1 有限群的記號 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">有限群是可以逐一列舉的群，因此可以精確計數。</p>
+
+    <div class="box note">
+      <div class="hd">記號</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$|G|$：群 $G$ 的<strong>階</strong>（order）；</li>
+        <li>$\mathrm{ord}(a)$：元素 $a$ 的<strong>階</strong>；</li>
+        <li>$G/H$：陪集集合（有 $|G/H| = [G:H]$ 個陪集）。</li>
+      </ul>
+      <p>注意術語的雙關：$|G|$ 與 $\mathrm{ord}(a)$ 常用同一個詞，
+      中文裡分別譯作「群的階」與「元素的階」，英文則是 order of $G$ 與 order of $a$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Lagrange）</div>
+      <p>若 $H \le G$ 且 $G$ 有限，則 $|H| \mid |G|$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">直接推論</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\mathrm{ord}(a) \mid |G|$（取 $H = \langle a \rangle$）；</li>
+        <li>元素的階 $\le |G|$；</li>
+        <li>若 $|G|$ 是質數，則 $G$ 只有平凡子群 → $G$ 是循環群。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>10.2 Cauchy 定理與元素個數 <span class="tag">定理</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Cauchy）</div>
+      <p>若質數 $p \mid |G|$，則 $G$ 含有階為 $p$ 的元素。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（元素個數公式）</div>
+      <p>若 $G$ 中階為 $d$ 的元素有 $m_d$ 個，則</p>
+      <div class="math-block">$$|G| = 1 + \sum_{d \mid |G|, d > 1} m_d$$</div>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$S_3$ 的元素個數</div>
+      <p>$|S_3| = 6 = 1 + 3 + 2$：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>1 個單位元；</li>
+        <li>3 個階為 $2$ 的元素（3 個對換）；</li>
+        <li>2 個階為 $3$ 的元素（2 個 $3$-循環）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼 Cauchy 定理難</div>
+      <p>Lagrange 定理「由計數」得到；Cauchy 定理則需要真正的技術
+      （Cauchy 的原始證明用多項式與根的個數，
+      後來有組合論證明與群作用證明）。</p>
+      <p>它是 Sylow 定理的基礎，也是「用代數方法做存在性」的經典例子。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>10.3 Sylow 定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（$p$-子群、Sylow 子群）</div>
+      <p>階是 $p$ 的冪的子群稱為 <strong>$p$-子群</strong>；
+      階恰為 $|G|$ 中 $p$ 的最高冪的 $p$-子群稱為 <strong>Sylow $p$-子群</strong>。</p>
+    </div>
+
+    {{lean:sylow|對照：Sylow 子群的結構}}
+
+    <div class="box thm">
+      <div class="hd">定理（Sylow）</div>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>存在性</strong>：Sylow $p$-子群存在；</li>
+        <li><strong>個數</strong>：Sylow $p$-子群的個數 $n_p$ 滿足
+          $n_p \equiv 1 \pmod p$ 且 $n_p \mid |G| / p^{a}$；</li>
+        <li><strong>共軛性</strong>：任意兩個 Sylow $p$-子群共軛。</li>
+      </ol>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$A_4$</div>
+      <p>$|A_4| = 12 = 2^2 \cdot 3$。</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$n_3 = 4$：四個 $3$-循環子群 $\{e,(123)\}$、$\{e,(124)\}$、$\{e,(134)\}$、$\{e,(234)\}$；
+          驗證 $4 \equiv 1 \pmod 3$ ✓，$4 \mid 4$ ✓。</li>
+        <li>$n_2 = 1$：唯一的 Sylow $2$-子群是 $V_4 = \{e,(12)(34),(13)(24),(14)(23)\}$；
+          驗證 $n_2 = 1 \equiv 1 \pmod 2$ ✓。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Sylow 是「分類有限群的起點」</div>
+      <p>有了 Sylow 定理，標準策略是：</p>
+      <ol style="margin:.2rem 0 0">
+        <li>取一個正規 Sylow 子群 $P \trianglelefteq G$（若存在）；</li>
+        <li>對商群 $G/P$ 歸納；</li>
+        <li>再研究 $P$ 內部（$P$ 是 $p$-群，可用中心化子分析）。</li>
+      </ol>
+      <p>例如：證明「階為 $pq$ 的群在 $p < q$ 時必可解」，就用到 Sylow 定理。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>10.4 群的分類 <span class="tag">導論</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">一句話</div>
+      <p>有限群的分類是代數學最難的問題之一，尚未完全解決。</p>
+    </div>
+
+    <p>但我們可以給出一些「完全分類」的小家族：</p>
+
+    <div class="box thm">
+      <div class="hd">定理（幾個完全分類）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>階為 $p$：唯一（循環群 $\mathbb{Z}/p\mathbb{Z}$）；</li>
+        <li>階為 $p^2$：只有 $\mathbb{Z}/p^2\mathbb{Z}$ 與 $\mathbb{Z}/p\mathbb{Z} \times \mathbb{Z}/p\mathbb{Z}$；</li>
+        <li>階為 $15 = 3 \times 5$：只有一個（循環群）；</li>
+        <li>階為 $p^3$：五個（其中兩個非交換）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">有限交換群定理（第 1 章提到的）</div>
+      <p>有限交換群 $G$ 唯一地寫成</p>
+      <div class="math-block">$$G \cong C_{n_1} \times \cdots \times C_{n_k}, \qquad n_1 \mid n_2 \mid \cdots \mid n_k$$</div>
+      <p>這就是「有限交換幺半群的分解定理」，
+      是完全分類的漂亮例子。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>10.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Lagrange：$|H| \mid |G|$；Cauchy：$p \mid |G| \Rightarrow$ 存在階為 $p$ 的元素。</li>
+      <li><strong>Sylow 定理</strong>：存在性、$n_p \equiv 1 \pmod p$、共軛性。</li>
+      <li>分類有限群的標準策略：正規 Sylow 子群 + 歸納。</li>
+      <li>有限<strong>交換</strong>群有完全分類（循環群的直積）。</li>
+    </ul>
+  </div>
+</section>

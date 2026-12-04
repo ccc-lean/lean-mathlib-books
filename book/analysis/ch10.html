@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 10 章　exp 與 log — 分析學</title>
+<meta name="description" content="指數的建構、對數、冪函數與複數分支問題。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">分析學</a></h1>
+  <span class="sub">第 10 章　exp 與 log</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch10.html">第 10 章</a>
+  <a class="btn" href="ch09.html">← 上章</a>
+  <a class="btn" href="ch11.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>10.1 指數函數的建構 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">我們要造一個函數滿足 $e^{x+y} = e^x e^y$ 且 $e^{0}=1$。</p>
+
+    <div class="box note">
+      <div class="hd">兩種建構方式</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>用冪級數</strong>：$e^x = \sum x^n/n!$；然後證明加法公式（不平凡！）；</li>
+        <li><strong>用 ODE</strong>：$f' = f$，$f(0)=1$，用Picard–Lindelöf 證明唯一性。</li>
+      </ul>
+      <p>兩者都要用到「指數級數的收斂性」與「加法公式的巧妙驗證」。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 中的實指數函數<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Exponential.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Exponential.lean</a></summary>
+<pre class="lean"><code>nonrec <span class="kw">def</span> <span class="bi">exp</span> (x : ℝ) : ℝ :=
+  (<span class="bi">exp</span> x).re</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：$e^0 = 1$<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Exponential.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Exponential.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">exp_zero</span> : <span class="bi">exp</span> <span class="num">0</span> = <span class="num">1</span> := <span class="kw">by</span> <span class="kw">simp</span> [<span class="bi">Real</span>.<span class="bi">exp</span>]
+
+nonrec <span class="kw">theorem</span> <span class="bi">exp_add</span> : <span class="bi">exp</span> (x + y) = <span class="bi">exp</span> x * <span class="bi">exp</span> y := <span class="kw">by</span> <span class="kw">simp</span> [<span class="bi">exp_add</span>, <span class="bi">exp</span>]</code></pre>
+</details>
+
+    <div class="box thm">
+      <div class="hd">定理（指數的性質）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$e^{x+y} = e^x e^y$；</li>
+        <li>$e^0 = 1$；</li>
+        <li>$\frac{d}{dx}e^x = e^x$；</li>
+        <li>$e^x > 0$ 且嚴格遞增；</li>
+        <li>$e^{\log x} = x$、$e^{r} = \sup\{e^q : q<r\}$。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>10.2 對數函數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（對數）</div>
+      <p>$\log x$ 是 $e^x$ 的反函數（$x>0$）。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 中的實對數函數<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/SpecialFunctions/Log/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/SpecialFunctions/Log/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">noncomputable</span> <span class="kw">def</span> <span class="bi">log</span> (x : ℝ) : ℝ :=
+  <span class="kw">if</span> hx : x = <span class="num">0</span> <span class="kw">then</span> <span class="num">0</span> <span class="kw">else</span> expOrderIso.symm ⟨|x|, abs_pos.<span class="num">2</span> hx⟩</code></pre>
+</details>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\log(xy) = \log x + \log y$；</li>
+        <li>$\frac{d}{dx}\log x = 1/x$；</li>
+        <li>$\log 1 = 0$；</li>
+        <li>$\log$ 嚴格遞增且為凹函數。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：對數的性質<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/SpecialFunctions/Log/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/SpecialFunctions/Log/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">log_inv</span> (x : ℝ) : <span class="bi">log</span> x⁻¹ = -<span class="bi">log</span> x := <span class="kw">by</span>
+  by_cases hx : x = <span class="num">0</span>; · <span class="kw">simp</span> [hx]
+  <span class="kw">rw</span> [← exp_eq_exp, <span class="bi">exp_log_eq_abs</span> (inv_ne_zero hx), exp_neg, <span class="bi">exp_log_eq_abs</span> hx, abs_inv]</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">對數是「把乘法變加法」的工具</div>
+      <p>因為 $\log(ab) = \log a + \log b$，
+      對數把乘積問題變成加法問題。</p>
+      <p>實務上：「數據是乘法增長的」就取對數變成線性——
+      這是資料分析中 log-log plot 的原理；
+      複利問題變成等差；資訊理論（第 12 冊）裡 $\log$ 是資訊量的自然單位。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>10.3 冪函數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義</div>
+      <p>對 $x>0$ 與實數 $r$，$x^r := e^{r\log x}$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（冪的律）</div>
+      <p>對 $x,y>0$：$(xy)^r = x^r y^r$、$(x^r)^s = x^{rs}$、$x^1 = x$、$x^0 = 1$。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">小心負底數與無理指數</div>
+      <p>$(-8)^{1/3} = -2$ 是合理的，但 $(-8)^{1/2}$ 在實數中無定義。
+      這就是為什麼定義 $x^r := e^{r\log x}$ 只對 $x>0$ 有效。</p>
+      <p>在第 11 章推廣到複數時，會遇到「分支問題」：
+      $\log$ 在複數域上不是單值的，而多值對數的分支會影響
+      $z^w$ 的定義（第 11 章會詳細討論）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>10.4 複數的推廣 <span class="tag">連結</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">複指數</div>
+      <p>對 $z = a+bi$，定義 $e^z = e^a(\cos b + i\sin b)$。
+      這使得 $e^{z+w} = e^z e^w$ 在複數域上成立，
+      而且 $e^{i\theta} = \cos\theta + i\sin\theta$（Euler 公式）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$e^{i\pi} = -1$</div>
+      <p>代入 Euler 公式：$e^{i\pi} = \cos\pi + i\sin\pi = -1$。</p>
+      <p>這就是「$e^{i\pi}+1=0$」的五個基本常數公式。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">複對數的多值性</div>
+      <p>解 $e^z = w$ 得到 $z = \log|w| + i(\arg w + 2\pi k)$。
+      複對數是<strong>多值</strong>的，必須選一個分支（branch）。</p>
+      <p>在整個複平面上的連續分支不存在——這是第 11 冊《拓撲學》
+      中「基本群非平凡」的幾何表現。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>10.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>$e^x$ 可由冪級數或 ODE 建構；滿足加法公式與 $e'=e$。</li>
+      <li><strong>對數</strong>是 $e^x$ 的反函數，把乘法變加法。</li>
+      <li>冪 $x^r := e^{r\log x}$（$x>0$）。</li>
+      <li>複指數 $e^{a+bi} = e^a(\cos b + i\sin b)$；複對數多值 → 分支問題。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch09.html"><span class="lbl">← 第 9 章</span>級數與冪級數</a>
+<a class="next" href="ch11.html"><span class="lbl">第 11 章 →</span>三角函數</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>實數的兩個面</a>
+<a href="ch02.html"><span class="n">02</span>序與誤差估計</a>
+<a href="ch03.html"><span class="n">03</span>序列的極限</a>
+<a href="ch04.html"><span class="n">04</span>子序列與聚點</a>
+<a href="ch05.html"><span class="n">05</span>連續性</a>
+<a href="ch06.html"><span class="n">06</span>極值與介值定理</a>
+<a href="ch07.html"><span class="n">07</span>導數</a>
+<a href="ch08.html"><span class="n">08</span>中值定理族</a>
+<a href="ch09.html"><span class="n">09</span>級數與冪級數</a>
+<a href="ch10.html" class="active"><span class="n">10</span>exp 與 log</a>
+<a href="ch11.html"><span class="n">11</span>三角函數</a>
+<a href="ch12.html"><span class="n">12</span>一致收斂</a>
+<a href="ch13.html"><span class="n">13</span>Stone–Weierstrass 與 Arzelà–Ascoli</a>
+<a href="ch14.html"><span class="n">14</span>附錄：Gamma、Bessel、Zeta</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

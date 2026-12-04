@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 9 章　黎曼積分 — 微積分</title>
+<meta name="description" content="上、下和、可積性與計算技巧。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">微積分</a></h1>
+  <span class="sub">第 9 章　黎曼積分</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch09.html">第 9 章</a>
+  <a class="btn" href="ch08.html">← 上章</a>
+  <a class="btn" href="ch10.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>9.1 分割與上、下和 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把曲線下的面積，用矩形去逼近。</p>
+
+    <div class="box def">
+      <div class="hd">定義（分割）</div>
+      <p>分割 $P : a=x_0<x_1<\cdots<x_n=b$。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（上和、下和）</div>
+      <div class="math-block">$$U(f,P) = \sum_{i=1}^n M_i(x_i - x_{i-1}), \qquad
+        L(f,P) = \sum_{i=1}^n m_i(x_i - x_{i-1})$$</div>
+      <p>其中 $M_i, m_i$ 是 $f$ 在 $[x_{i-1},x_i]$ 上的最大值與最小值。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Darboux 和）</div>
+      <p>$L(f,P)\le U(f,P)$；加密分割會讓上和不增、下和不減；
+      上和的下确界等於下和的上确界，記為 $\int_a^b f$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">這個定義的妙處</div>
+      <p>它不需要極限、不需要連續性，而且給出了「誤差上下界」：
+      $L(f,P) \le \int f \le U(f,P)$。</p>
+      <p>所以 Riemann 和只是逼近工具，真正的定義是「上下和的公共極限」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>9.2 可積性 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（Riemann 可積）</div>
+      <p>$f$ 在 $[a,b]$ 可積，若對每個 $\varepsilon>0$ 存在分割 $P$ 使
+      $U(f,P)-L(f,P)<\varepsilon$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（可積函數的類）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>連續函數可積；</li>
+        <li>有界且只有有限個不連續點的函數可積；</li>
+        <li>可積函數在幾乎每點連續（Lebesgue 的定理）；</li>
+        <li>單調函數可積。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：可導函數必可積</div>
+      <p>若 $f$ 在 $[a,b]$ 可導，則 $f$ 連續，所以可積。
+      這讓我們可以用「原函數」計算積分（第 11 章）。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">有界是必要條件</div>
+      <p>$\frac1x$ 在 $(0,1]$ 上無界，不可積；
+      $\frac{\sin x}{x}$ 在 $(0,1]$ 上有界但不可積
+      （振盪使上下和差距無法縮小）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>9.3 計算技巧 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（線性與平移）</div>
+      <div class="math-block">$$\int (af+bg) = a\int f + b\int g, \qquad
+        \int_a^b f(x+c)\,dx = \int_{a+c}^{b+c} f(u)\,du$$</div>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（變換變數）</div>
+      <p>若 $x = \varphi(t)$ 且 $\varphi$ 可微、$\varphi'$ 連續且不為零，則</p>
+      <div class="math-block">$$\int_{\varphi(a)}^{\varphi(b)} f(x)\,dx = \int_a^b f(\varphi(t))\varphi'(t)\,dt$$</div>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$\int_0^1 x^2 dx$</div>
+      <p>$= [x^3/3]_0^1 = 1/3$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$\int_0^1 e^{-x^2}dx$（無法用初等函數）</div>
+      <p>這就是著名的高斯積分：
+      $I = \int_{-\infty}^{\infty}e^{-x^2}dx = \sqrt\pi$。
+      技巧是「旋轉」：$I^2 = \iint e^{-(x^2+y^2)}dx\,dy$，
+      改用極座標（見第 13 章）$I^2 = 2\pi\int_0^\infty re^{-r^2}dr = \pi$。</p>
+      <p>這說明：即使原式不能算，<strong>二次方</strong>可能可以算。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Lebesgue 積分與 mathlib</div>
+      <p>mathlib 的 <code>integral</code> 是 <strong>Lebesgue 積分</strong>
+      （第 8 冊《測度論》），比 Riemann 積分更一般。
+      區間上的版本是 <code>intervalIntegral</code>。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：區間積分的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Integral/IntervalIntegral/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Integral/IntervalIntegral/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">intervalIntegral</span> (f : ℝ → <span class="bi">E</span>) (a b : ℝ) (μ : <span class="bi">Measure</span> ℝ) : <span class="bi">E</span> :=
+  (∫ x <span class="kw">in</span> <span class="bi">Ioc</span> a b, f x ∂μ) - ∫ x <span class="kw">in</span> <span class="bi">Ioc</span> b a, f x ∂μ</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：Lebesgue 積分<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Integral/Bochner/L1.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Integral/Bochner/L1.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">integral</span> (f : α →₁ₛ[μ] <span class="bi">E</span>) : <span class="bi">E</span> :=
+  (toSimpleFunc f).<span class="bi">integral</span> μ</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>9.4 區間的長度 <span class="tag">連結</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">從積分到測度</div>
+      <p>「$[a,b]$ 的長度 = $b-a$」在測度論中成為
+      <strong>Lebesgue 測度</strong>的標準化：
+      區間的測度就是它的長度。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：區間的 Lebesgue 測度<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Measure/Lebesgue/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Measure/Lebesgue/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">volume_Icc</span> {a b : ℝ} : volume (<span class="bi">Icc</span> a b) = ofReal (b - a) := <span class="kw">by</span> <span class="kw">simp</span> [<span class="bi">volume_val</span>]
+
+@[<span class="kw">simp</span>]</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：測度的結構<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Measure/MeasureSpaceDef.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Measure/MeasureSpaceDef.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Measure</span> (α : Type*) [<span class="bi">MeasurableSpace</span> α] extends <span class="bi">OuterMeasure</span> α <span class="kw">where</span>
+  m_iUnion ⦃f : ℕ → <span class="bi">Set</span> α⦄ : (∀ i, <span class="bi">MeasurableSet</span> (f i)) → <span class="bi">Pairwise</span> (<span class="bi">Disjoint</span> on f) →
+    toOuterMeasure (⋃ i, f i) = ∑' i, toOuterMeasure (f i)
+  <span class="bi">trim_le</span> : toOuterMeasure.trim ≤ toOuterMeasure</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>9.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>上、下和的公共極限定義積分；誤差被上下和控制。</li>
+      <li>連續函數可積；有界性必要。</li>
+      <li>線性、平移、變數替換是三個基本工具。</li>
+      <li>mathlib 的 <code>integral</code> 是 Lebesgue 積分；區間積分是特例。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch08.html"><span class="lbl">← 第 8 章</span>無窮級數</a>
+<a class="next" href="ch10.html"><span class="lbl">第 10 章 →</span>反常積分與 Gamma</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>導數的直覺</a>
+<a href="ch02.html"><span class="n">02</span>極限的語言</a>
+<a href="ch03.html"><span class="n">03</span>連續</a>
+<a href="ch04.html"><span class="n">04</span>導數</a>
+<a href="ch05.html"><span class="n">05</span>中值定理</a>
+<a href="ch06.html"><span class="n">06</span>極值與拐點</a>
+<a href="ch07.html"><span class="n">07</span>超越函數</a>
+<a href="ch08.html"><span class="n">08</span>無窮級數</a>
+<a href="ch09.html" class="active"><span class="n">09</span>黎曼積分</a>
+<a href="ch10.html"><span class="n">10</span>反常積分與 Gamma</a>
+<a href="ch11.html"><span class="n">11</span>微積分基本定理</a>
+<a href="ch12.html"><span class="n">12</span>多元微積</a>
+<a href="ch13.html"><span class="n">13</span>多重積分與換元</a>
+<a href="ch14.html"><span class="n">14</span>附錄：格林與 Stokes</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

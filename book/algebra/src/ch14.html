@@ -1,0 +1,167 @@
+<section class="sec" id="s1">
+  <h2>14.1 有限域的存在性 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">有限域真的存在嗎？有多少個？</p>
+
+    <div class="box thm">
+      <div class="hd">定理（有限域的構造）</div>
+      <p>對每個質數冪 $p^n$，存在唯一的（至多同構）有 $p^n$ 個元素的域，
+      記作 $\mathbb{F}_{p^n}$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（構造）</div>
+      <p>取 $\mathbb{F}_p$ 與一個 $n$ 次不可約多項式 $f \in \mathbb{F}_p[x]$，則</p>
+      <div class="math-block">$$\mathbb{F}_p[x]/(f)$$</div>
+      <p>是有 $p^n$ 個元素的域。</p>
+    </div>
+
+    {{lean:field|對照：域的定義——在 $\mathbb{F}_p[x]/(f)$ 中每個非零元素都可逆}}
+
+    <div class="box ex">
+      <div class="hd">例子：$\mathbb{F}_4$</div>
+      <p>取 $p = 2$，$f = x^2 + x + 1$（在 $\mathbb{F}_2[x]$ 中不可約，
+      因為它在 $0,1$ 處取值皆為 $1$）。</p>
+      <p>則 $\mathbb{F}_2[x]/(x^2+x+1)$ 的元素為 $\{0, 1, \alpha, \alpha+1\}$，
+      其中 $\alpha^2 = \alpha + 1$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">唯一性從哪裡來</div>
+      <p>證明用了兩個事實：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>每個有限域的乘法群是循環群（$(q-1)$ 階循環群）；</li>
+        <li>$\mathbb{F}_{p^n}$ 的 Galois 群是 $n$ 階循環群，其子群唯一
+          （循環群的子群由生成元的冪決定）。</li>
+      </ul>
+      <p>所以兩個 $\mathbb{F}_{p^n}$ 之間有唯一的同構。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>14.2 不可約多項式總是存在 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>對每個域 $k$ 與每個 $n \ge 1$，存在 $k$ 上 $n$ 次不可約多項式。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">證明的想法</div>
+      <p>考慮 $\prod_{i=0}^{n-1}(x - i)$，它在 $\mathbb{F}_p$ 上取遍所有值，
+      因此沒有不可約因子在 $\mathbb{F}_p$ 中有根……等等，這裡需要更仔細：</p>
+      <p>正確的論證是取
+      $f(x) = x^{p^n} - x$。它的根恰好是 $\mathbb{F}_{p^n}$ 中的元素
+      （共 $p^n$ 個），所以 $f$ 可分解成 $p^n$ 個一次因式。
+      於是 $f$ 的每個不可約因子的次數都 $\le n$；
+      再用 $\frac{x^{p^n}-x}{x^{p^{n-1}}-x}$ 這類商構造出恰好 $n$ 次的因子。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">這個定理的重要性</div>
+      <p>它是「有限域存在性」的關鍵，因為
+      $\mathbb{F}_p[x]$ 中必須能找到 $n$ 次不可約多項式才能構造 $\mathbb{F}_{p^n}$。</p>
+      <p>它的證明是「用 counting 對抗 counting」的精彩例子：
+      元素多的多項式必然有高次不可約因子。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>14.3 有限域的 Galois 群 <span class="tag">連結</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>$\mathbb{F}_{p^n}/\mathbb{F}_p$ 是 Galois 擴張，其 Galois 群是
+      $n$ 階循環群，由「$x \mapsto x^p$」生成。</p>
+    </div>
+
+    {{lean:is_galois|對照：mathlib 中的 Galois 擴張}}
+
+    <div class="box ex">
+      <div class="hd">例子：$\mathbb{F}_4/\mathbb{F}_2$</div>
+      <p>Galois 群是 $2$ 階循環群 $\{\mathrm{id}, \sigma\}$，
+      $\sigma(\alpha) = \alpha^2$。</p>
+      <p>固定域 $\{\mathrm{id}, \sigma\}$ 的固定元素是 $\mathbb{F}_2$；
+      固定域 $\{\mathrm{id}\}$ 是 $\mathbb{F}_4$。完全符合伽瑪瓦對應。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼「$x \mapsto x^p$」是自動的</div>
+      <p>因為在 $\mathbb{F}_{p^n}$ 中每個元素都滿足 $x^{p^n} = x$，
+      且 Frobenius 映射是自同構（因為 $(xy)^p = x^p y^p$）。</p>
+      <p>它是整個有限域理論中最重要的一個映射：
+      <strong>Frobenius 自同構</strong>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>14.4 在 Lean 裡實作有限域 <span class="tag">實務</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">mathlib 的工具</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>ZMod p</code>：$\mathbb{Z}/p\mathbb{Z}$（$p$ 質數時是域）；</li>
+        <li><code>Galois</code>：$\mathbb{F}_p$ 的有限擴張由不可約多項式給出；</li>
+        <li><code>FiniteField</code>、<code>GaloisField</code>：有限域的結構化表示；</li>
+        <li><code>ZMod.size</code>、<code>FiniteField.card</code>：計數。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">一個可寫成 Lean 的例子</div>
+      <p>「$\mathbb{Z}/4\mathbb{Z}$ 不是域」可以寫成</p>
+      <div class="math-block">$$\neg \text{IsField } (\mathbb{Z}/4\mathbb{Z})$$</div>
+      <p>而「$\mathbb{Z}/p\mathbb{Z}$ 是域」則是</p>
+      <div class="math-block">$$\text{IsField } (\mathbb{Z}/p\mathbb{Z}) \quad (p \text{ 質數})$$</div>
+      <p>mathlib 中這類敘述已被形式化，例如
+      <code>ZMod.isField_iff_prime</code>。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">形式化的難處</div>
+      <p>「存在 $n$ 次不可約多項式」的完整形式化需要較多工作：
+      它牽涉「不可約性」的數論內容與多項式的計數。
+      在實務中，人們常用另一條路：直接用
+      <code>Quotient (MvPolynomial ...)</code> 或
+      <code>AdjoinRoot</code> 來構造擴張。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>14.5 回望整條路 <span class="tag">結語</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">我們學到了什麼</div>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>抽象</strong>是力量：半群、幺半群、群、環、域是同一個思想的不同層次。</li>
+        <li><strong>同態</strong>是橋樑：有了它，不同結構間可以互相翻譯。</li>
+        <li><strong>商</strong>是壓縮：模掉對稱性後往往出現更簡單的結構。</li>
+        <li><strong>作用</strong>是通用語言：從置換到 Galois 理論都是同一件事。</li>
+        <li><strong>範疇</strong>是更高一层的統一：把「運算」推廣成「關係」。</li>
+      </ol>
+    </div>
+
+    <div class="box note">
+      <div class="hd">下一本書</div>
+      <p>第 4 冊《線性代數》會把「作用」這條線索徹底展開：
+      線性映射、向量空間、對角化、特徵值——
+      全部是「群作用在向量空間上」的精緻版本。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>14.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>對每個質數冪 $p^n$，存在唯一的有限域 $\mathbb{F}_{p^n}$。</li>
+      <li>構造：$\mathbb{F}_p[x]/(f)$，$f$ 為 $n$ 次不可約多項式。</li>
+      <li>每個域上存在任意次的不可約多項式。</li>
+      <li>Frobenius 自同構 $x \mapsto x^p$ 生成 $\mathbb{F}_{p^n}/\mathbb{F}_p$ 的 Galois 群。</li>
+    </ul>
+  </div>
+</section>

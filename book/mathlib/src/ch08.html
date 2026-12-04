@@ -1,0 +1,163 @@
+<section class="sec" id="s1">
+  <h2>8.1 測度空間 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">測度論把「長度、面積、體積」抽象成一個函數：把集合送到數字。</p>
+
+    <div class="box def">
+      <div class="hd">定義（測度空間的三件套）</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>MeasurableSpace α</code>：一個類別，帶「可測集」的族
+          <code>MeasurableSet : Set α → Prop</code>，滿足封閉律；</li>
+        <li><code>Measure α</code>：一個可測集上的函數 <code>μ</code>，
+          滿足 <code>μ ∅ = 0</code> 與可數可加性；</li>
+        <li><code>MeasureSpace α</code>：前兩者的組合。</li>
+      </ul>
+      <p>「可測空間」與「測度」分開，是一個重要的設計：
+      <strong>純拓撲的 Borel 結構不需要測度</strong>，
+      而同一個可測空間上可以有多個測度（Dirichlet 測度、Lebesgue 測度…）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Borel 測度空間</div>
+      <p>mathlib 對每個有拓撲的類型 $\alpha$ 提供 <code>borelSpace α</code>：
+      可測集 = Borel 集（由開集生成的 $\sigma$-代數）。
+      於是 <code>MeasureTheory.Measure.ofBorel</code> 等構造給出 Lebesgue 型測度。</p>
+    </div>
+
+    {{lean:measurable_set|對照：<code>MeasurableSet</code>——可測集的類別}}
+    {{lean:measure_def|對照：<code>Measure</code>——可數可加的測度}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>8.2 可測函數與「幾乎處處」 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（<code>Measurable</code>）</div>
+      <p>函數 $f : \alpha \to \beta$ 是<strong>可測</strong>的，若對每個可測集 $s$，
+      $f^{-1}(s)$ 可測。與連續性一樣，這是「拉回封閉族」的定義。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「幾乎處處」是一個濾</div>
+      <p>「在 $\alpha$ 中幾乎處處」被實作成一個<strong>濾</strong>
+      <code>MeasureTheory.Measure.a.e.</code>：
+      它的元素是「零測集」的補集。
+      於是「$f = g$ 幾乎處處」可以寫成</p>
+      <div class="math-block">$$f = g \;\;[\texttt{MeasureTheory.Measure.a.e.}]$$</div>
+      <p>而「幾乎處處趨近」用 <code>MeasureTheory.Measure.a.e.\_tsub</code> 這類寫法。</p>
+      <p>把「幾乎處處」做成濾的好處：它與「趨近」、「最終」共用同一套基礎設施，
+      於是「幾乎處處連續 $\Rightarrow$ 等於某個連續函數」這類定理
+      可以用濾的語言統一地敘述。</p>
+    </div>
+
+    {{lean:measurable|對照：<code>Measurable</code>——可測函數的定義}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>8.3 積分 <span class="tag">核心</span></h2>
+  <div class="box def">
+      <div class="hd">定義（Bochner 積分）</div>
+      <p>mathlib 的 <code>∫ f ∂μ</code> 是 <strong>Bochner 積分</strong>：
+      對取值於 Banach 空間的「連續可測」函數，用級數
+      $\sum_n (\int f\,\mathbf{1}_{A_n})\,e_n$ 來定義。
+      優點：對無界函數同樣適用，並且與有限和的性質完全相容。</p>
+      <p>相關概念：<code>integrable f μ</code>（可積）、
+      <code>HasFiniteIntegral</code>、<code>Lp</code> 空間。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">積分與導數的關係</div>
+      <p>牛頓–萊布尼茨在 Lean 裡有多個版本：
+      最基本的是</p>
+      <div class="math-block">$$\int_a^b f'(x)\,dx = f(b)-f(a) \qquad
+        (\texttt{intervalIntegral.integral\_eq\_sub\_of\_hasDerivAt})$$</div>
+      <p>以及它的一般版本「積分對上界的導數 = 被積函數」。</p>
+    </div>
+
+    {{lean:integral|對照：<code>integral</code>——Bochner 積分}}
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>8.4 定理層級：測度論的火力 <span class="tag">導覽</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">四件大武器</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>Fubini / Tonelli</strong>（<code>integral_prod</code>）：
+          交換積分次序的合法性；</li>
+        <li><strong>換元定理</strong>（<code>MeasureTheory.Measure.changeVariable\_</code> 一族）：
+          帶 Jacobian 的積分變換；</li>
+        <li><strong>收斂定理</strong>：控制收斂定理（<code>integral\_tendsto\_dominated</code>）、
+          Fatou（<code>integral\_fatou</code>）、單調收斂（<code>integral\_monotone</code>）；</li>
+        <li><strong>Radon–Nikodym</strong>（<code>MeasureTheory.Measure.withDensity</code>、
+          <code>absolutelyContinuous</code>）：測度之間的轉換。</li>
+      </ul>
+      <p>這些定理是整個分析的基礎，也是本系列《測度論》與《機率統計》兩本書的內容。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">函數空間</div>
+      <p><code>Lp</code> 空間（<code>Lp</code>、<code>LpSpace</code>、
+      <code>Lp.inf</code>）、<code>ContinuousMap</code>、<code>MeasurableSet</code>……
+      mathlib 把它們視為<strong>拓撲向量空間</strong>，
+      因此自動獲得連續、緊緻等性質的討論。</p>
+      <p>例如「連續函數在 $L^p$ 中稠密」是 <code>ContDiffDense</code> 一類的定理；
+      而「$L^p$ 中的單位球在 $p>1$ 時是弱緊緻」是 Banach–Alaoglu 的後果。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>8.5 測度論的檔案地圖 <span class="tag">導覽</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd"><code>Mathlib/MeasureTheory/</code></div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>MeasurableSpace/</code>：可測空間、可測函數、Borel 空間；</li>
+        <li><code>Measure/</code>：測度、外測度、Carathéodory、Borel 測度、
+          體積（<code>Measure/Lebesgue/</code>）；</li>
+        <li><code>Integral/</code>：Bochner 積分、區間積分（<code>IntervalIntegral/</code>）、
+          曲線積分（<code>CurveIntegral/</code>）、散度定理（<code>DivergenceTheorem.lean</code>）；</li>
+        <li><code>Function/</code>：$L^p$ 空間、<code>Lp</code>；</li>
+        <li><code>Constructions/</code>：Borel 空間上的測度、完成的測度空間；</li>
+        <li><code>Covering/</code>、<code>Metric/</code>：覆蓋理論、度量化。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>8.6 陷阱與要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box warn">
+      <div class="hd">陷阱：把「幾乎處處」當成「處處」</div>
+      <p>在測度論裡，幾乎所有定理都只對「幾乎處處」成立。
+      mathlib 用 <code>Filter</code> 的寫法
+      （<code>[MeasureTheory.Measure.a.e.]</code>）把它標記出來，
+      使得你無法忽略它——因為前提裡就出現了這個濾。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱：以為可測性是連續性的「弱版」</div>
+      <p>可測性與連續性在不同的意義上：
+      可測性只要求拉回 Borel 集可測，
+      而連續性要求拉回<strong>開集</strong>開（更強）。
+      但可測函數幾乎處處可以修改成連續函數（在適當條件下），
+      這個「幾乎處處連續化」定理本身就是一個深刻結果。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li><code>MeasurableSpace</code> 與 <code>Measure</code> 分開；Borel 由拓撲生成。</li>
+        <li><code>Measurable</code> = 拉回可測；「幾乎處處」是一個<strong>濾</strong>。</li>
+        <li>積分是 Bochner 積分，適用於 Banach 值函數。</li>
+        <li>四件武器：Fubini、換元、收斂定理、Radon–Nikodym。</li>
+        <li>$L^p$ 空間是拓撲向量空間，因此自動獲得拓撲性質。</li>
+      </ul>
+    </div>
+  </div>
+</section>

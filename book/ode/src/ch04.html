@@ -1,0 +1,87 @@
+<section class="sec" id="s1">
+  <h2>4.1 問題的精確陳述 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">給定初值，解是否存在？是否唯一？</p>
+
+    <div class="box def">
+      <div class="hd">定義（初值問題, IVP）</div>
+      <p>求 $\gamma$ 使 $\gamma'(t)=v(t)(\gamma(t))$，
+      且 $\gamma(t_0)=x_0$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">兩條假設</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>連續性</strong>：$v$ 連續 $\Rightarrow$ 局部存在解；</li>
+        <li><strong>Lipschitz</strong>：$v$ 對第二個變數 Lipschitz
+          $\Rightarrow$ 局部唯一。</li>
+      </ul>
+    </div>
+
+    {{lean:picard_lindelof|對照：Picard–Lindelöf 定理的假設打包}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>4.2 Picard–Lindelöf 定理 <span class="tag">核心</span></h2>
+  <div class="box">
+    <div class="hd">定理（Picard–Lindelöf）</div>
+    <p>若 $v$ 在 $t_0$ 附近連續，且對 $y$ 變數 Lipschitz（常數 $L$），
+    則存在唯一的解存在於 $t_0$ 的某個鄰域上。</p>
+  </div>
+
+    {{lean:exist_unique|對照：解的存在唯一性定理}}
+
+    {{lean:solution_unique|對照：解的唯一性}}
+
+    <div class="box note">
+      <div class="hd">證明 idea：壓縮映射</div>
+      <ol style="margin:.2rem 0 0">
+        <li>把方程改寫為積分方程 $\gamma(t)=x_0+\int_{t_0}^t v(s)(\gamma(s))\,ds$；</li>
+        <li>在適當的函數空間（連續函數 Banach 空間）上定義算子 $T$；</li>
+        <li>Lipschitz 條件給出 $T$ 是壓縮映射；</li>
+        <li>Banach 固定點定理給出唯一不動點。</li>
+      </ol>
+      <p>這就是「用泛函分析解決ODE」的第一個例子——
+      工具來自第 9 冊《泛函分析與傅立葉》第 3 章。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>4.3 Peano 存在性與間歇解 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Peano）</div>
+      <p>若 $v$ 連續，則至少存在一個局部解。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">唯一性可能失敗</div>
+      <p>若 Lipschitz 條件不成立，可能有多解。
+      典型例子：$y'=y^{2/3}$、$y(0)=0$，
+      可以在 $0$ 停留任意時間再出發。</p>
+      <p>這類解稱為<strong>間歇解</strong>（或「粘住」的解）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">延拓</div>
+      <p>局部解可以往兩端延拓，只要向量場仍有定義。
+      在整個 $\mathbb{R}^n$ 上連續的向量場，解總是存在於整條時間軸上
+      （可能無界，但不會「爆炸」——這本身是個不平凡的定理）。</p>
+    </div>
+
+    {{lean:comp_add|對照：時間平移把積分曲線變成另一條積分曲線}}
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>4.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>連續 $\Rightarrow$ 存在；連續 + Lipschitz $\Rightarrow$ 唯一。</li>
+      <li>Picard–Lindelöf 的證明 = 積分方程 + Banach 固定點。</li>
+      <li>Lipschitz 失效時可能有多解（間歇解）。</li>
+    </ul>
+  </div>
+</section>

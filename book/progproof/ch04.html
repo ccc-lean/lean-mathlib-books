@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 4 章　型別類與多態 — 程式與證明</title>
+<meta name="description" content="Group、PartialOrder、字典傳遞與 FunLike。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">程式與證明</a></h1>
+  <span class="sub">第 4 章　型別類與多態</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch04.html">第 4 章</a>
+  <a class="btn" href="ch03.html">← 上章</a>
+  <a class="btn" href="ch05.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>4.1 型別類 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「有哪些運算」也當成參數。</p>
+
+    <div class="box def">
+      <div class="hd">定義（型別類）</div>
+      <p>一個型別類是「一個型別加上一些運算與公理」的打包；
+      泛型函數對「具有這些能力」的型別皆可使用。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Group 類——乘法、逆元與結合律的打包<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Group/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Group/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Group</span> (<span class="bi">G</span> : Type*) extends <span class="bi">DivInvMonoid</span> <span class="bi">G</span> <span class="kw">where</span>
+  <span class="kw">protected</span> <span class="bi">inv_mul_cancel</span> : ∀ a : <span class="bi">G</span>, a⁻¹ * a = <span class="num">1</span>
+
+<span class="cm">/-- An `AddGroup` is an `AddMonoid` with a unary `-` satisfying `-a + a = 0`.</span>
+
+<span class="bi">There</span> is also a binary operation `-` such that `a - b = a + -b`,
+<span class="kw">with</span> a default so that `a - b = a + -b` holds <span class="kw">by</span> definition.
+
+<span class="bi">Use</span> `<span class="bi">AddGroup</span>.ofLeftAxioms` or `<span class="bi">AddGroup</span>.ofRightAxioms` to define an
+additive group <span class="kw">structure</span> on a type <span class="kw">with</span> the minimum proof obligations.
+-/</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：PartialOrder 類——偏序的三條公理<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Order/Defs/PartialOrder.lean" target="_blank" rel="noopener">mathlib/Mathlib/Order/Defs/PartialOrder.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">PartialOrder</span> (α : Type*) extends <span class="bi">Preorder</span> α <span class="kw">where</span>
+  <span class="kw">protected</span> <span class="bi">le_antisymm</span> : ∀ a b : α, a ≤ b → b ≤ a → a = b
+
+<span class="kw">attribute</span> [to_dual self (reorder := <span class="bi">le_antisymm</span> (<span class="num">3</span> <span class="num">4</span>))] <span class="bi">PartialOrder</span>.mk
+<span class="kw">attribute</span> [to_dual self (reorder := <span class="num">5</span> <span class="num">6</span>)] <span class="bi">PartialOrder</span>.<span class="bi">le_antisymm</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼要有型別類</div>
+      <p>因為很多結構「形狀相同但成分不同」：
+      群可以是 $\mathbb{Z}$、$S_3$、矩陣群；
+      偏序可以是實數的大小、集合的包含、資料結構的子型關係。</p>
+      <p>有了型別類，同一份代數可以對所有這些結構重複使用——
+      這正是第 3 冊《代數學》與第 11 冊《拓撲學》能共享同一套引理的原因。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>4.2 多態 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">兩種多態</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>參數多態</strong>：<code>{α : Type}</code>，型別全部相同；</li>
+        <li><strong>類別多態</strong>：<code>[Monoid α]</code>，每個實例自帶運算。</li>
+      </ul>
+      <p>類別多態比參數多態更強：
+      它可以根據實例選擇不同的實作（字典傳遞）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">字典傳遞的代價</div>
+      <p>類別參數在執行期其實被當作字典（hashtable）查找。
+      所以：類別多態寫起來方便，執行期較慢；
+      對效能敏感的程式，mathlib 提供 <code> specializes</code> 註記讓編譯器特化。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>不要為了「通用」而過度抽象。
+      類別多態的抽象邊界若猜錯，會導致大量特例化麻煩。
+      實務上：先寫具體版本，有第二個使用者時再抽成類別。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>4.3 把類別當成介面 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：DFunLike——把「像函數一樣使用」的抽象成類別<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Basic/FunLike/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Basic/FunLike/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">DFunLike</span> (<span class="bi">F</span> : Sort*) (α : outParam (Sort*)) (β : outParam &lt;| α → Sort*) <span class="kw">where</span>
+  <span class="cm">/-- The coercion from `F` to a function. -/</span>
+  <span class="bi">coe</span> : <span class="bi">F</span> → ∀ a : α, β a
+  <span class="cm">/-- The coercion to functions must be injective. -/</span>
+  <span class="bi">coe_injective</span> : <span class="bi">Function</span>.<span class="bi">Injective</span> <span class="bi">coe</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">類別也可以是「行為」</div>
+      <p>有些型別應該「像函數一樣被呼叫」（同倫、映射、態射）。
+      mathlib 用 <code>FunLike</code>／<code>DFunLike</code> 抽象這件事：
+      提供 <code>toFun</code> 與證明它符合 lawfulness。</p>
+      <p>這讓同倫映射可以像函數一樣相乘、相合成，
+      而底下可能是完全不同的資料結構。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">lawfulness 欄位為什麼重要</div>
+      <p>類別的欄位不只是「有這個方法」，還包括「這個方法遵守哪些定律」。
+      <code>DFunLike</code> 要求 <code>toFun</code> 對相等保持等價；
+      沒有這條，定理會出現反例。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>4.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>型別類 = 型別 + 運算 + 公理；支撐跨領域的共用引理。</li>
+      <li>類別多態更強但有字典傳遞的執行期成本。</li>
+      <li>類別欄位包含「lawfulness」，這是定理成立的前提。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch03.html"><span class="lbl">← 第 3 章</span>函數、遞迴與終止</a>
+<a class="next" href="ch05.html"><span class="lbl">第 5 章 →</span>可判定性與執行</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>型別是契約</a>
+<a href="ch02.html"><span class="n">02</span>歸納型與模式匹配</a>
+<a href="ch03.html"><span class="n">03</span>函數、遞迴與終止</a>
+<a href="ch04.html" class="active"><span class="n">04</span>型別類與多態</a>
+<a href="ch05.html"><span class="n">05</span>可判定性與執行</a>
+<a href="ch06.html"><span class="n">06</span>有限型與索引型</a>
+<a href="ch07.html"><span class="n">07</span>有限集合與多重集</a>
+<a href="ch08.html"><span class="n">08</span>等價與雙射</a>
+<a href="ch09.html"><span class="n">09</span>演算法與正確性證明</a>
+<a href="ch10.html"><span class="n">10</span>狀態、錯誤與副作用</a>
+<a href="ch11.html"><span class="n">11</span>證明風格與策略</a>
+<a href="ch12.html"><span class="n">12</span>複雜度與效能</a>
+<a href="ch13.html"><span class="n">13</span>附錄：資源與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

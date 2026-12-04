@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 1 章　整除與同餘 — 數論</title>
+<meta name="description" content="整除、Euclid 引理、gcd、互質與同餘運算律。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">數論</a></h1>
+  <span class="sub">第 1 章　整除與同餘</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch01.html">第 1 章</a>
+  <a class="btn" href="ch02.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>1.1 整除 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">數論的第一個概念：能不能「整除」。</p>
+
+    <div class="box def">
+      <div class="hd">定義（整除）</div>
+      <p>$a\mid b$（$a$ 整除 $b$）若存在整數 $k$ 使 $b=ak$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要有「整除」</div>
+      <p>因為它把「乘法結構」翻譯成「集合結構」：
+      $a\mid b$ 意味著 $b$ 在 $a$ 的倍數集合中。
+      倍數集合是等差数列——數論的第一批問題都來自等差数列的性質。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Euclid 引理）</div>
+      <p>若 $p$ 是質數且 $p\mid ab$，則 $p\mid a$ 或 $p\mid b$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明 idea</div>
+      <p>用 Bezout 等式：$\gcd(p,a)=1$ 表示存在 $x,y$ 使 $xp+ya=1$。
+      兩邊乘 $b$，用 $p\mid ab$ 得 $p\mid b$。</p>
+      <p>這說明 Euclid 引理的真正來源是 <strong>Bezout 恆等式</strong>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>1.2 最大公因數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（gcd、互質）</div>
+      <p>$\gcd(a,b)$ 是最大的公因數；$a,b$ <strong>互質</strong>若 $\gcd(a,b)=1$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：gcd 的「最大公因數」刻畫<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/Nat/GCD/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/Nat/GCD/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">gcd_greatest</span> {a b d : ℕ} (hda : d ∣ a) (hdb : d ∣ b) (hd : ∀ e : ℕ, e ∣ a → e ∣ b → e ∣ d) :
+    d = a.gcd b :=
+  (dvd_antisymm (hd _ (gcd_dvd_left a b) (gcd_dvd_right a b)) (dvd_gcd hda hdb)).symm</code></pre>
+</details>
+
+    <div class="box thm">
+      <div class="hd">定理（Bezout 恆等式）</div>
+      <p>存在整數 $x,y$ 使 $ax+by=\gcd(a,b)$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Bezout 恆等式的重要性</div>
+      <p>它是「互質」這個條件能運作的原因：
+      當 $\gcd(a,b)=1$ 時，$ax+by=1$ 讓我們能「消掉」$a$、$b$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：互質性與加法的相容性<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/Nat/GCD/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/Nat/GCD/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">coprime_add_self_right</span> {m n : ℕ} : <span class="bi">Coprime</span> m (n + m) ↔ <span class="bi">Coprime</span> m n := <span class="kw">by</span>
+  <span class="kw">rw</span> [<span class="bi">Coprime</span>, <span class="bi">Coprime</span>, gcd_add_self_right]
+
+@[<span class="kw">simp</span>]</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>1.3 同餘 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（同餘）</div>
+      <p>$a\equiv b\pmod n$ 若 $n\mid(a-b)$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：整數同餘的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/Int/ModEq.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/Int/ModEq.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">Int</span>.<span class="bi">ModEq</span> (n a b : ℤ) :=
+  a % n = b % n
+
+@[inherit_doc]</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">同餘是等價關係</div>
+      <p>模 $n$ 的同餘把 $\mathbb{Z}$ 分成 $n$ 個類（剩餘類），
+      每個類有 $n$ 個代表元 $0,1,\dots,n-1$。</p>
+      <p>這就是「用有限個標籤描述無限集合」的第一個例子——
+      與第 2 冊《集合論》的商集概念一致。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">同餘的運算律</div>
+      <p>$a\equiv b$、$c\equiv d$ $\Rightarrow$ $a\pm c\equiv b\pm d$、$ac\equiv bd\pmod n$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>1.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>整除 = 倍數關係；Euclid 引理靠 Bezout 恆等式。</li>
+      <li>gcd 是最大的公因數；互質 $\Leftrightarrow$ 存在 Bezout 係數。</li>
+      <li>同餘是模 $n$ 的等價關係，運算律與等式平行。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="index.html"><span class="lbl">← 回到</span>本書目錄</a>
+<a class="next" href="ch02.html"><span class="lbl">第 2 章 →</span>算術基本定理</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html" class="active"><span class="n">01</span>整除與同餘</a>
+<a href="ch02.html"><span class="n">02</span>算術基本定理</a>
+<a href="ch03.html"><span class="n">03</span>中國剩餘定理</a>
+<a href="ch04.html"><span class="n">04</span>費馬小定理與乘法階</a>
+<a href="ch05.html"><span class="n">05</span>二次剩餘</a>
+<a href="ch06.html"><span class="n">06</span>二次互反律</a>
+<a href="ch07.html"><span class="n">07</span>原根與指標</a>
+<a href="ch08.html"><span class="n">08</span>二次型與類數</a>
+<a href="ch09.html"><span class="n">09</span>解析數論工具</a>
+<a href="ch10.html"><span class="n">10</span>Dirichlet 定理與解析方法</a>
+<a href="ch11.html"><span class="n">11</span>費馬大定理與 Wiles</a>
+<a href="ch12.html"><span class="n">12</span>附錄：$p$-進數與局部方法</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

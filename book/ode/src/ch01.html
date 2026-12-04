@@ -1,0 +1,84 @@
+<section class="sec" id="s1">
+  <h2>1.1 什麼是微分方程 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「未知函數」放進方程裡去。</p>
+
+    <div class="box def">
+      <div class="hd">定義（微分方程）</div>
+      <p>含有未知函數的導數的等式。若最高階導數為 $n$ 階，稱 $n$ 階方程。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">三個基本例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$y'=y$：指數增長；</li>
+        <li>$y''=-y$：正弦振盪（第 5 冊《微積分》第 8 章的三角函數正是它的解）；</li>
+        <li>$y''+\omega^2y=0$：彈簧與單擺。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「未知函數是未知數」的觀點</div>
+      <p>代數方程 $x^2=2$ 要求解是<strong>數</strong>；
+      微分方程要求解是<strong>函數</strong>。
+      於是「解空間」變成一個函數空間——這正是第 9 冊《泛函分析與傅立葉》
+      會接手的地方。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>1.2 積分曲線 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（積分曲線）</div>
+      <p>對向量場 $v:\mathbb{R}\to E\to E$，曲線 $\gamma$ 是 $v$ 的積分曲線，
+      若 $\gamma'(t)=v(t)(\gamma(t))$。</p>
+    </div>
+
+    {{lean:integral_curve|對照：積分曲線的定義}}
+
+    {{lean:integral_curve_on|對照：區間上的積分曲線}}
+
+    <div class="box note">
+      <div class="hd">為什麼用「積分曲線」這個名字</div>
+      <p>因為方程 $y'=f(t,y)$ 等價於積分等式</p>
+      <div class="math-block">$$y(t)=y_0+\int_{t_0}^t f(s,y(s))\,ds$$</div>
+      <p>這就是「把微分方程積分回去」——
+      它同時是存在性定理的證明工具（第 4 章）與數值方法的基礎（第 13 章）。</p>
+    </div>
+
+    {{lean:integral_curve_at|對照：某一點上的積分曲線}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>1.3 方向場 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">把方程畫出來</div>
+      <p>在 $(t,y)$ 平面的每一點畫一小段斜率為 $f(t,y)$ 的線段，
+      就得到方向場。解的圖形就是沿著方向場「順流而下」的曲線。</p>
+      <p>這是理解非線性方程行為的最快方式，也是數值解的直覺來源。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">注意「解不唯一」的情形</div>
+      <p>方程 $y'=y^{2/3}$、$y(0)=0$ 有多個解：
+      可以停滯在 $0$，也可以在任意時刻才「出發」。</p>
+      <p>原因是右端在 $y=0$ 處不滿足 Lipschitz 條件（第 4 章）。
+      這提醒我們：存在唯一性是需要假設的，不是自動的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>1.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>微分方程的解是函數；解法與「解空間」是後續的核心概念。</li>
+      <li>積分曲線 $\gamma'(t)=v(t)(\gamma(t))$ 是標準表述。</li>
+      <li>方向場把方程視覺化；唯一性並非自動成立。</li>
+    </ul>
+  </div>
+</section>

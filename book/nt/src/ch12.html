@@ -1,0 +1,96 @@
+<section class="sec" id="s1">
+  <h2>12.1 $p$-進整數 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「無限多位的十進位」也當作數。</p>
+
+    <div class="box def">
+      <div class="hd">定義（$p$-進整數）</div>
+      <p>$\mathbb{Z}_p$ 是 $p$-進 Cauchy 序列 $\{a_n\}$ 的完备化，
+      其中每個 $a_n$ 與前一個相差 $p^{k_n}$ 次的 $p$-進整除性。</p>
+    </div>
+
+    {{lean:padic_int|對照：$p$-進整數環的定義}}
+
+    <div class="box note">
+      <div class="hd">兩種「無限」</div>
+      <p>實數用無窮位小數 $\{a_0.a_1a_2\dots\}$；
+      $p$-進整數用「基 $p$」的<strong>低位優先</strong>展開
+      $a_0+a_1p+a_2p^2+\dots$。</p>
+      <p>差別在於：$p$-進中 $|p|_p=p^{-1}<1$，所以 $p$ 是「小的」——
+      這讓 $p$-進數對「被 $p$ 整除」特別敏感。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>12.2 Hensel 引理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Hensel 引理）</div>
+      <p>設 $f\in\mathbb{Z}_p[x]$，$a_0$ 滿足 $f(a_0)\equiv0\pmod p$，
+      且 $f'(a_0)\not\equiv0\pmod p$。則存在唯一的 $a\in\mathbb{Z}_p$ 使
+      $f(a)=0$ 且 $a\equiv a_0\pmod p$。</p>
+    </div>
+
+    {{lean:hensel|對照：Hensel 引理的形式化}}
+
+    <div class="box note">
+      <div class="hd">逐次逼近</div>
+      <p>構造過程：已知 $a_n$ 使 $f(a_n)\equiv0\pmod{p^n}$，
+      設 $a_{n+1}=a_n+t p^n$，展開</p>
+      <div class="math-block">$$f(a_{n+1})\equiv f(a_n)+t p^nf'(a_n)\pmod{p^{n+1}}$$</div>
+      <p>因 $f'(a_n)$ 可逆，可唯一選擇 $t$ 使同餘成立。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$x^2\equiv2\pmod{7}$ 提升</div>
+      <p>模 7 的解 $x\equiv3$；因 $f'(3)=6\not\equiv0$，可唯一提升到模 $7^2$、$7^3$……
+      最終得到 $\mathbb{Z}_7$ 中的平方根 $\sqrt2$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>12.3 局部方法的威力 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">局部 $\Rightarrow$ 全域</div>
+      <p>Hasse 原理說：對很多類型的方程，
+      「在每個 $p$-進 place 有解」$\Rightarrow$「在 $\mathbb{Q}$ 有解」。</p>
+      <p>這讓我們能用各個局部證明拼接出全域結果——
+      這是 20 世紀數論的重大方法論變革。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">與前文的呼應</div>
+      <ul style="margin:.2rem 0 0">
+        <li>互反律（第 6 章）是局部方法的早期先驱；</li>
+        <li>類域論把每個域的資訊「分解」到各個局部完成；</li>
+        <li>第 11 章的 Frey 曲線方法也是「把全域問題推到某個具體的曲線上」。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">附錄要點</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\mathbb{Z}_p$：基 $p$ 的低位優先展開，完备化 Cauchy 序列；</li>
+        <li>Hensel 引理：簡單模 $p$ 的解可唯一提升到 $\mathbb{Z}_p$；</li>
+        <li>局部—全域原則是現代數論的核心策略之一。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>12.5 全書回顧 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>路線：整除 → 質數 → CRT → 費馬小定理 → 二次剩餘 → 互反律 →
+        原根 → 二次型 → 解析方法 → FLT → 局部方法。</li>
+      <li>貫穿全書的兩條線：<strong>群論</strong>（單位群、類群、Galois 群）
+        與<strong>解析</strong>（$\zeta$ 函數、$L$ 函數、模形式）。</li>
+      <li>數學史上的三個高光：互反律（Gauss 1801）、$L$ 函數方法（Dirichlet 1837）、
+        FLT（Wiles 1994）。</li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 4 章　平行公理的等價形式 — 非歐幾何</title>
+<meta name="description" content="Playfair、雙側內錯角、外錯角可定、Steiner 形式之間的等價。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">非歐幾何</a></h1>
+  <span class="sub">第 4 章　平行公理的等價形式</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch04.html">第 4 章</a>
+  <a class="btn" href="ch03.html">← 上章</a>
+  <a class="btn" href="ch05.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>4.1 幾種說法 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">平行公理有許多等價說法；把它們寫出來，是為了讓「否定它」也有精確的意義。</p>
+
+    <div class="box def">
+      <div class="hd">形式 P1（Playfair）</div>
+      <p>過直線外一點，<strong>恰有一條</strong>直線與給定直線平行（不相交）。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">形式 P2（雙側內錯角）</div>
+      <p>若 Saccheri 圖形的兩個底角都是直角，則其兩條雙邊<strong>互不相交</strong>。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">形式 P3（外錯角可定，歐幾里得第五公設）</div>
+      <p>給定一個外錯角，可以內接一個三角形，使給定的外角是這個三角形的外角。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">形式 P4（Steiner）</div>
+      <p>給定角 $\alpha$ 與其內一點 $P$，則以 $P$ 為頂點、以 $\alpha$ 為角的兩邊，
+      存在一條射線 $r$，使得<strong>任意</strong>以 $P$ 為頂點、兩邊分別落在 $\alpha$ 兩邊上的角
+      $\beta$，其內錯角都大於 $\beta$。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">形式 P5（Hilbert 版本）</div>
+      <p>若四點 $a,b,c,d$ 滿足「$b$ 在 $ac$ 與 $ad$ 之間、$c$ 在 $ab$ 與 $bd$ 之間」
+      且 $\angle CBD + \angle BDC < \pi$，則 $a$ 與 $d$ 在 $b$ 所夾的角內相交。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它們為什麼等價</div>
+      <p>核心是「平行」這個概念的兩種刻畫：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>不相交</strong>（P1、P2）：用「不相交」定義平行；</li>
+        <li><strong>角度行為</strong>（P3、P4、P5）：用「內錯角和 = $\pi$」定義平行。</li>
+      </ul>
+      <p>兩種刻畫的等價性，正是中性幾何的核心定理之一：
+      在雙曲幾何中「不相交」的直線可能只滿足「內錯角和 $\le \pi$」，
+      所以這兩種刻畫<strong>只在歐氏幾何中一致</strong>。
+      在中性幾何裡它們是「幾乎等價」的：
+      「不相交」$\Rightarrow$「內錯角和 $\le \pi$」，反之則需要平行公理。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>4.2 等價性的證明骨架 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">P1 $\Rightarrow$ P2</div>
+      <p>由 P1：過 $B$ 的垂線 $b$ 與 $a$ 不相交（否則 $b$ 就是過 $B$ 的那條唯一平行線，
+      而 $a$ 與 $b$ 垂直，不平行）。同理 $a$ 與 $c$ 不相交。
+      再用中性幾何的「兩條都與 $d$ 垂直的直線互不相交」——
+      這需要一個引理（可由 EAT 與 Saccheri 圖形證明）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">P2 $\Rightarrow$ P1</div>
+      <p>給定線 $l$ 與線外點 $P$，在 $P$ 處作與 $l$ 垂直的線（用中性幾何可以作垂線嗎？
+      這是<strong>關鍵</strong>：在雙曲幾何中垂線的存在需要額外工作，
+      通常用「連續性 + 角度趨近 $\pi/2$ 的極限構造」來做）。
+      然後證明：任何不通過 $P$ 的、與 $l$ 不相交的直線 $m$，必與 $P$ 處的垂線相交；
+      若不交，就得到一個 Saccheri 圖形，其雙邊不相交但 $m$ 又是另一條平行線，違反 P2。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">P5 $\Rightarrow$ P1</div>
+      <p>用「內錯角和 $&lt; \pi$ $\Rightarrow$ 相交」配上 EAT。
+      關鍵引理（中性幾何）：若兩條直線 $a, b$ 被截線所截成的同側內錯角和小於 $\pi$，
+      則 $a, b$ 相交（在那一側）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">P1 $\Rightarrow$ P3（歐幾里得第五公設）</div>
+      <p>構造：給定外錯角 $\angle ABD$（$B$ 處），取 $C$ 使 $\angle ACB = \angle ABD - \angle DBC$，
+      再取 $E$ 使 $\angle EBC = \angle ABD - \angle ACB$ 且 $BE = BA$。
+      證明直線 $AC$ 與 $BD$ 不相交（否則會得到兩條平行線，違反 P1），
+      且由 EAT 得 $\angle ECA < \angle ECB$，故 $C$ 落在正確的位置。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>4.3 否定平行公理的意義 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（否定 P1）</div>
+      <p>「過線外一點，<strong>不止</strong>一條直線與給定直線平行」。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">更精確的版本：共軛與超平行</div>
+      <p>在中性幾何中，給定 $l$ 與線外點 $P$，不與 $l$ 相交且不通過 $P$ 的直線分成兩類：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>極限平行線</strong>（limiting parallel）：它與 $l$ 有共同的「極限點」；</li>
+        <li><strong>超平行線</strong>（ultraparallel）：它與 $l$ 沒有共同極限點。</li>
+      </ul>
+      <p>在歐氏幾何中，所有平行線都是「極限平行」的（因為極限點是無窮遠點，
+      沒有區別）。在雙曲幾何中，兩者都存在，而且<strong>不可區分</strong>——
+      「極限點」這個概念需要用到雙曲幾何自己的極限理論（第 10 章）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">否定 P1 的三種可能</div>
+      <p>在球面幾何中，否定 P1 成立，但形式完全不同：
+      球面上「沒有平行線」（任何兩條大圓都相交）。
+      所以「否定平行公理」並不唯一地決定雙曲幾何；
+      它還允許球面幾何這類<strong>緊緻</strong>的幾何。
+      這是為什麼要加上「非緊緻」或「中性幾何 + 某個條件」來把雙曲幾何單獨挑出來。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>4.4 陷阱 <span class="tag">注意</span></h2>
+  <div class="body">
+    <div class="box warn">
+      <div class="hd">陷阱：把「平行」當成一個原始概念</div>
+      <p>在歐氏幾何裡，「平行」看起來是原始概念；在中性幾何裡它是<strong>推導</strong>出來的。
+      不同形式的「平行」（不相交 vs 角度行為）在雙曲幾何中會分歧。
+      讀文獻時要先問：「作者用的是哪一種平行？」</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱：以為「否定平行公理」只有一種可能</div>
+      <p>如上，雙曲幾何與球面幾何都否定 P1。
+      要區分它們，需要額外條件（例如「存在兩條共軛但不相交的直線」
+      是雙曲幾何的特徵，而球面幾何沒有「平行線」可言）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>4.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>五種等價形式：Playfair、雙側內錯角、外錯角可定、Steiner、Hilbert 版本。</li>
+        <li>等價性的樞紐：「不相交」與「內錯角和 $=\pi$」兩種平行刻畫只在歐氏幾何中一致。</li>
+        <li>否定 P1：極限平行 vs 超平行；雙曲幾何兩者皆有且不可區分。</li>
+        <li>「否定平行公理」不唯一：還包括球面幾何。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：ASA 全等判準（平行公理建構中的基本工具）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Geometry/Euclidean/Congruence.lean" target="_blank" rel="noopener">mathlib/Mathlib/Geometry/Euclidean/Congruence.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">angle_side_angle</span> (h : ¬<span class="bi">Collinear</span> ℝ {a, b, c}) (ha₁ : ∠ a b c = ∠ a' b' c')
+    (hd : dist b c = dist b' c') (ha₂ : ∠ b c a = ∠ b' c' a') : ![a, b, c] ≅ ![a', b', c'] := <span class="kw">by</span>
+  <span class="kw">have</span> h' : ¬<span class="bi">Collinear</span> ℝ {a', b', c'} := <span class="kw">by</span>
+    grind only [collinear_iff_eq_or_eq_or_angle_eq_zero_or_angle_eq_pi, angle_self_right,
+      angle_self_left, dist_eq_zero, <span class="bi">Set</span>.insert_comm, <span class="bi">Set</span>.pair_comm]
+  <span class="kw">have</span> ha₃ := angle_add_angle_add_angle_eq_pi b (ne₁₃_of_not_collinear h)
+  <span class="kw">have</span> ha₃' := angle_add_angle_add_angle_eq_pi b' (ne₁₃_of_not_collinear h')
+  <span class="kw">simp</span> only [← ha₃', ha₁, ha₂, angle_comm b' c' a', add_right_cancel_iff] <span class="kw">at</span> ha₃
+  <span class="kw">have</span> h_bac : ¬<span class="bi">Collinear</span> ℝ {b, a, c} := <span class="kw">by</span> simpa [<span class="bi">Set</span>.insert_comm] using h
+  <span class="kw">have</span> h_bac' : ¬<span class="bi">Collinear</span> ℝ {b', a', c'} := <span class="kw">by</span> simpa [<span class="bi">Set</span>.insert_comm] using h'
+  <span class="kw">have</span> dist_ab_eq : dist a b = dist a' b' := <span class="kw">by</span>
+    <span class="kw">rw</span> [dist_comm a b, dist_comm a' b', dist_eq_dist_mul_sin_angle_div_sin_angle h_bac,
+      dist_eq_dist_mul_sin_angle_div_sin_angle h_bac', dist_comm c b, dist_comm c' b', hd,
+      angle_comm, ha₂, angle_comm b' c' a', angle_comm b a c, ha₃, angle_comm b' a' c']
+  <span class="kw">exact</span> <span class="bi">side_angle_side</span> ha₁ dist_ab_eq hd</code></pre>
+</details>
+    <details class="lean">
+<summary>對照：角為零的判準（角度比較的原子）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Geometry/Euclidean/Angle/Unoriented/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Geometry/Euclidean/Angle/Unoriented/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">angle_eq_zero_iff</span> {x y : <span class="bi">V</span>} : <span class="bi">angle</span> x y = <span class="num">0</span> ↔ x ≠ <span class="num">0</span> ∧ ∃ r : ℝ, <span class="num">0</span> &lt; r ∧ y = r • x := <span class="kw">by</span>
+  <span class="kw">rw</span> [<span class="bi">angle</span>, ← real_inner_div_norm_mul_norm_eq_one_iff, <span class="bi">Real</span>.arccos_eq_zero, <span class="bi">LE</span>.le.ge_iff_eq',
+    eq_comm]
+  <span class="kw">exact</span> (abs_le.mp (abs_real_inner_div_norm_mul_norm_le_one x y)).<span class="num">2</span></code></pre>
+</details>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch03.html"><span class="lbl">← 第 3 章</span>中性幾何</a>
+<a class="next" href="ch05.html"><span class="lbl">第 5 章 →</span>歐氏幾何與唯一性</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>問題的歷史</a>
+<a href="ch02.html"><span class="n">02</span>公理化幾何</a>
+<a href="ch03.html"><span class="n">03</span>中性幾何</a>
+<a href="ch04.html" class="active"><span class="n">04</span>平行公理的等價形式</a>
+<a href="ch05.html"><span class="n">05</span>歐氏幾何與唯一性</a>
+<a href="ch06.html"><span class="n">06</span>龐加萊圓盤模型</a>
+<a href="ch07.html"><span class="n">07</span>雙曲三角形</a>
+<a href="ch08.html"><span class="n">08</span>球面幾何</a>
+<a href="ch09.html"><span class="n">09</span>模型與獨立性</a>
+<a href="ch10.html"><span class="n">10</span>雙曲幾何的度量理論</a>
+<a href="ch11.html"><span class="n">11</span>非歐幾何與物理</a>
+<a href="appA.html"><span class="n">A</span>mathlib 非歐幾何 API 導覽</a>
+<a href="appB.html"><span class="n">B</span>進階主題與文獻</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

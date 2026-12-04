@@ -1,0 +1,209 @@
+<section class="sec" id="s1">
+  <h2>6.1 模型：單位圓盤 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">龐加萊圓盤模型是「把雙曲平面裝進一個圓盤」：點是圓盤內的點，直線是特殊的圓弧。</p>
+
+    <div class="box def">
+      <div class="hd">定義（龐加萊圓盤模型）</div>
+      <p>令 $\mathbb{D} = \{z \in \mathbb{C} : |z| < 1\}$。</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>點</strong>：$\mathbb{D}$ 中的點；</li>
+        <li><strong>邊界</strong>：$|z| = 1$；</li>
+        <li><strong>雙曲直線</strong>：$\mathbb{D}$ 內與單位圓<strong>正交</strong>的歐氏圓（的一個弧），
+          或與單位圓正交的歐氏直線；</li>
+        <li><strong>雙曲圓</strong>：與單位圓正交的歐氏圓，與直線情形一起稱為「廣義圓」。</li>
+      </ul>
+      <p>「正交」指的是在交點處切線互相垂直（兩圓正交 $\iff$ 圓心距平方 $=$ 半徑平方和）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">正交圓的方程</div>
+      <p>與單位圓正交、且通過 $p\in\mathbb{D}$ 的圓的方程可寫成</p>
+      <div class="math-block">$$|z - c|^2 = |c|^2 - 1 \qquad (|c| > 1),$$</div>
+      <p>其中 $c$ 是圓心（必在圓盤外），$r^2 = |c|^2-1$ 是半徑平方。
+      通過 $p$ 的條件給出 $|p-c|^2 = |c|^2-1$，即 $|p|^2 - 2\operatorname{Re}(p\bar c) = -1$，
+      也就是 $2\operatorname{Re}(p\bar c) = 1 + |p|^2$——這是 $c$ 的一條直線。
+      對每個方向，都恰有一個這樣的 $c$，這就給出了「過 $p$ 的雙曲直線族」。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">兩個特例</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>過圓心的直線</strong>：$c$ 為無窮遠（對應 $|c|^2-1$ 保持而 $|c|\to\infty$），
+          所得的「圓」是通過原點的歐氏直線；</li>
+        <li><strong>以 $0$ 為中心的雙曲圓</strong>：$|c|\to\infty$ 且 $r^2 = |c|^2-1$，
+          令 $|c| = \cosh R$，得 $r = \sinh R$，
+          也就是半徑為 $\sinh R$ 的歐氏圓。
+          反過來，雙曲半徑 $R$ 對應歐氏半徑 $\tanh(R/2)$。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>6.2 度量：雙曲距離 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（雙曲距離）</div>
+      <p>對 $z, w \in \mathbb{D}$，定義</p>
+      <div class="math-block">$$d(z,w) := 2\,\operatorname{arsinh}\!\left(\frac{|z-w|}{2\sqrt{1-|z|^2}\sqrt{1-|w|^2}}\right).$$</div>
+      <p>（$\operatorname{arsinh}$ 是反雙曲正弦。）</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">等價的雙曲三角公式</div>
+      <p>令 $\delta := \frac{|z-w|}{2\sqrt{1-|z|^2}\sqrt{1-|w|^2}}$，則</p>
+      <div class="math-block">$$\sinh\frac{d(z,w)}{2} = \delta,\qquad
+        \cosh\frac{d(z,w)}{2} = \frac{1-|z|^2+|z-w|^2+|w|^2-|z|^2|w|^2}{2(1-|z|^2)(1-|w|^2)},$$</div>
+      <p>後者就是雙曲餘弦定理在「邊長 $\to 0$」時的極限形式。</p>
+      <p>在上半平面模型 $\mathbb{H} = \{z : \operatorname{Im} z > 0\}$ 中，
+      對應的公式是</p>
+      <div class="math-block">$$\cosh\!\left(\frac{d(z,w)}{2}\right) = 1 + \frac{|z-w|^2}{2\,\operatorname{Im}(z)\,\operatorname{Im}(w)},$$</div>
+      <p>這正是 mathlib 中 <code>UpperHalfPlane.cosh_dist</code> 所寫的式子（見第 6.5 節）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">這個距離是「真的」距離</div>
+      <p>可以驗證 $d$ 滿足：非負、對稱、$d(z,z)=0$、三角不等式。
+      三角不等式是最實質的一步，標準證明用雙曲餘弦定理的「三角形式」：
+      對任意三點，$\cosh d(z,w)$ 由邊長唯一決定，而 $\cosh$ 單調，
+      再用餘弦定理證明邊長的三角不等式。</p>
+      <p>數學上，這個距離的<strong>唯一性</strong>還可以這樣說：
+      它是使所有雙曲直線都成為「局部最短路徑」的距離
+      （也就是第 10 章的測地線結構）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>6.3 角、面積與「保角」 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（圓盤模型中的角與面積）</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>角</strong>：兩條雙曲直線在交點處的<strong>歐氏角</strong>
+          （雙曲圓弧在交點的切線夾角）；</li>
+        <li><strong>面積</strong>：歐氏面積乘上密度函數
+        $$dA(z) = \frac{4}{(1-|z|^2)^2}\,dx\,dy;$$</li>
+        <li><strong>體積元</strong>（三維）：$\frac{8}{(1-|z|^2)^3}dx\,dy\,dz$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Möbius 變換是模型的對稱群</div>
+      <p>映射 $z \mapsto e^{i\theta}\frac{z-a}{1-\bar a z}$（$|a|<1$）把圓盤保角地映到自身，
+      並把「與邊界正交的圓」映到同類的圓，因此是雙曲幾何的<strong>等距自同構</strong>。</p>
+      <p>因此：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>任何雙曲圖形都可以「搬到」圓心（把它的某個點送到 $0$），
+          這是計算內角和的標準手法；</li>
+        <li>模型是<strong>保角</strong>的：雙曲角 $=$ 歐氏角。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">雙曲三角形的內角和：計算</div>
+      <p>取一個雙曲三角形 $T$，頂點 $p_1,p_2,p_3$。
+      用 Möbius 變換把 $p_1$ 送到 $0$；再用一個保持 $0$ 的旋轉，
+      把 $p_2$ 送到正實軸上。此時從 $p_1$ 出發的兩條邊是：
+      正實軸上的直線段，以及另一條通過 $0$ 的圓弧（必為直線，因為過 $0$ 的雙曲直線是直線）。
+      兩條邊在 $p_1$ 處的夾角就是 $p_1$ 的內角 $\alpha$，而它等於兩條<strong>歐氏</strong>直線的夾角。</p>
+      <p>現在關鍵的一步：$\angle$ 在 $p_2$ 處等於
+      「切線（圓弧的切線）與另一條邊的夾角」，
+      而由切線–弦定理，圓弧在 $p_2$ 處的切線與弦 $p_1p_2$ 所成的角，
+      等於該弧所對的<strong>圓周角</strong>的一半……
+      這條路太繁瑣；更快的做法是直接用「雙曲餘弦定理」求第三邊，
+      再用「雙曲餘弦定理」反解出角：</p>
+      <p>設三邊為 $a,b,c$，角為 $\alpha,\beta,\gamma$，則</p>
+      <div class="math-block">$$\cosh c = \cosh a\cosh b - \sinh a\sinh b\cos\gamma .$$</div>
+      <p>把 $a,b,c$ 代入圓盤模型的距離公式，可檢驗
+      $\cosh c < \cosh a\cosh b + \sinh a\sinh b$，
+      因此 $\cos\gamma > -1$ 且 $\gamma < \pi$。
+      對三個角都如此，得到</p>
+      <div class="math-block">$$\alpha + \beta + \gamma < \pi .$$</div>
+      <p>這就是雙曲幾何的招牌定理。</p>
+    </div>
+
+    {{lean:upper_half_plane_dist_eq|對照：上半平面的雙曲距離公式}}
+    {{lean:upper_half_plane_sinh_half_dist|對照：$\sinh(d/2)$ 的公式}}
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>6.4 模型是幾何：公理驗證的綱要 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">驗證綱要</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>關聯公理</strong>：任兩點在圓盤內恰有一條「與邊界正交的圓弧」連接它們
+          （用第 6.1 節的方程：過 $p,q$ 的正交圓的圓心 $c$ 滿足
+          $2\operatorname{Re}(p\bar c) = 1+|p|^2$ 與 $2\operatorname{Re}(q\bar c) = 1+|q|^2$，
+          這是 $c$ 的兩個實線性方程，唯一解，且 $|c|>1$）。</li>
+        <li><strong>順序公理</strong>：用圓弧上的參數化（圓心角）給出「介於」；Pasch 由圓的交點結構得到。</li>
+        <li><strong>度量公理</strong>：距離 $d$ 的度量性（第 6.2 節）；角的平移性由 Möbius 變換的保角性給出。</li>
+        <li><strong>平行公理失敗</strong>：過 $p$ 的雙曲直線中，
+          除 $p$ 所在的「連接 $p$ 與邊界上某點 $q$」的那一條外，
+          其餘都與通過 $q$ 的那條「直線」相交於邊界上的不同點，
+          從而有多條雙曲直線不通過 $p$ 且與給定直線不相交 ✓
+          （更精確地：對每個 $q\in |z|=1$，恰有一條雙曲直線通過 $p$ 與 $q$；
+          這些直線彼此「極限平行」。）</li>
+        <li><strong>中性公理</strong>：由上面的驗證與第 2 章的公理對照可知。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">注意「平行」的數量</div>
+      <p>在圓盤模型中，過 $p$ 且不通過 $p$ 的雙曲「平行線」有<strong>無窮多條</strong>：
+      對邊界上每個 $q$，取通過 $q$ 的那條「直線」$L_q$；只要 $L_q$ 不通過 $p$，
+      它就是 $p$ 處的一條平行線。這直接印證了第 4.3 節的說法：
+      否定 Playfair 帶來的是<strong>無窮多</strong>條平行線。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>6.5 上半平面模型與 mathlib <span class="tag">對照</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">上半平面模型</div>
+      <p>另一個常用模型是上半平面 $\mathbb{H} = \{z : \operatorname{Im} z > 0\}$：
+      雙曲直線是垂直於實軸的直線，雙曲圓是中心在實軸上的圓。
+      距離公式為</p>
+      <div class="math-block">$$d(z,w) = 2\,\operatorname{arsinh}\!\left(\frac{|z-w|}{2\sqrt{\operatorname{Im} z\,\operatorname{Im} w}}\right),$$</div>
+      <p>而 $\operatorname{cosh} d(z,w) = 1 + \frac{|z-w|^2}{2\operatorname{Im}z\,\operatorname{Im}w}$。</p>
+      <p>兩個模型由 Cayley 變換 $z \mapsto \frac{z-i}{z+i}$ 互相轉換，
+      它是保角的，因此兩模型中的角相同。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">mathlib 的雙曲度量</div>
+      <p>mathlib 在 <code>Mathlib/Analysis/Complex/UpperHalfPlane/Metric.lean</code>
+      中正式定義了上半平面的雙曲距離，並證明了它是度量（<code>metricSpaceAux</code>），
+      還給出了雙曲圓的圓心（<code>UpperHalfPlane.center</code>：
+      雙曲圓心在虛軸上、半徑 $r$ 的圓滿足 $\operatorname{Im}(\text{center}) = \operatorname{Im}(z)\cosh r$）
+      與距離公式。</p>
+      <p>這是「雙曲幾何」在 mathlib 中真正被形式化的部分：
+      它不是比喻，而是<strong>帶有度量結構的度量空間</strong>。</p>
+    </div>
+
+    {{lean:upper_half_plane_center|對照：上半平面的雙曲圓心}}
+    {{lean:upper_half_plane_center_im|對照：雙曲圓的半徑與虛部}}
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>6.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>龐加萊圓盤：點 $=$ 盤內點，直線 $=$ 與邊界正交的歐氏圓弧。</li>
+        <li>雙曲距離 $d(z,w)=2\operatorname{arsinh}\frac{|z-w|}{2\sqrt{1-|z|^2}\sqrt{1-|w|^2}}$；
+          等價的 $\cosh$ 公式。</li>
+        <li>模型保角；Möbius 變換是等距自同構，可用來「搬圖形」。</li>
+        <li>用雙曲餘弦定理算出 $\alpha+\beta+\gamma<\pi$。</li>
+        <li>過一點有無窮多條「平行線」；上半平面模型與 mathlib 的雙曲度量。</li>
+      </ul>
+    </div>
+  </div>
+</section>

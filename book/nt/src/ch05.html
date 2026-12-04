@@ -1,0 +1,84 @@
+<section class="sec" id="s1">
+  <h2>5.1 二次剩餘 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">哪些數是平方數？</p>
+
+    <div class="box def">
+      <div class="hd">定義（二次剩餘）</div>
+      <p>整數 $a$ 模奇質數 $p$ 是<strong>二次剩餘</strong>，
+      若 $x^2\equiv a\pmod p$ 有解；否則是<strong>二次非剩餘</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Legendre 符號</div>
+      <p>$\left(\frac{a}{p}\right)=1$ 若 $a$ 是剩餘，$-1$ 若是非剩餘，$0$ 若 $p\mid a$。</p>
+    </div>
+
+    {{lean:legendre|對照：Legendre 符號的定義}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>5.2 Euler 判別法 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Euler 判別法）</div>
+      <p>對 $p\nmid a$：</p>
+      <div class="math-block">$$a\text{ 是二次剩餘}\iff a^{(p-1)/2}\equiv1\pmod p$$</div>
+    </div>
+
+    {{lean:euler_criterion|對照：Euler 判別法的形式化}}
+
+    <div class="box note">
+      <div class="hd">直覺</div>
+      <p>乘法階 $d\mid(p-1)$。若 $a$ 是剩餘，$a=b^2$，則 $a^{(p-1)/2}=b^{p-1}=1$。
+      反之，若 $a^{(p-1)/2}=1$，則 $d\mid\frac{p-1}{2}$，
+      而剩餘的階必整除 $\frac{p-1}{2}$（因為剩餘是 $g^{2k}$ 的形式）——
+      這就給出等價性。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Legendre 符號的乘法性</div>
+      <p>$\left(\frac{ab}{p}\right)=\left(\frac{a}{p}\right)\left(\frac{b}{p}\right)$，
+      且 $\left(\frac{a^2}{p}\right)=1$（$p\nmid a$）。
+      這讓符號成為一個同態 $F_p^\times\to\{\pm1\}$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>5.3 補充律 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">兩個特例</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\left(\frac{-1}{p}\right)=(-1)^{(p-1)/2}$：$p\equiv1\pmod4$ 時為 $1$，
+          $p\equiv3\pmod4$ 時為 $-1$；</li>
+        <li>$\left(\frac{2}{p}\right)=(-1)^{(p^2-1)/8}$：$p\equiv\pm1\pmod8$ 時為 $1$。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$x^2\equiv-1\pmod p$ 可解 $\iff$ $p\equiv1\pmod4$</div>
+      <p>這就是「哪些質數可以写成兩個平方之和」的基礎
+      （Fermat 兩平方定理，第 9 冊《機率統計》無關，但屬於本章主題）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Jacobi 符號</div>
+      <p>把分母推廣到任意奇數：$J(a,n)=\prod_{p\mid n}\left(\frac{a}{p}\right)^{v_p(n)}$。
+      它不需要 $a$ 與 $n$ 互質，且計算更快——RSA 與 Miller–Rabin 測試都用它。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>5.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>二次剩餘 = 模 $p$ 的平方；Legendre 符號編碼成 $\pm1$。</li>
+      <li>Euler 判別法：$a$ 是剩餘 $\iff a^{(p-1)/2}\equiv1$。</li>
+      <li>補充律：$\left(\frac{-1}{p}\right)$、$\left(\frac{2}{p}\right)$ 只依賴 $p$ 的模類。</li>
+    </ul>
+  </div>
+</section>

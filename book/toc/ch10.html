@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 10 章　停止問題與 Rice 定理 — 計算理論</title>
+<meta name="description" content="對角線論證、語義性質與不可判定性的邊界。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">計算理論</a></h1>
+  <span class="sub">第 10 章　停止問題與 Rice 定理</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch10.html">第 10 章</a>
+  <a class="btn" href="ch09.html">← 上章</a>
+  <a class="btn" href="ch11.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>10.1 停止問題 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">「這個程式會停嗎？」——一個關於所有程式的問題。</p>
+
+    <div class="box def">
+      <div class="hd">定義（停止問題）</div>
+      <p>給定程式 $P$ 與輸入 $n$，判斷 $P(n)$ 是否停機。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：停止問題不可判定<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Computability/Halting.lean" target="_blank" rel="noopener">mathlib/Mathlib/Computability/Halting.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">halting_problem</span> (n) : ¬<span class="bi">ComputablePred</span> <span class="kw">fun</span> c =&gt; (eval c n).<span class="bi">Dom</span>
+  | h =&gt; <span class="bi">rice</span> { f | (f n).<span class="bi">Dom</span> } h Nat.<span class="bi">Partrec</span>.zero Nat.<span class="bi">Partrec</span>.none trivial</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">對角線論證</div>
+      <ol style="margin:.2rem 0 0">
+        <li>假設存在判定器 $H(P,n)$；</li>
+        <li>構造 $D(x)$：若 $H(x,x)$ 說「會停」就死循環，否則停機；</li>
+        <li>令 $x=\langle D\rangle$：若 $H$ 說會停，$D$ 不停；若說不停，$D$ 停——矛盾。</li>
+      </ol>
+      <p>這就是 Cantor 的對角線法的計算版本。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">要點</div>
+      <p>不可判定性不是「我們還沒找到好方法」，
+      而是<strong>不存在</strong>任何方法——
+      這是數學結論，不是工程問題。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>10.2 Rice 定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：Rice 定理——語義性質不可判定<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Computability/Halting.lean" target="_blank" rel="noopener">mathlib/Mathlib/Computability/Halting.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">rice</span> (<span class="bi">C</span> : <span class="bi">Set</span> (ℕ →. ℕ)) (h : <span class="bi">ComputablePred</span> <span class="kw">fun</span> c =&gt; eval c ∈ <span class="bi">C</span>) {f g} (hf : Nat.<span class="bi">Partrec</span> f)
+    (hg : Nat.<span class="bi">Partrec</span> g) (fC : f ∈ <span class="bi">C</span>) : g ∈ <span class="bi">C</span> := <span class="kw">by</span>
+  obtain ⟨_, h⟩ := h
+  obtain ⟨c, e⟩ :=
+    fixed_point₂
+      (<span class="bi">Partrec</span>.cond (h.comp fst) ((<span class="bi">Partrec</span>.nat_iff.<span class="num">2</span> hg).comp snd).to₂
+          ((<span class="bi">Partrec</span>.nat_iff.<span class="num">2</span> hf).comp snd).to₂).to₂
+  <span class="kw">simp</span> only [Bool.cond_decide] <span class="kw">at</span> e
+  by_cases <span class="bi">H</span> : eval c ∈ <span class="bi">C</span> &lt;;&gt; <span class="kw">simp_all</span></code></pre>
+</details>
+
+    <div class="box thm">
+      <div class="hd">定理（Rice）</div>
+      <p>任何<strong>非平凡</strong>的語義性質（只由計算出的函數決定，
+      而不取決於程式寫法）都不可判定。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「非平凡」的意思</div>
+      <p>性質不能對所有函數都真，也不能對所有函數都假。
+      例如「程序是常數函數」是語義性質且非平凡 → 不可判定；
+      「程序是用某種語言寫的」不是語義性質 → 可以判定。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這個定理如此有力</div>
+      <p>它一次就判定了成千上萬個問題：
+      「這個程序會用到乘法嗎？」「它是常數嗎？」
+      「它計算的函數是遞迴的嗎？」——全部不可判定。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>10.3 不可判定性的邊界 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">哪些還能判</div>
+      <ul style="margin:.2rem 0 0">
+        <li>不涉及「所有程式」的問題多半可判；
+        <li>固定程式的行為可以觀察；
+        <li>「程式是否等於某個特定程式」不可判，
+          但「兩個程式是否輸出相同函數」是不可判定的（Rice）；
+        <li>若給定程式有 <strong>輸入的完整上界</strong>，可以有限地模擬。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">實務意義</div>
+      <p>靜態分析無法完全決定「有沒有 bug」；
+      型別系統放棄追求完整，改用可證明的保守近似——
+      這是語言設計中的根本取捨（第 1 冊《邏輯學》的邏輯基礎、第 9 冊《泛函分析》的
+      計算觀點在此交會）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>10.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>停止問題不可判定（對角線法）。</li>
+      <li>Rice：非平凡語義性質一律不可判定。</li>
+      <li>不可判定是數學事實，意味著必須放棄「完整分析」的目标。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch09.html"><span class="lbl">← 第 9 章</span>可判定與可枚舉</a>
+<a class="next" href="ch11.html"><span class="lbl">第 11 章 →</span>歸約與圖靈度數</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>語言、演算法與編碼</a>
+<a href="ch02.html"><span class="n">02</span>有限自動機</a>
+<a href="ch03.html"><span class="n">03</span>泵引理與自動機代數</a>
+<a href="ch04.html"><span class="n">04</span>正則表達式</a>
+<a href="ch05.html"><span class="n">05</span>非確定性自動機</a>
+<a href="ch06.html"><span class="n">06</span>Myhill–Nerode 定理</a>
+<a href="ch07.html"><span class="n">07</span>上下文無關文法</a>
+<a href="ch08.html"><span class="n">08</span>圖靈機</a>
+<a href="ch09.html"><span class="n">09</span>可判定與可枚舉</a>
+<a href="ch10.html" class="active"><span class="n">10</span>停止問題與 Rice 定理</a>
+<a href="ch11.html"><span class="n">11</span>歸約與圖靈度數</a>
+<a href="ch12.html"><span class="n">12</span>Ackermann 函數</a>
+<a href="ch13.html"><span class="n">13</span>複雜度與附錄</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

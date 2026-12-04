@@ -1,0 +1,134 @@
+{
+  "topological_space": {
+    "file": "Mathlib/Topology/Defs/Basic.lean",
+    "start": "^class TopologicalSpace"
+  },
+  "is_open": {
+    "file": "Mathlib/Topology/Defs/Basic.lean",
+    "start": "^def IsOpen "
+  },
+  "is_closed": {
+    "file": "Mathlib/Topology/Defs/Basic.lean",
+    "start": "^def IsClosed"
+  },
+  "interior": {
+    "file": "Mathlib/Topology/Defs/Basic.lean",
+    "start": "^def interior"
+  },
+  "closure": {
+    "file": "Mathlib/Topology/Defs/Basic.lean",
+    "start": "^def closure "
+  },
+  "frontier": {
+    "file": "Mathlib/Topology/Defs/Basic.lean",
+    "start": "^def frontier"
+  },
+  "continuous": {
+    "file": "Mathlib/Topology/Defs/Basic.lean",
+    "start": "^structure Continuous "
+  },
+  "continuous_on": {
+    "file": "Mathlib/Topology/Defs/Filter.lean",
+    "start": "^def ContinuousOn"
+  },
+  "homeomorph": {
+    "file": "Mathlib/Topology/Homeomorph/Defs.lean",
+    "start": "^structure Homeomorph"
+  },
+  "induced": {
+    "file": "Mathlib/Topology/Defs/Induced.lean",
+    "start": "^def induced"
+  },
+  "pi_topology": {
+    "file": "Mathlib/Topology/Constructions.lean",
+    "start": "^instance Pi\\.topologicalSpace"
+  },
+  "quotient": {
+    "file": "Mathlib/Topology/Constructions.lean",
+    "start": "^instance instTopologicalSpaceQuotient"
+  },
+  "connected": {
+    "file": "Mathlib/Topology/Connected/Basic.lean",
+    "start": "^def IsConnected"
+  },
+  "path_connected": {
+    "file": "Mathlib/Topology/Connected/PathConnected.lean",
+    "start": "^def IsPathConnected"
+  },
+  "components": {
+    "file": "Mathlib/Topology/Connected/Clopen.lean",
+    "start": "^def ConnectedComponents"
+  },
+  "is_compact": {
+    "file": "Mathlib/Topology/Defs/Filter.lean",
+    "start": "^def IsCompact"
+  },
+  "compact_space": {
+    "file": "Mathlib/Topology/Defs/Filter.lean",
+    "start": "^class CompactSpace"
+  },
+  "finite_subcover": {
+    "file": "Mathlib/Topology/Compactness/Compact.lean",
+    "start": "^theorem isCompact_iff_finite_subcover"
+  },
+  "t1": {
+    "file": "Mathlib/Topology/Separation/Basic.lean",
+    "start": "^class T1Space"
+  },
+  "t2": {
+    "file": "Mathlib/Topology/Separation/Hausdorff.lean",
+    "start": "^class T2Space"
+  },
+  "regular": {
+    "file": "Mathlib/Topology/Separation/Regular.lean",
+    "start": "^class RegularSpace"
+  },
+  "normal": {
+    "file": "Mathlib/Topology/Separation/Regular.lean",
+    "start": "^class NormalSpace"
+  },
+  "metric_space": {
+    "file": "Mathlib/Topology/MetricSpace/Defs.lean",
+    "start": "^class MetricSpace"
+  },
+  "complete_space": {
+    "file": "Mathlib/Topology/UniformSpace/Cauchy.lean",
+    "start": "^class CompleteSpace"
+  },
+  "first_countable": {
+    "file": "Mathlib/Topology/Bases.lean",
+    "start": "^class _root_\\.FirstCountableTopology"
+  },
+  "second_countable": {
+    "file": "Mathlib/Topology/Bases.lean",
+    "start": "^class _root_\\.SecondCountableTopology"
+  },
+  "separable": {
+    "file": "Mathlib/Topology/Bases.lean",
+    "start": "^@\\[mk_iff\\] class SeparableSpace"
+  },
+  "locally_connected": {
+    "file": "Mathlib/Topology/Connected/LocallyConnected.lean",
+    "start": "^class LocallyConnectedSpace"
+  },
+  "baire": {
+    "file": "Mathlib/Topology/Defs/Basic.lean",
+    "start": "^class BaireSpace"
+  },
+  "tychonoff": {
+    "file": "Mathlib/Topology/Compactness/Compact.lean",
+    "start": "^theorem isCompact_univ_pi"
+  },
+  "homotopy": {
+    "file": "Mathlib/Topology/Homotopy/Basic.lean",
+    "start": "^structure Homotopy "
+  },
+  "fundamental_group": {
+    "file": "Mathlib/AlgebraicTopology/FundamentalGroupoid/FundamentalGroup.lean",
+    "start": "^abbrev FundamentalGroup "
+  },
+  "covering": {
+    "file": "Mathlib/Topology/Covering/Basic.lean",
+    "start": "^def IsCoveringMap "
+  }
+}

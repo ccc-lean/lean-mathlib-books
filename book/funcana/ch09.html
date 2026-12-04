@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 9 章　傅立葉級數 — 泛函分析與傅立葉</title>
+<meta name="description" content="$L^2$ 上的三角基、收斂定理與 Fejér 核。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">泛函分析與傅立葉</a></h1>
+  <span class="sub">第 9 章　傅立葉級數</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch09.html">第 9 章</a>
+  <a class="btn" href="ch08.html">← 上章</a>
+  <a class="btn" href="ch10.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>9.1 傅立葉係數 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把週期函數投影到三角函數上。</p>
+
+    <div class="box def">
+      <div class="hd">定義（傅立葉係數）</div>
+      <p>對 $2\pi$-週期函數 $f$：</p>
+      <div class="math-block">$$\hat f(n)=\frac{1}{2\pi}\int_0^{2\pi} f(t)e^{-int}\,dt$$</div>
+    </div>
+
+    <details class="lean">
+<summary>對照：圓群上的傅立葉係數<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Fourier/AddCircle.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Fourier/AddCircle.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">fourierCoeff</span> (f : <span class="bi">AddCircle</span> <span class="bi">T</span> → <span class="bi">E</span>) (n : ℤ) : <span class="bi">E</span> :=
+  ∫ t : <span class="bi">AddCircle</span> <span class="bi">T</span>, <span class="bi">fourier</span> (-n) t • f t ∂<span class="bi">haarAddCircle</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼用複指數</div>
+      <p>$e^{int}$ 把「微分」變成「乘以 $in$」——
+      微分方程因此變成代數方程。
+      這是傅立葉方法威力最大的地方。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">與 Hilbert 空間的關係</div>
+      <p>在 $L^2(\mathbb{T})$ 中，$\{e^{int}\}_{n\in\mathbb{Z}}$ 是標準正交基，
+      傅立葉係數就是內積 $\langle f, e^{in}\rangle$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>9.2 收斂定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（$L^2$ 收斂）</div>
+      <p>對任何 $f\in L^2(\mathbb{T})$，其傅立葉級數在 $L^2$ 中收斂到 $f$：</p>
+      <div class="math-block">$$\|f-\sum_{|n|\le N}\hat f(n)e^{int}\|_{L^2}\to0$$</div>
+    </div>
+
+    <details class="lean">
+<summary>對照：圓群上的 Parseval 等式<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Fourier/AddCircle.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Fourier/AddCircle.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">hasSum_sq_fourierCoeff</span> (f : <span class="bi">Lp</span> ℂ <span class="num">2</span> &lt;| @<span class="bi">haarAddCircle</span> <span class="bi">T</span> hT) :
+    <span class="bi">HasSum</span> (<span class="kw">fun</span> i =&gt; ‖<span class="bi">fourierCoeff</span> f i‖ ^ <span class="num">2</span>) (∫ t : <span class="bi">AddCircle</span> <span class="bi">T</span>, ‖f t‖ ^ <span class="num">2</span> ∂<span class="bi">haarAddCircle</span>) := <span class="kw">by</span>
+  simp_rw [← <span class="bi">fourierBasis_repr</span>]
+  <span class="kw">have</span> <span class="bi">H</span>₁ : <span class="bi">HasSum</span> (<span class="kw">fun</span> i =&gt; ‖<span class="bi">fourierBasis</span>.repr f i‖ ^ <span class="num">2</span>) (‖<span class="bi">fourierBasis</span>.repr f‖ ^ <span class="num">2</span>) := <span class="kw">by</span>
+    apply_mod_cast lp.hasSum_norm ?_ (<span class="bi">fourierBasis</span>.repr f)
+    <span class="kw">simp</span>
+  <span class="kw">have</span> <span class="bi">H</span>₂ : ‖<span class="bi">fourierBasis</span>.repr f‖ ^ <span class="num">2</span> = ‖f‖ ^ <span class="num">2</span> := <span class="kw">by</span> <span class="kw">simp</span>
+  <span class="kw">have</span> <span class="bi">H</span>₃ := congr(<span class="bi">RCLike</span>.re $(@<span class="bi">L2</span>.inner_def (<span class="bi">AddCircle</span> <span class="bi">T</span>) ℂ ℂ _ _ _ _ _ f f))
+  <span class="kw">rw</span> [← integral_re] <span class="kw">at</span> <span class="bi">H</span>₃
+  · <span class="kw">simp</span> only [← norm_sq_eq_re_inner] <span class="kw">at</span> <span class="bi">H</span>₃
+    rwa [<span class="bi">H</span>₂, <span class="bi">H</span>₃] <span class="kw">at</span> <span class="bi">H</span>₁
+  · <span class="kw">exact</span> <span class="bi">L2</span>.integrable_inner f f</code></pre>
+</details>
+
+    <div class="box thm">
+      <div class="hd">定理（逐點收斂，Dirichlet 條件）</div>
+      <p>若 $f$ 在 $[-\pi,\pi]$ 上連續且分段 $C^1$，
+      則其傅立葉級數在連續點收斂到 $f(x)$，在跳躍點收斂到
+      $\tfrac{f(x^-)+f(x^+)}{2}$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Fejér 核的作用</div>
+      <p>Fejér 求和 $\sigma_N f = \frac{1}{N+1}\sum_{n\le N}s_n f$
+      用三角多項式逼近 $f$，且</p>
+      <div class="math-block">$$\frac{1}{2\pi}\int\sigma_N f\to f \quad (L^1),\qquad \|\sigma_N f\|_\infty\le\|f\|_\infty$$</div>
+      <p>這給出「正則化」的技巧：把奇異函數平均化，讓收斂可控。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>9.3 應用 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box ex">
+      <div class="hd">例子：解熱方程</div>
+      <p>熱方程 $u_t = u_{xx}$ 的解展開成傅立葉級數後，
+      每個係數獨立滿足 $\hat u'(t) = -n^2\hat u(t)$，
+      所以 $\hat u(t)=e^{-n^2t}\hat u(0)$。</p>
+      <p>高頻被「抑制」——熱擴散自然地把細節磨平。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：Dirichlet 核與 Gibbs 現象</div>
+      <p>部分和的核 $D_N$ 集中質量但不衰減，
+      導致靠近跳躍點的過衝（Gibbs 現象）約 9%。
+      Fejér 求和消除此現象——這說明「收斂」與「收斂得好」是兩回事。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">收斂理論的現實意義</div>
+      <p>數位音訊處理、影像壓縮、量子力學的波函數展開，
+      用的都是傅立葉分析的同一套機器。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>9.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>傅立葉係數 = 對三角基的內積。</li>
+      <li>$L^2$ 中收斂到 $f$；逐點收斂需條件（Dirichlet）。</li>
+      <li>Fejér 求和提供可控的正則化。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch08.html"><span class="lbl">← 第 8 章</span>正交基與 Parseval</a>
+<a class="next" href="ch10.html"><span class="lbl">第 10 章 →</span>傅立葉變換</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>從 $L^p$ 出發</a>
+<a href="ch02.html"><span class="n">02</span>範數空間</a>
+<a href="ch03.html"><span class="n">03</span>三大定理</a>
+<a href="ch04.html"><span class="n">04</span>弱收斂</a>
+<a href="ch05.html"><span class="n">05</span>Hahn–Banach 定理</a>
+<a href="ch06.html"><span class="n">06</span>對偶空間</a>
+<a href="ch07.html"><span class="n">07</span>Hilbert 空間</a>
+<a href="ch08.html"><span class="n">08</span>正交基與 Parseval</a>
+<a href="ch09.html" class="active"><span class="n">09</span>傅立葉級數</a>
+<a href="ch10.html"><span class="n">10</span>傅立葉變換</a>
+<a href="ch11.html"><span class="n">11</span>譜論導論</a>
+<a href="ch12.html"><span class="n">12</span>緊算子與 Fredholm 理論</a>
+<a href="ch13.html"><span class="n">13</span>附錄 A：分布理論</a>
+<a href="ch14.html"><span class="n">14</span>附錄 B：無界算子</a>
+<a href="ch15.html"><span class="n">15</span>附錄 C：Banach–Alaoglu 與弱* 緊性</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

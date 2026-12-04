@@ -1,0 +1,90 @@
+<section class="sec" id="s1">
+  <h2>6.1 變異數 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">期望只說明「中心在哪裡」，變異數說明「散得多開」。</p>
+
+    <div class="box def">
+      <div class="hd">定義（變異數）</div>
+      <p>若 $X$ 有二階矩，定義</p>
+      <div class="math-block">$$\mathrm{Var}(X) = \mathbb{E}\big[(X-\mathbb{E}X)^2\big]
+      = \mathbb{E}[X^2] - (\mathbb{E}[X])^2$$</div>
+    </div>
+
+    {{lean:variance|對照：變異數的定義}}
+
+    <div class="box thm">
+      <div class="hd">定理（非負性與標準差）</div>
+      <p>$\mathrm{Var}(X)\ge0$，等號成立若且唯若 $X$ 幾乎 surely 為常數。
+      $\sigma(X)=\sqrt{\mathrm{Var}(X)}$ 稱為標準差，與 $X$ 同單位。</p>
+    </div>
+
+    {{lean:variance_nonneg|對照：變異數的非負性}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>6.2 協方差與 Cauchy–Schwarz <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（協方差）</div>
+      <p>$\mathrm{Cov}(X,Y) = \mathbb{E}[(X-\mathbb{E}X)(Y-\mathbb{E}Y)] = \mathbb{E}[XY]-\mathbb{E}[X]\mathbb{E}[Y]$。</p>
+    </div>
+
+    {{lean:covariance|對照：協方差的定義}}
+
+    <div class="box thm">
+      <div class="hd">定理（機率版 Cauchy–Schwarz）</div>
+      <p>若 $X,Y$ 有有限二階矩，則</p>
+      <div class="math-block">$$|\mathrm{Cov}(X,Y)|^2\le\mathrm{Var}(X)\mathrm{Var}(Y)$$</div>
+      <p>且等號成立若且唯若 $X,Y$ 線性相依（$Y=aX+b$ a.s.）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼用「差」而不是直接 $\mathbb{E}[XY]$</div>
+      <p>$\mathbb{E}[XY]$ 受平移影響（$X\to X+c$ 會改變它），
+      而協方差不受——這正是「相關性」要表達的東西。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：獨立 ⇒ 協方差為 0</div>
+      <p>若 $X,Y$ 獨立且有有限二階矩，則 $\mathrm{Cov}(X,Y)=0$。</p>
+      <p>但反之不成立：$Y=X^2$ 與 $X$ 可以協方差為 0 而不獨立。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>6.3 矩 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">第 $k$ 階原點矩</div>
+      <p>$\mathbb{E}[X^k]$（若存在）。中心矩：$\mathbb{E}[(X-\mu)^k]$。</p>
+      <p>母函數 $M_X(t)=\mathbb{E}[e^{tX}]$ 打包了所有矩；
+      特徵函數 $\varphi_X(t)=\mathbb{E}[e^{itX}]$ 打包了所有矩又更好用（第 10 章）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Variance 的可加性</div>
+      <p>若 $X,Y$ 獨立，$\mathrm{Var}(X+Y)=\mathrm{Var}(X)+\mathrm{Var}(Y)$。
+      這是 CLT 的關鍵：$n$ 個獨立同分布變數的和，方差隨 $n$ 線性增長，
+      標準差隨 $\sqrt n$ 增長。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">母函數可能不存在</div>
+      <p>$\mathbb{E}[e^{tX}]$ 在 $t>0$ 常常是 $\infty$。
+      特徵函數則永遠存在（絕對值 $\le1$），這是它更受歡迎的原因。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>6.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>變異數量測「離中心的距離的平方的平均」。</li>
+      <li>協方差 = 線性關聯；Cauchy–Schwarz 給出上界。</li>
+      <li>獨立時變異數可加——這預告了 CLT。</li>
+    </ul>
+  </div>
+</section>

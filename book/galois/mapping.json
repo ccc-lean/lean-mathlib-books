@@ -1,0 +1,140 @@
+{
+  "galois_card": {
+    "file": "Mathlib/FieldTheory/Galois/Basic.lean",
+    "start": "^theorem card_aut_eq_finrank",
+    "end": "@decl"
+  },
+  "perm_not_solvable": {
+    "file": "Mathlib/GroupTheory/Solvable.lean",
+    "start": "^theorem Equiv\\.Perm\\.not_isSolvable_fin_5",
+    "end": "@decl"
+  },
+  "perm_not_solvable_general": {
+    "file": "Mathlib/GroupTheory/Solvable.lean",
+    "start": "^theorem Equiv\\.Perm\\.not_isSolvable \\(",
+    "end": "@decl"
+  },
+  "minpoly_def": {
+    "file": "Mathlib/FieldTheory/Minpoly/Basic.lean",
+    "start": "^noncomputable def minpoly",
+    "end": "@decl"
+  },
+  "minpoly_aeval": {
+    "name": "minpoly.aeval"
+  },
+  "minpoly_irreducible": {
+    "file": "Mathlib/FieldTheory/Minpoly/Basic.lean",
+    "start": "@ns=minpoly>irreducible",
+    "end": "@decl"
+  },
+  "separable_def": {
+    "name": "Polynomial.separable_def"
+  },
+  "splitting_field": {
+    "name": "Polynomial.SplittingField"
+  },
+  "is_splitting_field": {
+    "name": "Polynomial.IsSplittingField"
+  },
+  "isGalois_iff": {
+    "name": "isGalois_iff"
+  },
+  "is_separable_splitting_field": {
+    "name": "IsGalois.is_separable_splitting_field"
+  },
+  "fixing_subgroup": {
+    "name": "IntermediateField.fixingSubgroup"
+  },
+  "fixed_field": {
+    "name": "IntermediateField.fixedField"
+  },
+  "intermediate_field_equiv_subgroup": {
+    "name": "IsGalois.intermediateFieldEquivSubgroup"
+  },
+  "fixingSubgroup_fixedField": {
+    "name": "IntermediateField.fixingSubgroup_fixedField"
+  },
+  "derived_series": {
+    "name": "Subgroup.derivedSeries"
+  },
+  "group_is_solvable": {
+    "name": "Group.IsSolvable"
+  },
+  "solvable_subgroup_quotient": {
+    "name": "Group.isSolvable_iff_subgroup_quotient"
+  },
+  "perm_is_solvable": {
+    "file": "Mathlib/GroupTheory/SpecificGroups/Alternating/Simple.lean",
+    "start": "^theorem isSolvable \\{",
+    "end": "@decl"
+  },
+  "alt_is_simple": {
+    "name": "alternatingGroup.isSimpleGroup"
+  },
+  "solvableByRad": {
+    "name": "solvableByRad"
+  },
+  "solvableByRad_def": {
+    "name": "solvableByRad"
+  },
+  "isSolvable_gal_minpoly": {
+    "name": "isSolvable_gal_minpoly"
+  },
+  "isSolvable_gal_of_irreducible": {
+    "name": "isSolvable_gal_of_irreducible"
+  },
+  "gal_isSolvable_tower": {
+    "name": "gal_isSolvable_tower"
+  },
+  "gal_X_pow_sub_C_isSolvable": {
+    "name": "gal_X_pow_sub_C_isSolvable"
+  },
+  "gal_isSolvable_of_splits": {
+    "name": "gal_isSolvable_of_splits"
+  },
+  "polynomial_gal": {
+    "name": "Polynomial.Gal"
+  },
+  "gal_action_hom": {
+    "name": "Polynomial.Gal.galActionHom"
+  },
+  "gal_action_hom_injective": {
+    "name": "Polynomial.Gal.galActionHom_injective"
+  },
+  "card_of_separable": {
+    "name": "Polynomial.card_of_separable"
+  },
+  "kummer_galois": {
+    "name": "isGalois_of_isSplittingField_X_pow_sub_C"
+  },
+  "kummer_cyclic": {
+    "name": "isCyclic_of_isSplittingField_X_pow_sub_C"
+  },
+  "kummer_finrank": {
+    "name": "finrank_of_isSplittingField_X_pow_sub_C"
+  },
+  "finite_field_splitting": {
+    "name": "GaloisField.isSplittingField_of_card_eq"
+  },
+  "infinite_fixedField_fixingSubgroup": {
+    "name": "InfiniteGalois.fixedField_fixingSubgroup"
+  },
+  "absolute_galois_group": {
+    "name": "Field.absoluteGaloisGroup"
+  },
+  "abs_galois_group": {
+    "name": "Field.absoluteGaloisGroup"
+  },
+  "is_galois_class": {
+    "name": "IsGalois"
+  },
+  "is_galois_group_class": {
+    "name": "IsGaloisGroup"
+  },
+  "intermediate_field_equiv_closed_subgroup": {
+    "name": "InfiniteGalois.IntermediateFieldEquivClosedSubgroup"
+  },
+  "isSolvable_tfae": {
+    "name": "IsGalois.tfae"
+  }
+}

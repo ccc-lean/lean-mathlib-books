@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 10 章　Gronwall 與估計 — 微分方程</title>
+<meta name="description" content="連續與離散 Gronwall、解的距離估計與步長限制。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">微分方程</a></h1>
+  <span class="sub">第 10 章　Gronwall 與估計</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch10.html">第 10 章</a>
+  <a class="btn" href="ch09.html">← 上章</a>
+  <a class="btn" href="ch11.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>10.1 唯一性的量化 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「解存在且唯一」變成可估計的數字。</p>
+
+    <div class="box note">
+      <div class="hd">Gronwall 不等式的想法</div>
+      <p>若 $u'\le Ku$ 且 $u(0)=0$，則 $u\le0$；
+      更一般地，若 $u'\le Ku+b$，則 $u$ 被一個明確公式控制。</p>
+      <p>它是「差一點就爆炸」的估計工具：
+      從初值的偏差直接控制解的偏差。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Gronwall 界的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/ODE/Gronwall.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/ODE/Gronwall.lean</a></summary>
+<pre class="lean"><code><span class="kw">noncomputable</span> <span class="kw">def</span> <span class="bi">gronwallBound</span> (δ <span class="bi">K</span> ε x : ℝ) : ℝ :=
+  <span class="kw">if</span> <span class="bi">K</span> = <span class="num">0</span> <span class="kw">then</span> δ + ε * x <span class="kw">else</span> δ * exp (<span class="bi">K</span> * x) + ε / <span class="bi">K</span> * (exp (<span class="bi">K</span> * x) - <span class="num">1</span>)</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：最簡情形下 Gronwall 界的閉式解<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/ODE/Gronwall.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/ODE/Gronwall.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">gronwallBound_</span>ε0 (δ <span class="bi">K</span> x : ℝ) : <span class="bi">gronwallBound</span> δ <span class="bi">K</span> <span class="num">0</span> x = δ * exp (<span class="bi">K</span> * x) := <span class="kw">by</span>
+  by_cases hK : <span class="bi">K</span> = <span class="num">0</span>
+  · <span class="kw">simp</span> only [<span class="bi">gronwallBound_K0</span>, hK, zero_mul, exp_zero, add_zero, mul_one]
+  · <span class="kw">simp</span> only [<span class="bi">gronwallBound_of_K_ne_0</span> hK, zero_div, zero_mul, add_zero]</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>10.2 連續型 Gronwall <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：微分版本的 Gronwall 定理<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/ODE/Gronwall.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/ODE/Gronwall.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">norm_le_gronwallBound_of_norm_deriv_right_le</span> {f f' : ℝ → <span class="bi">E</span>} {δ <span class="bi">K</span> ε : ℝ} {a b : ℝ}
+    (hf : <span class="bi">ContinuousOn</span> f (<span class="bi">Icc</span> a b)) (hf' : ∀ x ∈ <span class="bi">Ico</span> a b, <span class="bi">HasDerivWithinAt</span> f (f' x) (<span class="bi">Ici</span> x) x)
+    (ha : ‖f a‖ ≤ δ) (bound : ∀ x ∈ <span class="bi">Ico</span> a b, ‖f' x‖ ≤ <span class="bi">K</span> * ‖f x‖ + ε) :
+    ∀ x ∈ <span class="bi">Icc</span> a b, ‖f x‖ ≤ <span class="bi">gronwallBound</span> δ <span class="bi">K</span> ε (x - a) :=
+  <span class="bi">le_gronwallBound_of_liminf_deriv_right_le</span> (continuous_norm.comp_continuousOn hf)
+    (<span class="kw">fun</span> x hx _r hr =&gt; (hf' x hx).liminf_right_slope_norm_le hr) ha bound</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">推論</div>
+      <p>若 $\|f'\|\le K\|f\|+b$、$\|f(a)\|\le\delta$，
+      則 $\|f(x)\|\le \delta e^{K(x-a)}+b(e^{K(x-a)}-1)/K$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：估計兩個解的距離</div>
+      <p>設 $x,y$ 是同一方程的兩個解，則
+      $d(t)=\|x(t)-y(t)\|$ 滿足
+      $d'\le Ld$（$L$ 為 Lipschitz 常數），故
+      $d(t)\le d(0)e^{Lt}$。</p>
+      <p>這就是「唯一性」的定量版，也是數值誤差估計的基礎（第 13 章）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">延拓的應用</div>
+      <p>用 Gronwall 可證：若解在有限時間內「要爆炸」（$\|x(t)\|\to\infty$），
+      必與向量場增長速率矛盾——這是非線性延拓定理的關鍵步驟。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>10.3 離散型 Gronwall <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：離散版本的 Gronwall 不等式<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/ODE/DiscreteGronwall.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/ODE/DiscreteGronwall.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">discrete_gronwall_prod_general</span> {n₀ : ℕ} (hu : ∀ n ≥ n₀, u (n + <span class="num">1</span>) ≤ c n * u n + b n)
+    (hc : ∀ n ≥ n₀, <span class="num">0</span> ≤ c n) ⦃n : ℕ⦄ (hn : n₀ ≤ n) :
+    u n ≤ u n₀ * ∏ i ∈ <span class="bi">Ico</span> n₀ n, c i +
+      ∑ k ∈ <span class="bi">Ico</span> n₀ n, b k * ∏ i ∈ <span class="bi">Ico</span> (k + <span class="num">1</span>) n, c i := <span class="kw">by</span>
+  <span class="kw">induction</span> n, hn using Nat.le_induction <span class="kw">with</span>
+  | base =&gt; <span class="kw">simp</span>
+  | succ k hk ih =&gt;
+    <span class="kw">have</span> hck : <span class="num">0</span> ≤ c k := hc k hk
+    <span class="kw">have</span> heq : c k * ∑ j ∈ <span class="bi">Ico</span> n₀ k, b j * ∏ i ∈ <span class="bi">Ico</span> (j + <span class="num">1</span>) k, c i + b k =
+        ∑ j ∈ <span class="bi">Ico</span> n₀ (k + <span class="num">1</span>), b j * ∏ i ∈ <span class="bi">Ico</span> (j + <span class="num">1</span>) (k + <span class="num">1</span>), c i := <span class="kw">by</span>
+      <span class="kw">rw</span> [sum_Ico_succ_top hk, mul_sum, <span class="bi">Ico_self</span>, prod_empty, mul_one]
+      congrm $(sum_congr <span class="kw">rfl</span> <span class="kw">fun</span> j hj ↦ ?_) + b k
+      <span class="kw">rw</span> [prod_Ico_succ_top (<span class="kw">by</span> <span class="kw">have</span> := mem_Ico.mp hj; <span class="kw">omega</span>)]; ring
+    <span class="kw">calc</span> u (k + <span class="num">1</span>)
+      _ ≤ c k * u k + b k := hu k hk
+      _ ≤ c k * (u n₀ * ∏ i ∈ <span class="bi">Ico</span> n₀ k, c i +
+            ∑ j ∈ <span class="bi">Ico</span> n₀ k, b j * ∏ i ∈ <span class="bi">Ico</span> (j + <span class="num">1</span>) k, c i) + b k := <span class="kw">by</span> gcongr
+      _ = u n₀ * ∏ i ∈ <span class="bi">Ico</span> n₀ (k + <span class="num">1</span>), c i +
+            ∑ j ∈ <span class="bi">Ico</span> n₀ (k + <span class="num">1</span>), b j * ∏ i ∈ <span class="bi">Ico</span> (j + <span class="num">1</span>) (k + <span class="num">1</span>), c i := <span class="kw">by</span>
+          <span class="kw">rw</span> [← heq, ← prod_Ico_mul_eq_prod_Ico_add_one hk]; ring</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼需要離散版</div>
+      <p>數值方法裡狀態是離散的：
+      $u_{n+1}\le c_nu_n+b_n$ 型遞迴正是 Euler 法誤差的形狀。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">常見形式</div>
+      <div class="math-block">$$u_{n+1}\le (1+K\Delta t)u_n+\Delta t\,b$$</div>
+      <p>迭代後得 $u_n\le e^{Kn}\left(u_0+\frac bK\right)$——
+      說明「步長 $\Delta t$ 乘上 Lipschitz 常數」必須小於 1，
+      這是 Euler 法穩定性條件的由來。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">步長限制</div>
+      <p>$\Delta t\cdot L<2$（Euler）才是穩定的；忽略這點，
+      數值解會在計算機上「爆炸」而連續模型依然正常。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>10.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Gronwall：把微分不等式變成閉式上界。</li>
+      <li>解的距離 $\le$ 初值距離 $\times e^{Lt}$：唯一性的定量版。</li>
+      <li>離散 Gronwall 給出數值方法的步長限制。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch09.html"><span class="lbl">← 第 9 章</span>穩定性</a>
+<a class="next" href="ch11.html"><span class="lbl">第 11 章 →</span>邊值問題</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>微分方程與積分曲線</a>
+<a href="ch02.html"><span class="n">02</span>一階方程</a>
+<a href="ch03.html"><span class="n">03</span>可代換降階的方程</a>
+<a href="ch04.html"><span class="n">04</span>存在與唯一性</a>
+<a href="ch05.html"><span class="n">05</span>線性方程組</a>
+<a href="ch06.html"><span class="n">06</span>矩陣指數</a>
+<a href="ch07.html"><span class="n">07</span>高階方程</a>
+<a href="ch08.html"><span class="n">08</span>相平面與平衡點</a>
+<a href="ch09.html"><span class="n">09</span>穩定性</a>
+<a href="ch10.html" class="active"><span class="n">10</span>Gronwall 與估計</a>
+<a href="ch11.html"><span class="n">11</span>邊值問題</a>
+<a href="ch12.html"><span class="n">12</span>Laplace 變換</a>
+<a href="ch13.html"><span class="n">13</span>數值方法</a>
+<a href="ch14.html"><span class="n">14</span>附錄：mathlib 中的微分方程</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

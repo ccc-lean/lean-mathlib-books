@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 10 章　傅立葉變換 — 泛函分析與傅立葉</title>
+<meta name="description" content="卷積定理、反演公式與 Plancherel 定理。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">泛函分析與傅立葉</a></h1>
+  <span class="sub">第 10 章　傅立葉變換</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch10.html">第 10 章</a>
+  <a class="btn" href="ch09.html">← 上章</a>
+  <a class="btn" href="ch11.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>10.1 傅立葉變換 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「週期」也拿掉：連續頻率的版本。</p>
+
+    <div class="box def">
+      <div class="hd">定義（傅立葉變換）</div>
+      <p>對 $f\in L^1\cap L^2(\mathbb{R})$：</p>
+      <div class="math-block">$$\hat f(\xi)=\int_{\mathbb{R}}f(x)e^{-2\pi i x\xi}\,dx$$</div>
+    </div>
+
+    <details class="lean">
+<summary>對照：傅立葉變換的類別結構<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Fourier/Notation.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Fourier/Notation.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">FourierTransform</span> (<span class="bi">E</span> : Type u) (<span class="bi">F</span> : outParam (Type v)) <span class="kw">where</span>
+  <span class="cm">/-- `𝓕 f` is the Fourier transform of `f`. The meaning of this notation is type-dependent. -/</span>
+  <span class="bi">fourier</span> : <span class="bi">E</span> → <span class="bi">F</span>
+
+<span class="cm">/--</span>
+<span class="bi">The</span> notation typeclass for the inverse <span class="bi">Fourier</span> transform.
+
+<span class="bi">While</span> the inverse <span class="bi">Fourier</span> transform is a linear operator, the notation is for the function `<span class="bi">E</span> → <span class="bi">F</span>`
+without any additional properties. <span class="bi">This</span> makes it possible to use the notation for functions <span class="kw">where</span>
+integrability is an issue.
+<span class="bi">Moreover</span>, including a scalar multiplication causes problems for inferring the notation type <span class="kw">class</span>.
+-/</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">與級數的關係</div>
+      <p>傅立葉級數是「週期函數 + 離散頻率」；
+      傅立葉變換是「非週期函數 + 連續頻率」。
+      後者是把前者「攤平」的結果：
+      週期越長，頻譜越稠密，最後變成連續。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>10.2 卷積與 Plancherel <span class="tag">核心</span></h2>
+  <div class="box thm">
+    <div class="hd">定理（卷積定理）</div>
+      <p>若 $f,g\in L^1\cap L^2$，則</p>
+      <div class="math-block">$$\widehat{f*g}=\hat f\cdot\hat g$$</div>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Plancherel 定理）</div>
+      <p>傅立葉變換 extends 到 $L^2(\mathbb{R})$ 上的酉算子，
+      且</p>
+      <div class="math-block">$$\|f\|_2=\|\hat f\|_2$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼 Plancherel 重要</div>
+      <p>它說明傅立葉變換「保持能量」——
+      這正是 Parseval 等式在連續版本的樣子。
+      有了它，傅立葉變換成為 $L^2$ 上的酉算子，
+      就可以用第 11 章的譜論來分析它。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">反演公式</div>
+      <p>若 $f\in L^1\cap L^2$ 且 $\hat f\in L^1$，則
+      $f(x)=\int\hat f(\xi)e^{2\pi i x\xi}\,d\xi$（幾乎處處）。</p>
+      <p>「正變換—逆變換」回到原點：這是變換理論的核心性質。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>10.3 應用 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box ex">
+      <div class="hd">例子：微分變成乘法</div>
+      <p>$\widehat{f'}(\xi)=2\pi i\xi\,\hat f(\xi)$。
+      這讓常係數微分方程變成代數方程：
+      $f'-af=g$ $\Rightarrow$ $\hat f = \hat g/(2\pi i\xi - a)$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：熱方程</div>
+      <p>$u_t=u_{xx}$ 的解 $u(t,x)=\mathcal{F}^{-1}\big(e^{-4\pi^2\xi^2t}\hat u(0)\big)$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">不確定性原理</div>
+      <p>Plancherel 與 $\widehat{xf}(\xi)=i\xi'\hat f(\xi)$ 一起，
+      給出 Heisenberg 不確定性原理的解析證明：
+      位置與動量（頻率）不能同時確定。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>10.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>傅立葉變換 = 連續頻率版；微分 $\to$ 乘法。</li>
+      <li>卷積定理、Plancherel（$L^2$ 幺正）。</li>
+      <li>反演公式：變換再變回。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch09.html"><span class="lbl">← 第 9 章</span>傅立葉級數</a>
+<a class="next" href="ch11.html"><span class="lbl">第 11 章 →</span>譜論導論</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>從 $L^p$ 出發</a>
+<a href="ch02.html"><span class="n">02</span>範數空間</a>
+<a href="ch03.html"><span class="n">03</span>三大定理</a>
+<a href="ch04.html"><span class="n">04</span>弱收斂</a>
+<a href="ch05.html"><span class="n">05</span>Hahn–Banach 定理</a>
+<a href="ch06.html"><span class="n">06</span>對偶空間</a>
+<a href="ch07.html"><span class="n">07</span>Hilbert 空間</a>
+<a href="ch08.html"><span class="n">08</span>正交基與 Parseval</a>
+<a href="ch09.html"><span class="n">09</span>傅立葉級數</a>
+<a href="ch10.html" class="active"><span class="n">10</span>傅立葉變換</a>
+<a href="ch11.html"><span class="n">11</span>譜論導論</a>
+<a href="ch12.html"><span class="n">12</span>緊算子與 Fredholm 理論</a>
+<a href="ch13.html"><span class="n">13</span>附錄 A：分布理論</a>
+<a href="ch14.html"><span class="n">14</span>附錄 B：無界算子</a>
+<a href="ch15.html"><span class="n">15</span>附錄 C：Banach–Alaoglu 與弱* 緊性</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

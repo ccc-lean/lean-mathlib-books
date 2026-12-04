@@ -1,0 +1,85 @@
+<section class="sec" id="s1">
+  <h2>9.1 Lyapunov 穩定性的定義 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">初值的小擾動，解不該跑太遠。</p>
+
+    <div class="box def">
+      <div class="hd">定義（Lyapunov 穩定）</div>
+      <p>平衡點 $x_*$ 穩定，若對每個 $\varepsilon>0$ 存在 $\delta>0$，
+      使得 $|x_0-x_*|<\delta$ 蕴含
+      $|x(t)-x_*|<\varepsilon$ 對所有 $t\ge0$。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（漸近穩定、吸引）</div>
+      <p>再加上 $\lim_{t\to\infty}x(t)=x_*$，則為漸近穩定；
+      若對某個鄰域內所有初值都如此，稱 $x_*$ 是吸引的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>9.2 Lyapunov 函數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（Lyapunov 函數）</div>
+      <p>$V$ 在 $x_*$ 取最小值（$V(x_*)=0$，$V>0$ 別處），
+      且沿軌跡 $V$ 不增，則 $x_*$ 穩定；若嚴格遞減則漸近穩定。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼有效</div>
+      <p>因為 $\frac{d}{dt}V(x(t))=\nabla V\cdot v(x)\le0$，
+      軌跡被限制在 $V$ 的等值線內——「不能跑遠」正是穩定性的直覺。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$x'=-x+x^3$</div>
+      <p>取 $V(x)=\frac{x^2}{2}$：$V'=-x^2+x^4$，在 $|x|<1$ 時為負，
+      故原點漸近穩定；但在 $|x|>1$ 時 $V'>0$，解發散——
+      同一個方程裡，穩定性依賴初值。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">常見誤用</div>
+      <p>只找到 $V$ 滿足 $\nabla V\cdot v\le0$ 只能得穩定；
+      要得漸近穩定需要 $\nabla V\cdot v<0$（或 LaSalle 不變集原理）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>9.3 線性化判據 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（線性化判據）</div>
+      <p>設 $A=Dv(x_*)$。若 $A$ 所有特徵值實部為負，則 $x_*$ 漸近穩定；
+      若有正實部特徵值，則不穩定。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">邊界情形</div>
+      <p>若特徵值實部全為零或全非正但含零，線性化無法判定：
+      $x'=-x^3$ 穩定而 $x'=x^3$ 不穩定，兩者線性化都是 $\dot x=0$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Hurwitz 判據</div>
+      <p>對連續時間系統，$\operatorname{Re}\lambda<0$ 對所有特徵值成立
+      等價於特徵多項式的 Hurwitz 穩定性，可由 Routh–Hurwitz 判據用代數檢查。</p>
+    </div>
+
+    {{lean:norm|對照：範數——用來度量「跑多遠」}}
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>9.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>穩定性 = 小擾動不放大；漸近穩定 = 還要回到原點。</li>
+      <li>Lyapunov 函數：$V'>0$ 判穩定，$V'<0$ 判漸近穩定。</li>
+      <li>線性化判據有效，除非特徵值實部為零。</li>
+    </ul>
+  </div>
+</section>

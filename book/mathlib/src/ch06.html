@@ -1,0 +1,198 @@
+<section class="sec" id="s1">
+  <h2>6.1 拓撲空間 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">拓撲學的第一個抽象化步驟：忘掉距離，只保留「哪些集合是開的」。</p>
+
+    <div class="box def">
+      <div class="hd">定義（<code>TopologicalSpace</code>）</div>
+      <p>一個拓撲空間是</p>
+      <div class="math-block">$$\textbf{class TopologicalSpace} (\alpha : \texttt{Type u}) \;\textbf{where}\;
+        \texttt{IsOpen} : \texttt{Set} \alpha \to \texttt{Prop}
+        \qquad
+        \begin{cases}
+        \texttt{IsOpen} \varnothing,\\[2pt]
+        \forall s t, \texttt{IsOpen} s \to \texttt{IsOpen} t \to \texttt{IsOpen} (s \cup t),\\[2pt]
+        \forall s, (\forall x \in s, \exists t, \texttt{IsOpen} t \wedge x \in t \wedge t \subseteq s)
+          \Rightarrow \texttt{IsOpen} s
+        \end{cases}$$</div>
+      <p>三條公理分別是：空集開、任意並開、任意開集是開集之<strong>並</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">兩個要點</div>
+      <ul style="margin:.2rem 0 0">
+        <li>開集用 <code>Set α → Prop</code> 表示，而不是「集合的集合」——
+          與第 5.4 節的 <code>Set α = α → Prop</code> 一致。</li>
+        <li>「開集是開集的並」這條公理在 Lean 裡寫成上面的那個「任意點都有開鄰域」形式，
+          因為這種寫法在證明中更好用（<code>IsOpen.union</code>、
+          <code>IsOpen.basic_open</code>、<code>IsOpen.isOpen_inter</code> 都由此得到）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">連續映射</div>
+      <p><code>Continuous f</code> 定義為「把開集拉回成開集」。
+      這個定義的好處是：它對<strong>任意</strong>拓撲空間都成立，
+      不需要度量、序列、極限這些概念。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>6.2 分離公理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">mathlib 裡的分離公理</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>T0Space</code>：任兩不同點可由開集區分；</li>
+        <li><code>T1Space</code>：任兩不同點可由開集<strong>各自</strong>區分
+          （單點集閉）；</li>
+        <li><code>HausdorffSpace</code>：任兩不同點有<strong>不交</strong>的開鄰域；</li>
+        <li><code>RegularSpace</code>、<code>NormalSpace</code>：與閉集分離的條件。</li>
+      </ul>
+      <p>它們是<strong>類別</strong>（可以作為前提），而不是把某個類型的拓撲「限制」成某種樣子。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼 Hausdorff 特別重要</div>
+      <p>因為它是「極限唯一」的代數表述：
+      在 Hausdorff 空間中，收斂序列（以及更一般的 filter 收斂）的極限唯一。
+      幾乎所有分析的基本定理（連續映到 Hausdorff 空間保持閉集、
+      連續函數在緊緻集上取到最大值……）都以 Hausdorff 為前提。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>6.3 緊緻性 <span class="tag">核心</span></h2>
+  <div class="box def">
+      <div class="hd">定義（<code>Compact</code> 與 <code>CompactSpace</code>）</div>
+      <p>集合 $s$ 是<strong>緊緻</strong>的，若它被任何開集族覆蓋時，
+      其中有有限個成員就足以覆蓋它。
+      類型 $\alpha$ 是<strong>緊緻空間</strong>（<code>CompactSpace</code>），
+      若整個空間緊緻。</p>
+      <p>注意 mathlib 定義的是「<strong>每個開集</strong>覆蓋有有限子覆蓋」，
+      這個定義不需要 Hausdorff；
+      「閉集版本的緊緻性」與它的等價性是另外的定理。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼緊緻性要用「濾」來寫</div>
+      <p>在一般拓撲空間裡，「開集覆蓋」不好操作。
+      mathlib 用 <code>Filter</code>（濾）統一表達「收斂」與「覆蓋」：
+      一個濾是「朝某個方向收集集合」的族，
+      它的「對偶」<code>Filter.Eventually</code> 給出收斂，
+      而「緊緻」則等價於「每個濾都有聚點（cluster point）」——
+      後者更適合做證明。</p>
+      <p>這是 mathlib 裡少數幾個「用更抽象的語言換取更好用的定理」的地方。</p>
+    </div>
+
+    {{lean:filter_def|對照：<code>Filter</code>——把「收斂」與「覆蓋」統一起來的類別}}
+    {{lean:compact_space|對照：<code>CompactSpace</code>——緊緻空間}}
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>6.4 為什麼需要 uniform space <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">連續 vs 一致連續</div>
+      <p>在度量空間裡，「連續」是<strong>逐點</strong>的條件：
+      對每個 $x$，存在 $\delta_x$；
+      「一致連續」則要求<strong>單一</strong>的 $\delta$ 對所有 $x$ 都管用。
+      後者不能在純拓撲語言中表達——
+      因為它本質上是<strong>度量</strong>的概念。</p>
+      <p>uniform space 就是為了統一這件事而發明的：
+      它把「距離的任意小量」抽象成「<strong>一致結構</strong>」
+      （$\alpha\times\alpha$ 上的一個濾），
+      然後定義一致連續。代價是：uniform space 的理論比拓撲空間抽象得多。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（<code>UniformSpace</code>）</div>
+      <p>一個 uniform space 帶有：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><code>uniformSpace : Filter (α × α)</code>：一致結構（一個濾）；</li>
+        <li><code>uniformity : α → α → Prop</code>：一致關係（「很接近」）；</li>
+        <li><code>uniformSpaceTopology : TopologicalSpace α</code>：由一致結構產生的拓撲。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它解決了哪些問題</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>一致連續</strong>：<code>UniformContinuous f</code>；</li>
+        <li><strong>完备性</strong>：<code>CompleteSpace</code>（Cauchy 數列收斂）——
+          這個定義不需要度量！</li>
+        <li><strong>緊緻性</strong>：<code>CompactSpace</code> 在 uniform space 上也有版本；
+          證明「有界連續函數在緊緻集上連續」只要一個引理。</li>
+        <li><strong>群與拓撲的統一</strong>：<code>TopologicalGroup</code>、<code>UniformGroup</code>
+          是後來所有「連續群」理論的基礎。</li>
+      </ul>
+    </div>
+
+    {{lean:uniform_space|對照：<code>UniformSpace</code>——一致結構與由它產生的拓撲}}
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>6.5 mathlib 的拓撲工具箱 <span class="tag">導覽</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">值得知道的檔案</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>Topology/Defs/Basic.lean</code>：開集、閉集、鄰域、分離公理；</li>
+        <li><code>Topology/ContinuousMap.lean</code>、<code>Topology/Maps/Basic.lean</code>：
+          連續映射與各種引理；</li>
+        <li><code>Topology/Compactness.lean</code>、<code>Topology/Defs/Filter.lean</code>：
+          緊緻性與濾；</li>
+        <li><code>Topology/Connected.lean</code>：連通性、連通分支、路徑連通；</li>
+        <li><code>Topology/Instances/ENNReal.lean</code> 等：
+          各種「標準」拓撲空間的實例；</li>
+        <li><code>Topology/StoneČech.lean</code>、<code>Topology/Metrizable.lean</code>：
+          Stone–Čech 緊化、可度量化等進階主題。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「連續」的兩種寫法</div>
+      <p>拓撲上「連續」只有一種定義（拉回開集）。
+      但在度量空間裡，人們更常用「$\varepsilon$–$\delta$」或「序列準則」來敘述它，
+      因為更好用。mathlib 兩者都有：
+      <code>Continuous.continuousAt</code>、<code>Continuous.continuous_of_forall_continuousAt</code>、
+      <code>Continuous.tendsto</code>……</p>
+      <p>把它們聯繫起來的定理（例如「度量空間上連續 $\iff$ 序列連續」）
+      在 <code>Topology/Instances/ENNReal.lean</code>、
+      <code>Topology/Metrizable.lean</code> 與 <code>Topology/Sequences.lean</code> 裡。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>6.6 陷阱與要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box warn">
+      <div class="hd">陷阱：把 <code>Compact</code> 與 <code>CompactSpace</code> 搞混</div>
+      <p><code>Compact s</code> 是<strong>集合</strong>的性質；
+      <code>CompactSpace α</code> 是<strong>類型</strong>的性質。
+      兩者透過 <code>isCompact_iff_isClosed_compact</code>（在 Hausdorff 空間）等定理聯繫。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱：以為 Hausdorff 是「預設」</div>
+      <p>不成立。mathlib 裡許多定理需要明確寫出 <code>[HausdorffSpace α]</code>；
+      若忘記，會得到「這個定理對所有拓撲空間都成立」的錯誤直覺
+      （例如「連續函數把閉集映成閉集」需要 Hausdorff）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li><code>TopologicalSpace</code> = 開集的族；連續 = 拉回開集為開集。</li>
+        <li>分離公理是類別：T0/T1/Hausdorff/Regular/Normal。</li>
+        <li><code>Filter</code> 統一「收斂」與「覆蓋」；<code>Compact</code> 有 filter 版本。</li>
+        <li><code>UniformSpace</code> 為「一致連續」與「完备性」而存在，是拓撲的第二次抽象。</li>
+      </ul>
+    </div>
+  </div>
+</section>

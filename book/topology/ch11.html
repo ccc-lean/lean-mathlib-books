@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 11 章　選擇公理與 Tychonoff 定理 — 拓撲學</title>
+<meta name="description" content="乘積緊緻性與 Baire 定理。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">拓撲學</a></h1>
+  <span class="sub">第 11 章　選擇公理與 Tychonoff 定理</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch11.html">第 11 章</a>
+  <a class="btn" href="ch10.html">← 上章</a>
+  <a class="btn" href="ch12.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>11.1 選擇公理與乘積 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">沒有選擇公理，乘積空間的緊緻性就不成立。</p>
+
+    <div class="box note">
+      <div class="hd">選擇公理說什麼</div>
+      <p>「任何一族非空集合，可以從每個集合中挑一個元素。」</p>
+      <p>它看起來無害，但等價於 Zermelo–Fraenkel 公理系統中的其他重要結果，
+      而且與實數的某些性質無關。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Tychonoff）</div>
+      <p>若 $\{X_i\}$ 是一族緊緻 Hausdorff 空間，
+      則乘積 $\prod_i X_i$ 在乘積拓撲下緊緻。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：乘積空間的緊緻性<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/Compactness/Compact.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/Compactness/Compact.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">isCompact_univ_pi</span> {s : ∀ i, <span class="bi">Set</span> (<span class="bi">X</span> i)} (h : ∀ i, <span class="bi">IsCompact</span> (s i)) :
+    <span class="bi">IsCompact</span> (pi univ s) := <span class="kw">by</span> simpa [<span class="bi">Set</span>.pi] using <span class="bi">isCompact_pi_infinite</span> h</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼這個定理如此重要</div>
+      <ul style="margin:.2rem 0 0">
+        <li>它是概率論裡「隨機變數存在」的基礎：取一個非平凡的緊緻群
+          $\mathbb{T}=\{z\in\mathbb{C}:|z|=1\}$ 的任意多個副本，取乘積即可；</li>
+        <li>Stone–Weierstrass 定理（第 5 冊《分析》第 13 章）的證明需要它；</li>
+        <li>它是「局部有限」的全局化版本。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>11.2 Baire 定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Baire 類定理）</div>
+      <p>在完备度量空間（或局部緊緻 Hausdorff 空間）中，
+      可數個閉集 $F_1,F_2,\dots$ 的交在每個非空開集中都稠密。
+      等價地，可數個開集的並在每個非空開集中都稠密。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Baire 空間的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/Defs/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/Defs/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">BaireSpace</span> (<span class="bi">X</span> : Type*) [<span class="bi">TopologicalSpace</span> <span class="bi">X</span>] : Prop <span class="kw">where</span>
+  <span class="bi">baire_property</span> : ∀ f : ℕ → <span class="bi">Set</span> <span class="bi">X</span>, (∀ n, <span class="bi">IsOpen</span> (f n)) → (∀ n, <span class="bi">Dense</span> (f n)) → <span class="bi">Dense</span> (⋂ n, f n)</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">「典型點」的存在</div>
+      <p>Baire 定理的意義：在一個「夠好」的空間裡，
+      一個開集不能被可數個「壞的閉集」完全吃掉。</p>
+      <p>在概率論裡，這對應「典型序列」的存在性：
+      隨機序列幾乎必然具有某性質，而不是「可能具有」。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：無理數稠密</div>
+      <p>$\mathbb{R}$ 是完备的，所以可數個點（閉集）的補——無理數——稠密。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Baire 與逼近</div>
+      <p>Baire 定理讓我們把「連續函數在某個稠密集上等於某函數」
+      提升為「存在連續函數等於它」——
+      這是 Stone–Weierstrass 的核心機制。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>11.3 不完备的後果 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">反例</div>
+      <p>$\mathbb{Q}$ 不是 Baire 空間：可數個單點 $\{q_n\}$ 的並是 $\mathbb{Q}$ 本身，
+      而 $\mathbb{Q}$ 不是閉集（$\mathbb{Q}$ 在 $\mathbb{R}$ 中稠密但不等於 $\mathbb{R}$）。
+      更精確地說，$\mathbb{Q}$ 裡每個非空開集確實稠密於該開集，
+      但它無法作為實數的 Baire 空間使用。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">選擇公理的地位</div>
+      <p>Tychonoff 定理（一般形式）等價於選擇公理。
+      這提醒我們：有些定理看起來「技術性」，其實承載了深层的公理選擇。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>11.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Tychonoff：緊緻空間的（任意）乘積仍緊緻（需選擇公理）。</li>
+      <li>Baire 定理：完备空間中可數個閉集的交在每個開集中稠密。</li>
+      <li>兩者都是「局部資訊全局化」的武器。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch10.html"><span class="lbl">← 第 10 章</span>局部性質與覆蓋</a>
+<a class="next" href="ch12.html"><span class="lbl">第 12 章 →</span>基本群與同倫</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>拓撲的動機</a>
+<a href="ch02.html"><span class="n">02</span>開集與閉集</a>
+<a href="ch03.html"><span class="n">03</span>連續映射</a>
+<a href="ch04.html"><span class="n">04</span>子空間、乘積、粘合</a>
+<a href="ch05.html"><span class="n">05</span>連通性</a>
+<a href="ch06.html"><span class="n">06</span>緊緻性</a>
+<a href="ch07.html"><span class="n">07</span>Hausdorff、規則、正規</a>
+<a href="ch08.html"><span class="n">08</span>度量空間</a>
+<a href="ch09.html"><span class="n">09</span>序列空間與第一可數性</a>
+<a href="ch10.html"><span class="n">10</span>局部性質與覆蓋</a>
+<a href="ch11.html" class="active"><span class="n">11</span>選擇公理與 Tychonoff 定理</a>
+<a href="ch12.html"><span class="n">12</span>基本群與同倫</a>
+<a href="ch13.html"><span class="n">13</span>附錄：覆蓋空間與 Euler 示性數</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

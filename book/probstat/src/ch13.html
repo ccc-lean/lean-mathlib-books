@@ -1,0 +1,92 @@
+<section class="sec" id="s1">
+  <h2>13.1 假設檢定的骨架 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">用數據決定「要不要拒絕一個假設」。</p>
+
+    <div class="box def">
+      <div class="hd">設定</div>
+      <ul style="margin:.2rem 0 0">
+        <li>原假設 $H_0:\theta\in\Theta_0$，對立假設 $H_1:\theta\in\Theta_1$；</li>
+        <li>選擇統計量 $T$ 與拒絕域 $R$；</li>
+        <li>檢定在 $H_0$ 為真時，以概率 $\alpha$ 落入 $R$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">兩種錯誤</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>型 I 錯誤</strong>：$H_0$ 為真卻拒絕（犯第一類錯誤），概率為 $\alpha$；</li>
+        <li><strong>型 II 錯誤</strong>：$H_1$ 為真卻未拒絕（犯第二類錯誤），概率為 $\beta$。</li>
+      </ul>
+      <p>兩者互相權衡：放寬拒絕域會減少型 II 錯誤但增加型 I 錯誤。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>13.2 p 值 <span class="tag">核心</span></h2>
+  <div class="box def">
+    <div class="hd">定義（p 值）</div>
+      <p>在 $H_0$ 為真的前提下，觀察到「至少和實際數據一樣極端」的統計量的概率：
+      $p = \mathbb{P}_{H_0}(T \text{ 更極端})$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">p 值不是「H0 為真的機率」</div>
+      <p>最常見的誤解。p 值是<strong>在</strong> $H_0$ 為真的假設下，
+      得到這種數據的機率。它不回答「$H_0$ 為真的機率是多少」。</p>
+      <p>要回答那個問題，需要貝葉斯方法（第 15 章）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$p=0.049$ 與 $p=0.051$</div>
+      <p>在 $5\%$ 水準下，前者拒絕、後者不拒絕。
+      但兩者之間的差異可能完全沒有實質意義——$p$ 值不是連續的證據刻度，
+      它只是一個門檻的函數。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>13.3 Neyman–Pearson 與功效 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Neyman–Pearson 引理）</div>
+      <p>在 $H_0:\theta=\theta_0$ vs $H_1:\theta=\theta_1$ 的簡單假設下，
+      若密度比 $f_1/f_0$ 為遞增函數，則最有效的檢定是
+      「$f_1/f_0>k$ 時拒絕 $H_0$」。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（功效函數）</div>
+      <p>$\pi(\theta)=\mathbb{P}_\theta(\text{拒絕 }H_0)$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">實務流程</div>
+      <ol style="margin:.2rem 0 0">
+        <li>選統計量（充分統計量通常最優）；</li>
+        <li>定水準 $\alpha$（常見 0.05）；</li>
+        <li>算 p 值或置信區間；</li>
+        <li>報告效應量與信賴區間，而不只是一個 p 值。</li>
+      </ol>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">多重比較</div>
+      <p>做 $k$ 個獨立檢定時，即使全部為真，至少一個 p 值 $\le\alpha$ 的機率是
+      $1-(1-\alpha)^k$。這就是為什麼需要 Bonferroni 校正與 FDR 方法。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>13.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>型 I/II 錯誤的權衡；功效函數 $\pi(\theta)$。</li>
+      <li>p 值 = 在 $H_0$ 下數據的極端程度，<strong>不是</strong> $H_0$ 的機率。</li>
+      <li>Neyman–Pearson：似然比檢定在簡單假設下最有效。</li>
+    </ul>
+  </div>
+</section>

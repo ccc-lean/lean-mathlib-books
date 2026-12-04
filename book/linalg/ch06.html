@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 6 章　秩與線性方程組 — 線性代數</title>
+<meta name="description" content="高斯消元、行階梯形、Rouché–Capelli 定理。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">線性代數</a></h1>
+  <span class="sub">第 6 章　秩與線性方程組</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch06.html">第 6 章</a>
+  <a class="btn" href="ch05.html">← 上章</a>
+  <a class="btn" href="ch07.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>6.1 高斯消元 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把矩陣變成「階梯形」，一切問題都變簡單了。</p>
+
+    <div class="box def">
+      <div class="hd">定義（列變換）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>兩列互換；</li>
+        <li>某列乘以非零純量；</li>
+        <li>某列加上另一列的倍數。</li>
+      </ul>
+      <p>這三種操作都不改變方程組的解集（在第一種、第二種的情形下，
+      要注意第二種對應的方程要相應縮放；整體而言是同解變形）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：解一個方程組</div>
+      <p>$$
+      \begin{cases} x + y = 3\\ 2x - y = 0\end{cases}
+      \;\Longrightarrow\;
+      \begin{pmatrix}1&1\\2&-1\end{pmatrix}
+      \to
+      \begin{pmatrix}1&1\\0&-3\end{pmatrix}
+      \to
+      \begin{pmatrix}1&1\\0&1\end{pmatrix}
+      $$</p>
+      <p>回代得 $y = 3$，$x = 0$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>6.2 秩 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（秩）</div>
+      <p>矩陣的<strong>秩</strong>是它的列向量空間的維數（等於行向量空間的維數）。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>行變換不改變秩；</li>
+        <li>$\operatorname{rank} A + \operatorname{nullity} A = n$（秩–零度定理的矩陣版）；</li>
+        <li>$\operatorname{rank}(AB) \le \operatorname{rank} A$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「秩」的兩種算法</div>
+      <p>秩可以用<strong>列</strong>化簡算出（階梯形中非零列的數目），
+      也可以用<strong>行</strong>化簡算出。
+      兩者相等，是因為轉置不改變秩（由 $\operatorname{rank} A = \operatorname{rank} A^{T}$ 得出，
+      而這要用到子空間的對偶性——第 11 章）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>6.3 Rouché–Capelli 定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Rouché–Capelli）</div>
+      <p>方程組 $Ax = b$ 有解 $\iff$ $\operatorname{rank}(A) = \operatorname{rank}(A|b)$；
+      若有解，解集是仿射空間 $x_0 + \ker A$，自由度為 $n - \operatorname{rank} A$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：三種情形</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\operatorname{rank}(A) < \operatorname{rank}(A|b)$：<strong>無解</strong>（矛盾行）；</li>
+        <li>兩秩相等且等於 $n$：<strong>唯一解</strong>；</li>
+        <li>兩秩相等且小於 $n$：<strong>無窮多解</strong>（一個仿射族）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">幾何解讀</div>
+      <p>$Ax = b$ 有解 $\iff$ $b \in \operatorname{im} A$。
+      所以問題是：「$b$ 是否落在 $A$ 的像裡？」</p>
+      <p>秩–零度定理把這句話翻譯成數字：
+      $\dim\operatorname{im} A = \operatorname{rank} A$，
+      $\dim(\text{像的陪集}) = n - \operatorname{rank} A$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>6.4 計算的策略 <span class="tag">實務</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">消元的兩種方向</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>向前消元</strong>（得到上階梯形）：用來算秩、解方程組；</li>
+        <li><strong>向後消元</strong>（得到對角形或標準形）：用來算行列式。</li>
+      </ul>
+      <p>算行列式時要追蹤<strong>縮放因子</strong>與<strong>互換次數</strong>：
+      每互換一次變號，每乘 $c$ 就乘 $c$。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">「我們總能化成標準形」是有限維的事</div>
+      <p>有限維矩陣可以化成對角形（標準形 $P^{-1}AP = D$），
+      但<strong>不是</strong>一定可以化成對角矩陣（相似於對角矩陣）——
+      後者需要矩陣可對角化（第 8 章）。</p>
+      <p>初學者最常見的錯誤就是把這兩件事混為一談。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>6.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>列變換（互換、縮放、相加）不改變解集；階梯形是標準形。</li>
+      <li><strong>秩</strong> = 列空間維數；$\operatorname{rank} A + \operatorname{nullity} A = n$。</li>
+      <li><strong>Rouché–Capelli</strong>：$Ax=b$ 可解 $\iff$ 兩秩相等。</li>
+      <li>向前消元解方程；向後消元算行列式。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch05.html"><span class="lbl">← 第 5 章</span>行列式</a>
+<a class="next" href="ch07.html"><span class="lbl">第 7 章 →</span>特徵多項式與特徵值</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>向量空間與模</a>
+<a href="ch02.html"><span class="n">02</span>線性映射</a>
+<a href="ch03.html"><span class="n">03</span>基與維數</a>
+<a href="ch04.html"><span class="n">04</span>矩陣</a>
+<a href="ch05.html"><span class="n">05</span>行列式</a>
+<a href="ch06.html" class="active"><span class="n">06</span>秩與線性方程組</a>
+<a href="ch07.html"><span class="n">07</span>特徵多項式與特徵值</a>
+<a href="ch08.html"><span class="n">08</span>對角化與最小多項式</a>
+<a href="ch09.html"><span class="n">09</span>內積空間</a>
+<a href="ch10.html"><span class="n">10</span>正交化與分解</a>
+<a href="ch11.html"><span class="n">11</span>雙線性形式與對偶</a>
+<a href="ch12.html"><span class="n">12</span>范數與壓縮算子</a>
+<a href="ch13.html"><span class="n">13</span>Jordan 與奇異值分解</a>
+<a href="ch14.html"><span class="n">14</span>無限維線性代數預覽</a>
+<a href="ch15.html"><span class="n">15</span>附錄：張量與外積</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

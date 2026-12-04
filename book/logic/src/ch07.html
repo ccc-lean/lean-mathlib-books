@@ -1,0 +1,237 @@
+<section class="sec" id="s1">
+  <h2>7.1 兩種「推出來」 <span class="tag">區分</span></h2>
+  <div class="body">
+    <p class="lead">「$T$ 能推出 $\varphi$」有兩種意思，而它們的關係是整個邏輯學最深的一個定理。</p>
+
+    <div class="box def">
+      <div class="hd">定義（語法後承與語意後承）</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>語法後承</strong>（syntactic consequence）：$T \vdash \varphi$，
+          意思是存在一個有限的推導，把 $T$ 的句子與公理變成 $\varphi$；</li>
+        <li><strong>語意後承</strong>（semantic consequence）：$T \vDash \varphi$，
+          意思是對每個滿足 $T$ 的結構 $M$，都有 $M \vDash \varphi$。</li>
+      </ul>
+    </div>
+
+    <p>兩者的直覺完全不同：</p>
+    <ul>
+      <li>語法後承是<strong>演算法</strong>的：可以逐步檢查；</li>
+      <li>語意後承是<strong>真值</strong>的：要檢查「所有結構」。</li>
+    </ul>
+
+    <p>顯然有 $\vdash \Rightarrow \vDash$（證明是對的），
+    但反過來顯然不「顯然」——它正是哥德爾 1929 年的完全性定理。</p>
+
+    <div class="box note">
+      <div class="hd">用 SAT 的語言重述</div>
+      <p>在命題邏輯裡，情況很好：可滿足性<strong>可判定</strong>（第 4 章的 CNF +
+      DPLL），所以語意後承也可以用機器決定。</p>
+      <p>在一階邏輯裡就麻煩了：可滿足性<strong>不可判定</strong>（Church 的定理，
+      見 7.6 節）。所以「完全性」這個定理格外珍貴——它說明
+      雖然沒有演算法，但<strong>證明的存在性</strong>還是有保證的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>7.2 可靠性 <span class="tag">定理</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（可靠性，soundness）</div>
+      <p>若 $T \vdash \varphi$，則 $T \vDash \varphi$。</p>
+    </div>
+
+    <p>證明是結構性的：對推導做歸納，每一步推理規則在語意下都是合法的
+    （比如從 $M \vDash \varphi$ 與 $M \vDash \varphi \to \psi$ 推出 $M \vDash \psi$）。
+    最後一步把整個推導的解釋固定下來。</p>
+
+    <div class="box note">
+      <div class="hd">可靠性是「免費的」但極其重要</div>
+      <p>它保證：<strong>只要找到一個證明，這件事就是真的</strong>。
+      這正是形式化數學的合法性來源——不是「我覺得證明了」，
+      而是「有一個有限的推導，而推導規則在語意下保真」。</p>
+      <p>第 8 章會說明 Lean 裡的每一條定理都是靠這種方式獲得它的保證。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">可靠性在實務中的樣子</div>
+      <p>假設你用 Lean 證明了 $\forall n,\; n^2 \ge n$。
+      可靠性保證的是：這個命題在<strong>任何</strong>結構裡都為真——
+      不只是在整數裡。任何一個可信的 Lean 實作，都讓你可以
+      「把定理從 Lean 裡抽出來，直接放進論文」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>7.3 完全性 <span class="tag">定理</span></h2>
+  <div class="body">
+    <p class="lead">這是整個邏輯學最深刻的定理之一。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（哥德爾完全性定理）</div>
+      <p>若 $T \vDash \varphi$，則 $T \vdash \varphi$。</p>
+    </div>
+
+    <p>用白話說：<strong>凡是語意上必然的，就一定證得出來</strong>。</p>
+
+    <div class="box warn">
+      <div class="hd">注意它沒說什麼</div>
+      <p>完全性<strong>不是</strong>說「證明可以機械地找出來」。
+      它只說「存在一個證明」。找證明是另一個問題（7.6 節會說明它不可判定）。</p>
+      <p>另外，完全性定理有個技術前提：語言通常是<strong>可數</strong>的
+      （只有可數多個符號），並且用的是標準語意。
+      這些前提不是裝飾——去掉之後會有更強的系統（例如二階邏輯），
+      那裡的完全性定理就失效了。</p>
+    </div>
+
+    <h3>完全性定理怎麼證？</h3>
+
+    <p>標準證明（Henkin 1930）用了一個精巧的想法：</p>
+    <ol style="margin:.3rem 0 0">
+      <li>先假設 $T \vDash \varphi$，那麼每個 $T \cup \{\neg\varphi\}$ 的有限子集都不可滿足
+        （否則那個有限子集會是 $T$ 的一個反例模型）；</li>
+      <li>用 Zorn 引理把每個公式「補上」一個見證，構造一個<strong>完全模型</strong>
+        （其中每個公式或其否定恰有一個成立）；</li>
+      <li>這個完全模型滿足 $T$，且滿足 $\neg\varphi$——與 $T \vDash \varphi$ 矛盾；</li>
+      <li>所以 $T \cup \{\neg\varphi\}$ 不可滿足，於是 $T \vdash \varphi$。</li>
+    </ol>
+
+    <p>第 2 步是關鍵：它的名字叫 <strong>Henkin 化</strong>，
+    而「把所有公式都補成完全」這件事，就是第 5.4 節的 Skolem 化想法的完整版。</p>
+
+    <div class="box note">
+      <div class="hd">Henkin 化與 mathlib</div>
+      <p>mathlib 裡有整個 <code>ModelTheory/Skolem.lean</code>
+      檔案在處理「把一個結構擴成 Skolem 結構」這件事，
+      也就是在一階語言裡把「$\exists$」都換成具體的選擇函數。
+      這是 Henkin 化在具體結構上的版本。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>7.4 緊緻性 <span class="tag">定理</span></h2>
+  <div class="body">
+    <div class="lead">緊緻性是「局部」與「整體」之間的一座橋。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（緊緻性，compactness）</div>
+      <p>若一階理論 $T$ 的每個有限子集都可滿足，則 $T$ 本身可滿足。</p>
+    </div>
+
+    <p>等價地：若 $T \vDash \varphi$，則存在 $T$ 的<strong>有限</strong>子集 $T_0$
+    使得 $T_0 \vDash \varphi$。</p>
+
+    <div class="box ex">
+      <div class="hd">例子：存在一個不可數的超越數</div>
+      <p>考慮理論 $T$：「語言是算術語言，論域有<strong>至少 $n$ 個</strong>元素」
+      對每個自然數 $n$ 各取一條，再加上「每個元素在某個多項式上是超越的」。</p>
+      <p>$T$ 的每個有限子集都只要求「論域夠大」，顯然可滿足。
+      緊緻性告訴我們：整個 $T$ 可滿足——也就是存在一個
+      <strong>不可數</strong>（或至少任意大的）的域，其每個元素都是超越數。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">緊緻性的力量</div>
+      <p>緊緻性讓我們能問出「只有<strong>有限</strong>條公理就能推出什麼」，
+      這在模型論裡是主力工具（ultrafilter 與超積構造）。
+      它也是「Henkin 化只加有限條公理」這個事實的後果。</p>
+    </div>
+
+    <p>「可滿足」在 mathlib 裡是一個一等公民：</p>
+
+    {{lean:is_satisfiable|對照：可滿足性的定義}}
+
+    <p>「可滿足」有兩個顯而易見的性質。第一，<strong>上推</strong>：
+    滿足更多公理的理論更難被滿足。</p>
+
+    {{lean:is_satisfiable_mono|對照：可滿足性對理論的單調性}}
+
+    <p>第二，<strong>每個有限片段都可滿足</strong>——
+    這正是緊緻性定理的假設。</p>
+
+    {{lean:is_finitely_satisfiable|對照：可滿足性蘊含有限可滿足性}}
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>7.5 超積：把一堆結構拼成一個 <span class="tag">技術</span></h2>
+  <div class="body">
+    <p class="lead">這是模型論最華麗的構造之一，也是緊緻性證明的引擎。</p>
+
+    <div class="box def">
+      <div class="hd">定義（超積，粗略版）</div>
+      <p>給定一族結構 $M_i$（$i \in I$）與一個<strong>超濾</strong> $\mathcal U$ 上的 $I$，
+      可以構造一個新結構 $M = \prod_i M_i / \mathcal U$（超積），
+      使得「在某個 $I$ 裡幾乎每個（也就是 $\mathcal U$-大集）成立的性質」
+      在 $M$ 裡成立。</p>
+    </div>
+
+    <p>超積的厲害之處在於：它能把「一串小結構」壓縮成一個大結構，
+    而把被壓縮掉的那些「例外」丟進一個零測集裡。</p>
+
+    {{lean:ultraproduct|對照：超積上的結構}}
+
+    <div class="box note">
+      <div class="hd">第一種非標準模型</div>
+      <p>最經典的應用：取 $(\mathbb{N}, +, \times, 0, 1, <)$ 的超積，
+      用一個包含所有「有限大」的 ultrafilter，得到一個
+      <strong>非標準自然數</strong>的模型：在那裡存在一個「大於所有標準自然數」的數。</p>
+      <p>這個模型滿足 Peano 算術的所有公理（第 9 章的主題），
+      但不是標準的自然數。這說明：<strong>公理不能唯一決定它的模型</strong>——
+      這是第 9 章與第 3 冊《集合論》都會回頭引用的事實。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>7.6 不可判定性 <span class="tag">極限</span></h2>
+  <div class="body">
+    <p class="lead">完全性說「證明存在」，但沒有說「怎麼找」。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（Church，1936）</div>
+      <p>一階邏輯的可滿足性問題<strong>不可判定</strong>：
+      沒有演算法能對任意的一階公式 $T, \varphi$ 判斷 $T \vDash \varphi$ 是否成立。</p>
+    </div>
+
+    <p>這個定理的後果非常具體：</p>
+    <ul>
+      <li>沒有「一階邏輯的 SAT 求解器」能對所有實例給出答案；</li>
+      <li>但<strong>特例</strong>常常可以判定。例如<strong>單調量詞</strong>的片段
+        （只有 $\exists$ 與 $\forall$ 交替出現而沒有函數符號）是可以判定的
+        （這是 Herbrand 定理的結果）；</li>
+      <li>實務上，人類與自動證明器只在「容易的片段」上工作。</li>
+    </ul>
+
+    <div class="box note">
+      <div class="hd">這對數學家意味著什麼</div>
+      <p>不可判定性<strong>不</strong>意味著數學完了。它意味著：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>不存在一個能證明所有真命題的自動化程序（至少在一般情形）；</li>
+        <li>但每一條<strong>具體的</strong>數學命題仍然可能是可判定的、可證明的；</li>
+        <li>而且我們有<strong>真理性</strong>的保證（可靠性）與
+          <strong>存在性</strong>的保證（完全性）——這兩件事合起來已經非常強了。</li>
+      </ul>
+      <p>第 10 章會回到這個主題，討論形式化數學實際上怎麼改變了數學的做法。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s7">
+  <h2>7.7 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li><strong>語法後承</strong>（可檢查的推導）與<strong>語意後承</strong>（所有模型都滿足）是兩回事。</li>
+      <li><strong>可靠性</strong>：證明出來的必然是真的。這是形式化數學的合法性來源。</li>
+      <li><strong>完全性</strong>（Gödel）：語意上必然的就一定證得出來——
+      但只說「存在」，不說「怎麼找」。</li>
+      <li><strong>緊緻性</strong>：局部可滿足 $\Rightarrow$ 整體可滿足；
+      它讓我們能用有限條公理做全局推理。</li>
+      <li><strong>超積</strong>把一族結構壓縮成一個，是非標準模型的來源。</li>
+      <li>一階邏輯<strong>不可判定</strong>（Church）：沒有萬能程序，
+      但特例（單調片段）仍然可判定。</li>
+    </ul>
+  </div>
+</section>

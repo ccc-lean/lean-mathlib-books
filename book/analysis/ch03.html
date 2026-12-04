@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 3 章　序列的極限 — 分析學</title>
+<meta name="description" content="ε–N 定義、極限運算律、單調有界定理、p-級數。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">分析學</a></h1>
+  <span class="sub">第 3 章　序列的極限</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch03.html">第 3 章</a>
+  <a class="btn" href="ch02.html">← 上章</a>
+  <a class="btn" href="ch04.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>3.1 極限的定義 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">「$a_n$ 趨近 $L$」到底什麼意思？</p>
+
+    <div class="box def">
+      <div class="hd">定義（$\varepsilon$–$N$ 定義）</div>
+      <p>$a_n \to L$ 若對每個 $\varepsilon > 0$ 存在 $N$ 使 $n \ge N \Rightarrow |a_n - L| < \varepsilon$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一句話解釋</div>
+      <p>「不管你把誤差門檻定得多小，最終都會有一個位置，
+      從那裡以後所有的項都在這個小圈圈裡。」</p>
+      <p>關鍵是「最終」：極限只管尾端，不管前面幾項——
+      前面有限項可以任意亂。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$1/n \to 0$</div>
+      <p>給定 $\varepsilon>0$，取 $N > 1/\varepsilon$，
+      則 $n \ge N \Rightarrow |1/n - 0| = 1/n < \varepsilon$。✓</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>3.2 極限的算術 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（極限運算律）</div>
+      <p>若 $a_n \to a$、$b_n \to b$，則</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$a_n + b_n \to a + b$；</li>
+        <li>$a_n - b_n \to a - b$；</li>
+        <li>$a_n b_n \to ab$；</li>
+        <li>$b_n \ne 0$（充分大時）$\Rightarrow a_n/b_n \to a/b$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的核心技術：「把誤差加起來」</div>
+      <p>例如 $a_nb_n - ab = a_n(b_n - b) + b(a_n - a)$，</p>
+      <div class="math-block">$$|a_nb_n - ab| \le |a_n||b_n-b| + |b||a_n-a|$$</div>
+      <p>這就是第 2 章說的「誤差寫成乘積，逐因子估計」。
+      只要 $a_n, b_n$ 都有界，兩項都能壓到 $\varepsilon/2$ 以下。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$\lim n\cdot\frac{1}{n^2} = 0$</div>
+      <p>雖然 $n \to \infty$，但這是「乘積的極限」：
+      $n \cdot \frac1{n^2} = \frac1n \to 0$。✓</p>
+      <p>警告：$n \to \infty$ 與 $\frac1n \to 0$ 兩者相乘，
+      不能直接套「$\infty \cdot 0$」的直覺——必須回到定義。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>3.3 單調有界定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（單調）</div>
+      <p>$(a_n)$ 單調遞增若 $a_{n+1} \ge a_n$；單調遞減若 $a_{n+1} \le a_n$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 中的單調性<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Order/Monotone/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Order/Monotone/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">Monotone</span> (f : α → β) : Prop :=
+  ∀ ⦃a b⦄, a ≤ b → f a ≤ f b
+
+to_dual_insert_cast <span class="bi">Monotone</span> := forall_comm.eq</code></pre>
+</details>
+
+    <div class="box thm">
+      <div class="hd">定理（單調有界定理）</div>
+      <p>單調遞增且有上界的數列收斂；單調遞減且有下界的數列收斂。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">這是完备性的第一個應用</div>
+      <p>證明思路：令 $S = \{a_n\}$，取 $L = \sup S$（存在性來自完备性）。
+      再證明 $a_n \to L$：對任意 $\varepsilon>0$，$L - \varepsilon/2$ 不是上界，
+      所以存在 $N$ 使 $a_N > L - \varepsilon/2$；由單調性，
+      $n \ge N \Rightarrow L - \varepsilon/2 < a_n \le L$，故 $|a_n - L| < \varepsilon$。</p>
+      <p>注意「完备性」只用在<strong>一個地方</strong>：取上确界。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$a_n = 1 - 1/n$：單調遞增、有上界 $1$，收斂到 $1$。</li>
+        <li>$a_n = n$：單調遞增但無上界，不收斂。</li>
+        <li>$a_n = (-1)^n$：有界但不單調，不收斂。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>3.4 $p$-級數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>$\sum_{n=1}^\infty \frac{1}{n^p}$ 收斂 $\iff p > 1$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">證明的想法（$p = 2$）</div>
+      <p>用「分組」技巧：</p>
+      <div class="math-block">$$1 + \frac12 + \left(\frac13+\frac14\right) + \left(\frac15+\cdots+\frac18\right)+\cdots$$</div>
+      <p>第 $k$ 組有 $2^{k-1}$ 項，每項 $\le 2^{-(k-1)}$，
+      所以每組 $\le \frac12$。若部分和要超過 $m$，需要至少 $2m$ 組，
+      這迫使部分和至少增長到某個比例——對比「和 $\le 1 + k/2$ 成長太慢」的
+      調和級數發散證明。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這個例子重要</div>
+      <p>因為 $p$-級數是第一批「有明確答案」的無窮和。
+      它們在 Fourier 分析（第 11 冊《泛函分析》）中決定
+      Sobolev 空間的嵌入，也出現在物理中的相變臨界指數。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>3.5 Bolzano–Weierstrass 定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Bolzano–Weierstrass）</div>
+      <p>每個有界序列都有收斂子列。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">與單調有界定理的關係</div>
+      <p>Bolzano–Weierstrass 說明「亂走」也沒關係，
+      只要不跑出有界範圍，總能找到一個收斂的子列。</p>
+      <p>它的證明是「二分法」：序列落在某個 $[a, c]$ 或 $[c, b]$ 中，
+      一直二分下去，再用完备性取極限。
+      這是「聚點」概念的來源，也是第 4 章的主題。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>3.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>$\varepsilon$–$N$ 定義：極限只管尾端。</li>
+      <li>極限運算律的證明核心是「誤差估計」。</li>
+      <li><strong>單調有界定理</strong>：完备性只用在「取上确界」一步。</li>
+      <li>$p$-級數收斂 $\iff p>1$；<strong>Bolzano–Weierstrass</strong>：有界序列有收斂子列。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch02.html"><span class="lbl">← 第 2 章</span>序與誤差估計</a>
+<a class="next" href="ch04.html"><span class="lbl">第 4 章 →</span>子序列與聚點</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>實數的兩個面</a>
+<a href="ch02.html"><span class="n">02</span>序與誤差估計</a>
+<a href="ch03.html" class="active"><span class="n">03</span>序列的極限</a>
+<a href="ch04.html"><span class="n">04</span>子序列與聚點</a>
+<a href="ch05.html"><span class="n">05</span>連續性</a>
+<a href="ch06.html"><span class="n">06</span>極值與介值定理</a>
+<a href="ch07.html"><span class="n">07</span>導數</a>
+<a href="ch08.html"><span class="n">08</span>中值定理族</a>
+<a href="ch09.html"><span class="n">09</span>級數與冪級數</a>
+<a href="ch10.html"><span class="n">10</span>exp 與 log</a>
+<a href="ch11.html"><span class="n">11</span>三角函數</a>
+<a href="ch12.html"><span class="n">12</span>一致收斂</a>
+<a href="ch13.html"><span class="n">13</span>Stone–Weierstrass 與 Arzelà–Ascoli</a>
+<a href="ch14.html"><span class="n">14</span>附錄：Gamma、Bessel、Zeta</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

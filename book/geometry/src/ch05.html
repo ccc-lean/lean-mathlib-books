@@ -1,0 +1,118 @@
+<section class="sec" id="s1">
+  <h2>5.1 三角形面積 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">面積是幾何中最「可加」的量。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（面積公式）</div>
+      <p>底 $a$、高 $h$ 的三角形面積 $= \frac12 ah$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">座標證明</div>
+      <p>設 $A,B,C$ 為三點。面積 $=\frac12|\det(B-A, C-A)|$。</p>
+      <p>用底 $AB$ 與高 $h$（$C$ 到直線 $AB$ 的距離）：
+      面積 $=\frac12|AB|\cdot h$。</p>
+      <p>兩者相等，因為 $|AB|\cdot h = |\det(B-A, C-A)|$——
+      這正是「行列式的幾何意義 = 平行四邊形面積」。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「外積」的角色</div>
+      <p>在三維，兩個向量的<strong>叉積</strong>的模長等於它們張成的平行四邊形面積。
+      這是三維幾何的基本工具。</p>
+    </div>
+
+    {{lean:cross|對照：叉積}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>5.2 Heron 公式與畢氏定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Heron 公式）</div>
+      <p>三邊為 $a,b,c$ 的三角形面積 $S$ 滿足</p>
+      <div class="math-block">$$S = \sqrt{s(s-a)(s-b)(s-c)},\qquad s=\frac{a+b+c}{2}$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">用行列式寫面積</div>
+      <p>「$2S = |\det|$」這個公式把面積與第 4 冊《線性代數》第 5 章的行列式接起來：
+      行列式不只是抽象的代數量，它有<strong>幾何意義</strong>。</p>
+    </div>
+
+    {{lean:matrix|對照：矩陣（用來寫行列式的幾何意義）}}
+
+    {{lean:det|對照：行列式}}
+
+    <div class="box ex">
+      <div class="hd">Heron 公式的座標推導</div>
+      <p>設 $C=(x,y)$、$A=(0,0)$、$B=(c,0)$，則
+      $b^2=x^2+y^2$、$a^2=(x-c)^2+y^2$，
+      相減得 $x = \frac{b^2+c^2-a^2}{2c}$，故</p>
+      <div class="math-block">$$4S^2 = 4\cdot\frac{c^2y^2}{4} = c^2y^2
+        = c^2b^2 - (b^2+c^2-a^2)^2/4\cdot4 = 4b^2c^2 - (b^2+c^2-a^2)^2$$</div>
+      <p>整理得 $16S^2 = (a+b+c)(-a+b+c)(a-b+c)(a+b-c)
+      = 16s(s-a)(s-b)(s-c)$，所以 $S=\sqrt{s(s-a)(s-b)(s-c)}$。✓</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（畢氏定理）</div>
+      <p>直角三角形兩直角邊為 $a,b$、斜邊為 $c$，則 $a^2+b^2=c^2$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">畢氏定理的深遠意義</div>
+      <p>它把「平方」和「幾何」聯繫起來：
+      兩個平方的和 = 另一個平方。</p>
+      <p>更深刻的版本（英國數學家 Wiggett 1912）：
+      任何正整數都能唯一地寫成<strong>四個平方</strong>之和。
+      這是第 12 冊《數論》的主題之一。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>5.3 圓的面積與圓環 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>半徑 $r$ 的圓面積 $=\pi r^2$；</li>
+        <li>圓周長 $=2\pi r$；</li>
+        <li>圓環面積 $=\pi(R^2-r^2)$。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">面積 $\pi r^2$ 的積分證明（第 6 冊《微積分》第 13 章）</div>
+      <p>極座標：$A = \int_0^{2\pi}\int_0^R r\,dr\,d\theta
+      = 2\pi\cdot\frac{R^2}{2} = \pi R^2$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">用「切割重排」證明 $\pi r^2$</div>
+      <p>把圓切成許多小扇形，交錯排列成近似長方形：
+      長約 $\pi r$，寬約 $r$，面積約 $\pi r^2$。</p>
+      <p>這是 Archimedes 的方法，也是「面積公式的積分解釋」的第一課。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">圓環面積與費馬的巧妙</div>
+      <p>費馬用「內切正多邊形 $\to$ 圓、外切正多邊形 $\to$ 圓」
+      夾逼出 $\pi$ 的值。這是第 12 冊《數論》中 $\pi$ 的計算的開端。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>5.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>面積 $=\frac12|\det|$；叉積的模長是平行四邊形面積。</li>
+      <li>Heron 公式由座標推導；畢氏定理連接平方與幾何。</li>
+      <li>圓面積 $\pi r^2$、圓周長 $2\pi r$：積分證明與切割重排證明。</li>
+    </ul>
+  </div>
+</section>

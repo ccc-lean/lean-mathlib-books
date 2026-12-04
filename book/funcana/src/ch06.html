@@ -1,0 +1,84 @@
+<section class="sec" id="s1">
+  <h2>6.1 對偶空間 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「連續線性泛函」收集起來，它自己也是一個 Banach 空間。</p>
+
+    <div class="box def">
+      <div class="hd">定義（對偶）</div>
+      <p>$X^* = \mathcal{L}(X,\mathbb{K})$（連續線性泛函），
+      范數 $\|f\|=\sup_{\|x\|\le1}|f(x)|$。</p>
+    </div>
+
+    {{lean:dual|對照：對偶模的定義}}
+
+    {{lean:clm|對照：連續線性映射（即泛函）的結構}}
+
+    <div class="box note">
+      <div class="hd">$X^*$ 是 Banach 空間</div>
+      <p>範數 $\|\cdot\|$ 滿足三角不等式（來自 $\|\cdot\|$ 的三角不等式），
+      且 $X^*$ 完备——這是雙對偶映射 $J:X\to X^{**}$ 有用的前提。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>6.2 雙對偶 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（雙對偶、規範嵌入）</div>
+      <p>$X^{**}=(X^*)^*$；$J:X\to X^{**}$，$J(x)(f)=f(x)$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$J$ 一定是等距單射；</li>
+        <li>若 $X$ 是 reflexive（$J$ 滿射），則 $X\cong X^{**}$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">有限維 vs. 無限維</div>
+      <p>有限維空間都是 reflexive；Hilbert 空間也是（第 7 章 Riesz 定理）。
+      但許多 Banach 空間不是，例如 $c_0$、$L^1$、$L^\infty$。</p>
+      <p>「reflexive」是相當重要的性質：
+      它讓「原空間的問題」與「對偶空間的問題」互相等價。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>6.3 弱* 拓撲 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">弱* 收斂</div>
+      <p>$f_\alpha\rightharpoonup^* f$ 若對每個 $x\in X$：$f_\alpha(x)\to f(x)$。</p>
+      <p>也就是：$X^*$ 上的弱* 收斂，就是把 $X$ 當作「索引集」的逐點收斂。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼弱* 拓撲有點「怪」</div>
+      <p>它依賴於 $X$，而不是只依賴 $X^*$——
+      這是它比弱拓撲更粗、也更容易緊緻的原因。
+      對偶 $X^*$ 的弱* 拓撲可以看成「$X$ 點上的乘積拓撲」的某種極限。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">實用價值</div>
+      <p>弱* 閉集把對偶空間裡的「封閉原理」連到原空間的幾何上。
+      例如：$f_n$ 弱* 收斂到 $f$，則 $f$ 仍是連續線性泛函
+      （因為在單位球上取上确界即可）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>6.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>$X^*$ 是 Banach 空間；$J:X\to X^{**}$ 等距單射。</li>
+      <li>Reflexive 空間與其對偶同構。</li>
+      <li>弱* 收斂 = 在原空間上逐點收斂。</li>
+    </ul>
+  </div>
+</section>

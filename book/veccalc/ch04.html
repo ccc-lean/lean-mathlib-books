@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 4 章　線積分與面積分 — 向量微積分</title>
+<meta name="description" content="功、環量、通量；定向與符號；保守場的初步。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">向量微積分</a></h1>
+  <span class="sub">第 4 章　線積分與面積分</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch04.html">第 4 章</a>
+  <a class="btn" href="ch03.html">← 上章</a>
+  <a class="btn" href="ch05.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>4.1 線積分 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">線積分有兩個版本：沿曲線「加權求和」與「沿曲線累加向量」。</p>
+
+    <div class="box def">
+      <div class="hd">定義（第一型線積分）</div>
+      <p>設 $C$ 由正則曲線 $r : [a,b]\to\mathbb{R}^n$ 參數化，$f$ 在 $C$ 上連續。定義</p>
+      <div class="math-block">$$\int_C f\,ds := \int_a^b f(r(t))\,\|r'(t)\|\,dt .$$</div>
+      <p>它是「沿曲線的長度加權平均」，且在<strong>重參數化</strong>下不變：
+      若 $r = \tilde r\circ\phi$（$\phi$ 單調），則 $\int_C f\,ds$ 不變 ✓。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（第二型線積分：向量場的功）</div>
+      <p>設 $X : \mathbb{R}^n\to\mathbb{R}^n$ 連續，$C$ 由正則曲線 $r:[a,b]\to\mathbb{R}^n$ 參數化。定義</p>
+      <div class="math-block">$$\int_C X\cdot d r := \int_a^b \langle X(r(t)),\, r'(t)\rangle\,dt .$$</div>
+      <p>物理意義：$X$ 是力場，$r$ 是粒子的軌跡，則此積分是<strong>力做的功</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">兩種線積分的差別（重要）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>第一型 $\int_C f\,ds$：$ds$ 是<strong>非定向</strong>的弧長元，
+          因此結果與參數化方向無關；</li>
+        <li>第二型 $\int_C X\cdot dr$：把「速度」$dr$ 與力場內積，
+          因此<strong>反向參數化會變號</strong>。</li>
+      </ul>
+      <p>這個區別在第 5 章會有實際後果：格林定理與斯托克斯定理都涉及第二型，
+      因此必須指定定向。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「只與曲線有關」的技術</div>
+      <p>若 $X$ 連續且 $C$ 由 $r$ 參數化，則第二型線積分也可寫成</p>
+      <div class="math-block">$$\int_C X\cdot dr = \int_C \langle X, T\rangle\,ds ,$$</div>
+      <p>其中 $T$ 是單位切向量。這個形式說明：
+      第二型線積分是「沿路徑的切向分量」對弧長的積分。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 的曲線積分（1-形式沿路徑的積分）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Integral/CurveIntegral/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Integral/CurveIntegral/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">curveIntegral_def</span> [<span class="bi">NormedSpace</span> ℝ <span class="bi">F</span>] (ω : <span class="bi">E</span> → <span class="bi">E</span> →<span class="bi">L</span>[𝕜] <span class="bi">F</span>) (γ : <span class="bi">Path</span> a b) :
+    <span class="bi">curveIntegral</span> ω γ = ∫ t <span class="kw">in</span> <span class="num">0</span>..<span class="num">1</span>, <span class="bi">curveIntegralFun</span> ω γ t := <span class="kw">by</span>
+  <span class="kw">simp</span> +instances only [<span class="bi">curveIntegral</span>, <span class="bi">NormedSpace</span>.restrictScalars_eq]</code></pre>
+</details>
+    <details class="lean">
+<summary>對照：曲線積分的可積性條件<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Integral/CurveIntegral/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Integral/CurveIntegral/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">CurveIntegrable</span> (ω : <span class="bi">E</span> → <span class="bi">E</span> →<span class="bi">L</span>[𝕜] <span class="bi">F</span>) (γ : <span class="bi">Path</span> a b) : Prop :=
+  <span class="bi">IntervalIntegrable</span> (<span class="bi">curveIntegralFun</span> ω γ) volume <span class="num">0</span> <span class="num">1</span>
+
+<span class="cm">/-- Integral of a 1-form `ω : E → E →L[𝕜] F` along a path `γ`,</span>
+defined as $\int_0^<span class="num">1</span> \<span class="kw">omega</span>(\gamma(t))(\gamma'(t))$.
+
+<span class="bi">The</span> actual definition uses `<span class="bi">curveIntegralFun</span>` which uses `<span class="bi">Path</span>.extend γ`
+and `derivWithin (<span class="bi">Path</span>.extend γ) (<span class="bi">Set</span>.<span class="bi">Icc</span> <span class="num">0</span> <span class="num">1</span>) t`,
+because calculus-related definitions <span class="kw">in</span> <span class="bi">Mathlib</span> expect globally defined functions as arguments. -/
+@[no_expose] <span class="kw">noncomputable</span> <span class="kw">def</span> <span class="bi">curveIntegral</span> (ω : <span class="bi">E</span> → <span class="bi">E</span> →<span class="bi">L</span>[𝕜] <span class="bi">F</span>) (γ : <span class="bi">Path</span> a b) : <span class="bi">F</span> :=
+  <span class="bi">letI</span> : <span class="bi">NormedSpace</span> ℝ <span class="bi">F</span> := .restrictScalars ℝ 𝕜 <span class="bi">F</span>
+  ∫ t <span class="kw">in</span> <span class="num">0</span>..<span class="num">1</span>, <span class="bi">curveIntegralFun</span> ω γ t
+
+alias curveIntegral_def' := <span class="bi">curveIntegral</span>.eq_def</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>4.2 面積分與通量 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（第一型面積分）</div>
+      <p>設 $S$ 由正則參數化 $r : U\subseteq\mathbb{R}^2\to\mathbb{R}^3$ 給出，
+      $f$ 在 $S$ 上連續。定義</p>
+      <div class="math-block">$$\iint_S f\,dS := \iint_U f(r(u,v))\,\|r_u\times r_v\|\,du\,dv .$$</div>
+      <p>這是「面積加權平均」，與參數化的定向無關。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（第二型面積分：通量）</div>
+      <p>同樣的 $S$ 與連續向量場 $X$，定義</p>
+      <div class="math-block">$$\iint_S X\cdot n\,dS := \iint_U \langle X(r(u,v)),\, r_u\times r_v\rangle\,du\,dv .$$</div>
+      <p>其中 $n = \dfrac{r_u\times r_v}{\|r_u\times r_v\|}$ 是<strong>定向</strong>的單位法向量。</p>
+      <p>物理意義：$X$ 是流速場（或電場），此積分是<strong>通過 $S$ 的淨流量</strong>（或電通量）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一個計算例子</div>
+      <p>設 $X = (x,y,0)$，$S$ 是單位球面（外法向）。計算 $\iint_S X\cdot n\,dS$。</p>
+      <p>由對稱性：$n$ 的水平分量在球面上大部分互相抵消，
+      淨通量只與「流出球外」的部分有關。
+      用高斯定理（第 5 章）可算得 $0$；
+      直接用參數化 $r(\theta,\varphi) = (\sin\varphi\cos\theta,\sin\varphi\sin\theta,\cos\varphi)$：
+      $r_\theta\times r_\varphi = \sin\varphi\,(\sin\varphi\cos\theta,\sin\varphi\sin\theta,\cos\varphi)$，
+      因此</p>
+      <div class="math-block">$$\iint_S X\cdot n\,dS = \int_0^\pi\int_0^{2\pi}
+        \langle(\sin\varphi\cos\theta,\sin\varphi\sin\theta,0),\, \sin\varphi(\sin\varphi\cos\theta,\dots)\rangle\,d\theta\,d\varphi = 0,$$</div>
+      <p>因為含 $\cos\theta\sin\theta$ 與 $\sin^2\theta$ 的積分在 $[0,2\pi]$ 上為零 ✓。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>4.3 封閉曲線與保守場 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（封閉曲線、保守場）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$C$ 是<strong>封閉</strong>的，若 $r(a)=r(b)$；此時寫 $\oint_C$。</li>
+        <li>$X$ 是<strong>保守</strong>的（conservative），若存在位勢 $\varphi$ 使 $X = \nabla\varphi$。</li>
+      </ul>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（保守場的兩個性質）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>(i) 若 $X = \nabla\varphi$，則沿任何曲線 $C$（從 $A$ 到 $B$）
+        $$\int_C X\cdot dr = \varphi(B)-\varphi(A);$$</li>
+        <li>(ii) 因此保守場沿封閉曲線的積分為 $0$：$\oint_C X\cdot dr = 0$。</li>
+      </ul>
+      <p>反過來（$n=2$，$\Omega$ 單連通）：若 $X$ 是 $C^1$ 且 $\nabla\times X = 0$，則 $X$ 保守。
+      $n=3$ 的版本需要用到斯托克斯定理（第 5 章）與「球面可縮」的拓撲條件。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明 (i)</div>
+      <p>由 $X(r(t)) = \nabla\varphi(r(t))$ 與鏈式法則：</p>
+      <div class="math-block">$$\langle X(r(t)),r'(t)\rangle = \frac{d}{dt}\varphi(r(t)),$$</div>
+      <p>積分即得 $\int_a^b \frac{d}{dt}\varphi(r(t))dt = \varphi(r(b))-\varphi(r(a))$ ✓。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「單連通」為什麼要緊</div>
+      <p>考慮 $X = \frac{(-y,x)}{x^2+y^2}$（在 $\mathbb{R}^2\setminus\{0\}$ 上）。
+      可驗證 $\nabla\times X = 0$，但它<strong>不是</strong>保守的：
+      沿著繞原點一圈的單位圓積分 $\oint X\cdot dr = 2\pi\ne0$。</p>
+      <p>原因是 $\mathbb{R}^2\setminus\{0\}$ 不單連通，
+      而單連通性正是「閉曲線可以縮成一點」的拓撲表述——
+      這正是第 5 章的格林定理要用的東西。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>4.4 陷阱 <span class="tag">注意</span></h2>
+  <div class="body">
+    <div class="box warn">
+      <div class="hd">陷阱：混淆兩種線積分</div>
+      <p>$\int_C f\,ds$ 與 $\int_C X\cdot dr$ 的量綱、符號性質都不同。
+      在物理中：$\int_C f\,ds$ 是「沿路徑累加一個標量密度」，
+      $\int_C X\cdot dr$ 是「力做的功」。把兩者混用會得到完全錯誤的公式。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱：忘記定向</div>
+      <p>通量與第二型線積分都依賴定向。
+      對閉曲面，「外法向」是慣例；對閉曲線，「逆時針」是慣例（平面情形）。
+      忘記定向會導致整個定理差一個負號。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>4.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>第一型線積分 $\int_C f\,ds$（非定向）與第二型 $\int_C X\cdot dr$（定向，力做功）。</li>
+        <li>面積分：第一型 $\iint_S f\,dS$ 與通量 $\iint_S X\cdot n\,dS$。</li>
+        <li>保守場：$X=\nabla\varphi$ $\iff$（單連通時）閉曲線積分為零。</li>
+        <li>單連通性的作用：繞洞一圈的旋轉場 $\frac{(-y,x)}{x^2+y^2}$ 不是保守的。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch03.html"><span class="lbl">← 第 3 章</span>曲線與曲面</a>
+<a class="next" href="ch05.html"><span class="lbl">第 5 章 →</span>三大定理</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>向量與向量場</a>
+<a href="ch02.html"><span class="n">02</span>重積分與換元</a>
+<a href="ch03.html"><span class="n">03</span>曲線與曲面</a>
+<a href="ch04.html" class="active"><span class="n">04</span>線積分與面積分</a>
+<a href="ch05.html"><span class="n">05</span>三大定理</a>
+<a href="ch06.html"><span class="n">06</span>微分形式的統一</a>
+<a href="ch07.html"><span class="n">07</span>Helmholtz 分解</a>
+<a href="ch08.html"><span class="n">08</span>格林函數與基本解</a>
+<a href="ch09.html"><span class="n">09</span>曲線坐標系</a>
+<a href="ch10.html"><span class="n">10</span>物理應用</a>
+<a href="ch11.html"><span class="n">11</span>張量記號</a>
+<a href="appA.html"><span class="n">A</span>mathlib 向量微積分 API 導覽</a>
+<a href="appB.html"><span class="n">B</span>進階主題與文獻</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

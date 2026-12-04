@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 10 章　雙曲幾何的度量理論 — 非歐幾何</title>
+<meta name="description" content="Busemann 函數、理想邊界、體積比較與曲率 −1。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">非歐幾何</a></h1>
+  <span class="sub">第 10 章　雙曲幾何的度量理論</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch10.html">第 10 章</a>
+  <a class="btn" href="ch09.html">← 上章</a>
+  <a class="btn" href="ch11.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>10.1 測地線與平行移動 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">把雙曲平面看成一個黎曼曲面，曲率是 $-1$；本節把公理化的內容與黎曼幾何對起來。</p>
+
+    <div class="box def">
+      <div class="hd">定義（雙曲平面的黎曼結構）</div>
+      <p>取龐加萊圓盤的面積元</p>
+      <div class="math-block">$$dA = \frac{4}{(1-|z|^2)^2}dx\,dy ,$$</div>
+      <p>把它看成一個 2 維黎曼流形（度量由 $ds^2 = \frac{4(dx^2+dy^2)}{(1-|z|^2)^2}$ 給出）。
+      則：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>雙曲直線 $=$ 測地線；</li>
+        <li>曲率常數 $K \equiv -1$；</li>
+        <li>Gauss–Bonnet 給出面積公式 $\mathrm{Area}=\pi-(\alpha+\beta+\gamma)$（第 7.3 節）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">平行移動的幾何意義</div>
+      <p>在歐氏平面，沿測地線平行移動向量，方向不變；
+      在雙曲平面，沿測地線平行移動向量，方向會<strong>轉動</strong>，
+      轉動的速率正比於該測地線兩側的曲率面積（Gauss  引理 / 平行移動定理）：
+      向量相對於測地線轉過的角度 $= -\int K\,dA$。</p>
+      <p>這就是第 1.2 節那個「繞一圈回來向量變了」的現象的定量版本：
+      在閉曲線上繞一圈，向量轉過的角度等於所圍面積的高斯–博內公式。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>10.2 Busemann 函數與理想邊界 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（Busemann 函數）</div>
+      <p>固定一條從 $p$ 出發的測地線 $\gamma : [0,\infty)\to\mathbb{H}^2$，
+      定義函數</p>
+      <div class="math-block">$$b_\gamma(x) := \lim_{t\to\infty}\bigl(d(\gamma(t),x) - t\bigr).$$</div>
+      <p>極限存在（這是雙曲平面的一個基本性質），
+      而且 $b_\gamma$ 沿 $\gamma$ 嚴格遞增、沿垂直於 $\gamma$ 的方向不變。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">理想邊界</div>
+      <p>對每個方向（由一條從 $p$ 出發的測地線代表），取 $t\to\infty$ 的極限點，
+      就得到「圓盤邊界 $\partial\mathbb{D}$」。
+      更精確地：理想邊界是 $\mathbb{R}^2$ 的<strong>一點緊化</strong>，
+      或等價地，邊界是「從 $p$ 出發的測地線的方向」的集合。</p>
+      <p>Busemann 函數把邊界編碼成一個有序集：
+      兩個理想點 $\xi\neq\xi'$ 有一個「次序」——
+      $\xi < \xi'$ 若沿 $\xi$ 方向的射線在 $\xi'$ 方向的射線之前。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：Busemann 函數在上半平面</div>
+      <p>取 $\gamma(t) = (0, e^t)$（沿虛軸向上）。
+      對 $z = x+iy$，可以算出</p>
+      <div class="math-block">$$b_\gamma(z) = -\log y .$$</div>
+      <p>驗證：$d(\gamma(t), z) = 2\operatorname{arsinh}\frac{|z - ie^t|}{2\sqrt{e^t y}}$，
+      當 $t\to\infty$ 時 $\frac{|z-ie^t|}{2\sqrt{e^t y}} \approx \frac{e^t}{2 e^{t/2}\sqrt y} = \frac{e^{t/2}}{2\sqrt y}$，
+      故 $d \approx 2\cdot (t/2 - \log 2 + \log\frac{1}{2\sqrt y}\cdot 2)$，
+      整理得 $d - t \to -\log y$ ✓。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>10.3 體積比較 <span class="tag">工具</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Bishop–Gromov 比較定理的特例）</div>
+      <p>在雙曲平面中，以 $p$ 為中心、半徑 $R$ 的雙曲圓，其內部面積為</p>
+      <div class="math-block">$$\mathrm{Area}(B(p,R)) = 2\pi\bigl(\cosh R - 1\bigr) .$$</div>
+      <p>圓周長為 $2\pi\sinh R$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明</div>
+      <p>用極座標：在龐加萊圓盤中，以 $0$ 為中心，
+      指數映射把 $(\rho,\theta)$ 送到 $z = \tanh(\rho/2)e^{i\theta}$，
+      其微分把長度元變成 $\sinh\rho\,d\rho\,d\theta$。於是</p>
+      <div class="math-block">$$\mathrm{Area} = \int_0^{2\pi}\int_0^R \sinh\rho\,d\rho\,d\theta
+        = 2\pi(\cosh R - 1),\qquad
+        \mathrm{Length} = \int_0^{2\pi}\sinh R\,d\theta = 2\pi\sinh R .$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">與歐氏的對比</div>
+      <p>歐氏平面中，半徑 $R$ 的圓面積 $=\pi R^2$；
+      雙曲平面中 $=\ 2\pi(\cosh R-1) \approx \pi R^2 + \frac{\pi R^4}{12}$——
+      對小 $R$ 幾乎一樣，但對大 $R$，雙曲的圓「增長得慢」：
+      圓周長 $\sim 2\pi\sinh R$ 是<strong>指數</strong>增長，
+      而半徑只以<strong>對數</strong>速度增加。</p>
+      <p>這是雙曲幾何最反直覺的現象之一：
+      <strong>周長增長的速度遠快於半徑</strong>。
+      它在現實世界裡也出現：高速公路的通行時間、
+      種群分布、演化論中的「性擇頻率」等現象都有雙曲幾何的影子。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：$\cosh(d/2)$ 公式（距離計算的原子）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/UpperHalfPlane/Metric.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/UpperHalfPlane/Metric.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">cosh_half_dist</span> (z w : ℍ) :
+    cosh (<span class="bi">dist</span> z w / <span class="num">2</span>) = <span class="bi">dist</span> (z : ℂ) (conj (w : ℂ)) / (<span class="num">2</span> * √(z.im * w.im)) := <span class="kw">by</span>
+  <span class="kw">rw</span> [← sq_eq_sq₀, cosh_sq', <span class="bi">sinh_half_dist</span>, div_pow, div_pow, one_add_div, mul_pow, sq_sqrt]
+  · congr <span class="num">1</span>
+    <span class="kw">simp</span> only [<span class="bi">Complex</span>.<span class="bi">dist_eq</span>, <span class="bi">Complex</span>.sq_norm, <span class="bi">Complex</span>.normSq_sub, <span class="bi">Complex</span>.normSq_conj,
+      <span class="bi">Complex</span>.conj_conj, <span class="bi">Complex</span>.mul_re, <span class="bi">Complex</span>.conj_re, <span class="bi">Complex</span>.conj_im, coe_im]
+    ring
+  all_goals positivity</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>10.4 雙曲幾何的「工具箱」 <span class="tag">總覽</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">已經建立的工具</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>圓盤模型</strong>：把雙曲平面變成可計算的座標問題；</li>
+        <li><strong>雙曲三角公式</strong>：$\cosh c=\cosh a\cosh b-\sinh a\sinh b\cos\gamma$；</li>
+        <li><strong>Busemann 函數</strong>：把「邊界方向」變成可計算的函數；</li>
+        <li><strong>曲率 $-1$</strong>：把雙曲平面放進黎曼幾何的框架（第 7 章的《微分幾何》專著）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">與本系列其他書的接口</div>
+      <ul style="margin:.2rem 0 0">
+        <li>《微分幾何》第 7–8 章：曲率、Gauss–Bonnet 是本章面積公式的來源；</li>
+        <li>《代數學》第 3–4 章：$\mathrm{PSL}(2,\mathbb{R})$ 與群作用；</li>
+        <li>《分析學》：Busemann 函數的極限計算用到 $\operatorname{arsinh}$ 與 $\log$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>雙曲平面 $=$ 曲率 $-1$ 的黎曼曲面；直線 $=$ 測地線。</li>
+        <li>平行移動使向量轉動，轉角 $=-\int K\,dA$。</li>
+        <li>Busemann 函數把理想邊界編碼成有序集；上半平面的例子是 $-\log y$。</li>
+        <li>面積 $2\pi(\cosh R-1)$、周長 $2\pi\sinh R$：周長以指數增長。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：雙曲圓心的距離平方公式<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/UpperHalfPlane/Metric.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/UpperHalfPlane/Metric.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">dist_coe_center_sq</span> (z w : ℍ) (r : ℝ) : <span class="bi">dist</span> (z : ℂ) (w.<span class="bi">center</span> r) ^ <span class="num">2</span> =
+    <span class="num">2</span> * z.im * w.im * (<span class="bi">Real</span>.cosh (<span class="bi">dist</span> z w) - <span class="bi">Real</span>.cosh r) + (w.im * <span class="bi">Real</span>.sinh r) ^ <span class="num">2</span> := <span class="kw">by</span>
+  <span class="kw">have</span> <span class="bi">H</span> : <span class="num">2</span> * z.im * w.im ≠ <span class="num">0</span> := <span class="kw">by</span> positivity
+  <span class="kw">simp</span> only [<span class="bi">Complex</span>.<span class="bi">dist_eq</span>, <span class="bi">Complex</span>.sq_norm, normSq_apply, coe_re, coe_im, <span class="bi">center_re</span>, <span class="bi">center_im</span>,
+    <span class="bi">cosh_dist'</span>, mul_div_cancel₀ _ <span class="bi">H</span>, sub_sq z.im, mul_pow, <span class="bi">Real</span>.cosh_sq, sub_re, sub_im, mul_sub, ←
+    sq]
+  ring</code></pre>
+</details>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch09.html"><span class="lbl">← 第 9 章</span>模型與獨立性</a>
+<a class="next" href="ch11.html"><span class="lbl">第 11 章 →</span>非歐幾何與物理</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>問題的歷史</a>
+<a href="ch02.html"><span class="n">02</span>公理化幾何</a>
+<a href="ch03.html"><span class="n">03</span>中性幾何</a>
+<a href="ch04.html"><span class="n">04</span>平行公理的等價形式</a>
+<a href="ch05.html"><span class="n">05</span>歐氏幾何與唯一性</a>
+<a href="ch06.html"><span class="n">06</span>龐加萊圓盤模型</a>
+<a href="ch07.html"><span class="n">07</span>雙曲三角形</a>
+<a href="ch08.html"><span class="n">08</span>球面幾何</a>
+<a href="ch09.html"><span class="n">09</span>模型與獨立性</a>
+<a href="ch10.html" class="active"><span class="n">10</span>雙曲幾何的度量理論</a>
+<a href="ch11.html"><span class="n">11</span>非歐幾何與物理</a>
+<a href="appA.html"><span class="n">A</span>mathlib 非歐幾何 API 導覽</a>
+<a href="appB.html"><span class="n">B</span>進階主題與文獻</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,121 @@
+{
+  "has_deriv": {
+    "name": "HasDerivAt"
+  },
+  "deriv": {
+    "name": "deriv"
+  },
+  "has_fderiv": {
+    "name": "HasFDerivAt"
+  },
+  "cont_diff": {
+    "name": "ContDiff"
+  },
+  "continuous": {
+    "name": "Continuous"
+  },
+  "continuous_on": {
+    "name": "ContinuousOn"
+  },
+  "monotone_on": {
+    "name": "MonotoneOn"
+  },
+  "convex_on": {
+    "name": "ConvexOn"
+  },
+  "strict_mono": {
+    "file": "Mathlib/Analysis/Convex/Slope.lean",
+    "start": "^theorem ConvexOn\\.strictMonoOn"
+  },
+  "filter": {
+    "name": "Filter"
+  },
+  "eventually": {
+    "name": "Filter.Eventually"
+  },
+  "tendsto": {
+    "file": "Mathlib/Order/Filter/AtTopBot/Basic.lean",
+    "start": "^theorem tendsto_atTop'"
+  },
+  "metric": {
+    "name": "MetricSpace"
+  },
+  "interval_integral": {
+    "name": "intervalIntegral"
+  },
+  "integral": {
+    "file": "Mathlib/MeasureTheory/Integral/Bochner/L1.lean",
+    "start": "^def integral \\(f : α →₁ₛ\\[μ\\] E\\)"
+  },
+  "measure_integral": {
+    "name": "MeasureTheory.integral"
+  },
+  "ftc": {
+    "file": "Mathlib/MeasureTheory/Integral/IntervalIntegral/FundThmCalculus.lean",
+    "start": "^theorem integral_deriv_eq_sub "
+  },
+  "ftc2": {
+    "file": "Mathlib/MeasureTheory/Integral/IntervalIntegral/FundThmCalculus.lean",
+    "start": "^theorem integral_deriv_eq_sub' "
+  },
+  "integral_const": {
+    "name": "intervalIntegral.integral_const"
+  },
+  "volume_icc": {
+    "name": "Real.volume_Icc"
+  },
+  "measure": {
+    "name": "MeasureTheory.Measure"
+  },
+  "exp": {
+    "name": "Real.exp"
+  },
+  "log": {
+    "name": "Real.log"
+  },
+  "sin": {
+    "name": "Real.sin"
+  },
+  "cos": {
+    "name": "Real.cos"
+  },
+  "tan": {
+    "name": "Real.tan"
+  },
+  "pi": {
+    "name": "Real.pi"
+  },
+  "arcsin": {
+    "name": "Real.arcsin"
+  },
+  "arctan": {
+    "name": "Real.arctan"
+  },
+  "sinh": {
+    "name": "Real.sinh"
+  },
+  "cosh": {
+    "name": "Real.cosh"
+  },
+  "has_sum": {
+    "file": "Mathlib/Topology/Algebra/InfiniteSum/Module.lean",
+    "start": "^protected theorem ContinuousLinearMap\\.hasSum"
+  },
+  "summable": {
+    "file": "Mathlib/Topology/Algebra/InfiniteSum/Module.lean",
+    "start": "^protected theorem ContinuousLinearMap\\.summable"
+  },
+  "sqrt": {
+    "name": "Real.sqrt"
+  },
+  "dist": {
+    "file": "Mathlib/Analysis/Normed/Group/AddTorsor.lean",
+    "start": "^  dist_eq_norm' : ∀ x y : P, dist x y = ‖\\(x -ᵥ y : V\\)‖"
+  },
+  "mul_vec": {
+    "name": "Matrix.mulVec"
+  },
+  "cross": {
+    "name": "crossProduct"
+  }
+}

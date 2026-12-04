@@ -1,0 +1,76 @@
+<section class="sec" id="s1">
+  <h2>6.1 矩陣指數 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把 $e^x$ 的級數換成矩陣級數。</p>
+
+    <div class="box def">
+      <div class="hd">定義（矩陣指數）</div>
+      <div class="math-block">$$e^{At}=\sum_{k=0}^\infty\frac{(At)^k}{k!}$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">基本性質</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$e^{A+B}=e^Ae^B$ 當 $AB=BA$；</li>
+        <li>$\frac{d}{dt}e^{At}=Ae^{At}$；</li>
+        <li>$e^{A(t+s)}=e^{At}e^{As}$（單參數群的表示）。</li>
+      </ul>
+    </div>
+
+    {{lean:matrix_exp|對照：矩陣指數與對角矩陣的關係}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>6.2 如何計算 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">三種方法</div>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>級數</strong>：直接算，但收斂慢；</li>
+        <li><strong>對角化</strong>：若 $A$ 可對角化為 $A=PDP^{-1}$，則
+          $e^{A}=P e^D P^{-1}$，而 $e^D$ 是逐元素取指數；</li>
+        <li><strong>Cayley–Hamilton</strong>：$e^{At}$ 是有限個矩陣多項式的組合。</li>
+      </ol>
+    </div>
+
+    {{lean:matrix_det|對照：特徵多項式的行列式——Cayley–Hamilton 的工具}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>6.3 對角化情形 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">特徵值決定一切</div>
+      <p>若 $A$ 有特徵值 $\lambda_1,\dots,\lambda_n$ 與特徵向量 $v_1,\dots,v_n$，
+      則</p>
+      <div class="math-block">$$e^{At}v_i=e^{\lambda_it}v_i$$</div>
+      <p>所以解 $x(t)=\sum c_ie^{\lambda_it}v_i$：每個方向以自己的速率演化。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$A=\begin{pmatrix}0&1\\-1&0\end{pmatrix}$</div>
+      <p>特徵值 $\pm i$，故解是 $c_1\cos t+c_2\sin t$——振盪。</p>
+      <p>特徵值為 $\lambda=\alpha+i\beta$ 時，解含 $e^{\alpha t}$ 的增長或衰減，
+      這是判斷穩定性（第 9 章）的全部依據。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">不可對角化時</div>
+      <p>若 $A$ 有 Jordan 塊，$e^{At}$ 會含多項式因子 $t^ke^{\lambda t}$——
+      對應「多項式增長」的解。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>6.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>$e^{At}$：矩陣版指數，滿足 $\frac{d}{dt}e^{At}=Ae^{At}$。</li>
+      <li>計算：級數、對角化、Cayley–Hamilton。</li>
+      <li>特徵值 $\lambda$ 給出模式 $e^{\lambda t}$；虛部帶振盪，實部帶增長。</li>
+    </ul>
+  </div>
+</section>

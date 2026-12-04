@@ -1,0 +1,278 @@
+<section class="sec" id="s1">
+  <h2>2.1 問題：在沒有座標的地方談導數 <span class="tag">動機</span></h2>
+  <div class="body">
+    <p class="lead">曲面上的「導數」不該依賴於你選了哪張圖。所以我們要用一個<strong>只依賴流形本身</strong>的定義。</p>
+
+    <p>在 $\mathbb{R}^n$ 上，導數 $Df(x)$ 是一個線性映射
+    $\mathbb{R}^n \to \mathbb{R}^m$，滿足</p>
+
+    <div class="math-block">$$f(x+h) - f(x) - Df(x)h = o(\|h\|).$$</div>
+
+    <p>這個定義有兩個成分：<strong>值域的線性近似</strong>（$Df(x)$）與
+    <strong>定義域中的方向</strong>（$h$）。在流形上，值域的方向是清楚的
+    （那是一個向量空間：$N$ 在 $f(x)$ 的切空間裡），
+    但「定義域中的方向」要怎麼說？球面上一點的「$h$」是什麼？</p>
+
+    <div class="box note">
+      <div class="hd">三種回答</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>曲線法</strong>：方向 = 一條穿過 $x$ 的曲線的初速度。</li>
+        <li><strong>導數法</strong>：方向 = 一個把 $f$ 作用到函數上的「求導算子」。</li>
+        <li><strong>等價類法</strong>：方向 = 光滑映射 $c : (-\varepsilon,\varepsilon) \to M$
+          的等價類（$c \sim c'$ 若兩者在 $x$ 的鄰域內重 parametrization 等價）。</li>
+      </ul>
+      <p>本節證明這三者給出<strong>同一個</strong>切向量空間 $T_xM$。
+      這不是炫技：導數法給出「對偶」觀點（第 3 章的張量），
+      曲線法給出「運動」觀點（第 4 章的向量場），等價類法給出「細分」觀點。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>2.2 切向量：導數法的定義 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（切向量，導數法）</div>
+      <p>設 $M$ 是 $n$ 維流形，$x \in M$。一個 <strong>切向量</strong>
+      $v \in T_xM$ 是一個映射</p>
+      <div class="math-block">$$v : C^\infty(M) \to \mathbb{R}$$</div>
+      <p>滿足：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>(i)（$R$-線性）$v(f + g) = v(f) + v(g)$，$v(cf) = c\,v(f)$（$c \in \mathbb{R}$）；</li>
+        <li>(ii)（局部性）若 $f$ 在 $x$ 的某個鄰域上為 $0$，則 $v(f) = 0$。</li>
+      </ul>
+      <p>這樣的映射稱為 $x$ 處的<strong>導子</strong>（derivation），
+      記它們的集合為 $T_xM$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">這個定義的優點</div>
+      <p>它完全不提座標，而且立刻給出<strong>線性空間</strong>結構：
+      導子的和與倍數仍是導子（局部性、線性性都保持）。
+      更重要的是，它立刻給出<strong>座標無關</strong>的微分：</p>
+      <div class="math-block">$$df_x : T_xM \to T_{f(x)}N,\qquad v \mapsto \bigl(f \mapsto v(f \circ f)\bigr).$$</div>
+      <p>要驗證 $df_x(v)$ 是 $f(x)$ 處的導子：對常數 $c$，$(c\cdot(f\circ f))(g) = c\,v(f\circ(gf))$，
+      這是 $f(x)$ 處的導子作用於 $c(f\circ f)$；對和也一樣。
+      局部性：若 $g$ 在 $f(x)$ 的鄰域上為 $0$，則 $g \circ f$ 在 $x$ 的鄰域上為 $0$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「局部性」為什麼必要</div>
+      <p>若沒有 (ii)，那麼任何全域函數 $f$（例如常數函數 $1$）都會被每個導子送到 $1$，
+      導子空間會爆炸。局部性說明：導子只看 $x$ 附近的函數值。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>2.3 三種定義的等價 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>對每個 $x \in M$，下列三者給出<strong>同一個</strong>向量空間：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>(A) $M$ 在 $x$ 處的導子集合（上面定義）；</li>
+        <li>(B) 過 $x$ 的光滑曲線 $c : (-\varepsilon,\varepsilon) \to M$，
+          $c(0) = x$，配合其初速度 $c'(0)$；</li>
+        <li>(C) 光滑曲線的等價類。</li>
+      </ul>
+      <p>而且這個空間有自然的 $n$ 維向量空間結構，且有基底
+      $\left\{\frac{\partial}{\partial x^1}\Big|_x,\dots,\frac{\partial}{\partial x^n}\Big|_x\right\}$
+      （在任一張圖下）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">(A) $\to$ (B)：導子決定曲線的速度</div>
+      <p>給定導子 $v$，取一張圖 $(U,u)$，$x \in U$，令 $u(x) = (x^1,\dots,x^n)$。
+      定義曲線 $c(t) = u^{-1}(x^1 + t\,v(\frac{\partial}{\partial x^1}),\dots,x^n + t\,v(\frac{\partial}{\partial x^n}))$
+      —— 更精確地：取座標函數 $\varphi^i = u^i \circ u^{-1}$ 定義在 $U$ 上，
+      令 $c(t)$ 滿足 $u(c(t)) = (x^1 + t v(\varphi^1),\dots,x^n + t v(\varphi^n))$。</p>
+      <p>這條曲線的初速度「代表」$v$。為了證明這是良定義且唯一，需要證明：
+      對任何光滑 $\psi : M \to \mathbb{R}$，$v(\psi) = \frac{d}{dt}\big|_0 (\psi\circ c)(t)$。</p>
+      <p>這是「Hadamard 引理」的流形版本：在圖內，任何光滑函數可以寫成</p>
+      <div class="math-block">$$\psi = \psi(x) + \sum_i (x^i - x_i)\,\theta_i,$$</div>
+      <p>其中 $\theta_i$ 光滑（Hadamard 引理本身由 Taylor 公式與 Peano 餘項得到）。
+      把它代入導子的定義並用局部性即可算出 $v(\psi)$ 等於上式右邊在 $t=0$ 的導數。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">(B) $\to$ (A)：座標向量場給出導子</div>
+      <p>反過來，給定導子 $v$，我們定義 $v(f) := \frac{d}{dt}\big|_0 f(c_v(t))$，
+      其中 $c_v$ 是上面構造的曲線。用 Hadamard 引理可以驗證：
+      這個定義與先前用導子定義的 $v(f)$ 一致；而且映射
+      $v \mapsto c_v$ 是單射（若 $v \neq 0$，則某個座標函數的導數不同，曲線就不同）。</p>
+      <p>於是我們得到一個<strong>自然的雙射</strong>：
+      導子 $\longleftrightarrow$ 曲線的速度。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">(C)：等價類</div>
+      <p>兩條過 $x$ 的曲線 $c, c'$ 稱為<strong>等價</strong>，若存在 $\varepsilon>0$ 與
+      兩個過 $0$ 的微分同胚 $\phi,\psi : (-\varepsilon,\varepsilon)\to(-\varepsilon,\varepsilon)$，
+      使得 $c' = c \circ \phi$ 且 $\phi'(0) = \psi'(0)$。
+      直觀：「重新參數化但不改變速度」。</p>
+      <p>等價類恰好是切向量：每個類都有唯一的<strong>正規化</strong>代表
+      （速度為 $(1,0,\dots,0)$ 的方向），而 (B) 給出類與速度的一一對應。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">維度與基底</div>
+      <p>導子空間 $T_xM$ 的維數是 $n$。證明：在圖 $(U,u)$ 中，
+      座標函數 $\varphi^1,\dots,\varphi^n$ 與常數 $1$ 給出
+      $\{v \mapsto v(\varphi^i)\}$ 的一個映射 $T_xM \to \mathbb{R}^n$。
+      由 Hadamard 引理，這個映射是同構：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>單射：若 $v(\varphi^i) = 0$ 對所有 $i$，則 $v$ 作用於任何在 $x$ 鄰域上的光滑函數
+          都由 Taylor 展開得 $v(\psi) = 0$，故 $v = 0$；</li>
+        <li>滿射：構造 $\sum_i a_i \partial_i$，其中 $\partial_i(\psi) = \partial\psi/\partial x^i|_x$。</li>
+      </ul>
+      <p>因此 $T_xM \cong \mathbb{R}^n$，且這個同構與圖的選擇只差一個可逆矩陣
+      （過渡映射的微分矩陣）——這正是「切空間是局部座標的函數，但作為向量空間是內在的」的精確含義。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>2.4 微分映射 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（微分與微分映射）</div>
+      <p>$f : M \to N$ 稱為在 $x$ 處<strong>可微</strong>（differentiable），
+      若存在線性映射 $df_x : T_xM \to T_{f(x)}N$ 使得對每個 $\varphi \in C^\infty(N)$：</p>
+      <div class="math-block">$$\varphi \circ f = \varphi(f(x)) + df_x(v)\ \text{其中 } v = df_x(\cdot) \text{ 作用於 }\varphi\circ f$$</div>
+      <p>更精確地：$df_x$ 由下式唯一決定：</p>
+      <div class="math-block">$$(df_x\,v)(\varphi) = v(\varphi \circ f).$$</div>
+      <p>若 $f$ 在每點可微，稱 $f$ 為<strong>微分映射</strong>。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（微分映射的座標描述）</div>
+      <p>設 $(U,u)$ 是 $M$ 的圖、$(V,v)$ 是 $N$ 的圖，$x \in U$，
+      $f(x) \in V$。若 $f$ 在 $x$ 處可微，則</p>
+      <div class="math-block">$$df_x \;\text{在座標下}\;\longleftrightarrow\; D\bigl(v \circ f \circ u^{-1}\bigr)(u(x)),$$</div>
+      <p>即：微分在座標下就是<strong>通常的雅可比矩陣</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">定理的證明</div>
+      <p>設 $A := D(v\circ f\circ u^{-1})(u(x))$。我們證明 $df_x = A$（在自然同構下）。</p>
+      <p>取 $\psi \in C^\infty(M)$，令 $g := v \circ f \circ u^{-1}$。
+      在 $u(x)$ 處，$Dg(u(x))$ 作用於 $u(\psi)$（把 $\psi$ 看成座標上的函數）給出
+      $A$ 作用於 $u(\psi)$ 的方向導數。另一方面，
+      $(df_x v)(\varphi) = v(\varphi\circ f)$。</p>
+      <p>取 $\varphi := v^{-1}\circ (\text{座標函數})$，即取 $v$ 的第 $j$ 個座標函數 $\varphi_j$，
+      則 $\varphi_j\circ f$ 在座標下是 $g$ 的第 $j$ 個分量，
+      故 $(df_x v)(\varphi_j) = Dg(u(x))[\text{第 } j \text{ 分量的方向导数}]$，
+      這正是 $A$ 的第 $j$ 個分量作用於 $u(\psi)$ 的值。
+      由 $u(\psi)$ 分量的任意性，得 $df_x = A$。$\square$</div>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（鏈式法則）</div>
+      <p>若 $f : M \to N$、$g : N \to P$ 在 $x$ 處可微，則 $g\circ f$ 在 $x$ 處可微，且</p>
+      <div class="math-block">$$d(g\circ f)_x = dg_{f(x)} \circ df_x.$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">鏈式法則的證明</div>
+      <p>對 $\varphi \in C^\infty(P)$：</p>
+      <div class="math-block">$$d(g\circ f)_x(v) = v(\varphi\circ g\circ f)
+        = df_x\bigl(v \mapsto v(\varphi\circ g\circ f)\bigr)
+        = df_x\bigl(dg_{f(x)}(v)\bigr),$$</div>
+      <p>其中第二步用到 $df_x$ 的定義式與 $dg_{f(x)}$ 的定義式
+      （把 $\varphi\circ g$ 看成 $N$ 上的函數）。故 $d(g\circ f)_x = dg_{f(x)}\circ df_x$。$\square$</p>
+      <p>注意：這個證明完全沒有座標，是「微分是內在的」最好的證據。</p>
+    </div>
+
+    {{lean:has_mfderiv_at|對照：mathlib 的「有微分」結構}}
+    {{lean:mfderiv|對照：微分映射}}
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>2.5 反函數定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（反函數定理）</div>
+      <p>設 $f : M \to N$ 在 $x$ 處可微，且 $df_x$ 是同構。
+      則存在 $x$ 的鄰域 $U$ 與 $f(x)$ 的鄰域 $V$，使 $f|_U : U \to V$ 是微分同胚，
+      且 $(f|_U)^{-1}$ 在 $f(x)$ 處可微，微分為 $df_x^{-1}$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的骨架</div>
+      <p>在座標下這是 $\mathbb{R}^n$ 的反函數定理。標準證明用以下兩個引理：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>收縮引理</strong>：若 $A$ 可逆，存在 $\varepsilon>0$ 使
+          $\bar B(A, \varepsilon) \subseteq A\bar B(I, \varepsilon)$，
+          且 $x \mapsto Ax + \|x\|^2 g(x)$ 是 $\bar B$ 上的同胚。</li>
+        <li><strong>Banach 不動點定理</strong>：把反函數問題寫成不動點問題
+          $x = y - f(x) + Ay$，在壓縮映射原理下收斂。</li>
+      </ul>
+      <p>把這套證明搬到流形上，需要在圖內進行，並注意：
+      流形的座標無關性（第 1.3 節）保證局部微分同胚是內在的概念。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">推論：局部座標的存在</div>
+      <p>每個 $n$ 維流形在每點附近都可用 $\mathbb{R}^n$ 的圖；
+      更強的版本是：任何 $n$ 維流形都局部同胚於 $\mathbb{R}^n$。
+      這說明「局部歐氏」不只是定義上的要求，而是流形結構的必然結果。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>2.6 浸沒、子映射與正則值 <span class="tag">工具</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$f : M \to N$ 是<strong>浸沒</strong>（submersion），若每個 $df_x$ 是滿射；</li>
+        <li>是<strong>浸入</strong>（immersion），若每個 $df_x$ 是單射；</li>
+        <li>是<strong>嵌入</strong>（embedding），若它是浸入且是到其像的拓撲嵌入。</li>
+      </ul>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（正則值定理）</div>
+      <p>設 $f : M \to N$ 是光滑浸沒，$y \in N$ 是 $f$ 的<strong>正則值</strong>
+      （即每個 $x \in f^{-1}(y)$ 的 $df_x$ 是滿射）。則 $f^{-1}(y)$ 是 $M$ 中的閉子流形，
+      且在 $x$ 處的餘維是 $\dim N - \dim M$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的骨架</div>
+      <p>在 $x \in f^{-1}(y)$ 處取圖，把 $f$ 寫成 $\mathbb{R}^m \to \mathbb{R}^n$（$m \ge n$），
+      其微分矩陣 $A$ 滿秩 $n$。由列變換，可把 $A$ 化為 $(I_n \mid 0)$ 的形式。
+      這表示（座標變換後）$f$ 的形式是</p>
+      <div class="math-block">$$(x^1,\dots,x^m) \mapsto (x^1,\dots,x^n),$$</div>
+      <p>於是 $f^{-1}(y) = \{(x^1,\dots,x^n,0,\dots,0)\}$，
+      即它在這些座標下是 $\mathbb{R}^n$ 的開子集。
+      再由座標無關性，結論是內在的。$\square$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">正則值定理的威力</div>
+      <p>它是所有「隱函數定理」的源頭，也是<strong>奇異點</strong>概念的基礎：
+      當 $df_x$ 退化時，$f^{-1}(y)$ 可能不是流形（例如尖點 $y^2 = x^3$ 在原點）。
+      曲線與曲面的分類、代數幾何中的「奇點理論」都在研究這種退化。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s7">
+  <h2>2.7 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>切向量 = $x$ 處的導子（局部性 + $R$-線性性）；$T_xM$ 是 $n$ 維向量空間。</li>
+        <li>三種定義（導子、曲線、等價類）等價，證明用到 Hadamard 引理。</li>
+        <li>$df_x(v)(\varphi) = v(\varphi\circ f)$：微分是內在的。</li>
+        <li>座標下微分 = 雅可比矩陣；鏈式法則 $d(g\circ f) = dg\circ df$。</li>
+        <li>反函數定理、正則值定理：局部與全局的橋樑。</li>
+      </ul>
+    </div>
+  </div>
+</section>

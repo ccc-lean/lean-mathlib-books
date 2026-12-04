@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 10 章　射影幾何 — 幾何學</title>
+<meta name="description" content="齊次座標、射影平面與交叉比。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">幾何學</a></h1>
+  <span class="sub">第 10 章　射影幾何</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch10.html">第 10 章</a>
+  <a class="btn" href="ch09.html">← 上章</a>
+  <a class="btn" href="ch11.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>10.1 齊次座標 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「點」與「方向」統一成一個東西。</p>
+
+    <div class="box def">
+      <div class="hd">定義（齊次座標）</div>
+      <p>仿射平面的一點 $(x,y)$ 用 $[x:y:1]$ 表示；
+      方向 $(u,v)$ 用 $[u:v:0]$ 表示。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這樣統一</div>
+      <p>因為投影變換 $z\mapsto \frac{az+b}{cz+d}$ 對 $(x,y,1)$ 的作用是
+      齊次座標的線性變換</p>
+      <div class="math-block">$$\begin{pmatrix}x'\\y'\\1\end{pmatrix}
+        \propto \begin{pmatrix}a&b&c\\d&e&f\\g&h&i\end{pmatrix}
+        \begin{pmatrix}x\\y\\1\end{pmatrix}$$</div>
+      <p>——這正是第 4 冊《線性代數》的矩陣！
+      射影幾何因此成為「線性代數 + 一個等價類」的應用。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>10.2 射影平面 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（射影平面）</div>
+      <p>$\mathbb{P}^2(\mathbb{R})$ = $\mathbb{R}^3\setminus\{0\}$ 上的等價類，
+      等價關係是「成非零比例」。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（基本性質）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>兩條不同直線恰交於一點；</li>
+        <li>兩條不同直線恰有一條公共的射影直線；</li>
+        <li>每個點在每條直線上。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「兩直線只交一點」在射影幾何中總成立</div>
+      <p>在仿射平面，平行線不相交；在射影平面，它們交於「無窮遠點」。
+      這就是為什麼射影幾何更「均勻」——沒有平行這回事。</p>
+      <p>證明（座標）：直線 $ax+by+cz=0$ 與 $a'x+b'y+c'z=0$
+      的交點由叉積 $[b c' - c b', c a' - a c', a b' - b a']$ 給出，
+      這是一個非零向量（否則兩直線相同）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>10.3 透視與調和點列 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">透視與調和共軛</div>
+      <p>四個共線點 $(A,B;C,D)$ 調和，若交叉比
+      $(A,B;C,D) = -1$。</p>
+      <p>調和點列在射影變換下不變，
+      這讓它成為「只靠交叉比就能刻畫的組合結構」。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">在 Lean 裡</div>
+      <p>射影幾何在 mathlib 中以「射影模」的形式出現
+      （<code>Module.Projective</code>）：一個模是射影的，
+      若任何滿射 $A\to B$ 都能被提升。</p>
+      <p>這個代數條件正是「幾何上每個圖形都能被嵌入某個空間」的代數版本。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：射影模的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Module/Projective.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Module/Projective.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Module</span>.<span class="bi">Projective</span> (<span class="bi">R</span> : Type*) [<span class="bi">Semiring</span> <span class="bi">R</span>] (<span class="bi">P</span> : Type*) [<span class="bi">AddCommMonoid</span> <span class="bi">P</span>] [<span class="bi">Module</span> <span class="bi">R</span> <span class="bi">P</span>] :
+    Prop <span class="kw">where</span>
+  <span class="bi">out</span> : ∃ s : <span class="bi">P</span> →ₗ[<span class="bi">R</span>] <span class="bi">P</span> →₀ <span class="bi">R</span>, <span class="bi">Function</span>.<span class="bi">LeftInverse</span> (<span class="bi">Finsupp</span>.linearCombination <span class="bi">R</span> id) s</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>10.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>齊次座標統一點與方向；投影變換變成矩陣作用。</li>
+      <li>射影平面：兩直線必交於一點（平行線交於無窮遠點）。</li>
+      <li>交叉比與調和點列是射影不變量。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch09.html"><span class="lbl">← 第 9 章</span>仿射幾何</a>
+<a class="next" href="ch11.html"><span class="lbl">第 11 章 →</span>非歐幾何</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>歐氏幾何的公理</a>
+<a href="ch02.html"><span class="n">02</span>三角形與全等</a>
+<a href="ch03.html"><span class="n">03</span>相似與比例</a>
+<a href="ch04.html"><span class="n">04</span>圓與角</a>
+<a href="ch05.html"><span class="n">05</span>面積</a>
+<a href="ch06.html"><span class="n">06</span>座標幾何</a>
+<a href="ch07.html"><span class="n">07</span>圓錐曲線</a>
+<a href="ch08.html"><span class="n">08</span>向量幾何</a>
+<a href="ch09.html"><span class="n">09</span>仿射幾何</a>
+<a href="ch10.html" class="active"><span class="n">10</span>射影幾何</a>
+<a href="ch11.html"><span class="n">11</span>非歐幾何</a>
+<a href="ch12.html"><span class="n">12</span>附錄：黎曼幾何導論</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

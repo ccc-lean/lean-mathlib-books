@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 12 章　附錄：從集合到類別 — 集合論：從集合代數到 Cantor 定理</title>
+<meta name="description" content="Russell 悖論，以及類別理論的解法">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">集合論：從集合代數到 Cantor 定理</a></h1>
+  <span class="sub">第 12 章　附錄：從集合到類別</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch12.html">第 12 章</a>
+  <a class="btn" href="ch11.html">← 上章</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>12.1 Russell 悖論 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">「所有集合的集合」不存在——這是一個可以被證明的矛盾。</p>
+
+    <div class="box def">
+      <div class="hd">悖論（Russell）</div>
+      <p>令 $R = \{x \mid x \notin x\}$（所有「不屬於自己」的集合）。
+      則 $R \in R \iff R \notin R$。矛盾。</p>
+    </div>
+
+    <p>這個悖論的結構非常值得研究，因為它是「自我指涉」的典型：
+    我們用一個集合的定義來構造一個集合，然後把這個集合放進它自己的定義裡。</p>
+
+    <div class="box note">
+      <div class="hd">三種常見的「解法」與它們的代價</div>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>ZF</strong>：限制「形成集合」的方式（分離只能從已有集合挑），
+          代價是不能再談「所有集合的集合」。</li>
+        <li><strong>類別理論</strong>：允許「類」，但類不能當作元素。
+          代價是要小心區分「集合」與「類」。</li>
+        <li><strong>型別理論</strong>：把集合按層次分級，
+          每個集合只屬於一個層次，於是 $x \notin x$ 永遠成立。
+          代價是型別系統變複雜。</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>12.2 類別：不是集合的「集合」 <span class="tag">定義</span></h2>
+  <div class="body">
+    <p class="lead">類是「集合的類」，但它<strong>不</strong>是集合。</p>
+
+    <div class="box def">
+      <div class="hd">定義（類、類別理論）</div>
+      <p>一個<strong>類</strong>（class）是一個「一階語言的公式 + 參數」，
+      它<strong>允許</strong>是「所有集合的集合」這種東西，
+      但<strong>不允許</strong>把它當作元素使用。</p>
+    </div>
+
+    <p>在 Lean 的 ZFC 實作裡，這件事是用<strong>兩層</strong>的技巧做的：</p>
+
+    <details class="lean">
+<summary>對照：ZF 類別（ZF 集合的集合）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/SetTheory/ZFC/Class.lean" target="_blank" rel="noopener">mathlib/Mathlib/SetTheory/ZFC/Class.lean</a></summary>
+<pre class="lean"><code>@[pp_with_univ] <span class="kw">abbrev</span> <span class="bi">ZFClass</span> := <span class="bi">Set</span> <span class="bi">ZFSet</span></code></pre>
+</details>
+
+    <p>關鍵在 <code>ZFClass</code> 的定義：它是 <code>Set ZFSet</code>，
+    也就是「ZF 集合所成的集合」。由於 ZF 集合本身已經是「有限高度」的，
+    這個集合是<strong>合法</strong>的——它不是「所有集合」，只是「所有 ZF 集合」。</p>
+
+    <p>而在 NBG（von Neumann–Bernays–Gödel）風格的做法裡，
+    真正的「類」是一個單獨的類別：</p>
+
+    <details class="lean">
+<summary>對照：類別（Class）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/SetTheory/ZFC/Class.lean" target="_blank" rel="noopener">mathlib/Mathlib/SetTheory/ZFC/Class.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">Class</span> :=
+  <span class="bi">Set</span> <span class="bi">ZFSet</span> deriving <span class="bi">LE</span>, <span class="bi">EmptyCollection</span>, <span class="bi">Nonempty</span>, <span class="bi">Compl</span>, <span class="bi">SDiff</span>
+
+@[deprecated <span class="bi">Set</span>.insert +typeChanged (since := <span class="str">"2026-09-25"</span>)]</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">ZFClass 與 Class 的差別</div>
+      <p>在 NBG 裡：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>ZFClass</strong> = 所有 ZF 集合所成的<strong>類</strong>——
+          它是「一階可定義的集合」的類，每一個成員都是真集合；</li>
+        <li><strong>Class</strong> = 更廣的類，可以包含「所有集合的集合」這種偽類
+          （但偽類不能當元素）。</li>
+      </ul>
+      <p>兩者都<strong>不</strong>是 NBG 意義下的「集合」，
+      否則 Russell 悖論又會回來。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>12.3 類上的運算 <span class="tag">操作</span></h2>
+  <div class="body">
+    <p class="lead">類別理論的實際內容，是類上的集合運算仍然可用。</p>
+
+    <details class="lean">
+<summary>對照：類的冪集運算<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/SetTheory/ZFC/Class.lean" target="_blank" rel="noopener">mathlib/Mathlib/SetTheory/ZFC/Class.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">powerset</span> (x : <span class="bi">ZFClass</span>) : <span class="bi">ZFClass</span> := <span class="bi">congToClass</span> (<span class="bi">Set</span>.<span class="bi">powerset</span> x)</code></pre>
+</details>
+
+    <p>注意：類的冪集<strong>是</strong>類（不是集合），
+    而且「$x$ 是 $y$ 的元素」這種關係在類上用一個特殊符號
+    （mathlib 裡寫作 $\sqsubset$）表示，與真正的 $\in$ 區分開來。</p>
+
+    <div class="box ex">
+      <div class="hd">例子：Russell 悖論在類別理論裡怎麼消失</div>
+      <p>在 NBG 裡，$R = \{x \mid x \notin x\}$ 仍然「有定義」——
+    它是一個<strong>類</strong>，不是集合。於是我們可以說
+    「$R$ 不屬於 $R$」，但不能說「$R \in R$」，因為 $R$ 不是集合，
+    不能當作元素使用。</p>
+      <p>矛盾消失了，因為造成矛盾的關鍵步驟（把 $R$ 當成一個元素放進自己）
+    在類別理論裡<strong>不合法</strong>。</p>
+    </div>
+
+    <h3>限定描述符</h3>
+
+    <p>類別理論裡還有一個有趣的工具：<strong>限定描述符</strong>
+    （definite description）$\iota$。</p>
+
+    <details class="lean">
+<summary>對照：限定描述符 iota<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/SetTheory/ZFC/Class.lean" target="_blank" rel="noopener">mathlib/Mathlib/SetTheory/ZFC/Class.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">iota</span> (<span class="bi">A</span> : <span class="bi">ZFClass</span>) : <span class="bi">ZFClass</span> := ⋃₀ {x : <span class="bi">ZFSet</span> | ∀ y : <span class="bi">ZFSet</span>, ↑y ᶜ∈ <span class="bi">A</span> ↔ y = x}</code></pre>
+</details>
+
+    <p>它把「滿足某個條件的<strong>唯一</strong>那個東西」挑出來：
+    $\iota(A) = $ 那個唯一的 $x$ 使 $x \in A$。
+    這是選擇公理的「弱化版」——它只需要唯一性，不需要從一堆候選裡挑。</p>
+
+    <div class="box note">
+      <div class="hd">與選擇公理的關係</div>
+      <p>在 ZF 裡我們連 $\iota$ 都不能隨便定義——
+      分離公理只能從<strong>已有集合</strong>裡挑元素。
+      所以「唯一存在的那個 $x$」只有在給定了一個集合 $A$ 時才能取出來。</p>
+      <p>類別理論（NBG）放寬了這一點：可以對整個宇宙做限定描述，
+      因為整個宇宙是一個<strong>類</strong>而不是集合。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>12.4 本書回顧 <span class="tag">總結</span></h2>
+  <div class="body">
+    <p>回顧這本書走過的路：</p>
+
+    <pre class="mermaid">
+flowchart TD
+  A["集合與外延公理<br/>第 1 章"] --> B["集合代數<br/>第 2 章"]
+  B --> C["笛卡兒積與函數<br/>第 3 章"]
+  C --> D["等價關係與商<br/>第 4 章"]
+  D --> E["偏序、全序與格<br/>第 5 章"]
+  E --> F["選擇公理與 Zorn<br/>第 6 章"]
+  F --> G["序數與超限歸納<br/>第 7 章"]
+  G --> H["基數與 Cantor<br/>第 8 章"]
+  H --> I["基數算術<br/>第 9 章"]
+  I --> J["ZF 公理與 rank<br/>第 10 章"]
+  J --> K["CH 與獨立性<br/>第 11 章"]
+  K --> L["類別與 Russell 悖論<br/>第 12 章"]
+    </pre>
+
+    <div class="box note">
+      <div class="hd">如果只記一件事</div>
+      <p><strong>集合論的力量來自它的兩條樸素公理，也止步於它的兩條樸素公理。</strong>
+      外延公理讓集合運算變得可計算；「任何性質都定義一個集合」讓它變得無所不能——
+      無能到產生矛盾。ZF 的每一條公理，都是在為「無所不能」付出代價。</p>
+    </div>
+
+    <p>下一冊是《代數學：從運算律到群論》：
+    它會把「等價關係」與「商」這兩個概念，用來處理<strong>結構</strong>——
+    群、環、域，以及它們的同構與商。</p>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>12.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li><strong>Russell 悖論</strong>來自自我指涉；ZF、類別理論、型別理論是三種解法。</li>
+      <li><strong>類</strong>允許「所有集合的集合」，但不能當作元素使用。</li>
+      <li>mathlib 的 <code>ZFClass</code> = <code>Set ZFSet</code>；
+      <code>Class</code> 是更廣的類別，兩者都不是集合。</li>
+      <li>類上仍可做集合運算（冪集、並等）；符號 $\sqsubset$ 與 $\in$ 刻意區分。</li>
+      <li><strong>限定描述符</strong> $\iota$ 需要唯一性，比選擇公理弱。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch11.html"><span class="lbl">← 第 11 章</span>連續性假設與獨立性</a>
+<a class="next" href="index.html"><span class="lbl">讀完了 →</span>回到本書目錄</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>集合與外延公理</a>
+<a href="ch02.html"><span class="n">02</span>集合代數</a>
+<a href="ch03.html"><span class="n">03</span>笛卡兒積與函數</a>
+<a href="ch04.html"><span class="n">04</span>等價關係與商</a>
+<a href="ch05.html"><span class="n">05</span>偏序、全序與格</a>
+<a href="ch06.html"><span class="n">06</span>選擇公理與 Zorn 引理</a>
+<a href="ch07.html"><span class="n">07</span>序數與超限歸納</a>
+<a href="ch08.html"><span class="n">08</span>基數與 Cantor 對角線法</a>
+<a href="ch09.html"><span class="n">09</span>基數算術</a>
+<a href="ch10.html"><span class="n">10</span>ZF 公理與 rank</a>
+<a href="ch11.html"><span class="n">11</span>連續性假設與獨立性</a>
+<a href="ch12.html" class="active"><span class="n">12</span>附錄：從集合到類別</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

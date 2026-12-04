@@ -1,0 +1,168 @@
+<section class="sec" id="s1">
+  <h2>10.1 超越擴張 <span class="tag">基礎</span></h2>
+  <div class="body">
+    <p class="lead">到目前為止我們只處理代數擴張。函數域（例如 $\mathbb{Q}(t)$）把事情推向了新的層次。</p>
+
+    <div class="box def">
+      <div class="hd">定義</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$t$ 是 $K(t)$ 的<strong>超越元素</strong>；$K(t)$ 是<strong>純超越擴張</strong>。</li>
+        <li>$t_1,\dots,t_r$ 是 $L$ 的一組<strong>超越基</strong>（transcendence basis），
+          若它們代數獨立（algebraically independent）且 $L$ 代數於 $K(t_1,\dots,t_r)$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">代數獨立</div>
+      <p>$t_1,\dots,t_r$ 代數獨立，指的是：若 $f \in K[x_1,\dots,x_r]$ 且
+      $f(t_1,\dots,t_r) = 0$，則 $f = 0$。
+      等價地：$K(t_1,\dots,t_r) \cong K(x_1,\dots,x_r)$（有理函數域），
+      且 $[K(t_1,\dots,t_r):K(t_1,\dots,t_{r-1})]$ 是<strong>無窮大</strong>。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（超越基的存在與唯一）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>(i) <strong>存在性</strong>（Zorn 引理）：取 $L$ 中代數獨立的极大子集，
+          則其餘元素都代數於它生成的域。</li>
+        <li>(ii) <strong>基數不變性</strong>：任意兩個超越基的元素個數相同
+          （用「交換引理」，與線性代數中的 Steinitz 交換引理平行）。</li>
+        <li>(iii) <strong>代數閉包上的提升</strong>：若 $K \subseteq L \subseteq \bar K$，
+          則 $\bar K$ 在 $L$ 上的代數閉包 $L^{\mathrm{alg}}$ 滿足
+          $$L^{\mathrm{alg}} \cong K(t_1,\dots,t_r)^{\mathrm{alg}}.$$</li>
+      </ul>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">為什麼超越情形比較難</div>
+      <p>在代數情形，$L/K$ 有限，故 $\operatorname{Gal}(L/K)$ 是<strong>有限</strong>群，
+      第 4 章的對應成立。超越情形下 $L/K$ 通常是無窮的，Galois 群是<strong>無窮</strong>群，
+      而且中間域與子群<strong>不再一一對應</strong>：例如 $\mathbb{Q}(t)/\mathbb{Q}(t^2)$，
+      其 Galois 群是 $C_2$，但中間域有無限多個
+      （每個 $\mathbb{Q}(t^2 + \frac{1}{t})$ 之類的二次擴張都給出一個不同的中間域）。</p>
+      <p>修正的方式：把「固定域」的對應改成「固定子群 + 超越基」的對應，
+      或者用 Krull 拓撲（第 11 章）來組織中間域。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>10.2 函數域的一個例子 <span class="tag">例子</span></h2>
+  <div class="body">
+    <div class="box ex">
+      <div class="hd">例子：$\mathbb{Q}(t)/\mathbb{Q}(t^2)$</div>
+      <p>令 $s = t^2$。則 $\mathbb{Q}(t)/\mathbb{Q}(s)$ 是二次擴張
+      （$t$ 滿足 $x^2 - s$，且 $t \notin \mathbb{Q}(s)$：若 $t = f(t^2)/g(t^2)$，
+      比較 $t$ 的冪次可知不可能）。</p>
+      <p>自同構：$\sigma(t) = -t$，$\sigma(s) = s$ ✓。故
+      $\operatorname{Gal}(\mathbb{Q}(t)/\mathbb{Q}(t^2)) \cong C_2$，
+      固定域正是 $\mathbb{Q}(t^2)$。</p>
+      <p>但 $\mathbb{Q}(t)/\mathbb{Q}(t^2)$ 之外還有別的二次中間域嗎？有，例如
+      $\mathbb{Q}(t + 1/t)$（注意 $(t+1/t)^2 = t^2 + 2 + t^{-2}$，所以這是另一個二次子域）。
+      這說明第 4 章的「子群 ↔ 中間域」對應在超越情形必須修改：
+      真正的對應是「閉子群 ↔ 中間域 + 超越基的調整」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>10.3 Kummer 理論：用開方控制 Galois 群 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p>Kummer 理論是「開 $n$ 次方」這個操作的群論，是第 6 章方向二的技術核心。</p>
+
+    <div class="box def">
+      <div class="hd">定義（Kummer 擴張）</div>
+      <p>設 $K$ 是特徵 $\ne p$ 的域，$n$ 為正整數。假設 $\mu_n \subseteq K$（所有 $n$ 次單位根）。
+      若 $a_1,\dots,a_r \in K^\times$，令</p>
+      <div class="math-block">$$L = K\bigl(\sqrt[n]{a_1},\dots,\sqrt[n]{a_r}\bigr).$$</div>
+      <p>稱 $(L/K, a_1,\dots,a_r)$ 為一個 <strong>Kummer 擴張</strong>。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Kummer 理論的基本定理）</div>
+      <p>在上述假設下：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>(i) $L/K$ 是 Galois 擴張（特徵 $0$ 下自動可分），且</li>
+        <li>(ii) 有自然的單射（同態）
+        $$\operatorname{Gal}(L/K) \hookrightarrow (\mathbb{Z}/n\mathbb{Z})^{r},$$
+        由 $\sigma \mapsto \bigl(k_1,\dots,k_r\bigr)$，其中
+        $\sigma(\sqrt[n]{a_i}) = \zeta^{k_i}\sqrt[n]{a_i}$；</li>
+        <li>(iii) 更強地，若 $K$ 含有 $\mu_n$ 且 $L/K$ 是 Kummer 擴張，
+          則存在群同構
+        $$\operatorname{Gal}(L/K) \;\cong\; \operatorname{Hom}\bigl(K^\times/K^{\times n},\ \mu_n\bigr),$$
+          其作用是把 $\sigma$ 映到「對每個 $a\in K^\times$，
+          $\sigma(\sqrt[n]{a}) = \chi_\sigma(a)\sqrt[n]{a}$」這個特徵。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的想法</div>
+      <p><strong>(ii) 的證明</strong>：對 $\sigma \in \operatorname{Gal}(L/K)$，
+      $\sigma(\sqrt[n]{a_i})$ 是 $x^n - a_i$ 的根，所以
+      $\sigma(\sqrt[n]{a_i}) = \zeta^{k_i}\sqrt[n]{a_i}$，$k_i \in \mathbb{Z}/n\mathbb{Z}$。
+      由第 6.3 節引理 1 的計算，$\sigma \mapsto (\zeta^{k_1},\dots,\zeta^{k_r})$ 是同態，
+      故 $\operatorname{Gal}(L/K)$ 是 $(\mathbb{Z}/n\mathbb{Z})^r$ 的子群。</p>
+      <p><strong>(iii) 的證明</strong>：關鍵是把 $\operatorname{Gal}(L/K)$ 的元素「延伸」
+      到 $K^{\mathrm{alg}}$ 上。因為 $K$ 含 $\mu_n$，對 $a\in K^\times$，
+      $x^n - a$ 的 $n$ 個根是 $\zeta^i\sqrt[n]{a}$，都在 $K(\sqrt[n]{a})$ 中。
+      這讓我們可以定義「對每個 $a$ 選一個 $\chi(a) \in \mu_n$」，
+      並證明 $\chi$ 是 $K^\times/K^{\times n}$ 到 $\mu_n$ 的群同態。
+      這就是 Kummer 配對（Kummer pairing），它把 Galois 理論與
+      「$K^\times/K^{\times n}$ 的 $n$-扭結構」聯繫起來。</p>
+      <p>特別地，若 $a_1,\dots,a_r$ 的像在 $K^\times/K^{\times n}$ 中獨立，
+      則 $\operatorname{Gal}(L/K) \cong (\mathbb{Z}/n\mathbb{Z})^r$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$x^n - a$ 的分裂域</div>
+      <p>若 $K$ 含 $\mu_n$ 且 $a \in K^\times$，則 $x^n - a$ 的分裂域是
+      $L = K(\sqrt[n]{a}, \zeta)$，而 $\zeta \in K$，故 $L = K(\sqrt[n]{a})$，
+      且 $\operatorname{Gal}(L/K) \cong (\mathbb{Z}/n\mathbb{Z})^r$ 的子群——
+      事實上它是 $\{1\}$（若 $a$ 是 $n$ 次方）否則是循環群
+      （由「$x^n - a$ 在 $K$ 中不可約 $\iff$ $a$ 不是 $n$ 次方」的判準，
+      見 mathlib 的 <code>irreducible_X_pow_sub_C_iff_of_odd</code>）。</p>
+      <p>這是第 11 章有限域理論的預告：有限域的乘法群是循環群。</p>
+    </div>
+
+    {{lean:kummer_galois|對照：$x^n - a$ 的分裂域給出 Galois 擴張}}
+    {{lean:kummer_cyclic|對照：其 Galois 群是循環群}}
+    {{lean:kummer_finrank|對照：次數恰為 $n$}}
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>10.4 特徵 $p$ 與 Artin–Schreier <span class="tag">補充</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">Artin–Schreier 對偶</div>
+      <p>在特徵 $p$ 中，$p$ 次單位根只有 $1$（因為 $x^p-1 = (x-1)^p$），
+      所以 Kummer 配對退化。要處理的是 $x^p - x = a$ 型方程，
+      其分裂域的 Galois 群是 $\mathbb{Z}/p\mathbb{Z}$ 的子群，
+      對應的對象是加法群 $K^+/\{b^p-b\}$。</p>
+      <p>因此「用根式可解」的兩種情形在特徵 $0$ 與特徵 $p$ 裡有平行的理論：
+      乘法（Kummer）對加法（Artin–Schreier）。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">為什麼特徵 $p$ 需要額外小心</div>
+      <p>在特徵 $p$ 中，$\operatorname{char} K = p$，可分性不再是自動的：
+      $x^p - t$ 在 $K(t)$ 上不可分。而「可解性」的定義必須允許
+      「$p$ 次 Artin–Schreier 擴張」也算作根式擴張，
+      否則準可解性定理在特徵 $p$ 中是假的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>10.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>超越基存在且基數不變；代數閉包可提升為 $K(t_1,\dots,t_r)^{\mathrm{alg}}$。</li>
+      <li>超越情形：Galois 群無窮，「子群 ↔ 中間域」的對應失效（$\mathbb{Q}(t)/\mathbb{Q}(t^2)$ 有無窮多中間域）。</li>
+      <li><strong>Kummer 理論</strong>（$K \supseteq \mu_n$）：
+      $\operatorname{Gal}(L/K) \cong \operatorname{Hom}(K^\times/K^{\times n}, \mu_n)$。</li>
+      <li>特徵 $p$ 的對偶：Artin–Schreier 理論（加法版）。</li>
+      <li>這是第 6 章方向二（Abel 定理）的技術核心。</li>
+    </ul>
+  </div>
+</section>

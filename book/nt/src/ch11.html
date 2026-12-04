@@ -1,0 +1,76 @@
+<section class="sec" id="s1">
+  <h2>11.1 陳述 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">沒有正整數解的方程，也是可以證明的事。</p>
+
+    <div class="box def">
+      <div class="hd">定義（費馬大定理）</div>
+      <p>對 $n\ge3$，方程 $x^n+y^n=z^n$ 沒有正整數解。</p>
+    </div>
+
+    {{lean:flt|對照：費馬大定理的形式化陳述}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>11.2 Wiles 的路線 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">三個階段</div>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>K Frey（1984）</strong>：若反例存在，則存在一條「 Frey 曲線」
+          $E_{a,b}: y^2=x(x-a)(x+b)$，它是模形式的模。</li>
+        <li><strong>Ribet（1986）</strong>：證明 Frey 曲線是模形式蘊含
+          「半穩定」表示——把 Ribet 定理與模形式的表示論結合起來。</li>
+        <li><strong>Wiles（1994, 1995）</strong>：證明模形式理論的「主定理」
+          給出 Frey 曲線對應的模形式，且其(level) 由 Frey 曲線推出，
+          從而矛盾。</li>
+      </ol>
+    </div>
+
+    {{lean:modular_form|對照：模形式的結構}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>11.3 為什麼需要模形式 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（模形式的概念）</div>
+      <p>上半平面上的解析函數 $f$，滿足
+      $f(\gamma\tau)=\lambda(\gamma)f(\tau)$（$\gamma\in SL_2(\mathbb{Z})$）
+      且在 $\operatorname{Im}\tau\to\infty$ 時適度衰減。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">模形式的「雙重生命」</div>
+      <p>模形式同時是：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>解析對象</strong>：有 Fourier 級數、無窮乘積、$q$-展開；</li>
+        <li><strong>代數對象</strong>：構成有限維的 Galois 表示。</li>
+      </ul>
+      <p>費馬大定理的關鍵就是：需要一個<strong>能從 Galois 表示讀出整數</strong>的模形式
+      （Eisenstein 級數），而 Frey 曲線只能來自 weight 2 的 cusp form
+      （不整值的部分），二者不能相容。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Wiles 的技術突破</div>
+      <p>模形式的主定理（1994 年證明）需要大量「模形式表示 Galois 群」的結果，
+      而這些結果需要「水平提升」——Wiles 在 elliptical curves 上使用
+       Ribet 的技巧，並發展了新的「$\Lambda$-模」方法繞開缺口。</p>
+      <p>1994 年 12 月的公告被視為 20 世紀數學的重大事件。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>11.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>FLT：$x^n+y^n=z^n$（$n\ge3$）無正整數解，1994–95 由 Wiles 證明。</li>
+      <li>路線：Frey 曲線 $\to$ Ribet 定理 $\to$ 模形式主定理 $\to$ 矛盾。</li>
+      <li>關鍵在於模形式的「雙重生命」：解析與 Galois 表現。</li>
+    </ul>
+  </div>
+</section>

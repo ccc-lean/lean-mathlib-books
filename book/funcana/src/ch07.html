@@ -1,0 +1,94 @@
+<section class="sec" id="s1">
+  <h2>7.1 內積空間 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把角度也加回來。</p>
+
+    <div class="box def">
+      <div class="hd">定義（內積空間）</div>
+      <p>向量空間 $V$ 上的雙線性形式 $\langle\cdot,\cdot\rangle$ 是內積，若：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>共軛對稱：$\langle x,y\rangle=\overline{\langle y,x\rangle}$；</li>
+        <li>正定：$\langle x,x\rangle\ge0$，且等號成立 $\iff x=0$。</li>
+      </ul>
+      <p>范數由 $\|x\|=\sqrt{\langle x,x\rangle}$ 給出。</p>
+    </div>
+
+    {{lean:inner_product|對照：內積空間的類別}}
+
+    <div class="box note">
+      <div class="hd">平行四邊形律</div>
+      <p>內積空間滿足</p>
+      <div class="math-block">$$\|x+y\|^2+\|x-y\|^2=2\|x\|^2+2\|y\|^2$$</div>
+      <p>這個「二次型」性質是內積空間的特徵。
+      反過來，由平行四邊形律可以<strong>重建</strong>內積（ polarization 公式）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>7.2 Hilbert 空間與射影定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（Hilbert 空間）</div>
+      <p>完备的內積空間。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（射影定理）</div>
+      <p>若 $M$ 是 Hilbert 空間 $H$ 的閉子空間，則每個 $x\in H$ 唯一分解為
+      $x = p + m$，其中 $p\in M^\perp$、$m\in M$。</p>
+    </div>
+
+    {{lean:riesz|對照：正交投影的構造}}
+
+    <div class="box note">
+      <div class="hd">為什麼要有「閉」</div>
+      <p>若 $M$ 不閉，投影可能不存在（極限點跑掉了）。
+      完备性保證極限點還在 $H$ 裡。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$L^2$ 中的投影</div>
+      <p>把 $f$ 投影到「低頻子空間」，就得到它的低頻部分；
+      投影到「常數函數空間」就得到平均值。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>7.3 Riesz 表示定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Riesz 表示定理）</div>
+      <p>若 $H$ 是 Hilbert 空間，則每個連續線性泛函 $\varphi$ 唯一對應到
+      一個 $y\in H$，使</p>
+      <div class="math-block">$$\varphi(x)=\langle x,y\rangle,\qquad \|y\|=\|\varphi\|$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">這是 Hilbert 空間的「特殊之處」</div>
+      <p>在一般的 Banach 空間中，$X^*$ 是另一個空間；
+      在 Hilbert 空間中，<strong>$X^*\cong X$</strong>。</p>
+      <p>於是「函數」可以用「向量」表示——
+      這正是第 9 章傅立葉分析的技術基礎：
+      傅立葉級數就是把函數投影到正交基上。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">不能對 Banach 空間照搬</div>
+      <p>對一般 Banach 空間，$X^*$ 與 $X$ 不同構；
+      Riesz 定理只在 Hilbert 空間成立（推廣需要額外結構）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>7.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>內積 $\Rightarrow$ 范數與平行四邊形律；Hilbert 空間 = 完备內積空間。</li>
+      <li>射影定理：對閉子空間的正交分解。</li>
+      <li>Riesz 表示：$H^*\cong H$，泛函即向量。</li>
+    </ul>
+  </div>
+</section>

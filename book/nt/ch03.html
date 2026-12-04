@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 3 章　中國剩餘定理 — 數論</title>
+<meta name="description" content="同餘方程組、構造法與 $\mathbb{Z}/n\mathbb{Z}$。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">數論</a></h1>
+  <span class="sub">第 3 章　中國剩餘定理</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch03.html">第 3 章</a>
+  <a class="btn" href="ch02.html">← 上章</a>
+  <a class="btn" href="ch04.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>3.1 問題 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">求一個數同時滿足多個同餘條件。</p>
+
+    <div class="box def">
+      <div class="hd">定義（中國剩餘定理）</div>
+      <p>設 $m_1,\dots,m_k$ 兩兩互質。若 $a_i$ 給定，則同餘方程組</p>
+      <div class="math-block">$$x\equiv a_i\pmod{m_i}\quad(i=1,\dots,k)$$</div>
+      <p>在模 $M=m_1\cdots m_k$ 下有唯一解。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">直覺</div>
+      <p>想像一個時鐘：12 小時制與 60 分制可以同時滿足嗎？
+      可以，而且唯一（模 720）。CRT 說明：互質的模數把「時間資訊」完全分開，
+      各記各的，最後再合併。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>3.2 構造解 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">標準構造法</div>
+      <p>令 $M_i=M/m_i$，則 $\gcd(M_i,m_i)=1$，故存在 $t_i$ 使
+      $M_it_i\equiv1\pmod{m_i}$。取</p>
+      <div class="math-block">$$x=\sum_i a_iM_it_i$$</div>
+      <p>則 $x\equiv a_j\pmod{m_j}$ 對每個 $j$（其他項都含 $m_j$）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">唯一性</div>
+      <p>若 $x,y$ 都是解，則 $M\mid(x-y)$；
+      而 $|x-y|<M$（取標準代表元），所以 $x=y$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：中國剩餘解的代表元範圍<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/Nat/ChineseRemainder.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/Nat/ChineseRemainder.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">chineseRemainderOfList_lt_prod</span> (l : List ι)
+    (co : l.<span class="bi">Pairwise</span> (<span class="bi">Coprime</span> on s)) (hs : ∀ i ∈ l, s i ≠ <span class="num">0</span>) :
+    <span class="bi">chineseRemainderOfList</span> a s l co &lt; (l.map s).prod := <span class="kw">by</span>
+  <span class="kw">cases</span> l <span class="kw">with</span>
+  | nil =&gt; <span class="kw">simp</span>
+  | cons i l =&gt;
+    <span class="kw">simp</span> only [<span class="bi">chineseRemainderOfList</span>, List.map_cons, List.prod_cons]
+    <span class="kw">have</span> : <span class="bi">Coprime</span> (s i) (l.map s).prod := <span class="kw">by</span>
+      <span class="kw">simp</span> only [coprime_list_prod_right_iff, List.mem_map, forall_exists_index, and_imp,
+        forall_apply_eq_imp_iff₂]
+      <span class="kw">intro</span> j hj
+      <span class="kw">exact</span> (List.pairwise_cons.mp co).<span class="num">1</span> j hj
+    <span class="kw">refine</span> chineseRemainder_lt_mul <span class="kw">this</span> (a i) (<span class="bi">chineseRemainderOfList</span> a s l co.of_cons)
+      (hs i List.mem_cons_self) ?_
+    <span class="kw">simp</span> only [ne_eq, List.prod_eq_zero_iff, List.mem_map, not_exists, not_and]
+    <span class="kw">intro</span> j hj
+    <span class="kw">exact</span> hs j (List.mem_cons_of_mem _ hj)</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：中國剩餘解的唯一性<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/Nat/ChineseRemainder.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/Nat/ChineseRemainder.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">chineseRemainderOfList_modEq_unique</span> (l : List ι)
+    (co : l.<span class="bi">Pairwise</span> (<span class="bi">Coprime</span> on s)) {z} (hz : ∀ i ∈ l, z ≡ a i [<span class="bi">MOD</span> s i]) :
+    z ≡ <span class="bi">chineseRemainderOfList</span> a s l co [<span class="bi">MOD</span> (l.map s).prod] := <span class="kw">by</span>
+  <span class="kw">induction</span> l <span class="kw">with</span>
+  | nil =&gt; <span class="kw">simp</span> [modEq_one]
+  | cons i l ih =&gt;
+    <span class="kw">simp</span> only [List.map_cons, List.prod_cons, <span class="bi">chineseRemainderOfList</span>]
+    <span class="kw">have</span> : <span class="bi">Coprime</span> (s i) (l.map s).prod := <span class="kw">by</span>
+      <span class="kw">simp</span> only [coprime_list_prod_right_iff, List.mem_map, forall_exists_index, and_imp,
+        forall_apply_eq_imp_iff₂]
+      <span class="kw">intro</span> j hj
+      <span class="kw">exact</span> (List.pairwise_cons.mp co).<span class="num">1</span> j hj
+    <span class="kw">exact</span> chineseRemainder_modEq_unique <span class="kw">this</span>
+      (hz i List.mem_cons_self) (ih co.of_cons (<span class="kw">fun</span> j hj =&gt; hz j (List.mem_cons_of_mem _ hj)))</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>3.3 ZMod 與模運算 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">$\mathbb{Z}/n\mathbb{Z}$ 是一個環</div>
+      <p>加法、乘法都「模 $n$」良好定義。
+      這給出了「有限環」的具體模型。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：$\mathbb{Z}/n\mathbb{Z}$ 的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/ZMod/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/ZMod/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">ZMod</span> : ℕ → Type
+  | <span class="num">0</span> =&gt; ℤ
+  | n + <span class="num">1</span> =&gt; Fin (n + <span class="num">1</span>)</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">當 $n$ 是質數時是域</div>
+      <p>若 $p$ 是質數，$\mathbb{Z}/p\mathbb{Z}$ 中每個非零元素都有逆元
+      （由 Bezout 恆等式）。這是有限域的最小模型。</p>
+      <p>第 3 冊《代數學》的有限域理論、第 9 冊《機率統計》的抽樣，
+      都建立在它上面。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：日曆問題</div>
+      <p>「某月某日是星期幾，同時滿足若干條件」是典型的 CRT 應用：
+      模 7、模 12、模 30 的組合，可用 CRT 一次算出。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>3.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>CRT：兩兩互質的模數 $\Rightarrow$ 解存在且唯一。</li>
+      <li>構造：$x=\sum a_iM_it_i$。</li>
+      <li>$\mathbb{Z}/n\mathbb{Z}$ 是環；$n$ 為質數時是域。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch02.html"><span class="lbl">← 第 2 章</span>算術基本定理</a>
+<a class="next" href="ch04.html"><span class="lbl">第 4 章 →</span>費馬小定理與乘法階</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>整除與同餘</a>
+<a href="ch02.html"><span class="n">02</span>算術基本定理</a>
+<a href="ch03.html" class="active"><span class="n">03</span>中國剩餘定理</a>
+<a href="ch04.html"><span class="n">04</span>費馬小定理與乘法階</a>
+<a href="ch05.html"><span class="n">05</span>二次剩餘</a>
+<a href="ch06.html"><span class="n">06</span>二次互反律</a>
+<a href="ch07.html"><span class="n">07</span>原根與指標</a>
+<a href="ch08.html"><span class="n">08</span>二次型與類數</a>
+<a href="ch09.html"><span class="n">09</span>解析數論工具</a>
+<a href="ch10.html"><span class="n">10</span>Dirichlet 定理與解析方法</a>
+<a href="ch11.html"><span class="n">11</span>費馬大定理與 Wiles</a>
+<a href="ch12.html"><span class="n">12</span>附錄：$p$-進數與局部方法</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

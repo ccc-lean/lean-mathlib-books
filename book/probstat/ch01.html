@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 1 章　樣本空間與事件 — 機率統計</title>
+<meta name="description" content="機率公理、隨機變數與分布。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">機率統計</a></h1>
+  <span class="sub">第 1 章　樣本空間與事件</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch01.html">第 1 章</a>
+  <a class="btn" href="ch02.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>1.1 隨機實驗的模型 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「不確定」翻譯成集合論語言，只需要三樣東西。</p>
+
+    <div class="box def">
+      <div class="hd">定義（機率空間）</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>樣本空間</strong> $\Omega$：所有可能結果的集合；</li>
+        <li><strong>事件</strong>：$\Omega$ 的某些子集，構成 $\sigma$-代數 $\mathcal{F}$；</li>
+        <li><strong>機率</strong> $\mathbb{P}:\mathcal{F}\to[0,1]$，滿足
+          $\mathbb{P}(\Omega)=1$ 與可數可加性。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">公理化是為了避免循環</div>
+      <p>Kolmogorov（1933）的公理化定義把「機率」從物理直覺中乾淨地切出來，
+      換來的是整個理論能被一致地推導：期望、極限定理、隨機過程全都只是定理。</p>
+      <p>本書的每一章都在回答同一個問題：
+      <strong>這件事能從五條公理推出來嗎？</strong></p>
+    </div>
+
+    <details class="lean">
+<summary>對照：機率不過是總質量為 1 的測度<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Measure/MeasureSpaceDef.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Measure/MeasureSpaceDef.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Measure</span> (α : Type*) [<span class="bi">MeasurableSpace</span> α] extends <span class="bi">OuterMeasure</span> α <span class="kw">where</span>
+  m_iUnion ⦃f : ℕ → <span class="bi">Set</span> α⦄ : (∀ i, <span class="bi">MeasurableSet</span> (f i)) → <span class="bi">Pairwise</span> (<span class="bi">Disjoint</span> on f) →
+    toOuterMeasure (⋃ i, f i) = ∑' i, toOuterMeasure (f i)
+  <span class="bi">trim_le</span> : toOuterMeasure.trim ≤ toOuterMeasure</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：有限測度的結構<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Measure/Typeclasses/Finite.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Measure/Typeclasses/Finite.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">IsFiniteMeasure</span> (μ : <span class="bi">Measure</span> α) : Prop <span class="kw">where</span>
+  <span class="bi">measure_univ_lt_top</span> : μ univ &lt; ∞</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>1.2 公理的直接後果 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（由公理立刻得到）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\mathbb{P}(\varnothing)=0$；</li>
+        <li>若 $A\subseteq B$ 則 $\mathbb{P}(A)\le\mathbb{P}(B)$；</li>
+        <li>$\mathbb{P}(A^c)=1-\mathbb{P}(A)$；</li>
+        <li>不交事件的概率可加；</li>
+        <li>連續性：$A_n\uparrow A\Rightarrow\mathbb{P}(A_n)\to\mathbb{P}(A)$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">有限樣本空間</div>
+      <p>若 $\Omega$ 有限，則每個機率都由一個 PMF 決定：
+      對每個 $\omega$ 指定 $\mathbb{P}(\{\omega\})=p_\omega\ge0$，
+      且 $\sum_\omega p_\omega=1$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：機率質量函數的結構<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Probability/ProbabilityMassFunction/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Probability/ProbabilityMassFunction/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">PMF</span>.{u} (α : Type u) : Type u :=
+  { f : α → ℝ≥<span class="num">0</span>∞ // <span class="bi">HasSum</span> f <span class="num">1</span> }</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：PMF 的總和為 1<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Probability/ProbabilityMassFunction/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Probability/ProbabilityMassFunction/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">tsum_coe</span> (p : <span class="bi">PMF</span> α) : ∑' a, p a = <span class="num">1</span> :=
+  p.<span class="bi">hasSum_coe_one</span>.tsum_eq</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>1.3 隨機變數與分布 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（隨機變數）</div>
+      <p>$X:\Omega\to\mathbb{R}$ 是隨機變數，若它 $\mathbb{P}$-可測。</p>
+      <p>「$X$ 的分布」是 $\mathbb{R}$ 上的測度 $\mu_X$，定義為
+      $\mu_X(B)=\mathbb{P}(X\in B)$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼隨機變數是「測量」</div>
+      <p>$X$ 把結果空間 $\Omega$ 映到數字空間 $\mathbb{R}$。
+      事件「$X\le3$」就是 $X^{-1}((-\infty,3])$——用第 8 冊《測度論》的語言，
+      隨機變數就是可測函數。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：「具有分布 $\mu$」的正式表述<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Probability/HasLaw.lean" target="_blank" rel="noopener">mathlib/Mathlib/Probability/HasLaw.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">HasLaw</span> (<span class="bi">P</span> : <span class="bi">Measure</span> Ω := <span class="kw">by</span> volume_tac) : Prop <span class="kw">where</span>
+  <span class="kw">protected</span> <span class="bi">aemeasurable</span> : <span class="bi">AEMeasurable</span> <span class="bi">X</span> <span class="bi">P</span> := <span class="kw">by</span> fun_prop
+  <span class="kw">protected</span> <span class="bi">map_eq</span> : <span class="bi">P</span>.map <span class="bi">X</span> = μ
+
+<span class="kw">attribute</span> [fun_prop] <span class="bi">HasLaw</span>.<span class="bi">aemeasurable</span></code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>1.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>機率空間 = $\Omega$ + $\sigma$-代數 + 總和為 1 的測度。</li>
+      <li>隨機變數 = 可測函數；分布 = 推前測度。</li>
+      <li>有限空間上的機率由 PMF 決定。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="index.html"><span class="lbl">← 回到</span>本書目錄</a>
+<a class="next" href="ch02.html"><span class="lbl">第 2 章 →</span>條件機率</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html" class="active"><span class="n">01</span>樣本空間與事件</a>
+<a href="ch02.html"><span class="n">02</span>條件機率</a>
+<a href="ch03.html"><span class="n">03</span>獨立性</a>
+<a href="ch04.html"><span class="n">04</span>隨機變數與分布函數</a>
+<a href="ch05.html"><span class="n">05</span>期望</a>
+<a href="ch06.html"><span class="n">06</span>變異數與矩</a>
+<a href="ch07.html"><span class="n">07</span>聯合分布與邊際</a>
+<a href="ch08.html"><span class="n">08</span>條件期望</a>
+<a href="ch09.html"><span class="n">09</span>大數定律</a>
+<a href="ch10.html"><span class="n">10</span>中央極限定理</a>
+<a href="ch11.html"><span class="n">11</span>收斂模式</a>
+<a href="ch12.html"><span class="n">12</span>抽樣與估計</a>
+<a href="ch13.html"><span class="n">13</span>假設檢定與 p 值</a>
+<a href="ch14.html"><span class="n">14</span>隨機過程</a>
+<a href="ch15.html"><span class="n">15</span>附錄：貝氏計算與後驗</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

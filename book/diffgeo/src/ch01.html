@@ -1,0 +1,236 @@
+<section class="sec" id="s1">
+  <h2>1.1 動機：為什麼要局部看待幾何 <span class="tag">動機</span></h2>
+  <div class="body">
+    <p class="lead">微分幾何的核心策略只有一句話：<strong>把複雜的幾何問題，逐點化成本地的線代數問題</strong>。</p>
+
+    <p>我們在《線性代數》裡學過如何研究向量空間：基底、維數、線性映射。
+    在《分析學》裡學過如何研究歐氏空間上的函數：極限、導數、級數。
+    但地球的表面不是向量空間，曲面上的「導數」是什麼？「微分」是什麼？</p>
+
+    <div class="box note">
+      <div class="hd">三種「局部化」的策略</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>拓撲化</strong>：先忘記距離，只留下「哪些點接近哪些點」
+          （第 9 冊《拓撲學》的主題）。</li>
+        <li><strong>流形化</strong>：保留「每點附近都像歐氏空間」這個資訊，
+          但暫時不管度量、度量曲率。</li>
+        <li><strong>黎曼化</strong>：再加上「怎麼量距離、怎麼彎曲」的資訊。</li>
+      </ul>
+      <p>本書的順序正是這三層：第 1～6 章是流形層（含張量與形式），
+      第 7～9 章是黎曼層，第 10 章是分析層。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">一個 motivating example：球面上的「面積」</div>
+      <p>球面 $S^2$ 的面積怎麼算？不用幾何（用弧度、扇形），
+      我們用微分幾何的做法：</p>
+      <ol style="margin:.2rem 0 0">
+        <li>把球面用「經緯」或「立體投影」切成許多小片（座標圖）；</li>
+        <li>每片用平面近似，得到一個切平面上的多邊形（第一基本形式）；</li>
+        <li>面積 = 極限：$\text{Area} = \int\int \sqrt{\det(g_{ij})} \, dx\,dy$；</li>
+        <li>其中 $g_{ij}$ 是度量 $g$ 在座標下的分量——它是第 7 章的對象。</li>
+      </ol>
+      <p>整個過程裡，沒有任何一步需要「球面是平的」。這就是局部化的力量。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>1.2 座標圖與流形 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（座標圖）</div>
+      <p>設 $M$ 是一個拓撲空間。若 $u : U \to \mathbb{R}^n$（或更一般地 $u : U \to H$，
+      $H$ 是 Hausdorff 的模型空間）滿足：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$U \subseteq M$ 開，$u$ 是 $U$ 到 $\mathbb{R}^n$ 某開集的<strong>同胚</strong>；</li>
+        <li>$u^{-1}$ 連續；</li>
+      </ul>
+      <p>則稱 $(U, u)$ 是 $M$ 的一個<strong>座標圖</strong>（chart），
+      $u$ 是<strong>座標函數</strong>。</p>
+      <p>$M$ 上的 $x$ 稱為 $u$-座標下的點，其座標為 $u(x)$。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（流形）</div>
+      <p>流形（manifold）$M$ 是一個 Hausdorff 的第二可數拓撲空間，
+      配上一族座標圖 $\{(U_i, u_i)\}_i$，使得：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$\bigcup_i U_i = M$；</li>
+        <li>對任意 $i,j$，過渡映射 $u_j \circ u_i^{-1}$（定義在 $u_i(U_i \cap U_j)$ 上）
+          是 $\mathbb{R}^n$ 的開集之間的<strong>平滑映射</strong>（定義見 1.5 節）。</li>
+      </ul>
+      <p>這樣的一族圖稱為<strong>光滑圖冊</strong>（smooth atlas），
+      $M$ 稱為 $n$ 維<strong>光滑流形</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要有 Hausdorff 與第二可數</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>Hausdorff</strong>：排除「兩點無法分開」的怪異空間。
+          少了它，會有「線的兩種版本」之類的 pathologies，之後的
+          分離公理、局部唯一性定理全部失效。</li>
+        <li><strong>第二可數</strong>：保證流形是 $\sigma$-緊的、
+          可以用可數個座標圖覆蓋（對「用圖冊拼接」的證明很關鍵，
+          例如第 9 章 Stokes 定理的分割）。</li>
+      </ul>
+      <p>注意：很多文獻把這兩條條件放進「流形」的定義裡，
+      另一些則稱之為「第二可數 Hausdorff 流形」。</p>
+    </div>
+
+    {{lean:charted_space|對照：mathlib 的座標空間結構}}
+    {{lean:is_manifold|對照：mathlib 的光滑流形結構}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>1.3 光滑結構：把「局部像歐氏」變成本質 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p>「流形」的定義有一個微妙處：它說「存在一族圖，使得過渡映射平滑」，
+    但平滑本身是定義在 $\mathbb{R}^n$ 上的。這個循環是靠歸納打破的：
+    先定義 $\mathbb{R}^n$ 上什麼叫平滑（用多項式逼近或用偏導數），
+    再用過渡映射把平滑性推到流形上。</p>
+
+    <div class="box note">
+      <div class="hd">為什麼「座標無關」不是顯而易見的</div>
+      <p>「$f : M \to N$ 是光滑的」必須與座標的選擇無關。
+      直覺上：一個函數如果在某個圖下是光滑的，在另一個圖下也該是光滑的，
+      因為過渡映射本身是光滑的。這件事需要一個引理。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">引理（光滑性與座標無關）</div>
+      <p>設 $(U_i,u_i)$ 與 $(U_j,u_j)$ 是 $M$ 的兩張圖，$f : M \to N$ 連續。
+      則下列等價：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>(i) 在 $(U_i,u_i)$ 下 $f$ 光滑，即 $u_j \circ f \circ u_i^{-1}$ 在 $u_i(U_i)$ 上光滑；</li>
+        <li>(ii) 在 $(U_j,u_j)$ 下 $f$ 光滑。</li>
+      </ul>
+      <p>（當然要假設 $f$ 連續；若不假設連續，則要改為「在開集上」並加上局部條件。）</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">引理的證明</div>
+      <p>記 $\varphi = u_j \circ u_i^{-1}$，它定義在開集 $V = u_i(U_i \cap U_j) \subset \mathbb{R}^n$ 上，
+      且是平滑的；其逆 $\varphi^{-1} = u_i \circ u_j^{-1}$ 也平滑
+      （因為 $\varphi$ 是定義在開集上的同胚，光滑映射的局部逆映射也是光滑的——
+      這是反函數定理的後果，見第 2.6 節）。</p>
+      <p>設 $W = u_i(U_i \cap f^{-1}(U_j))$（開集，因為 $f$ 連續）。
+      在 $(U_i)$ 下，$f$ 光滑意味著 $g := u_j \circ f \circ u_i^{-1}$ 在 $V$ 上光滑（限制到 $W$）。
+      我們要證明 $h := u_j \circ f \circ u_j^{-1}$ 在 $u_j(W)$ 上光滑。
+      在 $u_j(W)$ 上，$h = g \circ \varphi^{-1}$（因為 $f \circ u_j^{-1} = g \circ u_i^{-1}$，
+      而在 $U_j$ 上 $u_i^{-1} = \varphi^{-1} \circ u_j^{-1}$）。</p>
+      <p>由於 $g$ 與 $\varphi^{-1}$ 都光滑，其合成在 $u_j(W)$ 上光滑。
+      而 $\varphi^{-1}$ 在 $u_j(W)$ 上有定義（因為 $W \subseteq U_i \cap U_j$）。
+      證畢。$\square$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">推論：光滑結構是唯一的（黎曼流形的情形）</div>
+      <p>在連通流形上，光滑結構（若存在）唯一；
+      更精確地：若兩個光滑結構在某一張圖上相容，則它們在整個流形上相容
+      （因為可以用圖的連通性傳播，細節需要「流形是局部連通的」）。
+      這說明「把流形光滑化」不是隨意的選擇。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>1.4 例子 <span class="tag">例子</span></h2>
+  <div class="body">
+    <div class="box ex">
+      <div class="hd">例子：歐氏空間</div>
+      <p>$M = \mathbb{R}^n$，圖為恆等映射 $u = \mathrm{id}$。過渡映射是恆等映射（平滑）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：球面 $S^n$</div>
+      <p>取 $S^{n-1} = \{x \in \mathbb{R}^n : \|x\| = 1\}$。
+      對每個單位向量 $v$，用<strong>立體投影</strong>
+      $\mathrm{stereoToFun}_v : S^{n-1}\setminus\{v\} \to v^\perp$：
+      把 $x \neq v$ 沿 $v$ 方向投影到平面 $v^\perp$ 上。</p>
+      <p>這些是座標圖；過渡映射是分式線性映射（$\mathrm{stereo}^{-1} \circ \mathrm{stereo}$），
+      显然是光滑的。mathlib 正是用這個構造給出球面的<strong>解析流形</strong>結構。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：環面 $\mathbb{T}^n$</div>
+      <p>$\mathbb{T}^n = (\mathbb{R}/\mathbb{Z})^n = \mathbb{R}^n/\mathbb{Z}^n$。
+      在座標 $t \in \mathbb{R}^n$ 下，覆蓋映射 $\pi : \mathbb{R}^n \to \mathbb{T}^n$ 的局部逆
+      給出圖；過渡映射是平移 $t \mapsto t + k$（$k \in \mathbb{Z}^n$），是仿射映射，故光滑。</p>
+      <p>$\mathbb{T}^n$ 是最簡單的「不能只用一張圖」的流形：任何單張圖都無法覆蓋整個環面。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：開子流形</div>
+      <p>若 $M \subseteq N$ 是子集，且在每個點 $p$ 附近存在 $N$ 的圖，
+      使得 $M$ 在該圖下是某個開集的像（或更一般地，
+      $M$ 在該圖下是方程組 $g_1 = \dots = g_k = 0$ 的解集），
+      則 $M$  inherits 一個光滑流形結構。</p>
+      <p>定理：若 $M \subseteq \mathbb{R}^n$ 是子流形，則 $M$ 可自然地視為
+      $\mathbb{R}^m$ 的開子集（把每個局部座標映到 $\mathbb{R}^m$）。
+      這是「內嵌定理」的局部版本。</p>
+    </div>
+
+    {{lean:sphere_chart|對照：球面的立體投影座標圖}}
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>1.5 光滑函數與光滑映射 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（$C^k$ 與 $C^\infty$）</div>
+      <p>對開集上的函數 $g : V \subseteq \mathbb{R}^n \to \mathbb{R}^m$：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$g$ 是 $C^k$，若所有偏導數 $\partial^{\alpha}g$（$|\alpha| \le k$）
+          都存在且連續；</li>
+        <li>$g$ 是 $C^\infty$（光滑），若對每個 $k$ 都是 $C^k$。</li>
+      </ul>
+      <p>在流形上：$f : M \to N$ 是 $C^k$ 光滑，若對每張圖，
+      座標表示 $u_j \circ f \circ u_i^{-1}$ 是 $C^k$。
+      由第 1.3 節的引理，這個定義與圖的選擇無關。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">另一個定義：局部線性化</div>
+      <p>「$f$ 在 $p$ 附近是 $C^1$ 的」也可以寫成：
+      存在 $p$ 的鄰域與座標，使得 $f$ 的座標表示可寫成</p>
+      <div class="math-block">$$u_j \circ f \circ u_i^{-1}(x) = A\,x + b + o(\|x - x_0\|),$$</div>
+      <p>其中 $A$ 是固定矩陣、$b$ 是固定向量。
+      這就是「微分」的局部線性版本（第 2 章會正式處理它）。</p>
+    </div>
+
+    {{lean:cont_mdiff|對照：mathlib 的光滑映射定義}}
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>1.6 陷阱與要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box warn">
+      <div class="hd">陷阱：流形上的「座標」不是全體有序的</div>
+      <p>流形上沒有全序的「第一個座標」，也沒有天然的加法。
+      因此「函數遞增」「座標比較」這類說法在流形上一般沒有意義。
+      只有<strong>局部</strong>的座標比較（在圖內）才有意義。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱：把流形當成「帶座標的集合」</div>
+      <p>同一個流形可以有不同的圖冊表示；「座標」只是局部的工具。
+      真正內在的對象是那些<strong>在所有過渡映射下相容</strong>的量——
+      第 2 章的切向量、第 3 章的張量、第 4 章的向量場。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>流形 = Hausdorff + 第二可數 + 光滑圖冊；局部像 $\mathbb{R}^n$。</li>
+        <li>過渡映射必須平滑；這是「局部歐氏」的精確內容。</li>
+        <li><strong>座標無關性引理</strong>：光滑性與圖的選擇無關。</li>
+        <li>例子：$\mathbb{R}^n$、$S^n$（立體投影）、$\mathbb{T}^n$、開子流形。</li>
+        <li>光滑映射 $f$ 的定義：座標表示是 $C^k$。</li>
+      </ul>
+    </div>
+  </div>
+</section>

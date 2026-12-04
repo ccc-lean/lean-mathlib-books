@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 1 章　集合與外延公理 — 集合論：從集合代數到 Cantor 定理</title>
+<meta name="description" content="集合是一個謂詞，而外延公理說它完全由元素決定">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">集合論：從集合代數到 Cantor 定理</a></h1>
+  <span class="sub">第 1 章　集合與外延公理</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch01.html">第 1 章</a>
+  <a class="btn" href="ch02.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>1.1 為什麼要先談集合 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">所有的數學，最後都要說到「哪些東西在一起」。</p>
+
+    <p>數學家常說「考慮所有滿足 $P$ 的實數」，然後對這一堆東西做推論。
+    這一堆東西就是集合。甚至更極端地說：整個數學都可以用
+    「集合」與「集合之間的關係」重新寫一遍——這就是 20 世紀初
+    Naive Set Theory 的主張，也是 ZF 公理系統的來源。</p>
+
+    <p>但「集合」這個詞一開始就有個麻煩：它聽起來太簡單了。
+    簡單到如果我們允許「所有集合的集合」，會立刻得到矛盾。
+    第 12 章會正式回到這個問題（Russell's 悖論），
+    而第 10 章會看到 ZF 是怎麼修補它的。</p>
+
+    <div class="box note">
+      <div class="hd">這本書的取徑</div>
+      <p>我們不打算一開始就把集合論的所有公理倒出來。那樣會很無趣。
+      我們的做法是：先把「集合運算」用熟（第 1～3 章），
+      再把「用集合表達結構」這件事做扎實（第 4～5 章），
+      然後處理選擇公理（第 6 章）與無窮（第 7～9 章），
+      最後回到公理化本身（第 10～12 章）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>1.2 集合是什麼 <span class="tag">定義</span></h2>
+  <div class="body">
+    <p class="lead">一個集合，就是一個「性質」——對每個對象回答「在不在裡面」。</p>
+
+    <div class="box def">
+      <div class="hd">定義（集合、屬性）</div>
+      <p>一個<strong>集合</strong>（set）$A$ 與一個類型 $\alpha$，
+      由一個謂詞 $P : \alpha \to \mathrm{Prop}$ 決定：
+      $a \in A$ 當且僅當 $P(a)$ 成立。</p>
+    </div>
+
+    <p>在 Lean 裡這個想法被寫得非常乾淨：<code>Set α</code> 是一個
+    包裝謂詞的<strong>結構</strong>，裡面有兩個欄位：
+    建構用的 <code>ofPred</code>，以及判斷用的 <code>Mem</code>。</p>
+
+    <details class="lean">
+<summary>對照：Lean 裡的集合<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/Set/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/Set/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Set</span> (α : Type u) <span class="kw">where</span>
+  <span class="cm">/-- Turn a predicate `p : α → Prop` into a set, also written as `{x | p x}` -/</span>
+  <span class="bi">ofPred</span> ::
+  <span class="cm">/-- Membership in a set. Use the `∈` notation instead. -/</span>
+  <span class="kw">protected</span> <span class="bi">Mem</span> : α → Prop</code></pre>
+</details>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>在 Lean 裡我們寫 <code>{x | x &gt; 0}</code> 來表示「正數的集合」，
+    <code>{x : ℝ | x ^ 2 = 1}</code> 來表示 $\{-1, 1\}$。
+    括號裡的東西就是那個謂詞。</p>
+    </div>
+
+    <h3>外延公理</h3>
+
+    <div class="box def">
+      <div class="hd">公理（外延性，extensionality）</div>
+      <p>若 $A$ 與 $B$ 有完全相同的元素，則 $A = B$。</p>
+    </div>
+
+    <p>這條公理把「集合」和「它的元素」之間的關係釘死：
+    集合<strong>完全</strong>由它的元素決定，沒有別的「隱藏資訊」。</p>
+
+    <details class="lean">
+<summary>對照：集合的外延引理<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/Set/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/Set/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">ext</span> {a b : <span class="bi">Set</span> α} (h : ∀ (x : α), x ∈ a ↔ x ∈ b) : a = b :=
+  congrArg <span class="bi">ofPred</span> (funext <span class="kw">fun</span> x ↦ propext (h x))
+
+<span class="cm">/-- The subset relation on sets. `s ⊆ t` means that all elements of `s` are elements of `t`.</span>
+
+<span class="bi">Note</span> that you should **not** use <span class="kw">this</span> definition directly, but instead write `s ⊆ t`. -/</code></pre>
+</details>
+
+    <p>這個引理是所有集合計算的引擎：證明兩個集合相等，
+    最直接的做法就是<strong>逐個元素</strong>證明它們的成員關係相同。
+    在 Lean 裡它甚至被標成 <code>ext</code>，所以 <code>ext</code>  tactic
+    會自動幫你把它拆成一堆成員關係的目標。</p>
+
+    <div class="box note">
+      <div class="hd">一個容易被忽略的哲學點</div>
+      <p>外延公理是「集合沒有名字以外的身份」的宣告。
+      它和第 1 冊《邏輯》第 4 章的 <code>propext</code> 是同一種想法：
+      <strong>若兩個對象在所有可觀察的方面都一樣，它們就是同一個對象</strong>。</p>
+      <p>數學裡到處是這個想法：多項式由它的係數決定、函數由它的值決定、
+      群由它的元素與運算決定。第 4 章會看到「商集」的構造也是同一回事。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>1.3 包含關係 <span class="tag">定義</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（包含）</div>
+      <p>$A \subseteq B$ 當且僅當每個屬於 $A$ 的元素都屬於 $B$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：包含關係的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/Set/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/Set/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">protected</span> <span class="kw">def</span> <span class="bi">Subset</span> (s₁ s₂ : <span class="bi">Set</span> α) :=
+  ∀ ⦃a⦄, a ∈ s₁ → a ∈ s₂</code></pre>
+</details>
+
+    <p>包含關係是<strong>偏序</strong>：自反（$A \subseteq A$）、反身
+    （$A \subseteq B \wedge B \subseteq A \Rightarrow A = B$，這裡用到了外延公理）、
+    傳遞。第 5 章會把偏序的一般理論攤開來。</p>
+
+    <div class="box warn">
+      <div class="hd">⊆ 與 ⊂ 的差別</div>
+      <p>不同的書對 $\subset$ 的用法不同：有人用它表示「真子集」，
+      有人用它表示「包含（可能相等）」。這是數學寫作裡少數真正會引起誤會的地方。
+      <strong>安全的做法</strong>：用 $\subseteq$ 表示包含（可相等），
+      用 $\subsetneqq$ 或文字「真子集」表示嚴格包含。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>$\{1,2\} \subseteq \{1,2,3\}$；$\{1,2\} \subseteq \{1,2\}$；
+      $\{1,3\} \not\subseteq \{1,2,3\}$。</p>
+      <p>「$A \subseteq B$」<strong>不</strong>蘊含「$A \neq B$」，
+      這就是為什麼要有「真子集」這個詞。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>1.4 空集、單元素集與冪集 <span class="tag">基本運算</span></h2>
+  <div class="body">
+    <p>三個最基本的集合：</p>
+
+    <div class="box def">
+      <div class="hd">定義</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>空集</strong> $\varnothing = \{x \mid \mathrm{False}\}$：沒有任何元素；</li>
+        <li><strong>單元素集</strong> $\{a\}$：唯一元素是 $a$；</li>
+        <li><strong>冪集</strong> $\mathcal{P}(A) = \{B \mid B \subseteq A\}$：$A$ 的所有子集。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">單元素集帶來一個大驚喜</div>
+      <p>有了 $\{a\}$ 與 $\{a,b\} = \{a\} \cup \{b\}$，
+      我們就能<strong>只用空集</strong>造出所有的自然數：
+      $0 = \varnothing$，$1 = \{\varnothing\}$，$2 = \{\varnothing, \{\varnothing\}\}$，如此類推。</p>
+      <p>這是 von Neumann 的自然數构造，第 10 章會正式談到。
+      它是整個集合論最迷人的結果之一：
+      <strong>數字其實不需要額外的公理</strong>，它們是從空集反覆「打包」出來的。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：算不出來的數</div>
+      <p>用上面的構造，$2 = \{\{\varnothing\}\}$，
+      而 $\{1,2\}$ 這個集合的元素是 $0$ 與 $1$——
+      它和 $\{\{\varnothing\}, \{\varnothing,\{\varnothing\}\}\}$ 是不同的東西。
+      這就是「von Neumann 自然數」和「von Neumann 序數」能共存的技巧：
+      它們住在不同的層次裡。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>1.5 這本書的路線 <span class="tag">路線圖</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">第一段：集合的代數（第 2～3 章）</div>
+      <p>第 2 章處理交、並、差、補與冪集，以及它們的定律；
+      第 3 章處理笛卡兒積、像與原像，並指出<strong>函數就是集合</strong>——
+      一個由「輸入」到「輸出」的配對所成的集合。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">第二段：用集合表達結構（第 4～5 章）</div>
+      <p>第 4 章談等價關係與商：把「相同的東西」打包成一個新的集合；
+      第 5 章談序：偏序、全序、格。這些是第 4 冊《代數學》與
+      第 5 冊《線性代數》的共同語言。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">第三段：無窮與大小（第 6～9 章）</div>
+      <p>第 6 章處理選擇公理與 Zorn 引理——「挑一個」也能是一條定理；
+      第 7 章處理序數與超限歸納；第 8 章用 Cantor 對角線法說明
+      「數不完」；第 9 章談基數的算術。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">第四段：回到公理（第 10～12 章）</div>
+      <p>第 10 章談 ZF 的七條公理與 rank 的想法；
+      第 11 章談連續性假設與集合論的限度；
+      第 12 章是附錄：從集合到類別，以及 Russell 悖論。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>1.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>集合 = 一個謂詞；<strong>外延公理</strong>說集合完全由元素決定。</li>
+      <li>Lean 的 <code>Set α</code> 是包裝謂詞的結構，<code>Set.ext</code> 是所有集合計算的引擎。</li>
+      <li>包含 $\subseteq$ 是偏序；<strong>⊆ 與 ⊂ 的慣例要小心</strong>。</li>
+      <li>空集、單元素集、冪集是最基本的集合；von Neumann 的自然數由空集反覆打包而成。</li>
+      <li>「若兩者所有可觀察方面都一樣，它們就相同」——外延性的想法貫穿全書。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="index.html"><span class="lbl">← 回到</span>本書目錄</a>
+<a class="next" href="ch02.html"><span class="lbl">第 2 章 →</span>集合代數</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html" class="active"><span class="n">01</span>集合與外延公理</a>
+<a href="ch02.html"><span class="n">02</span>集合代數</a>
+<a href="ch03.html"><span class="n">03</span>笛卡兒積與函數</a>
+<a href="ch04.html"><span class="n">04</span>等價關係與商</a>
+<a href="ch05.html"><span class="n">05</span>偏序、全序與格</a>
+<a href="ch06.html"><span class="n">06</span>選擇公理與 Zorn 引理</a>
+<a href="ch07.html"><span class="n">07</span>序數與超限歸納</a>
+<a href="ch08.html"><span class="n">08</span>基數與 Cantor 對角線法</a>
+<a href="ch09.html"><span class="n">09</span>基數算術</a>
+<a href="ch10.html"><span class="n">10</span>ZF 公理與 rank</a>
+<a href="ch11.html"><span class="n">11</span>連續性假設與獨立性</a>
+<a href="ch12.html"><span class="n">12</span>附錄：從集合到類別</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

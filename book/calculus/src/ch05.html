@@ -1,0 +1,118 @@
+<section class="sec" id="s1">
+  <h2>5.1 Rolle 定理 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">中值定理的源頭，也是「存在某點」的思考方式。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（Rolle）</div>
+      <p>$f$ 在 $[a,b]$ 連續、$(a,b)$ 可導、$f(a)=f(b)$
+      $\Rightarrow$ 存在 $c$ 使 $f'(c)=0$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">幾何意義</div>
+      <p>兩端等高的曲線，中間一定有水平的切線。</p>
+      <p>這就是「連續 + 可導」保證「某處導數為零」的機制：
+      先由極值定理找到最高（或最低）點，再用 Fermat 引理。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>5.2 Lagrange 中值定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Lagrange）</div>
+      <p>存在 $c\in(a,b)$ 使
+      $f'(c) = \frac{f(b)-f(a)}{b-a}$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：估計誤差</div>
+      <p>若 $f'(x)\in[m,M]$，則
+      $m(b-a) \le f(b)-f(a) \le M(b-a)$。</p>
+      <p>這是「用導數控制函數變化」的標準工具，
+      在數值分析的誤差估計中天天用。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：證明 $\sin x < x$</div>
+      <p>令 $f(t)=\sin t - t$ 在 $[0,x]$。
+      Lagrange 給出 $f'(c) = \frac{f(x)-f(0)}{x} = \frac{\sin x}{x}$，
+      而 $f'(c)=\cos c - 1 < 0$（$c>0$），所以 $\sin x < x$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>5.3 凸性判準 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（凸）</div>
+      <p>$f$ 在區間 $I$ 上凸，若
+      $f(tx+(1-t)y)\le tf(x)+(1-t)f(y)$（$0\le t\le1$）。</p>
+    </div>
+
+    {{lean:convex_on|對照：mathlib 中的凸函數}}
+
+    <div class="box thm">
+      <div class="hd">定理（判準）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$f$ 可導時：$f$ 凸 $\iff$ $f'$ 單調遞增；</li>
+        <li>$f$ 二階可導時：$f$ 凸 $\iff$ $f''\ge 0$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">凸性的重要性</div>
+      <p>凸函數是「最省」的形狀：
+      任意兩點的連線都在圖形上方（或下方）。</p>
+      <ul style="margin:.2rem 0 0">
+        <li>Jensen 不等式：$f(\sum \lambda_i x_i)\le\sum\lambda_i f(x_i)$；</li>
+        <li>最優化理論中，凸函數的局部極小就是全域極小；</li>
+        <li>資訊理論中的熵是凹函數（第 12 冊《數論》附錄）。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$e^x$ 凸；$\log x$ 凹；$x^2$ 凸；</li>
+        <li>$|x|$ 凸（不可微但仍凸——凸性不需要可微！）。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>5.4 單調性與斜率 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>若 $f'(x) > 0$ 在區間上成立，則 $f$ 嚴格遞增；
+      若 $f'(x) \ge 0$，則 $f$ 遞增。</p>
+    </div>
+
+    {{lean:monotone_on|對照：集合上的單調性}}
+
+    {{lean:strict_mono|對照：凸函數在凸集上的嚴格單調性}}
+
+    <div class="box note">
+      <div class="hd">中值定理的角色</div>
+      <p>「$f'\ge0 \Rightarrow f$ 遞增」的證明正是中值定理：
+      若 $x<y$，則 $f(y)-f(x) = f'(c)(y-x)\ge0$。</p>
+      <p>所以中值定理是「局部（導數）資訊 ↔ 全域（函數）行為」的橋樑。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>5.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Rolle → Lagrange：割線斜率等於某處切線斜率。</li>
+      <li>中值定理是「局部 → 全域」的橋；導數的符號決定單調性。</li>
+      <li><strong>凸性</strong>：$f$ 凸 $\iff$ $f'$ 遞增 $\iff$ $f''\ge0$。</li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,112 @@
+<section class="sec" id="s1">
+  <h2>11.1 定理的兩個方向 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">這是整個微積分的核心定理：微分與積分互逆。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（微積分基本定理）</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>第一部分</strong>：若 $F$ 可導且 $F'=f$，則
+          $\int_a^b f = F(b)-F(a)$；</li>
+        <li><strong>第二部分</strong>：若 $f$ 連續，則 $F(x)=\int_a^x f$ 可導且 $F'=f$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這麼重要</div>
+      <p>第一部分讓我們「用反導數算積分」；
+      第二部分讓我們「用積分定義反導數」。</p>
+      <p>更重要的是它把兩個看似不同的概念接在一起：
+      <strong>局部的斜率</strong>與<strong>全域的面積</strong>。</p>
+      <p>用第 1 章的語言：切線斜率的積分 = 高度差。
+      這就像「導數是速度，積分是位移」。</p>
+    </div>
+
+    {{lean:ftc|對照：mathlib 中的微積分基本定理（第一部分）}}
+
+    {{lean:ftc2|對照：可直接使用的版本}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>11.2 牛頓–萊布尼茨公式 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>若 $F$ 在 $[a,b]$ 可導、$F'=f$ 且 $f$ Riemann 可積，則</p>
+      <div class="math-block">$$\int_a^b f(x)\,dx = F(b)-F(a)$$</div>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$\int_0^1 x^2 dx$</div>
+      <p>反導數是 $x^3/3$，所以積分 $= 1/3$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$\int_0^{\pi/2}\sin x\,dx$</div>
+      <p>$= [-\cos x]_0^{\pi/2} = 0 - (-1) = 1$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">處理超越函數積分的兩個技巧</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>分部積分</strong>：$\int u\,dv = uv - \int v\,du$；</li>
+        <li><strong>三角替換</strong>：$x=\tan\theta$，$dx=\sec^2\theta\,d\theta$。</li>
+      </ul>
+      <p>兩者的共同點：把「不好積的」變成「好積的」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>11.3 基本定理的證明思路 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">用介值定理證明</div>
+      <p>令 $G(x) = \int_a^x f - (F(x)-F(a))$。
+      對每個分割點 $x_i$，
+      $F(x_i)-F(x_{i-1}) = f(c_i)(x_i-x_{i-1})$（中值定理），
+      所以 Riemann 和恰好給出 $f$ 的上、下和，
+      因此 $\int_a^x f = F(x)-F(a)$。</p>
+      <p>這就是「中值定理 + Darboux 和」的聯手。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">第二部分的證明</div>
+      <p>$\frac{F(x+h)-F(x)}{h} = \frac1h\int_x^{x+h} f$，
+      這是 $f$ 在 $[x,x+h]$ 上的平均。
+      當 $h\to0$ 時，平均趨近 $f(x)$（因為 $f$ 連續）。</p>
+      <p>漂亮之處：導數被解釋成「函數的平均值」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>11.4 常數積分 <span class="tag">連結</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">基本定理的「無用」版本</div>
+      <p>$\int_a^b c\,dx = c(b-a)$——常數函數的積分就是「常數 × 長度」。</p>
+    </div>
+
+    {{lean:integral_const|對照：常數函數的區間積分}}
+
+    <div class="box ex">
+      <div class="hd">例子：平均值</div>
+      <p>$\frac1{b-a}\int_a^b f$ 是 $f$ 在 $[a,b]$ 上的平均值。
+      若 $f$ 連續，則介值定理保證：平均值介於最小值與最大值之間，
+      且必被某點取到。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>11.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>基本定理：$\int f = F(b)-F(a)$，反之亦然。</li>
+      <li>導數 = 局部平均值的極限；積分 = 全域累積。</li>
+      <li>分部積分與三角替換是兩個核心計算技巧。</li>
+    </ul>
+  </div>
+</section>

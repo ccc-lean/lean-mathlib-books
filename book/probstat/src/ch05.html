@@ -1,0 +1,91 @@
+<section class="sec" id="s1">
+  <h2>5.1 期望的定義 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">期望是「加權平均」，但權重是機率而非常數。</p>
+
+    <div class="box def">
+      <div class="hd">定義（期望）</div>
+      <p>若 $X$ 可積（$\mathbb{E}|X|<\infty$），定義</p>
+      <div class="math-block">$$\mathbb{E}[X] = \int_\Omega X\,d\mathbb{P}$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">非負變數總是「可積」</div>
+      <p>對 $X\ge0$，期望可能 $+\infty$，但<strong>永遠存在</strong>。
+      所以處理非負變數時不必擔心存在性——這是技巧的來源。</p>
+    </div>
+
+    {{lean:integral|對照：期望就是對機率測度取積分}}
+
+    {{lean:integral_const|對照：常數的期望等於常數本身}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>5.2 期望的性質 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（期望的基本性質）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>線性：$\mathbb{E}[aX+bY]=a\mathbb{E}[X]+b\mathbb{E}[Y]$；</li>
+        <li>單調性：$X\le Y$ a.s. $\Rightarrow\mathbb{E}[X]\le\mathbb{E}[Y]$；</li>
+        <li>$\left|\mathbb{E}[X]\right|\le\mathbb{E}[|X|]$；</li>
+        <li>對事件 $A$：$\mathbb{E}[X;A]=\mathbb{E}[X\mathbf{1}_A]$（截斷期望）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要有「$X\le Y$ a.s.」</div>
+      <p>因為單一點的概率為零——這正是第 8 冊《測度論》的 a.e. 概念。
+      機率論幾乎所有「不等式」都只在 a.s. 意義下成立。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：指示函數的期望</div>
+      <p>$\mathbb{E}[\mathbf{1}_A]=\mathbb{P}(A)$。
+      所以任何事件都可以看成 $0$–$1$ 變數，兩者是同一件事。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：Stieltjes 積分公式</div>
+      <p>對單調的 $g$ 與 $X\ge0$：</p>
+      <div class="math-block">$$\mathbb{E}[g(X)] = \int_{(0,\infty)} g(t)\,\mathrm{d}F_X(t) + g(0)\,\mathbb{P}(X=0)$$</div>
+      <p>這就是把期望「拆成水平層」——Lebesgue 積分思想的直接應用。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>5.3 技巧 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">Monroe 技巧</div>
+      <p>計算 $\mathbb{E}[X]$ 時，一個通用策略是：
+      先算 $\mathbb{E}[X1_{X\ge0}]$ 與 $\mathbb{E}[X1_{X<0}]$，
+      再相減。因為非負變數的期望永遠存在，中間步驟不會出問題。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">用非負函數夾擠</div>
+      <p>若 $0\le f\le g$ 且 $\mathbb{E}[g]<\infty$，則 $\mathbb{E}[f]$ 存在且
+      $\mathbb{E}[f]\le\mathbb{E}[g]$；這讓我們能先用非負情形計算。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">線性只在絕對可積時成立</div>
+      <p>若 $\mathbb{E}|X|=\infty$，則 $\mathbb{E}[X]$ 可能無定義，
+      且「$\infty-\infty$」的陷阱會出現。這是為什麼第 6 章要引入矩。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>5.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>期望 = 對機率測度的積分；非負變數的期望永遠存在（可能 $\infty$）。</li>
+      <li>線性、單調性只在 a.s. 與絕對可積的意義下成立。</li>
+      <li>技巧：Monroe 技巧 + 非負夾擠。</li>
+    </ul>
+  </div>
+</section>

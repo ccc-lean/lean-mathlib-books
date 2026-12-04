@@ -1,0 +1,87 @@
+<section class="sec" id="s1">
+  <h2>13.1 覆蓋映射 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把空間「展開」成一個更容易理解的樣子。</p>
+
+    <div class="box def">
+      <div class="hd">定義（覆蓋映射）</div>
+      <p>$p:\tilde X\to X$ 是覆蓋，若每個 $x\in X$ 有開鄰域 $U$，
+      使 $p^{-1}(U)$ 是若干互不相交開集的（可數）並，
+      且每個都被 $p$ 同胚地映到 $U$。</p>
+    </div>
+
+    {{lean:covering|對照：覆蓋映射的定義}}
+
+    <div class="box note">
+      <div class="hd">直覺</div>
+      <p>把 $\mathbb{R}$ 沿著單位長度「捲」到 $S^1$ 上，
+      得到一個無限層的「階梯」覆蓋 $\mathbb{R}\to S^1$。
+      覆蓋把循環結構攤平成線性結構。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>13.2 提升定理與基本群 <span class="tag">核心</span></h2>
+  <div class="box thm">
+    <div class="hd">定理（提升引理）</div>
+    <p>若 $p:\tilde X\to X$ 是覆蓋，$f : Y\to X$ 連續且在 $y_0$ 處可提升，
+    則提升 $\tilde f$ 唯一存在。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">提升與基本群的關係</div>
+      <p>「哪些連續映射能提升到覆蓋上」完全由基本群決定：
+      $f_*(\pi_1(Y))\subseteq p_*(\pi_1(\tilde X))$。</p>
+      <p>特別地：$S^1\to S^1$ 的映射 $z\mapsto z^n$ 能提升到
+      $\mathbb{R}\to S^1$ 上（因為它把基本群映成 $n\mathbb{Z}\subseteq\mathbb{Z}$），
+      但提升只能是 $t\mapsto nt$——這就是「纏繞數」的來源。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（覆蓋分類）</div>
+      <p>在適當條件下（$X$ 半局部單連通），覆蓋由其子群
+      $p_*(\pi_1(\tilde X))\subseteq\pi_1(X)$ 決定。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>13.3 Euler 示性數 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（Euler 示性數）</div>
+      <p>對有限 CW 複形 $K$：</p>
+      <div class="math-block">$$\chi(K)=\sum_k (k\text{ 維胞腔數})$$</div>
+      <p>對緊緻曲面：$\chi=2-2g$（$g$ 為虧格，$g$ 就是「洞的個數」）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">與基本群互相印證</div>
+      <ul style="margin:.2rem 0 0">
+        <li>球面 $S^2$：$\chi=2$，$\pi_1=0$；</li>
+        <li>環面：$\chi=0$，$\pi_1=\mathbb{Z}^2$；</li>
+        <li>雙環面（虧格 2）：$\chi=-2$。</li>
+      </ul>
+      <p>一個來自「胞腔計數」，一個來自「路徑纏繞」——
+      兩套獨立的不變量給出同一個答案，這讓人相信它們捕捉到了本质。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">更高層的推廣</div>
+      <p>同調群 $H_k$（第 13 冊可能介紹）是基本群的「線性化」版本；
+      數學中我們常用同調，因為它可計算性更好。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>13.4 附錄要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>覆蓋把空間攤平，揭露循環結構。</li>
+      <li>提升存在性由基本群決定；纏繞數是基本應用。</li>
+      <li>Euler 示性數與基本群是互補的不變量。</li>
+    </ul>
+  </div>
+</section>

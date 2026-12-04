@@ -1,0 +1,81 @@
+<section class="sec" id="s1">
+  <h2>7.1 文法 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">用「替換規則」描述語言。</p>
+
+    <div class="box def">
+      <div class="hd">定義（上下文無關文法）</div>
+      <p>四元組 $(V,\Sigma,R,S_0)$：非終端符 $V$、終端符 $\Sigma$、
+      產生式 $R\subseteq V\times V^{*}$、起始符 $S_0$。</p>
+    </div>
+
+    {{lean:cfg|對照：上下文無關文法的結構定義}}
+
+    <div class="box note">
+      <div class="hd">「上下文無關」的意思</div>
+      <p>每次替換一個非終端符時，<strong>不管它左右是什麼</strong>。
+      對照「上下文相關」：那裡的替換規則依賴左右鄰居，
+      例如英語中的名詞短語要名詞單複數一致。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>7.2 推導 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:cfg_generates|對照：生成——從起始符出發的推導鏈}}
+
+    <div class="box ex">
+      <div class="hd">例子：$S\to aSb\mid ab$</div>
+      <p>推導：$S\Rightarrow aSb\Rightarrow aaSbb\Rightarrow aabb$。
+      生成的語言是 $\{a^nb^n : n\ge1\}$。</p>
+    </div>
+
+    {{lean:cfg_language|對照：文法所生成的語言}}
+
+    <div class="box note">
+      <div class="hd">CFG 比正則表達式強在哪</div>
+      <p>CFG 能描述「任意深度的括號配對」：
+      $S\to SS\mid(a)S\mid\varepsilon$ 描述所有合法括號串。</p>
+      <p>這需要「記住多層」——
+      正則表達式做不到，因為它的狀態是有限的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>7.3 上下文無關語言 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（上下文無關語言）</div>
+      <p>存在 CFG $G$ 使 $L(G)=L$ 的語言 $L$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">與正則語言的關係</div>
+      <p>正則語言 $\subset$ 上下文無關語言 $\subset$ 遞迴可枚舉語言。
+      三個層級的機器模型是：
+      DFA、<strong>下推自動機</strong>（PDA）、圖靈機。</p>
+      <p>PDA = 帶堆疊的自動機；堆疊提供無限記憶，
+      這正是 CFG 的對應機器。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">PDA 的限制</div>
+      <p>PDA 只有一個堆疊，不能同時處理多份「無界記憶」。
+      所以 PDA 無法描述 $\{a^nb^nc^n\}$（三個計數），
+      但圖靈機可以（第 8 章）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>7.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>CFG = 產生式 + 推導；上下文無關指替換不看左右。</li>
+      <li>正則 $\subset$ 上下文無關 $\subset$ 遞迴可枚舉。</li>
+      <li>對應機器：DFA、PDA、圖靈機。</li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,97 @@
+<section class="sec" id="s1">
+  <h2>6.1 可測函數的定義 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「連續」換成「可測」。</p>
+
+    <div class="box def">
+      <div class="hd">定義（可測函數）</div>
+      <p>$f : X\to\mathbb{R}$ 可測，若對每個 $a\in\mathbb{R}$，
+      $f^{-1}((-\infty,a])$ 可測。</p>
+      <p>（等價地，要求 $f$ 的每個水平集的預像是可測的。）</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼用可數個而不是全體</div>
+      <p>只用「上半平面」的預像定義就夠了，因為
+      $f^{-1}((b,\infty]) = \bigcap_{n} f^{-1}((-\infty, b+1/n])$ 的補。</p>
+      <p>可數次操作正好是 $\sigma$-代數能處理的。</p>
+    </div>
+
+    {{lean:measurable_set|對照：可測集合的定義}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>6.2 幾乎處處可測 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（a.e. 語句）</div>
+      <p>稱性質 $P(x)$「幾乎處處成立」，若例外集合是零測集。</p>
+      <p>記號 $f = g$ a.e. 表示 $\{x: f(x)\neq g(x)\}$ 是零測集。</p>
+    </div>
+
+    {{lean:ae|對照：幾乎處處的過濾器}}
+
+    <div class="box note">
+      <div class="hd">為什麼要「幾乎」</div>
+      <p>因為零測集可以是個怪異的集合（有理數、無限可數集、維爾納集的變體）。
+      積分與收斂定理永遠容許這種例外。</p>
+      <p>於是出現一個哲學性的重要事實：
+      <strong>幾乎所有</strong>的點才決定積分的值。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「最終」與「幾乎」的對照</div>
+      <p>在拓撲與分析中，敘述常以「最終成立」（eventually）出現：
+      對某個過濾器（如收斂到 $x_0$）而言，「最終」成立。</p>
+    </div>
+
+    {{lean:eventually|對照：最終成立的定義}}
+
+    <div class="box warn">
+      <div class="hd">不要混淆</div>
+      <p>「幾乎每處」是<strong>測度</strong>的概念；「最終」是<strong>拓撲/濾器</strong>的概念。
+      二者在極限論證中常常一起出現（Fatou 定理、支配收斂定理），
+      但它們回答的是不同的問題。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>6.3 可測函數的代數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（閉包性質）</div>
+      <p>若 $f,g$ 可測，則：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$f+g$、$fg$、$|f|$ 可測；</li>
+        <li>$\max(f,g)$、$\min(f,g)$ 可測；</li>
+        <li>$f/g$ 在 $g\neq 0$ 處可測（可約成 a.e.）；</li>
+        <li>若 $f_n$ 可測，則 $\limsup f_n$、$\liminf f_n$、極限（存在處）可測。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">最後一條最重要</div>
+      <p>「極限可測」意味著我們可以對可測函數序列取極限——
+      這是第 8 章收斂定理能成立的技術基礎。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：可測函數的修飾</div>
+      <p>把一個可測函數在零測集上任意修改，
+      得到的函數仍 a.e. 可測，且積分不變（第 7 章）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>6.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>可測 = 水平集的預像是可測集。</li>
+      <li><strong>a.e.</strong>：容許零測集上的例外；「幾乎所有點」決定一切。</li>
+      <li>可測函數對四則運算、取極限穩定。</li>
+    </ul>
+  </div>
+</section>

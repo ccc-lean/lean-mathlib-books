@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 4 章　伽瑪瓦對應 — 伽瑪瓦理論</title>
+<meta name="description" content="基本定理的完整證明：子群 ↔ 中間域，序反且互逆。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">伽瑪瓦理論</a></h1>
+  <span class="sub">第 4 章　伽瑪瓦對應</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch04.html">第 4 章</a>
+  <a class="btn" href="ch03.html">← 上章</a>
+  <a class="btn" href="ch05.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>4.1 兩種「中間對象」 <span class="tag">定義</span></h2>
+  <div class="body">
+    <p class="lead">伽瑪瓦對應說的是：<strong>中間域</strong>與 Galois 群的<strong>子群</strong>一對一對應，而且序相反。</p>
+
+    <div class="box def">
+      <div class="hd">定義（中間域）</div>
+      <p>若 $K \subseteq M \subseteq L$ 且三者都是域，稱 $M$ 是 $L/k$ 的<strong>中間域</strong>
+      （intermediate field）。記中間域的集合為 $\operatorname{Sub}(L/K)$。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（兩個對應）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>對中間域 $M$：<strong>固定子群</strong>
+        $$\operatorname{Gal}(L/M) := \{\sigma \in \operatorname{Gal}(L/K) \mid \sigma(x) = x \ \forall x \in M\}
+          = \{\sigma \in \operatorname{Gal}(L/K)\mid \sigma|_M = \mathrm{id}\};$$</li>
+        <li>對子群 $H \le \operatorname{Gal}(L/K)$：<strong>固定域</strong>
+        $$L^H := \{x \in L \mid \sigma(x) = x \ \forall \sigma \in H\}.$$</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">兩者都給出「反向的包含關係」</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$M_1 \subseteq M_2 \Rightarrow \operatorname{Gal}(L/M_2) \subseteq \operatorname{Gal}(L/M_1)$：
+          固定更多元素的群更小。</li>
+        <li>$H_1 \subseteq H_2 \Rightarrow L^{H_2} \subseteq L^{H_1}$：
+        被更多元素固定的集合更小。</li>
+      </ul>
+      <p>這就是「序反」（antitone）的意思。第 3.4 節的最後一個方框已經給出這兩個「反轉」
+      在 mathlib 裡的名字：<code>fixingSubgroup_antitone</code> 與 <code>fixedField_antitone</code>。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：固定子群<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/FieldTheory/Galois/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/FieldTheory/Galois/Basic.lean</a></summary>
+<pre class="lean"><code>nonrec <span class="kw">def</span> fixingSubgroup : <span class="bi">Subgroup</span> <span class="bi">Gal</span>(<span class="bi">E</span>/<span class="bi">F</span>) :=
+  fixingSubgroup <span class="bi">Gal</span>(<span class="bi">E</span>/<span class="bi">F</span>) (<span class="bi">K</span> : <span class="bi">Set</span> <span class="bi">E</span>)</code></pre>
+</details>
+    <details class="lean">
+<summary>對照：固定域<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/FieldTheory/Galois/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/FieldTheory/Galois/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">fixedField</span> : <span class="bi">IntermediateField</span> <span class="bi">F</span> <span class="bi">E</span> :=
+  <span class="bi">FixedPoints</span>.intermediateField <span class="bi">H</span>
+
+@[<span class="kw">simp</span>] lemma mem_fixedField_iff (x) :
+    x ∈ <span class="bi">fixedField</span> <span class="bi">H</span> ↔ ∀ f ∈ <span class="bi">H</span>, f x = x := <span class="kw">by</span>
+  change x ∈ <span class="bi">MulAction</span>.fixedPoints <span class="bi">H</span> <span class="bi">E</span> ↔ _
+  <span class="kw">simp</span> only [<span class="bi">MulAction</span>.mem_fixedPoints, <span class="bi">Subtype</span>.forall, <span class="bi">Subgroup</span>.mk_smul, <span class="bi">AlgEquiv</span>.smul_def]
+
+@[<span class="kw">simp</span>] lemma fixedField_bot : <span class="bi">fixedField</span> (⊥ : <span class="bi">Subgroup</span> <span class="bi">Gal</span>(<span class="bi">E</span>/<span class="bi">F</span>)) = ⊤ := <span class="kw">by</span>
+  ext
+  <span class="kw">simp</span></code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>4.2 伽瑪瓦對應定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（伽瑪瓦基本定理）</div>
+      <p>設 $L/K$ 是有限 Galois 擴張，$G = \operatorname{Gal}(L/K)$，$|G| = n$。則：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>(i) 兩個映射</li>
+      </ul>
+      <div class="math-block">$$\Phi : \operatorname{Sub}(L/K) \to \{H \le G\}, \quad M \mapsto \operatorname{Gal}(L/M),$$
+      $$\Psi : \{H \le G\} \to \operatorname{Sub}(L/K), \quad H \mapsto L^H$$</div>
+      <p>互為逆映射。</p>
+      <ul style="margin:.2rem 0 0">
+        <li>(ii) 對序反：$M_1 \subseteq M_2 \iff \operatorname{Gal}(L/M_2) \subseteq \operatorname{Gal}(L/M_1)$，
+          $H_1 \subseteq H_2 \iff L^{H_2} \subseteq L^{H_1}$。</li>
+        <li>(iii) 次數公式：$[L:M] = |\operatorname{Gal}(L/M)|$，$[M:K] = [G : \operatorname{Gal}(L/M)]$。</li>
+        <li>(iv) $M/K$ 是 Galois 擴張 $\iff \operatorname{Gal}(L/M)$ 是 $G$ 的正規子群。</li>
+      </ul>
+    </div>
+
+    <p>這個定理的意義需要說清楚：<strong>它把「有多少個子域」變成「有多少個子群」</strong>。
+    例如「$\mathbb{Q}$ 有多少個二次擴張包含在 $L$ 中」變成
+    「$\operatorname{Gal}(L/\mathbb{Q})$ 有多少個指數為 $2$ 的子群」——
+    後者只要群是有限群就能數（例如用 Sylow 定理或直接用陪集分解）。</p>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>4.3 完整證明 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p>我們分成三塊來證。</p>
+
+    <div class="box thm">
+      <div class="hd">引理 A：$L/M$ 是 Galois 擴張</div>
+      <p>若 $L/K$ 是有限 Galois 擴張且 $K \subseteq M \subseteq L$，則 $L/M$ 也是有限 Galois 擴張。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">引理 A 的證明</div>
+      <p><strong>有限性</strong>：$M \supseteq K$ 且 $L/K$ 有限，故 $L/M$ 有限。</p>
+      <p><strong>可分性</strong>：$L/K$ 可分，即 $L$ 中每個元素 $\beta$ 都可分於 $K$。
+      $\beta$ 對 $M$ 的最小多項式 $m_{\beta,M}$ 整除 $m_{\beta,K}$（因為 $m_{\beta,K} \in M[x]$ 且
+      $m_{\beta,K}(\beta) = 0$，由第 2.3 節引理 3 得 $m_{\beta,M} \mid m_{\beta,K}$）。
+      可分多項式的因子仍可分（形式導數判準：$\gcd(m_{\beta,M}, m_{\beta,M}') = 1$ 蘊含
+      $\gcd(m, m') = 1$ 對任何因子 $m \mid m_{\beta,K}$ 成立），故 $\beta$ 可分於 $M$。</p>
+      <p><strong>正規性</strong>：設 $\tau : M \to \bar K$ 是 $M$-嵌入。因 $M \supseteq K$，
+      $\tau$ 也是 $K$-嵌入，故 $\tau$ 可延伸成 $K$-嵌入 $\sigma : L \to \bar K$。
+      由 $L/K$ 正規，$\sigma(L) = L$；又 $\sigma$ 限制在 $M$ 上就是 $\tau$，
+      故 $\tau(M) = \sigma(M) \subseteq L$。而 $\tau$ 是 $M$ 上的嵌入，
+      $\tau(M)$ 與 $M$ 有相同「大小」，故（用 $M$ 的基）$\tau(M) = M$。
+      這裡需要小心：我們只知 $\tau(M) \subseteq L$，而 $\tau$ 是 $M$ 的自同構（$M$-嵌入到 $M$）——
+      事實上正規性只要證明「每個 $M$-嵌入 $M \to \bar K$ 的像落在 $M$ 內」即可，
+      這正是上面得到的。因此 $L/M$ 正規。$\square$</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">引理 B：$\Phi$ 與 $\Psi$ 互為逆映射</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">引理 B 的證明（第一半：$\Phi(\Psi(H)) = H$）</div>
+      <p>固定子群 $H \le G$，令 $M = L^H$。顯然 $K \subseteq M \subseteq L$，
+      所以 $M$ 是中間域。又 $H$ 中每個元素都逐點固定 $M$，故</p>
+      <div class="math-block">$$H \subseteq \operatorname{Gal}(L/M).$$</div>
+      <p>由引理 A，$L/M$ 是 Galois 擴張，故由第 3.5 節的計數</p>
+      <div class="math-block">$$|\operatorname{Gal}(L/M)| = [L:M].$$</div>
+      <p>另一方面，由 Artin 引理（第 3.4 節）與 $L^H = M$ 的定義：</p>
+      <div class="math-block">$$[L:M] = [L : L^H] = |H|.$$</div>
+      <p>因此 $|\operatorname{Gal}(L/M)| = |H|$，而 $H \subseteq \operatorname{Gal}(L/M)$，
+      有限集合包含關係即等號，故</p>
+      <div class="math-block">$$\Phi(\Psi(H)) = \operatorname{Gal}(L/L^H) = H. \qquad\square$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">引理 B 的證明（第二半：$\Psi(\Phi(M)) = M$）</div>
+      <p>固定中間域 $M$，令 $H = \operatorname{Gal}(L/M)$，$M' = L^H$。</p>
+      <p>首先 $M \subseteq M'$：$H$ 中的每個元素都固定 $M$ 的每個元素，
+      故 $M$ 的元素都在固定域 $L^H$ 中。</p>
+      <p>其次，由引理 A 與計數，$|H| = [L:M]$；由 Artin 引理，$[L:M'] = |H| = [L:M]$。
+      由塔公式，$M \subseteq M'$ 給出</p>
+      <div class="math-block">$$[L:M] = [L:M']\cdot[M':M],$$</div>
+      <p>而 $[L:M] = [L:M']$，故 $[M':M] = 1$，即 $M' = M$。也就是</p>
+      <div class="math-block">$$\Psi(\Phi(M)) = L^{\operatorname{Gal}(L/M)} = M. \qquad\square$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">序反性的證明</div>
+      <p>$M_1 \subseteq M_2$ 顯然蘊含 $\operatorname{Gal}(L/M_2) \subseteq \operatorname{Gal}(L/M_1)$。
+      反之，若 $\operatorname{Gal}(L/M_2) \subseteq \operatorname{Gal}(L/M_1)$，
+      則 $L^{\operatorname{Gal}(L/M_1)} \subseteq L^{\operatorname{Gal}(L/M_2)}$，
+      即 $M_1 \subseteq M_2$（用引理 B 的第二半）。對 $H$ 的方向同理。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">次數公式的證明</div>
+      <p>$[L:M] = |\operatorname{Gal}(L/M)|$ 由計數（第 3.5 節）與引理 A 立刻得到。
+      再由塔公式 $[L:K] = [L:M][M:K]$ 與 $|G| = [L:K]$、$|\operatorname{Gal}(L/M)| = [L:M]$ 得</p>
+      <div class="math-block">$$[M:K] = \frac{|G|}{|\operatorname{Gal}(L/M)|} = [G : \operatorname{Gal}(L/M)].$$</div>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">引理 C（正規性判準）</div>
+      <p>中間域 $M$ 滿足 $M/K$ 是 Galois 擴張 $\iff$ $\operatorname{Gal}(L/M) \trianglelefteq G$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">引理 C 的證明</div>
+      <p><strong>（$\Rightarrow$）</strong>設 $M/K$ Galois（因 $L/K$ 可分，$M/K$ 也可分，故 Galois $\iff$ 正規）。
+      對 $\sigma \in G$，令 $\sigma(M) := \sigma(M)$。因 $M/K$ 正規，$\sigma(M) = M$。
+      對 $\tau \in \operatorname{Gal}(L/M)$，
+      $$(\sigma\tau\sigma^{-1})(x) = \sigma\tau(\sigma^{-1}x) = \sigma(\sigma^{-1}x) = x \quad (x \in M),$$
+      因為 $\sigma^{-1}(x) = x$（$x\in M$ 且 $M$ 被 $\sigma$ 保持）且 $\tau$ 固定 $M$。
+      所以 $\sigma\tau\sigma^{-1} \in \operatorname{Gal}(L/M)$，即 $\operatorname{Gal}(L/M)$ 在 $G$ 中正規。</p>
+      <p><strong>（$\Leftarrow$）</strong>設 $H = \operatorname{Gal}(L/M) \trianglelefteq G$。
+      對 $\sigma \in G$，用上面的同一個計算可得
+      $\sigma\operatorname{Gal}(L/M)\sigma^{-1} = \operatorname{Gal}(L/\sigma(M))$
+      （因為 $\sigma\tau\sigma^{-1}$ 恰好是那個把 $\sigma(M)$ 逐點固定的群）。
+      由 $H$ 正規得 $\operatorname{Gal}(L/\sigma(M)) = \operatorname{Gal}(L/M)$。
+      由引理 B（兩個映射互逆），$L^{\operatorname{Gal}(L/M)} = L^{\operatorname{Gal}(L/\sigma(M))}$，
+      即 $M = \sigma(M)$。所以每個 $\sigma \in G$ 都保持 $M$，這正是 $M/K$ 正規的定義。$\square$</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：中介域與子群的等價（伽瑪瓦對應）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/FieldTheory/Galois/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/FieldTheory/Galois/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">intermediateFieldEquivSubgroup</span> [<span class="bi">FiniteDimensional</span> <span class="bi">F</span> <span class="bi">E</span>] [<span class="bi">IsGalois</span> <span class="bi">F</span> <span class="bi">E</span>] :
+    <span class="bi">IntermediateField</span> <span class="bi">F</span> <span class="bi">E</span> ≃o (<span class="bi">Subgroup</span> <span class="bi">Gal</span>(<span class="bi">E</span>/<span class="bi">F</span>))ᵒᵈ <span class="kw">where</span>
+  <span class="bi">toFun</span> := <span class="bi">OrderDual</span>.toDual ∘ <span class="bi">IntermediateField</span>.fixingSubgroup
+  <span class="bi">invFun</span> := <span class="bi">IntermediateField</span>.<span class="bi">fixedField</span> ∘ <span class="bi">OrderDual</span>.ofDual
+  left_inv <span class="bi">K</span> := <span class="bi">fixedField_fixingSubgroup</span> <span class="bi">K</span>
+  right_inv <span class="bi">H</span> := <span class="bi">IntermediateField</span>.<span class="bi">fixingSubgroup_fixedField</span> <span class="bi">H</span>
+  map_rel_iff' {<span class="bi">K</span> <span class="bi">L</span>} := <span class="kw">by</span>
+    <span class="kw">rw</span> [← <span class="bi">fixedField_fixingSubgroup</span> <span class="bi">L</span>, <span class="bi">le_fixedField_iff_le_fixingSubgroup</span>,
+      <span class="bi">fixedField_fixingSubgroup</span> <span class="bi">L</span>]
+    <span class="kw">rfl</span></code></pre>
+</details>
+    <details class="lean">
+<summary>對照：$\operatorname{Gal}(L/L^H) = H$<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/FieldTheory/Galois/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/FieldTheory/Galois/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">fixingSubgroup_fixedField</span> [<span class="bi">FiniteDimensional</span> <span class="bi">F</span> <span class="bi">E</span>] : fixingSubgroup (<span class="bi">fixedField</span> <span class="bi">H</span>) = <span class="bi">H</span> := <span class="kw">by</span>
+  <span class="kw">have</span> <span class="bi">H_le</span> : <span class="bi">H</span> ≤ fixingSubgroup (<span class="bi">fixedField</span> <span class="bi">H</span>) :=
+    (<span class="bi">le_fixedField_iff_le_fixingSubgroup</span> _ _).mp le_rfl
+  suffices Nat.card <span class="bi">H</span> = Nat.card (fixingSubgroup (<span class="bi">fixedField</span> <span class="bi">H</span>)) <span class="kw">by</span>
+    <span class="kw">exact</span> <span class="bi">SetLike</span>.coe_injective (<span class="bi">Set</span>.eq_of_inclusion_surjective
+      ((Nat.bijective_iff_injective_and_card (<span class="bi">Set</span>.inclusion <span class="bi">H_le</span>)).mpr
+        ⟨<span class="bi">Set</span>.inclusion_injective <span class="bi">H_le</span>, <span class="kw">this</span>⟩).<span class="num">2</span>).symm
+  <span class="kw">apply</span> Nat.card_congr
+  <span class="kw">refine</span> (<span class="bi">FixedPoints</span>.toAlgHomEquiv <span class="bi">H</span> <span class="bi">E</span>).trans ?_
+  <span class="kw">refine</span> (algEquivEquivAlgHom (<span class="bi">fixedField</span> <span class="bi">H</span>) <span class="bi">E</span>).toEquiv.symm.trans ?_
+  <span class="kw">exact</span> (<span class="bi">fixingSubgroupEquiv</span> (<span class="bi">fixedField</span> <span class="bi">H</span>)).toEquiv.symm</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>4.4 完整的子域格 <span class="tag">例子</span></h2>
+  <div class="body">
+    <p>把 $L = \mathbb{Q}(\sqrt[3]{2},\omega)$ 的情況完整算一遍。
+    我們已知 $G \cong S_3$，$|G| = 6$。</p>
+
+    <div class="box note">
+      <div class="hd">$S_3$ 的子群</div>
+      <p>$S_3$ 有 $6$ 個子群：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$\{1\}$（階 $1$）；</li>
+        <li>三個階 $2$ 的子群：$\langle(12)\rangle,\langle(13)\rangle,\langle(23)\rangle$；</li>
+        <li>$A_3 = \{1,(123),(132)\}$（階 $3$）；</li>
+        <li>$S_3$（階 $6$）。</li>
+      </ul>
+      <p>由 Lagrange 定理，$S_3$ 沒有其他子群（子群的階必整除 $6$，即 $1,2,3,6$；
+      階 $2$ 的子群由對換生成，共三個；階 $3$ 的子群唯一）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">對應的六個中間域</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$L^{S_3} = \mathbb{Q}$（階 $6$ 的子群 $\to$ 次數 $1$ 的子域）；</li>
+        <li>$L^{A_3} = \mathbb{Q}(\omega) = \mathbb{Q}(\sqrt{-3})$（階 $3$ $\to$ 次數 $2$）；
+          注意 $A_3 \trianglelefteq S_3$，所以這個中間域是 Galois 的；</li>
+        <li>$L^{\langle(12)\rangle} = \mathbb{Q}(\sqrt[3]{2})$（階 $2$ $\to$ 次數 $3$）；
+          這裡 $\langle(12)\rangle$ 不是正規子群，故 $\mathbb{Q}(\sqrt[3]{2})/\mathbb{Q}$ 不是 Galois；</li>
+        <li>另外兩個階 $2$ 子群給出另外兩個三次子域：
+          $\mathbb{Q}(\omega\sqrt[3]{2})$ 與 $\mathbb{Q}(\omega^2\sqrt[3]{2})$；</li>
+        <li>$L^{\{1\}} = L$。</li>
+      </ul>
+      <p>於是 $\mathbb{Q}(\sqrt[3]{2},\omega)$ 恰有 <strong>6 個</strong>中間域，
+      與 $S_3$ 的子群數一一對應。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一個立即可用的推論</div>
+      <p>「$L$ 中有多少個二次子域？」的答案是「$G$ 中有多少個指數 $2$ 的子群」。
+      在 $S_3$ 中，指數 $2$ 的子群恰有一個（$A_3$），故 $L$ 恰有一個二次子域：
+      $\mathbb{Q}(\omega)$。而在 $\mathbb{Q}(2^{1/3}, 2^{1/6}, \omega)$ 中，
+      Galois 群是 $S_3 \times C_2$，指數 $2$ 的子群有 $3$ 個，
+      故恰有 $3$ 個二次子域。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>4.5 陷阱 <span class="tag">注意</span></h2>
+  <div class="body">
+    <div class="box warn">
+      <div class="hd">陷阱一：中間域不必是 Galois 的</div>
+      <p>$L/K$ 是 Galois 的，並不表示每個中間域 $M$ 也是。
+      判準是引理 C：$M/K$ Galois $\iff \operatorname{Gal}(L/M)$ 在 $G$ 中正規。
+      例：$\mathbb{Q}(\sqrt[3]{2})/\mathbb{Q}$ 是中間域，但不是 Galois 的
+      （它的 Galois 群只有 $2$ 個元素，而 $[\mathbb{Q}(\sqrt[3]{2}):\mathbb{Q}] = 3$）。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱二：固定域不是「随便挑的子域」</div>
+      <p>對任意的 $H \le G$，$L^H$ 一定是<strong>中間域</strong>（含 $k$），
+      但它不必是 $G$-不變的。反過來，也不是每個中間域都能寫成 $L^H$：
+      由定理，只有那些形如 $L^{\operatorname{Gal}(L/M)}$ 的才對應某個子群，
+      而定理告訴我們每個中間域都恰有一個這樣的表示（唯一性來自 $\Phi$、$\Psi$ 互逆）。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱三：$L^H$ 的次數不是「$|G|/|H|$」這麼直接</div>
+      <p>正確的公式是 $[L:L^H] = |H|$（Artin 引理）。
+      而 $[L^H:K] = [G:H]$ 需要 $H$ 是某個中間域的固定子群才有意義。
+      書上常寫的 $[L^H : K] = |G|/|H|$ 只在 $L^H$ 確實是中間域（恆成立）且
+      用的是 $[G:H]$ 時才對——注意兩種寫法的 $|H|$ 指的是不同的群：
+      Artin 引理中的 $H$ 是作用在 $L$ 上的群，而 $[G:H]$ 中的 $H$ 是 $G$ 的子群。
+      兩者一致（因為 $\operatorname{Gal}(L/L^H) = H$），但不要混淆「$L^H$」與「$L^{\operatorname{Gal}(L/M)}$」的寫法。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>4.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>固定子群 $\operatorname{Gal}(L/M)$ 與固定域 $L^H$：兩個序反的映射。</li>
+      <li><strong>伽瑪瓦基本定理</strong>：兩者互為逆映射（引理 B）。</li>
+      <li>引理 A：$L/K$ Galois $\Rightarrow$ $L/M$ Galois。</li>
+      <li>次數：$[L:M] = |\operatorname{Gal}(L/M)|$，$[M:K] = [G:\operatorname{Gal}(L/M)]$。</li>
+      <li>引理 C：$M/K$ Galois $\iff \operatorname{Gal}(L/M) \trianglelefteq G$。</li>
+      <li>實例：$S_3$ 的 $6$ 個子群 $\leftrightarrow$ $\mathbb{Q}(\sqrt[3]{2},\omega)$ 的 $6$ 個中間域。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch03.html"><span class="lbl">← 第 3 章</span>可分性與分裂域</a>
+<a class="next" href="ch05.html"><span class="lbl">第 5 章 →</span>可解群</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>伽瑪瓦的問題</a>
+<a href="ch02.html"><span class="n">02</span>域與擴張</a>
+<a href="ch03.html"><span class="n">03</span>可分性與分裂域</a>
+<a href="ch04.html" class="active"><span class="n">04</span>伽瑪瓦對應</a>
+<a href="ch05.html"><span class="n">05</span>可解群</a>
+<a href="ch06.html"><span class="n">06</span>準可解性定理</a>
+<a href="ch07.html"><span class="n">07</span>Abel–Ruffini</a>
+<a href="ch08.html"><span class="n">08</span>三次與四次方程</a>
+<a href="ch09.html"><span class="n">09</span>伽瑪瓦群是置換群</a>
+<a href="ch10.html"><span class="n">10</span>函數域與 Kummer 理論</a>
+<a href="ch11.html"><span class="n">11</span>有限域與無窮伽瑪瓦</a>
+<a href="appA.html"><span class="n">A</span>mathlib 伽瑪瓦 API 導覽</a>
+<a href="appB.html"><span class="n">B</span>進階主題與文獻</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

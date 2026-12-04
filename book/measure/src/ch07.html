@@ -1,0 +1,92 @@
+<section class="sec" id="s1">
+  <h2>7.1 簡單函數 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">先處理最簡單的函數：只取有限多個值的函數。</p>
+
+    <div class="box def">
+      <div class="hd">定義（簡單函數）</div>
+      <p>$f : X\to\mathbb{R}$ 簡單，若它的值域是有限集，
+      且每個纖維 $\{x : f(x)=c\}$ 可測。</p>
+    </div>
+
+    {{lean:simple_func|對照：簡單函數的結構}}
+
+    <div class="box note">
+      <div class="hd">簡單函數為何重要</div>
+      <p>它們是所有可測函數的「磚塊」：
+      任何非負可測函數都能寫成單調遞增的簡單函數序列的上确界。
+      積分就是在這個過程中定義的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>7.2 非負函數的積分 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（Lebesgue 積分）</div>
+      <p>對非負可測 $f$，令 $f_n$ 為遞增的簡單函數逼近，
+      定義</p>
+      <div class="math-block">$$\int f \, d\mu := \lim_{n\to\infty}\int f_n\,d\mu
+      = \sup\{\textstyle\sum_n c_n \mu(A_n) : f\ge\sum_n c_n\mathbf{1}_{A_n}\}$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">這個定義的好處</div>
+      <ul style="margin:.2rem 0 0">
+        <li>對每個非負可測函數都有意義（可能為 $\infty$）；</li>
+        <li>單調性、線性性等性質可以直接從定義推出；</li>
+        <li>不要求有界，也不要求有限測度。</li>
+      </ul>
+    </div>
+
+    {{lean:integral|對照：Bochner 積分的定義}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>7.3 一般實值函數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（可積性）</div>
+      <p>實值 $f$ 可積，若 $\int |f|\,d\mu<\infty$。</p>
+      <p>此時 $\int f\,d\mu := \int f^+ d\mu - \int f^- d\mu$，
+      其中 $f^\pm = \max(\pm f,0)$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（基本性質）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\int (f+g) = \int f + \int g$（皆可積時）；</li>
+        <li>$\int (cf) = c\int f$；</li>
+        <li>$\left|\int f\right| \le \int|f|$；</li>
+        <li>單調性：$f\le g$ a.e. $\Rightarrow \int f\le\int g$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">常數函數的積分</div>
+      <p>$\int c\,d\mu = c\cdot\mu(X)$——這是把測度與積分聯繫起來的最基本公式。</p>
+    </div>
+
+    {{lean:integral_const|對照：常數函數的積分}}
+
+    <div class="box ex">
+      <div class="hd">例子：$[0,1]$ 上的 Lebesgue 積分</div>
+      <p>$\int_0^1 x\,d\lambda = \tfrac12$，
+      $\int_0^1 \mathbf{1}_{\mathbb{Q}}\,d\lambda = 0$，
+      $\int_0^1 \mathbf{1}_{\mathbb{R}\setminus\mathbb{Q}}\,d\lambda = 1$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>7.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>簡單函數是磚塊；非負可測函數是它們的上确界。</li>
+      <li>可積 $\iff$ $\int|f|<\infty$。</li>
+      <li>零測集上的修改不影響積分。</li>
+    </ul>
+  </div>
+</section>

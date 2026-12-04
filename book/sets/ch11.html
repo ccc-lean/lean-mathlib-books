@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 11 章　連續性假設與獨立性 — 集合論：從集合代數到 Cantor 定理</title>
+<meta name="description" content="一個既不能證明也不能否證的問題">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">集合論：從集合代數到 Cantor 定理</a></h1>
+  <span class="sub">第 11 章　連續性假設與獨立性</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch11.html">第 11 章</a>
+  <a class="btn" href="ch10.html">← 上章</a>
+  <a class="btn" href="ch12.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>11.1 連續性假設 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">有一個問題，答案既不能證明也不能否證——而我們知道它是無關緊要的。</p>
+
+    <div class="box def">
+      <div class="hd">假設（連續性假設，CH）</div>
+      <p>沒有比 $\aleph_1$ 大的、且比 $\aleph_1$ 小的基數；
+      等價地：$2^{\aleph_0} = \aleph_1$，即
+      $$\mathfrak{c} = \aleph_1.$$</p>
+    </div>
+
+    <p>用第 8 章的語言說：CH 說「$\mathbb{R}$ 的基數就是第一個不可數基數」。
+    這是一個非常自然的猜想——為什麼不可數的基數要跳過 $\aleph_1$ 直接到 $\aleph_2$？</p>
+
+    <div class="box note">
+      <div class="hd">歷史上它還有另一個名字</div>
+      <p>CH 又叫「連續性假設」（continuum hypothesis），
+      因為 $\mathfrak{c}$ 若是 $\aleph_1$，那麼連續統在不可數基數裡
+      就沒有「跳號」，是連續的。</p>
+      <p>它也曾被猜想成「在可數基數之後，下一個就是 $\mathfrak{c}$」——
+      這叫做 <strong>GCH</strong>（廣義連續性假設），更强。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>11.2 兩個獨立的結果 <span class="tag">定理</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（哥德爾 1940 / Cohen 1963）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>若 ZFC 一致，則 ZFC + CH 也一致；</li>
+        <li>若 ZFC 一致，則 ZFC + ¬CH 也一致。</li>
+      </ul>
+    </div>
+
+    <p>換句話說：<strong>CH 不可判定</strong>（相對於 ZFC 的一致性）。
+    而且這兩個結果用的是不同的技術：</p>
+
+    <ul>
+      <li><strong>哥德爾</strong>用<strong>內模型</strong>方法：
+        證明若 ZFC 一致，則可以構造一個「ZFC 的模型」，
+        在那個模型裡 CH 成立；</li>
+      <li><strong>Cohen</strong>用<strong> forcing</strong> 方法：
+        從一個 ZFC 的模型出發，「強制」它變成 CH 不成立的模型。</li>
+    </ul>
+
+    <div class="box note">
+      <div class="hd">forcing 是 20 世紀數學最大的新工具</div>
+      <p>Cohen 的 forcing 想法是：給定一個模型 $M$ 與一個「名字」$\dot{G}$，
+      用「$M$ 認為 $\dot{G}$ 是某個超濾」這個想法造出一個<strong>更大的模型</strong>
+      $M[G]$。這個「擴張」技術後來被用來解決大量問題，
+      尤其在第 11 冊《幾何學》談非歐幾何時會再遇到它的影子。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>11.3 為什麼 CH 的答案是「無關緊要的」 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">真正重要的不是 CH 本身，而是它所「不加區別」的東西。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（Shoenfield  absoluteness）</div>
+      <p>CH 的<strong>否定</strong>是「可判定的陳述」：
+      在 ZFC 裡可證明的命題，其否定是否也該可證？</p>
+    </div>
+
+    <p>更精確地說，Shoenfield 的定理說：
+    <strong>$\Sigma^1_2$ 層級的命題</strong>（特別是 CH 及其否定）
+    在「集合」這個層級上是<strong>絕對</strong>的：
+    如果它在一個大模型裡成立，它在所有更小的模型裡也成立。</p>
+
+    <div class="box note">
+      <div class="hd">「絕對」這個詞的意義</div>
+      <p>一個命題是<strong>絕對</strong>的，若它的真假不依賴於你考慮哪個模型。
+      幾乎所有實際數學中的命題（「$\sqrt{2}$ 是無理數」、「$\mathbb{R}$ 是不可數的」）
+      都是絕對的——因為它們只提到具體的物件。</p>
+      <p>CH 之所以特別，是因為它<strong>只</strong>提到集合的「大小」，
+      而「大小」在某種意義下是「相對」的：
+      在一個模型裡 $\mathfrak{c} = \aleph_1$，在另一個模型裡 $\mathfrak{c} = \aleph_2$。</p>
+      <p>但<strong>連續統的算術</strong>（例如 $\mathfrak{c}^{\aleph_0} = \mathfrak{c}$）
+      在所有模型裡都成立——因為它<strong>不</strong>指定 $\mathfrak{c}$ 是哪個 $\aleph$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>11.4 大基數與「絕對」 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">一個驚人的現象</div>
+      <p>有些命題在 ZFC 裡不可判定，但在「假設存在某種大基數」之後就變得可判定。
+      例如：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>「每個集合都可良序」在 ZFC 裡成立；</li>
+        <li>但「每個 <em>實</em>集合都可良序」<strong>不可判定</strong>
+          （因為 $\mathbb{R}$ 太大）；</li>
+        <li>而「每個 $\mathbb{R}$ 的子集都可良序」在某些大基數假設下會成立。</li>
+      </ul>
+      <p>這說明大基數不只是「更大的數」，它們是<strong>改變邏輯力量</strong>的工具。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">所以「數學是絕對的」這句話要小心</div>
+      <p>對於<strong>具體</strong>的命題（幾乎所有我們在做的數學），
+      ZFC 的證明是絕對的——你可以放心地在任何模型裡使用它。</p>
+      <p>但對於<strong>涉及集合大小的</strong>命題，情況就微妙了。
+      這就是為什麼「我們用的是 ZFC」這句話在集合論文章裡是必須寫出來的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>11.5 連續統在 Lean 裡 <span class="tag">實務</span></h2>
+  <div class="body">
+    <p>mathlib 裡的連續統與實數基數：</p>
+
+    <details class="lean">
+<summary>對照：連續統的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/SetTheory/Cardinal/Continuum.lean" target="_blank" rel="noopener">mathlib/Mathlib/SetTheory/Cardinal/Continuum.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">continuum</span> : <span class="bi">Cardinal</span>.{u} :=
+  <span class="num">2</span> ^ ℵ₀
+
+@[inherit_doc] <span class="kw">scoped</span> notation <span class="str">"𝔠"</span> =&gt; <span class="bi">Cardinal</span>.<span class="bi">continuum</span>
+
+@[<span class="kw">simp</span>]</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：可數小於連續統<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/SetTheory/Cardinal/Continuum.lean" target="_blank" rel="noopener">mathlib/Mathlib/SetTheory/Cardinal/Continuum.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">aleph0_lt_continuum</span> : ℵ₀ &lt; 𝔠 :=
+  cantor ℵ₀</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：實數的基數是連續統<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Real/Cardinality.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Real/Cardinality.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">mk_real</span> : #ℝ = 𝔠 := <span class="kw">by</span>
+  <span class="kw">apply</span> le_antisymm
+  · <span class="kw">rw</span> [<span class="bi">Real</span>.equivCauchy.cardinal_eq]
+    <span class="kw">apply</span> mk_quotient_le.trans
+    <span class="kw">apply</span> (mk_subtype_le _).trans_eq
+    <span class="kw">rw</span> [← power_def, mk_nat, mkRat, aleph0_power_aleph0]
+  · convert mk_le_of_injective (<span class="bi">cantorFunction_injective</span> _ _)
+    · <span class="kw">rw</span> [← power_def, mk_bool, mk_nat, two_power_aleph0]
+    · <span class="kw">exact</span> <span class="num">1</span> / <span class="num">3</span>
+    · <span class="kw">simp</span>
+    · norm_num</code></pre>
+</details>
+
+    <p>第二條定理值得留意：$\aleph_0 < \mathfrak{c}$ 是 Cantor 定理的實例
+    （因為 $\mathfrak{c} = 2^{\aleph_0} > \aleph_0$）。</p>
+
+    <div class="box note">
+      <div class="hd">為什麼 mathlib 只證「ZFC 裡能证的」</div>
+      <p>因為 Lean 的邏輯核心是 ZFC 的片段（再加上可判定性與一些別的）。
+      任何在 Lean 裡證明的定理都是<strong>絕對</strong>的——
+      這意味著它們在所有符合 ZFC 的模型裡都成立。</p>
+      <p>所以「用 Lean 證明」其實是一個比「用 ZFC 證明」更強的保證：
+      它自動排除了模型依賴的問題。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>11.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li><strong>CH</strong>：$\mathfrak{c} = \aleph_1$；GCH 是它的加強版。</li>
+      <li>哥德爾（內模型）與 Cohen（forcing）證明 CH 與 ¬CH 都<strong>獨立於 ZFC</strong>。</li>
+      <li><strong>絕對性</strong>：具體命題的真假不依賴模型；CH 這類「大小」命題則不然。</li>
+      <li>連續統的<strong>算術</strong>（如 $\mathfrak{c}^{\aleph_0}=\mathfrak{c}$）是絕對的。</li>
+      <li>大基數能改變邏輯力量：有時能讓原本不可判定的命題變得可判定。</li>
+      <li>在 Lean 裡證明的定理自動是「ZFC 絕對」的。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch10.html"><span class="lbl">← 第 10 章</span>ZF 公理與 rank</a>
+<a class="next" href="ch12.html"><span class="lbl">第 12 章 →</span>附錄：從集合到類別</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>集合與外延公理</a>
+<a href="ch02.html"><span class="n">02</span>集合代數</a>
+<a href="ch03.html"><span class="n">03</span>笛卡兒積與函數</a>
+<a href="ch04.html"><span class="n">04</span>等價關係與商</a>
+<a href="ch05.html"><span class="n">05</span>偏序、全序與格</a>
+<a href="ch06.html"><span class="n">06</span>選擇公理與 Zorn 引理</a>
+<a href="ch07.html"><span class="n">07</span>序數與超限歸納</a>
+<a href="ch08.html"><span class="n">08</span>基數與 Cantor 對角線法</a>
+<a href="ch09.html"><span class="n">09</span>基數算術</a>
+<a href="ch10.html"><span class="n">10</span>ZF 公理與 rank</a>
+<a href="ch11.html" class="active"><span class="n">11</span>連續性假設與獨立性</a>
+<a href="ch12.html"><span class="n">12</span>附錄：從集合到類別</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

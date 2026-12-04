@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 1 章　實數的兩個面 — 分析學</title>
+<meta name="description" content="Dedekind 切割與完备性的五種等價敘述、Archimedean 性質。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">分析學</a></h1>
+  <span class="sub">第 1 章　實數的兩個面</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch01.html">第 1 章</a>
+  <a class="btn" href="ch02.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>1.1 為什麼實數需要被「建造」 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">分析學的每一個定理，最後都靠一件事撐著：實數是完備的。</p>
+
+    <p>我們在第 1 冊《邏輯學》與第 2 冊《集合論》裡已經用過實數，
+    但那時它是「天生的」。分析學要把它拆開來看：
+    <strong>怎樣從別的東西造出實數，並證明它有某種性質？</strong></p>
+
+    <div class="box note">
+      <div class="hd">兩種建造方式</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>Dedekind 切割</strong>：把實數定義為有理數的某種「切法」；</li>
+        <li><strong>Cauchy 序列</strong>：把實數定義為「有理數 Cauchy 序列的等价類」。</li>
+      </ul>
+      <p>兩者等價。第二種比較接近我們對「極限」的心智模型：
+      一個實數就是「一個越來越精確的逼近過程的最後結果」。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$\sqrt2$ 的存在</div>
+      <p>用 Dedekind 切割：取
+      $A = \{q \in \mathbb{Q} : q^2 < 2 \text{ 或 } (q \le 0 \wedge q^2 < 2)\}$，
+      $B = \{q \in \mathbb{Q} : q > 0 \wedge 2 < q^2\}$。</p>
+      <p>可以證明 $A\cup B = \mathbb{Q}$、$A\cap B = \varnothing$，
+      而且這個切割「沒有最大有理數也沒有最小有理數」——
+      它就是 $\sqrt2$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>1.2 實數的型別 <span class="tag">形式化</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">mathlib 的做法</div>
+      <p>mathlib 的 <code>Real</code> 不是用切割或 Cauchy 序列定義的，
+      而是建立在「非標準分析」式的建構上：
+      <code>Real</code> 是 Dedekind–MacNeille 完成的一個類，
+      底層是 Cauchy 序列的完成。</p>
+      <p>對使用者而言，重要的是它<strong>是</strong>一個有序域、
+      一個完备的度量空間，並且滿足 Archimedean 性質。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 中的實數型別<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Basic/Real/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Basic/Real/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Real</span> <span class="kw">where</span> ofCauchy ::
+  <span class="cm">/-- The underlying Cauchy completion -/</span>
+  <span class="bi">cauchy</span> : <span class="bi">CauSeq</span>.<span class="bi">Completion</span>.<span class="bi">Cauchy</span> (abs : ℚ → ℚ)
+
+@[inherit_doc]</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：實數的 Archimedean 性質<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Order/Archimedean/Real/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Order/Archimedean/Real/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">instance</span> <span class="bi">instArchimedean</span> : <span class="bi">Archimedean</span> ℝ :=
+  archimedean_iff_rat_le.<span class="num">2</span> <span class="kw">fun</span> x =&gt;
+    <span class="bi">Real</span>.ind_mk x <span class="kw">fun</span> f =&gt;
+      <span class="kw">let</span> ⟨<span class="bi">M</span>, _, <span class="bi">H</span>⟩ := f.bounded' <span class="num">0</span>
+      ⟨<span class="bi">M</span>, mk_le_of_forall_le ⟨<span class="num">0</span>, <span class="kw">fun</span> i _ =&gt; <span class="bi">Rat</span>.cast_le.<span class="num">2</span> &lt;| le_of_lt (abs_lt.<span class="num">1</span> (<span class="bi">H</span> i)).<span class="num">2</span>⟩⟩</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">完备性在 Lean 裡怎麼說</div>
+      <p>mathlib 用 <code>CompleteSpace</code> 類別表達「這個空間是完备的」：
+      每個 Cauchy 序列都收斂。它是<strong>類別</strong>而非屬性，
+      所以「$\mathbb{R}$ 是完备度量空間」是一個<strong>實例</strong>。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：完备空間的類別<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/UniformSpace/Cauchy.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/UniformSpace/Cauchy.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">CompleteSpace</span> (α : Type u) [<span class="bi">UniformSpace</span> α] : Prop <span class="kw">where</span>
+  <span class="cm">/-- In a complete uniform space, every Cauchy filter converges. -/</span>
+  <span class="bi">complete</span> : ∀ {f : <span class="bi">Filter</span> α}, <span class="bi">Cauchy</span> f → ∃ x, f ≤ 𝓝 x</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">Archimedean 性質的意義</div>
+      <p>「對每個 $x \in \mathbb{R}$，存在自然數 $n$ 使 $n > x$」。</p>
+      <p>它保證「自然數是無界的」，從而使「無窮小」只能是 $0$。
+      沒有這條性質，$\mathbb{R}$ 上會有「比任何實數都小的正數」，
+      微積分會徹底崩潰。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>1.3 完備性的五種說法 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（等價敘述）</div>
+      <p>下列敘述對 $\mathbb{R}$ 等價：</p>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>完备性</strong>：每個 Cauchy 序列收斂；</li>
+        <li><strong>Dedekind 切割</strong>：每個 Dedekind 切割給出實數；</li>
+        <li><strong>最小上界</strong>：每個有上界的非空子集有最小上界；</li>
+        <li><strong>區間覆蓋</strong>：$[0,1]$ 被可數個閉區間覆蓋時，
+          存在有限個就覆蓋（有限覆蓋定理）；</li>
+        <li><strong>聚點</strong>：每個有界序列有聚點（Bolzano–Weierstrass）。</li>
+      </ol>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要有五種說法</div>
+      <p>因為不同說法適合不同的工作：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>極限定理用 (1)；</li>
+        <li>存在性定理（$\sqrt2$、極值）用 (3)；</li>
+        <li>逼近定理用 (4)（Heine–Borel）；</li>
+        <li>序列理論用 (5)。</li>
+      </ul>
+      <p>而它們互相 convertible，所以可以自由切換。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">「只有一層需要完備性」</div>
+      <p>在有理數 $\mathbb{Q}$ 上，(1)–(5) 全部失敗。
+      具體地：$\sqrt2$ 的逼近是 Cauchy 序列卻不收斂；
+      $\{q \in \mathbb{Q} : q^2 < 2\}$ 在 $\mathbb{Q}$ 中沒有上确界。</p>
+      <p>所以分析學中所有「存在 $\varepsilon$ 使…」的結論，
+      幾乎都能追溯到完备性這一件事。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>1.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>實數可由 Dedekind 切割或 Cauchy 序列建立；兩者等價。</li>
+      <li><strong>Archimedean 性質</strong>保證沒有非零的無窮小。</li>
+      <li>完备性有五種等價說法：它們是分析學的單一發電廠。</li>
+      <li>在 $\mathbb{Q}$ 上這些全部失敗——這是為什麼需要實數。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="index.html"><span class="lbl">← 回到</span>本書目錄</a>
+<a class="next" href="ch02.html"><span class="lbl">第 2 章 →</span>序與誤差估計</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html" class="active"><span class="n">01</span>實數的兩個面</a>
+<a href="ch02.html"><span class="n">02</span>序與誤差估計</a>
+<a href="ch03.html"><span class="n">03</span>序列的極限</a>
+<a href="ch04.html"><span class="n">04</span>子序列與聚點</a>
+<a href="ch05.html"><span class="n">05</span>連續性</a>
+<a href="ch06.html"><span class="n">06</span>極值與介值定理</a>
+<a href="ch07.html"><span class="n">07</span>導數</a>
+<a href="ch08.html"><span class="n">08</span>中值定理族</a>
+<a href="ch09.html"><span class="n">09</span>級數與冪級數</a>
+<a href="ch10.html"><span class="n">10</span>exp 與 log</a>
+<a href="ch11.html"><span class="n">11</span>三角函數</a>
+<a href="ch12.html"><span class="n">12</span>一致收斂</a>
+<a href="ch13.html"><span class="n">13</span>Stone–Weierstrass 與 Arzelà–Ascoli</a>
+<a href="ch14.html"><span class="n">14</span>附錄：Gamma、Bessel、Zeta</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

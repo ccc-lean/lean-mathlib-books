@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 11 章　三角函數 — 分析學</title>
+<meta name="description" content="用微分方程定義 sin/cos、加法定理、極點與振盪模型。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">分析學</a></h1>
+  <span class="sub">第 11 章　三角函數</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch11.html">第 11 章</a>
+  <a class="btn" href="ch10.html">← 上章</a>
+  <a class="btn" href="ch12.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>11.1 用積分定義三角函數 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把 $\sin$、$\cos$ 定義成「速度積分」。</p>
+
+    <div class="box def">
+      <div class="hd">定義</div>
+      <p>$\cos x := \displaystyle\int_0^x \cos t\,dt$，
+      $\sin x := \displaystyle\int_0^x (-\sin t)\,dt$（互相定義），</p>
+      <p>更精確地：令 $C$ 滿足 $C' = -S$、$C(0)=1$；令 $S$ 滿足 $S' = C$、$S(0)=0$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 中的餘弦函數<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Trigonometric.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Trigonometric.lean</a></summary>
+<pre class="lean"><code>nonrec <span class="kw">def</span> <span class="bi">cos</span> (x : ℝ) : ℝ :=
+  (<span class="bi">cos</span> x).re
+
+<span class="cm">/-- The real tangent function, defined as the real part of the complex tangent -/</span>
+@[pp_nodot]
+nonrec <span class="kw">def</span> <span class="bi">tan</span> (x : ℝ) : ℝ :=
+  (<span class="bi">tan</span> x).re
+
+<span class="cm">/-- The real cotangent function, defined as the real part of the complex cotangent -/</span>
+@[pp_nodot]
+nonrec <span class="kw">def</span> <span class="bi">cot</span> (x : ℝ) : ℝ :=
+  (<span class="bi">cot</span> x).re
+
+<span class="cm">/-- The real hyperbolic sine function, defined as the real part of the complex hyperbolic sine -/</span>
+@[pp_nodot]
+nonrec <span class="kw">def</span> <span class="bi">sinh</span> (x : ℝ) : ℝ :=
+  (<span class="bi">sinh</span> x).re
+
+<span class="cm">/-- The real hyperbolic cosine function, defined as the real part of the complex hyperbolic cosine</span>
+-/
+@[pp_nodot]
+nonrec <span class="kw">def</span> <span class="bi">cosh</span> (x : ℝ) : ℝ :=
+  (<span class="bi">cosh</span> x).re
+
+<span class="cm">/-- The real hyperbolic tangent function, defined as the real part of</span>
+the complex hyperbolic tangent -/
+@[pp_nodot]
+nonrec <span class="kw">def</span> <span class="bi">tanh</span> (x : ℝ) : ℝ :=
+  (<span class="bi">tanh</span> x).re
+
+<span class="cm">/-- The real hyperbolic cotangent function, defined as the real part of</span>
+the complex hyperbolic cotangent -/
+@[pp_nodot]
+nonrec <span class="kw">def</span> <span class="bi">coth</span> (x : ℝ) : ℝ :=
+  (<span class="bi">coth</span> x).re</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：mathlib 中的正弦函數<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Trigonometric.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Trigonometric.lean</a></summary>
+<pre class="lean"><code>nonrec <span class="kw">def</span> <span class="bi">sin</span> (x : ℝ) : ℝ :=
+  (<span class="bi">sin</span> x).re
+
+<span class="cm">/-- The real cosine function, defined as the real part of the complex cosine -/</span>
+@[pp_nodot]
+nonrec <span class="kw">def</span> <span class="bi">cos</span> (x : ℝ) : ℝ :=
+  (<span class="bi">cos</span> x).re
+
+<span class="cm">/-- The real tangent function, defined as the real part of the complex tangent -/</span>
+@[pp_nodot]
+nonrec <span class="kw">def</span> <span class="bi">tan</span> (x : ℝ) : ℝ :=
+  (<span class="bi">tan</span> x).re
+
+<span class="cm">/-- The real cotangent function, defined as the real part of the complex cotangent -/</span>
+@[pp_nodot]
+nonrec <span class="kw">def</span> <span class="bi">cot</span> (x : ℝ) : ℝ :=
+  (<span class="bi">cot</span> x).re
+
+<span class="cm">/-- The real hyperbolic sine function, defined as the real part of the complex hyperbolic sine -/</span>
+@[pp_nodot]
+nonrec <span class="kw">def</span> <span class="bi">sinh</span> (x : ℝ) : ℝ :=
+  (<span class="bi">sinh</span> x).re
+
+<span class="cm">/-- The real hyperbolic cosine function, defined as the real part of the complex hyperbolic cosine</span>
+-/
+@[pp_nodot]
+nonrec <span class="kw">def</span> <span class="bi">cosh</span> (x : ℝ) : ℝ :=
+  (<span class="bi">cosh</span> x).re
+
+<span class="cm">/-- The real hyperbolic tangent function, defined as the real part of</span>
+the complex hyperbolic tangent -/
+@[pp_nodot]
+nonrec <span class="kw">def</span> <span class="bi">tanh</span> (x : ℝ) : ℝ :=
+  (<span class="bi">tanh</span> x).re
+
+<span class="cm">/-- The real hyperbolic cotangent function, defined as the real part of</span>
+the complex hyperbolic cotangent -/
+@[pp_nodot]
+nonrec <span class="kw">def</span> <span class="bi">coth</span> (x : ℝ) : ℝ :=
+  (<span class="bi">coth</span> x).re</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼用 ODE 定義</div>
+      <p>因為這樣一來，<strong>加法定理是唯一需要證明的難事</strong>，
+      而它可以由「解的唯一性」得到：</p>
+      <p>$C(x+y) = C(x)C(y) - S(x)S(y)$ 兩邊對 $y$ 微分，
+      再用初值 $y=0$ 比較，就得到恆等式。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">循環論證的危險</div>
+      <p>傳統上先用幾何定義三角函數，再證明微分方程關係。
+      但幾何定義本身用到圓的弧長與面積，需要積分——
+      而積分理論要用到三角函數（如 $\int \frac{1}{1+x^2}dx = \arctan x$）。</p>
+      <p>用 ODE 定義切斷了這個循環。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>11.2 加法定理與基本性質 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>加法公式：$C(x+y) = C(x)C(y) - S(x)S(y)$，$S(x+y)=S(x)C(y)+C(x)S(y)$；</li>
+        <li>$\cos^2 x + \sin^2 x = 1$；</li>
+        <li>$\tan x = \sin x/\cos x$ 在 $\cos x \ne 0$ 處定義；</li>
+        <li>週期性：$\cos(x+2\pi)=\cos x$、$\sin(x+2\pi)=\sin x$；</li>
+        <li>奇偶性：$\cos$ 是偶函數、$\sin$ 是奇函數。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$e^{ix}$</div>
+      <p>把 $\sin$、$\cos$ 的微分方程合起來看，
+      $f(x) = \cos x + i\sin x$ 滿足 $f' = if$、$f(0)=1$，
+      所以 $f(x) = e^{ix}$。這就是 Euler 公式。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>11.3 極點 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（極點）</div>
+      <p>$\tan x = \frac{\sin x}{\cos x}$ 在 $\cos x = 0$ 處無定義，
+      這些點 $x = \frac{\pi}{2} + k\pi$ 稱為<strong>極點</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">在極點附近</div>
+      <p>$\cos x$ 在 $\frac\pi2$ 處有<strong>單零點</strong>（一階零點），
+      所以 $\tan x = \frac{\sin x}{\cos x}$ 在該點有<strong>單極點</strong>：
+      值趨近無窮大，變化率也趨近無窮大。</p>
+      <p>「單極點」是複分析（第 11 冊《泛函分析》附錄）的基本概念：
+      它說明 $1/\tan$ 在該點有可去奇點。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>$\lim_{x\to \pi/2}\tan x = \infty$（從右側），$-\infty$（從左側）；
+      而 $\lim_{x\to \pi/2}\sin x = 1$（存在但極限值不等於無定義點的振盪）。
+      這說明「無窮大極限」與「振盪無極限」要分清。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>11.4 微分方程 $y''=-y$ <span class="tag">連結</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">一個振盪的模型</div>
+      <p>方程 $y'' = -y$ 的通解是 $y(x) = A\cos x + B\sin x$。</p>
+      <p>驗證：$y'' = -A\cos x - B\sin x = -y$ ✓。
+      唯一性來自 Picard–Lindelöf 定理。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">物理意義</div>
+      <p>這是諧振子的方程：質量 $m$ 的彈簧振子，
+      回復力 $-kx$，運動方程 $my'' = -kx$，
+      令 $\omega = \sqrt{k/m}$ 即得 $y'' = -\omega^2y$。</p>
+      <p>解的頻率 $\omega$ 完全由系統決定，與初始條件無關——
+      這是「自然頻率」的概念。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>11.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>用微分方程定義 $\sin$、$\cos$，避免循環論證；加法定理由唯一性得到。</li>
+      <li>$\sin^2+\cos^2=1$、奇偶性、週期性。</li>
+      <li>$\tan$ 在 $\cos x=0$ 處有<strong>單極點</strong>。</li>
+      <li>$e^{ix} = \cos x + i\sin x$（Euler 公式）；$y''=-y$ 的通解是 $A\cos x+B\sin x$。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch10.html"><span class="lbl">← 第 10 章</span>exp 與 log</a>
+<a class="next" href="ch12.html"><span class="lbl">第 12 章 →</span>一致收斂</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>實數的兩個面</a>
+<a href="ch02.html"><span class="n">02</span>序與誤差估計</a>
+<a href="ch03.html"><span class="n">03</span>序列的極限</a>
+<a href="ch04.html"><span class="n">04</span>子序列與聚點</a>
+<a href="ch05.html"><span class="n">05</span>連續性</a>
+<a href="ch06.html"><span class="n">06</span>極值與介值定理</a>
+<a href="ch07.html"><span class="n">07</span>導數</a>
+<a href="ch08.html"><span class="n">08</span>中值定理族</a>
+<a href="ch09.html"><span class="n">09</span>級數與冪級數</a>
+<a href="ch10.html"><span class="n">10</span>exp 與 log</a>
+<a href="ch11.html" class="active"><span class="n">11</span>三角函數</a>
+<a href="ch12.html"><span class="n">12</span>一致收斂</a>
+<a href="ch13.html"><span class="n">13</span>Stone–Weierstrass 與 Arzelà–Ascoli</a>
+<a href="ch14.html"><span class="n">14</span>附錄：Gamma、Bessel、Zeta</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

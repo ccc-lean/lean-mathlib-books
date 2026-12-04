@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 12 章　Ackermann 函數 — 計算理論</title>
+<meta name="description" content="原始遞迴的極限、對角線函數與計算階級。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">計算理論</a></h1>
+  <span class="sub">第 12 章　Ackermann 函數</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch12.html">第 12 章</a>
+  <a class="btn" href="ch11.html">← 上章</a>
+  <a class="btn" href="ch13.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>12.1 Ackermann 函數 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">一個比任何多項式、任何 $2^n$ 都快的函數。</p>
+
+    <details class="lean">
+<summary>對照：Ackermann 函數的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Computability/Ackermann.lean" target="_blank" rel="noopener">mathlib/Mathlib/Computability/Ackermann.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">ack</span> : ℕ → ℕ → ℕ
+  | <span class="num">0</span>, n =&gt; n + <span class="num">1</span>
+  | m + <span class="num">1</span>, <span class="num">0</span> =&gt; <span class="bi">ack</span> m <span class="num">1</span>
+  | m + <span class="num">1</span>, n + <span class="num">1</span> =&gt; <span class="bi">ack</span> m (<span class="bi">ack</span> (m + <span class="num">1</span>) n)
+
+@[<span class="kw">simp</span>]</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">遞迴的三層</div>
+      <div class="math-block">$$A(0,n)=n+1,\quad A(m+1,0)=A(m,1),\quad A(m+1,n+1)=A(m,A(m+1,n))$$</div>
+      <p>$A(1,n)=n+2$，$A(2,n)=2n+3$，$A(3,n)=2^{n+3}-3$——
+      已經是指數級；$A(4,\cdot)$ 是迭代指數級，$A(5,\cdot)$ 更是塔級。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：$A(3,\cdot)$ 的閉式——指數級<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Computability/Ackermann.lean" target="_blank" rel="noopener">mathlib/Mathlib/Computability/Ackermann.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">ack_three</span> (n : ℕ) : <span class="bi">ack</span> <span class="num">3</span> n = <span class="num">2</span> ^ (n + <span class="num">3</span>) - <span class="num">3</span> := <span class="kw">by</span>
+  <span class="kw">induction</span> n <span class="kw">with</span>
+  | zero =&gt; <span class="kw">simp</span>
+  | succ n <span class="bi">IH</span> =&gt;
+    <span class="kw">rw</span> [<span class="bi">ack_succ_succ</span>, <span class="bi">IH</span>, <span class="bi">ack_two</span>, Nat.succ_add, Nat.pow_succ <span class="num">2</span> (n + <span class="num">3</span>), mul_comm _ <span class="num">2</span>,
+        Nat.mul_sub_left_distrib, ← Nat.sub_add_comm, two_mul <span class="num">3</span>, Nat.add_sub_add_right]
+    <span class="kw">calc</span> <span class="num">2</span> * <span class="num">3</span>
+      _ ≤ <span class="num">2</span> * <span class="num">2</span> ^ <span class="num">3</span> := <span class="kw">by</span> <span class="kw">simp</span>
+      _ ≤ <span class="num">2</span> * <span class="num">2</span> ^ (n + <span class="num">3</span>) := <span class="kw">by</span> gcongr; lia</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">它仍然可計算</div>
+      <p>Ackermann 函數是<strong>原始遞迴</strong>函數，
+      也就是可由圖靈機計算的。
+      它只是「慢」得沒有任何實用價值。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>12.2 不可原始遞迴的函數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：對角線函數 $n\mapsto A(n,n)$ 不是原始遞迴的<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Computability/Ackermann.lean" target="_blank" rel="noopener">mathlib/Mathlib/Computability/Ackermann.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">not_nat_primrec_ack_self</span> : ¬Nat.<span class="bi">Primrec</span> <span class="kw">fun</span> n =&gt; <span class="bi">ack</span> n n := <span class="kw">fun</span> h =&gt; <span class="kw">by</span>
+  obtain ⟨m, hm⟩ := <span class="bi">exists_lt_ack_of_nat_primrec</span> h
+  <span class="kw">exact</span> (hm m).false</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">分界線在哪裡</div>
+      <p>原始遞迴函數（primrec）允許「基本函數、有限次代入與原始遞迴」。
+      在此之上加入「用自己作為原語」就得到部分遞迴（partrec），
+      也就是所有圖靈可計算函數。</p>
+      <p>Ackermann 函數是<strong>每個</strong>原始遞迴類別都算不到的——
+      這說明「可計算函數」形成一個嚴格遞增的層級。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要有「類別分層」</div>
+      <p>因為這樣才能對「哪種程式語言能力更強」給出精確答案：
+      語言 $L_1$ 比 $L_2$ 強，若且唯若 $L_1$ 能表達 $L_2$ 的每個函數。
+      這是計算理論裡少數「能力比較」有精確定義的地方。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>12.3 計算階級的階梯 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">階梯</div>
+      <div class="math-block">$$\text{原始遞迴}\ \subsetneq\ \text{部分遞迴（圖靈可計算）}\ \subsetneq\ \text{超圖靈可計算}$$</div>
+      <p>最後一層包含超級計算機才能算的函數（如 Busy Beaver）。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">Busy Beaver 與不可判定性</div>
+      <p>Busy Beaver 函數 $BB(n)$ = 會在輸入 $n$ 上停機的程式中，
+      最長執行時間的最大值。它增長得比任何可計算函數都快——
+      否則我們就能用它判定停止問題。</p>
+      <p>這是「不可判定性」在增長率上的另一面。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>12.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Ackermann 函數原始遞迴但增長極快。</li>
+      <li>對角線函數 $A(n,n)$ 不是原始遞迴：原始遞迴有嚴格上界。</li>
+      <li>計算能力形成嚴格層級；Busy Beaver 是最戲劇性的一層。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch11.html"><span class="lbl">← 第 11 章</span>歸約與圖靈度數</a>
+<a class="next" href="ch13.html"><span class="lbl">第 13 章 →</span>複雜度與附錄</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>語言、演算法與編碼</a>
+<a href="ch02.html"><span class="n">02</span>有限自動機</a>
+<a href="ch03.html"><span class="n">03</span>泵引理與自動機代數</a>
+<a href="ch04.html"><span class="n">04</span>正則表達式</a>
+<a href="ch05.html"><span class="n">05</span>非確定性自動機</a>
+<a href="ch06.html"><span class="n">06</span>Myhill–Nerode 定理</a>
+<a href="ch07.html"><span class="n">07</span>上下文無關文法</a>
+<a href="ch08.html"><span class="n">08</span>圖靈機</a>
+<a href="ch09.html"><span class="n">09</span>可判定與可枚舉</a>
+<a href="ch10.html"><span class="n">10</span>停止問題與 Rice 定理</a>
+<a href="ch11.html"><span class="n">11</span>歸約與圖靈度數</a>
+<a href="ch12.html" class="active"><span class="n">12</span>Ackermann 函數</a>
+<a href="ch13.html"><span class="n">13</span>複雜度與附錄</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

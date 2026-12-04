@@ -1,0 +1,91 @@
+<section class="sec" id="s1">
+  <h2>10.1 效應與純度 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">沒有副作用的函數最好推理；必要的副作用要有明確介面。</p>
+
+    {{lean:monad|對照：Monad 類——把「带回傳值的程式」抽象成一個型別}}
+
+    {{lean:functor|對照：Functor——在上下文中映射函數}}
+
+    <div class="box note">
+      <div class="hd">為什麼要有 monad</div>
+      <p>純函數 $f:\alpha\to\beta$ 太受限：
+      不能讀檔、不能用亂數、不能累加狀態。</p>
+      <p>Monad 把「带回傳值的程式」包成一個型別
+      $M\,\alpha$，並提供
+      <code>pure</code>（把值放進去）與
+      <code>bind</code>（串接兩步）。
+      於是「有副作用但被型別系統追蹤」的程式可以被組合與推理。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Functor 是最簡單的一層</div>
+      <p><code>Functor</code> 只要求「在上下文中映射」：
+      給定 $f:\alpha\to\beta$ 與 $M\,\alpha$，得到 $M\,\beta$。</p>
+      <p>例如 <code>Option</code>、<code>List</code>、<code>Except</code>
+      都是 functor；這是第 5 冊《微積分》中「對映射積分」的型別版——
+      線性性換與非線性變換的區別正是在此。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>10.2 常見的幾種效應 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:except|對照：Except——攜帶錯誤訊息的結果型別}}
+
+    {{lean:id_monad|對照：Id——恆等 monad，把「程式」與「值」分開的骨架}}
+
+    {{lean:statet|對照：StateT——把狀態與效果綁在一起}}
+
+    <div class="box note">
+      <div class="hd">三種典型</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>Except $e$</strong>：可能失敗並帶原因；</li>
+        <li><strong>StateT $s$</strong>：攜帶狀態，程式可以讀寫狀態；</li>
+        <li><strong>IO</strong>：真正的輸入輸出。</li>
+      </ul>
+      <p>把它們抽象成 monad 後，「可測試性」就有保障：
+      純邏輯可以在 <code>Id</code> 下測試，
+      IO 測試則靠注入假的 IO。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">狀態與第 11 冊《微分方程》的對照</div>
+      <p>狀態 monad 的執行過程正是「一個帶初值的演化系統」：
+      狀態是 $x(t)$， monad 的串接是時間推進。
+      這是「程式 = 動態系統」這個想法的第一個實例。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>10.3 副作用的邊界 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">把效應限制在邊緣</div>
+      <p>好設計的原則：核心邏輯是純函數，
+      只有最外層做 IO。
+      這樣核心部分可以直接測試、直接推理，
+      也容易形式化（第 9 章的 Curry–Howard 對應）。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>不要用 monad 隱藏「其實是全域可變狀態」的設計；
+      那只會把問題藏起來而不解決它。
+      Lean 的 <code>IO.Ref</code> 這類可變參考正是要小心使用的對象。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>10.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Monad = 带回傳值的程式；Functor 是最簡單的一層。</li>
+      <li>Except、StateT、IO 對應失敗、狀態、真實 IO 三種效應。</li>
+      <li>把副作用推到邊緣，核心保持純粹。</li>
+    </ul>
+  </div>
+</section>

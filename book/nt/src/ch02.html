@@ -1,0 +1,101 @@
+<section class="sec" id="s1">
+  <h2>2.1 質數 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">不可再分的整數。</p>
+
+    <div class="box def">
+      <div class="hd">定義（質數）</div>
+      <p>$p>1$ 是質數，若它的正因數只有 $1$ 與 $p$。</p>
+    </div>
+
+    {{lean:prime|對照：質數的定義}}
+
+    <div class="box note">
+      <div class="hd">質數是「不可分解」的</div>
+      <p>在整除的語言中，質數就是不可分解的元素。
+      這使整數環成為一個<strong>整域</strong>（第 3 冊《代數學》的主題）——
+      整數環的不可分解元。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>2.2 算術基本定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（算術基本定理）</div>
+      <p>每個 $n>1$ 都能唯一寫成</p>
+      <div class="math-block">$$n=p_1^{a_1}\cdots p_k^{a_k}$$</div>
+      <p>其中 $p_i$ 是互異的質數，$a_i\ge1$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">存在性與唯一性</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>存在性</strong>：強歸納法（若 $n$ 不是質數，則 $n=ab$ 且 $a,b<n$）；</li>
+        <li><strong>唯一性</strong>：用 Euclid 引理。</li>
+      </ul>
+    </div>
+
+    {{lean:factorization|對照：質因數分解的結構}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>2.3 質數有無窮多個 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Euclid）</div>
+      <p>質數有無窮多個。</p>
+    </div>
+
+    {{lean:exists_primes|對照：Euclid 的質數無窮性定理}}
+
+    <div class="box note">
+      <div class="hd">證明 idea</div>
+      <p>反證法：假設只有有限多個質數 $p_1,\dots,p_k$，
+      考慮 $N=p_1\cdots p_k+1$。它不被任何 $p_i$ 整除，
+      但 $N>1$ 必有一個質因數——矛盾。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">更強的版本</div>
+      <p>「對任意 $N$，存在質數 $p>N$」。
+      這個版本更實用，是證明「質數在算術級數中分佈」的起點（第 10 章）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$n!+1$</div>
+      <p>$n!+1$ 的每個質因數都大於 $n$——這是構造大質數的實用手法。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>2.4 素數定理的敘述 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（素數定理）</div>
+      <p>$\pi(x)\sim x/\ln x$，即 $\lim_{x\to\infty}\frac{\pi(x)\ln x}{x}=1$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這個定理如此難</div>
+      <p>「質數在數線上的密度是零」直覺上容易相信，但精確的極限需要
+      仔細控制誤差項。Erdős 與 Selberg 的初等證明（1948）也用了很深的技巧。</p>
+    </div>
+
+    {{lean:factorial|對照：階乘——組合數與估計的基本工具}}
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>2.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>質數 = 整除的不可分解元。</li>
+      <li>算術基本定理：分解的存在與唯一。</li>
+      <li>Euclid：質數無窮多；素數定理給出密度 $\sim 1/\ln x$。</li>
+    </ul>
+  </div>
+</section>

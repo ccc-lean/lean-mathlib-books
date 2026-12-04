@@ -1,0 +1,92 @@
+<section class="sec" id="s1">
+  <h2>2.1 歸納型 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">用「有哪些情況」定義資料。</p>
+
+    <div class="box def">
+      <div class="hd">定義（歸納型）</div>
+      <p>一個型別由有限個構造子（constructor）定義；
+      每個值必是某個構造子的結果。</p>
+    </div>
+
+    {{lean:option|對照：Option 型——兩個構造子 none 與 some}}
+
+    {{lean:list|對照：List 型——nil 與 cons}}
+
+    {{lean:sum|對照：Sum 型——左右兩個分支}}
+
+    <div class="box note">
+      <div class="hd">為什麼用歸納型而不是其他定義</div>
+      <p>歸納型給出兩樣東西：
+      <strong>建構</strong>（用構造子造值）與
+      <strong>分析</strong>（用 <code>cases</code> 把值拆開）。
+      這兩件事互補，於是程式與歸納證明共享同一套結構。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>2.2 模式匹配 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">拆開一個值</div>
+      <p>對 $\texttt{Option}\,\alpha$ 的值做模式匹配：
+      沒有值時走一支，有值時走另一支並取出行容。
+      對 $\texttt{List}\,\alpha$：空串一支，非空串取頭與尾。</p>
+      <p>編譯器（更準確說，Lean's elaborator）會檢查
+      <strong>所有</strong>構造子都被處理到——
+      漏掉一支就是錯誤。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">窮盡性檢查的價值</div>
+      <p>在多型語言裡，漏掉一個 case 是常見 bug；
+      在 Lean 裡它是編譯錯誤。</p>
+      <p>更深一層：$cases$ 在邏輯上就是「結構歸納原理」——
+      對歸納型證明命題時，把它拆成每個構造子一個子命題。
+      第 13 冊《邏輯學》的歸納原理在這裡以程式語言的形式回歸。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：長度</div>
+      <p><code>def len : List α → Nat</code>
+      <code>| [] => 0</code> <code>| _ :: xs => len xs + 1</code>。</p>
+      <p>注意 <code>len</code> 的回傳型別與輸入無關——但我們仍能證明
+      <code>len xs ≤ xs.length</code> 這類性質（第 12 章）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>2.3 索引型別 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:fin|對照：Fin 型——「小於 n 的自然數」，帶有索引}}
+
+    <div class="box note">
+      <div class="hd">Fin n 是什麼</div>
+      <p>$\{i // i < n\}$：自然數 $i$ 但證明 $i<n$。
+      它有兩個構造子：$0$（需要 $0<n$）與 $\text{succ}\,i$（需要 $i<n-1$）。</p>
+      <p>索引 $n$ 出現在型別裡，於是「長度為 $n$ 的向量」
+      的操作會自動要求 $n$ 的正確性。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">空型別的威力</div>
+      <p>$\texttt{Fin}\,0$ 沒有任何值。
+      因此「從 $\texttt{Fin}\,0$ 到 $\alpha$ 的函數」只有一個，
+      而且它對任何 $a$ 都給出 $a$ 的消去（ex falso）——
+      這在 Lean 裡是免費得到的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>2.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>歸納型 = 構造子的集合；建構與分析互補。</li>
+      <li>模式匹配必須窮盡——這同時是程式安全與歸納原理。</li>
+      <li>索引型別（Fin、Vector）把長度資訊放進型別。</li>
+    </ul>
+  </div>
+</section>

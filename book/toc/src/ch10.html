@@ -1,0 +1,92 @@
+<section class="sec" id="s1">
+  <h2>10.1 停止問題 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">「這個程式會停嗎？」——一個關於所有程式的問題。</p>
+
+    <div class="box def">
+      <div class="hd">定義（停止問題）</div>
+      <p>給定程式 $P$ 與輸入 $n$，判斷 $P(n)$ 是否停機。</p>
+    </div>
+
+    {{lean:halting|對照：停止問題不可判定}}
+
+    <div class="box note">
+      <div class="hd">對角線論證</div>
+      <ol style="margin:.2rem 0 0">
+        <li>假設存在判定器 $H(P,n)$；</li>
+        <li>構造 $D(x)$：若 $H(x,x)$ 說「會停」就死循環，否則停機；</li>
+        <li>令 $x=\langle D\rangle$：若 $H$ 說會停，$D$ 不停；若說不停，$D$ 停——矛盾。</li>
+      </ol>
+      <p>這就是 Cantor 的對角線法的計算版本。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">要點</div>
+      <p>不可判定性不是「我們還沒找到好方法」，
+      而是<strong>不存在</strong>任何方法——
+      這是數學結論，不是工程問題。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>10.2 Rice 定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:rice|對照：Rice 定理——語義性質不可判定}}
+
+    <div class="box thm">
+      <div class="hd">定理（Rice）</div>
+      <p>任何<strong>非平凡</strong>的語義性質（只由計算出的函數決定，
+      而不取決於程式寫法）都不可判定。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「非平凡」的意思</div>
+      <p>性質不能對所有函數都真，也不能對所有函數都假。
+      例如「程序是常數函數」是語義性質且非平凡 → 不可判定；
+      「程序是用某種語言寫的」不是語義性質 → 可以判定。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這個定理如此有力</div>
+      <p>它一次就判定了成千上萬個問題：
+      「這個程序會用到乘法嗎？」「它是常數嗎？」
+      「它計算的函數是遞迴的嗎？」——全部不可判定。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>10.3 不可判定性的邊界 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">哪些還能判</div>
+      <ul style="margin:.2rem 0 0">
+        <li>不涉及「所有程式」的問題多半可判；
+        <li>固定程式的行為可以觀察；
+        <li>「程式是否等於某個特定程式」不可判，
+          但「兩個程式是否輸出相同函數」是不可判定的（Rice）；
+        <li>若給定程式有 <strong>輸入的完整上界</strong>，可以有限地模擬。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">實務意義</div>
+      <p>靜態分析無法完全決定「有沒有 bug」；
+      型別系統放棄追求完整，改用可證明的保守近似——
+      這是語言設計中的根本取捨（第 1 冊《邏輯學》的邏輯基礎、第 9 冊《泛函分析》的
+      計算觀點在此交會）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>10.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>停止問題不可判定（對角線法）。</li>
+      <li>Rice：非平凡語義性質一律不可判定。</li>
+      <li>不可判定是數學事實，意味著必須放棄「完整分析」的目标。</li>
+    </ul>
+  </div>
+</section>

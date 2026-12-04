@@ -1,0 +1,89 @@
+<section class="sec" id="s1">
+  <h2>8.1 Post 圖靈機 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">一條無限長的帶子，一個頭，一組規則。</p>
+
+    <div class="box def">
+      <div class="hd">定義（圖靈機）</div>
+      <p>狀態集、字母表（分輸入與暫存）、帶子、轉移函數。
+      每一步：讀當前格、依規則改寫、移動左右、轉到新狀態。</p>
+    </div>
+
+    {{lean:tm_machine|對照：Post 圖靈機的機器結構}}
+
+    <div class="box note">
+      <div class="hd">為什麼這個模型是「標準」</div>
+      <p>它的規則簡單到幾乎沒有假設，卻足以模擬：
+      遞迴、循環、計數、堆疊、乃至另一台圖靈機。</p>
+      <p>於是「可計算」可以定義成「圖靈機能算」，
+      這個定義與其他所有自然定義（遞迴、$\lambda$ 演算、字串重寫）一致——
+      這就是 Church–Turing 命題。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>8.2 運行與部分函數 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:tm_eval|對照：運行——輸出可能是「停住」也可能沒有}}
+
+    <div class="box note">
+      <div class="hd">為什麼是「部分函數」</div>
+      <p>機器可能永遠不停。於是圖靈機計算的是
+      $\mathbb{N}\rightharpoonup\mathbb{N}$：部分函數，
+      在沒停機的輸入上沒有值。</p>
+      <p>這個「可能不停」正是第 10 章不可判定性的源頭：
+      沒有辦法一般地偵測停機。</p>
+    </div>
+
+    {{lean:tm_stmt|對照：多堆疊機器的指令集（TM2）}}
+
+    <div class="box note">
+      <div class="hd">堆疊與機器族</div>
+      <p>TM0（Post 機）、TM1（單堆疊）、TM2（多堆疊），
+      然後證明它們互相可模擬——
+      這說明模型的細節不重要，重要的是「有無界限的儲存空間」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>8.3 圖靈機的能力 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">四個層級</div>
+      <ul style="margin:.2rem 0 0">
+        <li>有限自動機 = 有限記憶；</li>
+        <li>下推自動機 = 一個堆疊；</li>
+        <li>圖靈機 = 界限內的帶子（可看作無界的輸入記憶）；</li>
+        <li>非確定圖靈機 = 可分支的圖靈機。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Church–Turing 命題</div>
+      <p>「可計算」這個直覺概念與「圖靈可計算」一致。
+      形式化版本：任何在 $\lambda$ 演算（遞迴方程）中可定義的函數，
+      都可由圖靈機計算；反之亦然。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">別過度解讀</div>
+      <p>這個命題不是說「機器能做到人做的一切」，
+      而是說所有關於「機械程序」的精確定義都等價。
+      不可判定性說明：即使是最自然的機械程序，
+      有些問題也永遠無法被一般的程序解決。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>8.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>圖靈機 = 帶子 + 頭 + 規則；計算的是部分函數。</li>
+      <li>Church–Turing：可計算的定義與模型無關。</li>
+      <li>有限記憶 → 堆疊 → 界限帶子，能力層層增加。</li>
+    </ul>
+  </div>
+</section>

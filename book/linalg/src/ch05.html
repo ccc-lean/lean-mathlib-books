@@ -1,0 +1,147 @@
+<section class="sec" id="s1">
+  <h2>5.1 唯一性定理：兩條性質足夠 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">行列式是整個線性代數中最「神祕」的構造——直到你知道它其實很簡單。</p>
+
+    <div class="box note">
+      <div class="hd">問題的真正形式</div>
+      <p>我們要一個函數 $\det : M_n(\mathbb{R}) \to \mathbb{R}$，滿足：</p>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>多項式性</strong>：$\det$ 在每個矩陣元上是多項式；</li>
+        <li><strong>歸一性</strong>：$\det I = 1$；</li>
+        <li><strong>積性</strong>：$\det(AB) = \det A \cdot \det B$；</li>
+        <li><strong>不變性</strong>：$\det P = \det Q$ 若 $P$ 是 $Q$ 經列變換所得。</li>
+      </ol>
+      <p>關鍵事實：<strong>(1) + (3) + (4) + $\det I = 1$ 就唯一決定了 $\det$</strong>
+      （多項式性其實是推論）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這個形式好</div>
+      <p>因為它把「計算行列式」變成「驗證一個候選函數是不是行列式」。
+      你不必知道怎麼算，只需要知道算出來的東西必須滿足這幾條。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>5.2 定義 <span class="tag">形式化</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（行列式的公理化）</div>
+      <p>$\det$ 是滿足上述四條的唯一映射。</p>
+    </div>
+
+    {{lean:det|對照：mathlib 中行列式的定義}}
+
+    {{lean:det_mul|對照：積性定理}}
+
+    <div class="box ex">
+      <div class="hd">例子：$2\times2$ 的情形</div>
+      <p>由不變性與歸一性可以推出</p>
+      <div class="math-block">$$\det\begin{pmatrix} a & b\\ c & d\end{pmatrix} = ad - bc$$</div>
+      <p>推導方式：先用列變換把矩陣化為對角形，再用積性。
+      這說明公理化定義<strong>真的能算</strong>，不是空談。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Lebesgue 測度的類比</div>
+      <p>「唯一性定理」是整本書的哲學：<strong>不要用公式定義，用性質定義</strong>。
+      第 8 冊《測度論》的 Lebesgue 測度也是這樣——
+      用「可數可加性 + 區間長度」定義，再用 Carathéodory 的方法證明唯一性。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>5.3 線性映射的行列式 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">從矩陣到映射</div>
+      <p>既然「可逆」有八種等價說法，行列式也可以直接定義在線性映射上：
+      $\det f$ 是其任意矩陣表示的行列式（由相似不變性，這是良定義的）。</p>
+    </div>
+
+    {{lean:linear_det|對照：線性映射的行列式}}
+
+    <div class="box thm">
+      <div class="hd">定理（$f$ 可逆 $\iff$ $\det f \ne 0$）</div>
+      <p>對有限維的線性映射，這是八種等價說法之一。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：二維上的兩個例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$A = \begin{pmatrix}1&1\\1&1\end{pmatrix}$：$\det = 0$，不可逆（兩行相同）；</li>
+        <li>$A = \begin{pmatrix}1&2\\3&4\end{pmatrix}$：$\det = -2 \ne 0$，可逆。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>5.4 伴隨矩陣 <span class="tag">應用</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">公式</div>
+      <p>$\operatorname{adj}(A)$ 是把 $A$ 轉置後，把每個元素換成其餘子式。
+      則</p>
+      <div class="math-block">$$A \cdot \operatorname{adj}(A) = \det(A) \cdot I$$</div>
+    </div>
+
+    {{lean:adjugate|對照：伴隨矩陣}}
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>若 $\det A \ne 0$，則 $A^{-1} = \det(A)^{-1}\operatorname{adj}(A)$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">歷史上的重要性</div>
+      <p>Cramer 公式（用行列式解線性方程組）與
+      拉普拉斯展開（按行／列展開行列式）都建立在這個恆等式上。</p>
+      <p>有趣的是：$\det A$ 本身要靠拉普拉斯展開才算，
+      而拉普拉斯展開的證明用的是多項式性——
+      這是一個「用公理化的唯一性把計算技術接回來」的漂亮例子。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">別把伴隨與共軛混淆</div>
+      <p><strong>共軛</strong>（conjugate，複數的）$z \mapsto \bar z$ 是把 $i$ 換成 $-i$；
+      <strong>伴隨</strong>（adjoint）是行列式世界裡的「轉置 + 餘子式」。</p>
+      <p>在內積空間裡，「伴隨算子」$T^*$ 又是一個不同的東西（第 11 章）。
+      三個詞在中文裡都帶「伴」字，需小心。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>5.5 幾何解釋：體積 <span class="tag">直覺</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">$|\det A|$ = 體積的縮放倍率</div>
+      <p>若 $A$ 把單位立方體送到平行多面體，則
+      $|\det A|$ 就是那個平行多面體的體積。</p>
+      <p>$\det A < 0$ 表示「翻轉了定向」（鏡射），
+      $\det A = 0$ 表示「壓扁了」（像的維度小於 $n$）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$2\times2$</div>
+      <p>$A = \begin{pmatrix} 2 & 0\\ 0 & 3\end{pmatrix}$：$\det = 6$，
+      單位正方形變成 $2\times 3$ 的矩形，面積 $6$。✓</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>5.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>行列式由「多項式性 + 歸一 + 積性 + 變換不變性」<strong>唯一</strong>決定。</li>
+      <li>$\det(AB) = \det A\det B$；$f$ 可逆 $\iff$ $\det f \ne 0$。</li>
+      <li>$A\,\operatorname{adj}(A) = \det(A) I$：Cramer 公式與拉普拉斯展開的來源。</li>
+      <li>幾何上 $|\det A|$ 是體積縮放倍率，符號記錄定向。</li>
+    </ul>
+  </div>
+</section>

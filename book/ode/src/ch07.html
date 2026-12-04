@@ -1,0 +1,89 @@
+<section class="sec" id="s1">
+  <h2>7.1 高階方程即方程組 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把 $y^{(n)}$ 換成第一階方程。</p>
+
+    <div class="box def">
+      <div class="hd">定義（一階化）</div>
+      <p>令 $x_1=y$、$x_2=y'$、…、$x_n=y^{(n-1)}$，則</p>
+      <div class="math-block">$$\dot x=\begin{pmatrix}0&1&0&\cdots\\0&0&1&\cdots\\ \vdots&&&\ddots\\ -a_0&-a_1&\cdots&-a_{n-1}\end{pmatrix}x$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">好處</div>
+      <p>所有理論（存在唯一性、幾何方法、數值方法）立刻通用；
+      而且線性理論表明：高階線性方程的解空間是 $n$ 維的，
+      由 $n$ 個獨立初值條件決定。</p>
+    </div>
+
+    {{lean:euclidean_space|對照：把狀態看作歐氏空間中的點——幾何观点}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>7.2 常係數高階方程 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">特徵多項式法</div>
+      <p>$\sum_{k=0}^n a_ky^{(k)}=0$ 的特徵多項式為
+      $p(\lambda)=\sum a_k\lambda^k$。</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$p$ 有 $k$ 重根 $\lambda$：解含 $e^{\lambda t},te^{\lambda t},\dots,t^{k-1}e^{\lambda t}$；</li>
+        <li>共軛複根 $\alpha\pm i\beta$：解含 $e^{\alpha t}\cos\beta t,\ e^{\alpha t}\sin\beta t$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼用特徵多項式</div>
+      <p>因為微分算子 $D=\frac{d}{dt}$ 與代數的乘法類似：
+      $D^k$ 作用在 $e^{\lambda t}$ 上給出 $\lambda^ke^{\lambda t}$。
+      於是 $p(D)e^{\lambda t}=p(\lambda)e^{\lambda t}$——
+      求解變成求根。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$y''-2y'+y=0$</div>
+      <p>$p(\lambda)=(\lambda-1)^2$，故
+      $y=(C_1+C_2t)e^t$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>7.3 非齊次與待定係數法 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">方法</div>
+      <p>找一個特解 $y_p$，加到齊次解上。</p>
+      <ul style="margin:.2rem 0 0">
+        <li>右端為 $P_m(t)$：猜 $y_p=t^sQ_m(t)$，$s$ 為特徵多項式根的重數；</li>
+        <li>右端為 $e^{\alpha t}P_m(t)$：先移位 $y=e^{\alpha t}z$；</li>
+        <li>右端為 $\cos\beta t$ 或 $\sin\beta t$：複數化或直接湊。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">其他解法</div>
+      <p>變分-of-constants（第 5 章）、Laplace 變換（第 12 章）、
+      格林函數（第 11 章）都可處理非齊次情形，
+      且能處理「右端不是多項式/指數/三角」的情況。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">共振陷阱</div>
+      <p>若猜的形式恰好是齊次解的一部分，必須乘 $t$。
+      漏掉這一步就會得到「算不出來」的錯覺。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>7.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>高階 $\leftrightarrow$ 一階方程組；解空間維數 $=n$。</li>
+      <li>特徵多項式：重根給多項式因子，複根給振盪。</li>
+      <li>非齊次：特解 + 齊次解；注意共振要乘 $t$。</li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,92 @@
+<section class="sec" id="s1">
+  <h2>8.1 二元型 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把二次方程「整數變數」地表示出來。</p>
+
+    <div class="box def">
+      <div class="hd">定義（二元型）</div>
+      <p>$ax^2+bxy+cy^2$，其中 $a,b,c$ 為整數，$(a,b,c)\neq(0,0,0)$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">兩個型「代表同一數」的意思</div>
+      <p>$ax^2+bxy+cy^2$ 與 $a'x'^2+b'x'y'+c'y'^2$ 等價，
+      若存在整的可逆變換
+      $(x,y)=(px'+qy', rx'+sy')$（$ps-qr=\pm1$）使兩者相等。</p>
+      <p>這就是「變換變數」的整數版本。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">二次型與二次剩餘的關係</div>
+      <p>$ax^2+bxy+cy^2$ 取決於 $b^2-4ac$（判別式）。
+      特別地，$x^2-Dy^2$ 與 Pell 方程 $x^2-Dy^2=1$ 直接相關。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>8.2 化約 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（化約）</div>
+      <p>若 $ax^2+bxy+cy^2$ 等價於 $ax'^2+c'y'^2$（交叉項消失），稱後者為化約形。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（化約理論）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>每個正定型等價於唯一個「約化形」；</li>
+        <li>約化形的個數有限，且由判別式決定；</li>
+        <li>相應的「類」構成一個群——Gauss 的<strong>類群</strong>。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">類群的結構</div>
+      <p>對虛二次域 $\mathbb{Q}(\sqrt{-d})$，類群是有限 abelian 群。
+      它的階「類數」是二次型理論最重要的不變量。</p>
+      <p>類群的有限性是整數論最深刻的事實之一，
+      它依賴 Minkowski 幾何（用體積估計找「小的」理想代表）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>8.3 為什麼重要 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box ex">
+      <div class="hd">例子：虛二次域的類群</div>
+      <p>對 $\mathbb{Q}(\sqrt{-5})$，類群是 $\mathbb{Z}/2\mathbb{Z}$：
+      這解釋了為什麼方程 $x^2+5y^2=z^3$ 的整數解有特殊限制。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">與現代數論的連結</div>
+      <ul style="margin:.2rem 0 0">
+        <li>類域論（class field theory）把類群與 Galois 群聯繫起來；
+        </li>
+        <li>模形式的 Eisenstein 級數用類群分解（第 11 章）；</li>
+        <li>現代的「類群問題」是計算類群的算法問題。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">方法的示範</div>
+      <p>Gauss 用二次型重新表述了二次剩餘理論，
+      由此發現互反律的新證明並發展出類群。
+      這是「用更好的語言重述問題」的典範——
+      與第 12 冊《伽瑪瓦理論》的主題一致。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>8.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>二元型 + 整變換 = 等價類；判別式是核心不變量。</li>
+      <li>化約形的類構成有限群（類群）。</li>
+      <li>類群是二次理論與現代數論的橋樑。</li>
+    </ul>
+  </div>
+</section>

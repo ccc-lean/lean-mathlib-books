@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 4 章　矩陣 — 線性代數</title>
+<meta name="description" content="線性映射的座標表；乘法即合成；改基即相似變換。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">線性代數</a></h1>
+  <span class="sub">第 4 章　矩陣</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch04.html">第 4 章</a>
+  <a class="btn" href="ch03.html">← 上章</a>
+  <a class="btn" href="ch05.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>4.1 從映射到矩陣 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">有了基，線性映射就變成了一張數字表。</p>
+
+    <div class="box def">
+      <div class="hd">定義（矩陣）</div>
+      <p>矩陣是「二維的函數」：$A : m \to n \to \alpha$，
+      記作 $A : M_{m\times n}(\alpha)$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：矩陣的型別定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/LinearAlgebra/Matrix/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/LinearAlgebra/Matrix/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">Matrix</span> (m : Type u) (n : Type u') (α : Type v) : Type max u u' v :=
+  m → n → α</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼用「函數」而不是「陣列」</div>
+      <p>因為這樣一來，矩陣的每一行、每一列、一條對角線都是
+      <strong>同一種東西</strong>：一個函數（向量）。
+      「矩陣乘法」於是可以寫成「點積」，
+      而「轉置」就是「交換兩個索引」。</p>
+      <p>這個觀點讓很多看似不同的操作（矩陣乘、張量收縮、卷積）
+      顯露出同一個結構。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>4.2 矩陣乘法就是合成 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（矩陣乘法）</div>
+      <p>$(AB)_{ik} = \sum_j A_{ij} B_{jk}$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：矩陣乘法的實例<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/Matrix/Mul.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/Matrix/Mul.lean</a></summary>
+<pre class="lean"><code><span class="kw">instance</span> [<span class="bi">Fintype</span> m] [<span class="bi">Mul</span> α] [<span class="bi">AddCommMonoid</span> α] :
+    <span class="bi">HMul</span> (<span class="bi">Matrix</span> l m α) (<span class="bi">Matrix</span> m n α) (<span class="bi">Matrix</span> l n α) <span class="kw">where</span>
+  hMul <span class="bi">M</span> <span class="bi">N</span> := <span class="kw">fun</span> i k =&gt; (<span class="kw">fun</span> j =&gt; <span class="bi">M</span> i j) ⬝ᵥ <span class="kw">fun</span> j =&gt; <span class="bi">N</span> j k</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：矩陣乘法的逐項公式<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/Matrix/Mul.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/Matrix/Mul.lean</a></summary>
+<pre class="lean"><code><span class="kw">protected</span> <span class="kw">theorem</span> <span class="bi">mul_apply</span> [<span class="bi">Fintype</span> m] [<span class="bi">Mul</span> α] [<span class="bi">AddCommMonoid</span> α] {<span class="bi">M</span> : <span class="bi">Matrix</span> l m α}
+    {<span class="bi">N</span> : <span class="bi">Matrix</span> m n α} {i k} : (<span class="bi">M</span> * <span class="bi">N</span>) i k = ∑ j, <span class="bi">M</span> i j * <span class="bi">N</span> j k :=
+  <span class="kw">rfl</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼是這個公式</div>
+      <p>設 $f : V \to W$、$g : W \to U$，矩陣分別是 $A$（$V$ 的基到 $W$ 的基）與 $B$。
+      那麼 $g \circ f$ 的矩陣是 $BA$：
+      先用 $A$ 把座標變過去，再用 $B$ 變過來。</p>
+      <p>注意順序：矩陣乘法的順序與函數合成的順序<strong>相反</strong>。
+      這是因為矩陣寫在向量<strong>右邊</strong>（列向量慣例）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：矩陣乘法的結合律</div>
+      <p>$(AB)C = A(BC)$ 對應到函數合成 $(g\circ f)\circ h = g\circ(f\circ h)$。
+      這說明矩陣的「結合律」不是巧合，而是合成的結合律。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>4.3 標準基與座標 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（標準基）</div>
+      <p>$\mathbb{R}^n$ 的標準基 $e_1,\dots,e_n$：第 $i$ 個向量在第 $i$ 個座標是 $1$，其餘是 $0$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：標準基的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/LinearAlgebra/Matrix/StdBasis.lean" target="_blank" rel="noopener">mathlib/Mathlib/LinearAlgebra/Matrix/StdBasis.lean</a></summary>
+<pre class="lean"><code><span class="kw">noncomputable</span> <span class="kw">def</span> <span class="bi">stdBasis</span> : <span class="bi">Basis</span> (m × n) <span class="bi">R</span> (<span class="bi">Matrix</span> m n <span class="bi">R</span>) :=
+  <span class="bi">Basis</span>.reindex (<span class="bi">Pi</span>.basis <span class="kw">fun</span> _ : m =&gt; <span class="bi">Pi</span>.basisFun <span class="bi">R</span> n) (<span class="bi">Equiv</span>.sigmaEquivProd _ _)
+    |&gt;.map (ofLinearEquiv <span class="bi">R</span>)</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">一般化</div>
+      <p>對任何指標集 $I$ 與有限支援的函數 $I \to \alpha$，都有「標準基」
+      $e_i$（在第 $i$ 個座標為 $1$）。這使得「矩陣 = 兩個有限支援函數的表格」
+      在任意索引下都成立。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：一個 $2\times 2$ 例子</div>
+      <p>令 $A = \begin{pmatrix} 1 & 2 \\ 3 & 4\end{pmatrix}$，
+      $x = \begin{pmatrix} x_1\\x_2\end{pmatrix}$。
+      則 $Ax = \begin{pmatrix} x_1 + 2x_2\\ 3x_1 + 4x_2\end{pmatrix}$。</p>
+      <p>這就是「矩陣作用於向量」：每一行給出一個方程。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>4.4 改變基 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">命題</div>
+      <p>設 $P$ 是從基 $\mathcal{B}$ 到基 $\mathcal{C}$ 的座標變換矩陣。
+      若 $A$ 是 $f$ 在 $\mathcal{B}$ 下的矩陣，$A'$ 是 $f$ 在 $\mathcal{C}$ 下的矩陣，則</p>
+      <div class="math-block">$$A' = P^{-1} A P$$</div>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：二維旋轉</div>
+      <p>旋轉 $45^\circ$ 的矩陣（在標準基下）是
+      $A = \begin{pmatrix} \frac{\sqrt2}{2} & -\frac{\sqrt2}{2}\\ \frac{\sqrt2}{2} & \frac{\sqrt2}{2}\end{pmatrix}$。
+      若改用由兩個 $45^\circ$ 對角線組成的基，矩陣會變簡單得多——
+      這正是「選對基」的力量。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">相似變換保持什麼</div>
+      <p>$A$ 與 $P^{-1}AP$ 有相同的特徵多項式、相同的特徵值、
+      相同的可對角化性、相同的 Jordan 形式。
+      這些都是「與基無關」的不變量。</p>
+      <p>反過來，這些不變量<strong>完全</strong>決定相似類
+      （有限維、$k$ 代閉的情形）——這是第 8 章的主題。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>4.5 可逆矩陣 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>矩陣 $A$ 可逆 $\iff$ 對應的線性映射是同構
+      $\iff$ 對每個 $b$ 方程 $Ax = b$ 有唯一解。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">唯一性定理（第 5 章的主題）</div>
+      <p>「可逆」的定義有許多等價說法：存在兩-sided 逆、
+      是雙射、$\det A \ne 0$、$Ax = b$ 唯一可解、列向量獨立……
+      它們全都等價，這就是「唯一性定理」的內容。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>4.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>矩陣 = 二維函數；矩陣乘法 = 函數合成（順序相反）。</li>
+      <li><strong>標準基</strong>給出最簡潔的座標；改基給出相似變換 $P^{-1}AP$。</li>
+      <li>相似不變量：特徵多項式、特徵值、可對角化性、Jordan 形式。</li>
+      <li>「可逆」的八種等價說法構成第 5 章的主線。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch03.html"><span class="lbl">← 第 3 章</span>基與維數</a>
+<a class="next" href="ch05.html"><span class="lbl">第 5 章 →</span>行列式</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>向量空間與模</a>
+<a href="ch02.html"><span class="n">02</span>線性映射</a>
+<a href="ch03.html"><span class="n">03</span>基與維數</a>
+<a href="ch04.html" class="active"><span class="n">04</span>矩陣</a>
+<a href="ch05.html"><span class="n">05</span>行列式</a>
+<a href="ch06.html"><span class="n">06</span>秩與線性方程組</a>
+<a href="ch07.html"><span class="n">07</span>特徵多項式與特徵值</a>
+<a href="ch08.html"><span class="n">08</span>對角化與最小多項式</a>
+<a href="ch09.html"><span class="n">09</span>內積空間</a>
+<a href="ch10.html"><span class="n">10</span>正交化與分解</a>
+<a href="ch11.html"><span class="n">11</span>雙線性形式與對偶</a>
+<a href="ch12.html"><span class="n">12</span>范數與壓縮算子</a>
+<a href="ch13.html"><span class="n">13</span>Jordan 與奇異值分解</a>
+<a href="ch14.html"><span class="n">14</span>無限維線性代數預覽</a>
+<a href="ch15.html"><span class="n">15</span>附錄：張量與外積</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

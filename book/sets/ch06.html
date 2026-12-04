@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 6 章　選擇公理與 Zorn 引理 — 集合論：從集合代數到 Cantor 定理</title>
+<meta name="description" content="「挑一個」也能是一條定理">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">集合論：從集合代數到 Cantor 定理</a></h1>
+  <span class="sub">第 6 章　選擇公理與 Zorn 引理</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch06.html">第 6 章</a>
+  <a class="btn" href="ch05.html">← 上章</a>
+  <a class="btn" href="ch07.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>6.1 選擇公理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">「從每個集合裡挑一個」——聽起來trivial，但它是 ZF 之外的選擇。</p>
+
+    <div class="box def">
+      <div class="hd">公理（選擇公理，axiom of choice）</div>
+      <p>對每個非空集合 $X$，存在一個函數 $f : X \to \bigcup X$，
+      滿足對每個 $x \in X$，$f(x) \in x$。</p>
+    </div>
+
+    <p>它的內容是：給定一族非空集合（可以有無限多個），
+    我們可以<strong>同時</strong>從每一個裡挑一個出來，而且挑的方式是一致的。</p>
+
+    <div class="box ex">
+      <div class="hd">例子：有限個集合時不需要選擇公理</div>
+      <p>若只有有限多個非空集合，我們可以<strong>逐一</strong>挑選——
+      不需要任何公理，因為「逐一」是有限步驟的。</p>
+      <p>難處只在<strong>無限</strong>多個集合時：
+      「對每個 $i$，選一個 $x_i$」聽起來是自然的，
+      但要把它寫成一個<strong>函數</strong>，就需要一條公理。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">ZF 與 ZFC</div>
+      <p>ZF（Zermelo–Fraenkel）加上選擇公理，記作 <strong>ZFC</strong>。
+      絕大多數數學家的工作假設是 ZFC。</p>
+      <p>選擇公理的等價形式多到驚人（保證基定理、Zorn 引理、
+      良序定理、Tychonoff 定理……），它常被稱為
+      「數學家的選擇公理」——因為放棄它會讓很多定理失效，
+      而保留它並不帶來任何已知的矛盾。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Lean 核心裡的選擇公理<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">axiomOfChoice</span> {α : Sort u} {β : α → Sort v} {r : ∀ x, β x → Prop} (h : ∀ x, ∃ y, r x y) : ∃ (f : ∀ x, β x), ∀ x, r x (f x) :=
+  ⟨_, <span class="kw">fun</span> x =&gt; <span class="bi">choose_spec</span> (h x)⟩</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>6.2 Zorn 引理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">「每個偏序集合都有極大元」——只要它的鏈都有上界。</p>
+
+    <div class="box def">
+      <div class="hd">定理（Zorn 引理）</div>
+      <p>設 $\le$ 是集合 $X$ 上的偏序。若每個<strong>鏈</strong>（chain，
+      即兩兩可比的子集）在 $X$ 中都有上界，則 $X$ 有<strong>極大元</strong>
+      （maximal element，即沒有比它更大的元素）。</p>
+    </div>
+
+    <p>Zorn 引理的證明思路是一個「不斷往上爬」的過程：
+    從某個元素出發，沿鏈往上爬到極大元。
+    而「能爬到極限」這件事，正是<strong>良序原理</strong>的作用。</p>
+
+    <details class="lean">
+<summary>對照：Zorn 引理（極大元版本）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Order/Zorn.lean" target="_blank" rel="noopener">mathlib/Mathlib/Order/Zorn.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">zorn_le</span> (h : ∀ c : <span class="bi">Set</span> α, <span class="bi">IsChain</span> (· ≤ ·) c → <span class="bi">BddAbove</span> c) : ∃ m : α, <span class="bi">IsMax</span> m :=
+  <span class="bi">exists_maximal_of_chains_bounded</span> h le_trans
+
+@[to_dual zorn_ge_nonempty]</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">極大 ≠ 最大</div>
+      <p>Zorn 引理給的是<strong>極大元</strong>，不是最大元。
+      區別正是第 5.2 節的區別：在偏序裡，「沒有比它更大的」不等於「比所有其他都大」。</p>
+      <p>在集合包含偏序上，「極大子集」是不能再加東西的子集——
+      而「最大子集」是全集。Zorn 引理說：若每個鏈有聯集（包含於某個固定集合），
+      那麼存在極大子集。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Zorn 引理（子集版本）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Order/Zorn.lean" target="_blank" rel="noopener">mathlib/Mathlib/Order/Zorn.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">zorn_subset</span> (<span class="bi">S</span> : <span class="bi">Set</span> (<span class="bi">Set</span> α))
+    (h : ∀ c ⊆ <span class="bi">S</span>, <span class="bi">IsChain</span> (· ⊆ ·) c → ∃ ub ∈ <span class="bi">S</span>, ∀ s ∈ c, s ⊆ ub) : ∃ m, <span class="bi">Maximal</span> (· ∈ <span class="bi">S</span>) m :=
+  <span class="bi">zorn_le</span>₀ <span class="bi">S</span> h</code></pre>
+</details>
+
+    <div class="box ex">
+      <div class="hd">例子：每個向量空間都有基</div>
+      <p>用 Zorn 引理證明「每個向量空間 $V$ 都有基」：</p>
+      <ol style="margin:.3rem 0 0">
+        <li>考慮所有「線性獨立的子集」組成的偏序集合 $\mathcal{F}$；</li>
+        <li>每個鏈 $\mathcal{C} \subseteq \mathcal{F}$ 的並集仍是線性獨立的
+          （這一步是關鍵，要小心證明）；</li>
+        <li>所以每個鏈有上界（其並集），Zorn 引理給出極大元 $B$；</li>
+        <li>$B$ 線性獨立且極大，由極大性知它生成整個 $V$——否則可以加一個元素進去。</li>
+      </ol>
+      <p>第 5 冊《線性代數》會重做這個證明，並指出
+      <strong>沒有選擇公理就無法證明每個向量空間都有基</strong>
+      （所謂「沒有基的向量空間」在 ZF 裡是可能存在的）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>6.3 良序定理 <span class="tag">等價形式</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定理（良序定理）</div>
+      <p>每個集合都可以裝上一個良序。</p>
+    </div>
+
+    <p>把它與 Zorn 引理放在一起看：良序定理是
+    「可以良序 $\iff$ 可以用 Zorn 引理找極大元 $\iff$ 有選擇公理」。</p>
+
+    <div class="box note">
+      <div class="hd">三個定理的循環</div>
+      <p>標準的證明路線是：</p>
+      <pre class="mermaid">
+flowchart LR
+  AC["選擇公理"] -->|"推出"| Z["Zorn 引理"]
+  AC -->|"推出"| WO["良序定理"]
+  Z -->|"推出"| WO
+  WO -->|"推出"| Z
+  Z -->|"推出"| AC
+      </pre>
+      <p>它們互相可推，所以是等價的。這個「等價定理群」
+      在現代數學裡非常常見：同一個想法有多種表述，
+      每種在不同領域都特別方便。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：證明每個集合都能良序帶來什麼</div>
+      <ul style="margin:.2rem 0 0">
+        <li>每個向量空間有基（第 5 冊）；</li>
+        <li>每個群有子群（第 4 冊）；</li>
+        <li>每個集合可以良序（第 7 章的序數理論）；</li>
+        <li>任意兩個集合可以比較大小（Cantor–Bernstein 定理的應用，第 8 章）。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>6.4 在 Lean 裡 <span class="tag">實務</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">Lean's 策略</div>
+      <p>Lean 的邏輯核心是<strong>構造性</strong>的：它預設沒有選擇公理。
+      取而代之的是：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>每個類型都可以<strong>窮舉</strong>時，用 <code>Fintype</code>；</li>
+        <li>需要「從非空集合挑一個」時，用 <code>Classical.choice</code>
+          （這是經典邏輯的選擇公理，會把整個命題變成非構造的）；</li>
+        <li>需要「某個集合非空」時，用 <code>Nonempty</code>。</li>
+      </ul>
+      <p>這樣的好處是：當你用 <code>Classical.choice</code> 時，
+      程式裡會<strong>明確標示</strong>「我在這裡用了選擇公理」。
+      數學家讀你的證明時能立刻看見代價在哪。</p>
+    </div>
+
+    <p>順帶一提：Zorn 引理在 Lean 裡有現成的版本
+    （<code>Zorn.exists_maximal_of_chains_bounded</code> 等），
+    所以第 6.2 節那個「每個向量空間都有基」的證明，
+    在 Lean 裡是可以照著寫的。</p>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>6.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li><strong>選擇公理</strong>：從一族非空集合中同時各挑一個；有限情形不需要它。</li>
+      <li><strong>Zorn 引理</strong>：每個鏈有上界的偏序集合有極大元。</li>
+      <li>Zorn、良序定理、選擇公理三者<strong>互相可推</strong>，是等價的。</li>
+      <li>Zorn 引理給的是<strong>極大元</strong>，不是最大元。</li>
+      <li>經典例子：每個向量空間都有基——沒有選擇公理就證不出來。</li>
+      <li>Lean 預設構造性；用了 <code>Classical.choice</code> 就是在明示代價。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch05.html"><span class="lbl">← 第 5 章</span>偏序、全序與格</a>
+<a class="next" href="ch07.html"><span class="lbl">第 7 章 →</span>序數與超限歸納</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>集合與外延公理</a>
+<a href="ch02.html"><span class="n">02</span>集合代數</a>
+<a href="ch03.html"><span class="n">03</span>笛卡兒積與函數</a>
+<a href="ch04.html"><span class="n">04</span>等價關係與商</a>
+<a href="ch05.html"><span class="n">05</span>偏序、全序與格</a>
+<a href="ch06.html" class="active"><span class="n">06</span>選擇公理與 Zorn 引理</a>
+<a href="ch07.html"><span class="n">07</span>序數與超限歸納</a>
+<a href="ch08.html"><span class="n">08</span>基數與 Cantor 對角線法</a>
+<a href="ch09.html"><span class="n">09</span>基數算術</a>
+<a href="ch10.html"><span class="n">10</span>ZF 公理與 rank</a>
+<a href="ch11.html"><span class="n">11</span>連續性假設與獨立性</a>
+<a href="ch12.html"><span class="n">12</span>附錄：從集合到類別</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

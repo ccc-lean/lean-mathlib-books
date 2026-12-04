@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 1 章　全景：mathlib 是什麼 — mathlib</title>
+<meta name="description" content="從 Lean 核心到 mathlib 的三層結構、檔案地圖，以及「文件先行」的閱讀文化。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">mathlib</a></h1>
+  <span class="sub">第 1 章　全景：mathlib 是什麼</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch01.html">第 1 章</a>
+  <a class="btn" href="ch02.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>1.1 三層結構 <span class="tag">基礎</span></h2>
+  <div class="body">
+    <p class="lead">mathlib 不是「一個巨大的檔案」，而是一棵<strong>分層的樹</strong>；理解它的分層方式，就理解了一半。</p>
+
+    <div class="box note">
+      <div class="hd">三層</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>Lean 核心</strong>（<code>Init/</code>）：極小但完整。
+          包含 <code>Prop</code>、<code>Sort</code>、歸納型、<code>Eq</code>、<code>Decidable</code>、
+          依賴型別的骨幹。它是可信任的：核心的每個宣告都只用邏輯公理與歸納原理。</li>
+        <li><strong>Lean 標準庫</strong>（<code>Std/</code>、部分 <code>Init/</code>）：
+          數值、字串、集合、IO 等；是「程式語言層」的延伸。</li>
+        <li><strong>mathlib</strong>（<code>Mathlib/</code>）：真正的數學。
+          群論、拓撲、測度論、微分幾何、範疇論…… 全部在這裡。</li>
+      </ul>
+      <p>mathlib 對核心的態度是「幾乎不依賴」：
+      核心刻意保持極小（只有約幾千行），
+      這樣「什麼是可信任的」這件事才有清楚的答案。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一條重要的分界線</div>
+      <p>核心保證的是<strong>「如果證明通過檢查，它就是真的」</strong>；
+      而「這個定理在數學上是否有意義、是否有用」則不在檢查器的職責內。
+      這就是為什麼 mathlib 的每個檔案都要有<strong>好的文件註解</strong>：
+      機器只能保證命題，人才要保證命題配得上它的名字。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>1.2 mathlib 的形狀：目錄就是章節 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">頂層目錄</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>Algebra/</code>：群、環、域、模、序代數——整個代數的核心；</li>
+        <li><code>AlgebraicGeometry/</code>、<code>AlgebraicTopology/</code>、<code>RingTheory/</code>、
+          <code>FieldTheory/</code>、<code>GroupTheory/</code>、<code>RepresentationTheory/</code>、
+          <code>NumberTheory/</code>：代數的深水區；</li>
+        <li><code>Order/</code>：序、格、篩（filter）；</li>
+        <li><code>Topology/</code>：拓撲空間、uniform space、連續映射；</li>
+        <li><code>Analysis/</code>：范數空間、微積分、級數、特殊函數；</li>
+        <li><code>MeasureTheory/</code>：測度、積分、$L^p$ 空間；</li>
+        <li><code>LinearAlgebra/</code>：矩陣、基、張量積、對偶；</li>
+        <li><code>Geometry/</code>：歐氏幾何、流形、黎曼幾何；</li>
+        <li><code>Data/</code>：$\mathbb{N}$、$\mathbb{Z}$、$\mathbb{Q}$、有限集合、矩陣；</li>
+        <li><code>Logic/</code>、<code>SetTheory/</code>：邏輯與集合論；</li>
+        <li><code>CategoryTheory/</code>、<code>Combinatorics/</code>、<code>Computability/</code>、
+          <code>Probability/</code>、<code>InformationTheory/</code>：其他學科；</li>
+        <li><code>Tactic/</code>：戰術（自動證明策略）。</li>
+      </ul>
+      <p>附錄 A 給出更完整的版本。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">檔案名約定</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>Foo/Defs.lean</code>：只放<strong>定義</strong>（類別、結構、記號），
+          幾乎不含定理——這樣任何東西都可以依賴它而不會造成循環依賴。</li>
+        <li><code>Foo/Basic.lean</code>：最核心的定理；</li>
+        <li><code>Foo/Lemmas.lean</code>、<code>Foo/Results.lean</code>：後續的推論；</li>
+        <li><code>Foo/Complete.lean</code>：把一個領域「做完」的檔案（例如把某類群全部分類）。</li>
+      </ul>
+      <p>這是閱讀 mathlib 的<strong>第一個技巧</strong>：先看 <code>Defs.lean</code>，
+      再看 <code>Basic.lean</code>，最後才看其餘。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>1.3 文件先行 <span class="tag">文化</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">每個檔案的開頭</div>
+      <p>mathlib 的每個檔案幾乎都以一段模組文件（module doc）開頭，
+      說明「這個檔案包含什麼」「主要結果是哪些」。
+      例如：</p>
+      <pre class="lean"><code>/-!
+# The Abel--Ruffini Theorem
+
+This file proves one direction of the Abel-Ruffini theorem, namely that if an element is solvable
+by radicals, then its minimal polynomial has solvable Galois group.
+
+## Main definitions
+
+* `solvableByRad F E` : the intermediate field of solvable-by-radicals elements
+
+## Main results
+
+* The Abel-Ruffini Theorem `isSolvable_gal_of_irreducible`: ...
+-/</code></pre>
+      <p>這個慣例的意義是：<strong>你可以只讀文件就掌握一個領域的入口點</strong>，
+      而不必讀完所有證明。這也是「讀數學」在形式化世界裡的新常態。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">宣告的命名</div>
+      <p>mathlib 的命名非常<strong>冗長但精確</strong>：
+      例如 <code>IsGalois.card_aut_eq_finrank</code>、
+      <code>MeasureTheory.integral2_divergence_prod_of_hasFDerivAt</code>。
+      名字的前綴就是它的<strong>命名空間</strong>，
+      而命名空間反映的是「它在數學上的位置」：
+      定理放在哪個命名空間裡，就是它屬於哪個領域。</p>
+      <p>因此學會看名字，等於學會了圖。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：數學的核心類別之一（<code>Group</code> 的定義）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Group/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Group/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Group</span> (<span class="bi">G</span> : Type*) extends <span class="bi">DivInvMonoid</span> <span class="bi">G</span> <span class="kw">where</span>
+  <span class="kw">protected</span> <span class="bi">inv_mul_cancel</span> : ∀ a : <span class="bi">G</span>, a⁻¹ * a = <span class="num">1</span>
+
+<span class="cm">/-- An `AddGroup` is an `AddMonoid` with a unary `-` satisfying `-a + a = 0`.</span>
+
+<span class="bi">There</span> is also a binary operation `-` such that `a - b = a + -b`,
+<span class="kw">with</span> a default so that `a - b = a + -b` holds <span class="kw">by</span> definition.
+
+<span class="bi">Use</span> `<span class="bi">AddGroup</span>.ofLeftAxioms` or `<span class="bi">AddGroup</span>.ofRightAxioms` to define an
+additive group <span class="kw">structure</span> on a type <span class="kw">with</span> the minimum proof obligations.
+-/</code></pre>
+</details>
+    <details class="lean">
+<summary>對照：<code>Field</code> 的定義——整棵代數樹的頂端之一<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Field/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Field/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Field</span> (<span class="bi">K</span> : Type u) extends <span class="bi">CommRing</span> <span class="bi">K</span>, <span class="bi">DivisionRing</span> <span class="bi">K</span>
+
+<span class="cm">-- see Note [lower instance priority]</span></code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>1.4 怎麼讀 mathlib <span class="tag">實務</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">四種讀法</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>當字典</strong>：寫證明時查 API。做法見第 12 章與附錄 B。</li>
+        <li><strong>當課本</strong>：從 <code>Defs.lean</code> + 模組文件順著 import 讀，
+          這是學習某個領域最快的方式（比讀教科書更快，因為文件是為「已知數學」寫的）。</li>
+        <li><strong>當地圖</strong>：看一個目錄的檔案名與 import 關係，
+          理解領域之間的依賴方向。</li>
+        <li><strong>當範例</strong>：看 mathlib 如何把一個定理寫成「最一般形式」
+          （見第 3 章的 <code>Sum</code> 與第 12 章的範疇論）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">依賴方向是單向的</div>
+      <p>mathlib 的 import 圖是<strong>有向無環</strong>的：
+      <code>Algebra/Group/Defs.lean</code> 不依賴任何數學檔案，
+      而 <code>FieldTheory/Galois/Basic.lean</code> 依賴一大串前輩。
+      這個方向性讓「低階的東西永遠不用知道高階的東西」，
+      也讓每個檔案都可以被獨立閱讀。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>1.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>三層：Lean 核心（極小可信任）、標準庫、mathlib。</li>
+        <li>目錄即章節；<code>Defs.lean</code> / <code>Basic.lean</code> 的約定。</li>
+        <li>文件先行：每個檔案有模組文件，宣告名帶命名空間。</li>
+        <li>依賴圖是 DAG；低階永遠不依賴高階。</li>
+        <li>四種讀法：字典、課本、地圖、範例。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="index.html"><span class="lbl">← 回到</span>本書目錄</a>
+<a class="next" href="ch02.html"><span class="lbl">第 2 章 →</span>類別系統：數學的通用語</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html" class="active"><span class="n">01</span>全景：mathlib 是什麼</a>
+<a href="ch02.html"><span class="n">02</span>類別系統：數學的通用語</a>
+<a href="ch03.html"><span class="n">03</span>代數階層 I：群、環、域</a>
+<a href="ch04.html"><span class="n">04</span>代數階層 II：模、向量空間、序與格</a>
+<a href="ch05.html"><span class="n">05</span>邏輯與集合論：地基</a>
+<a href="ch06.html"><span class="n">06</span>拓撲的兩種語言</a>
+<a href="ch07.html"><span class="n">07</span>分析 I：范數空間與微積分</a>
+<a href="ch08.html"><span class="n">08</span>分析 II：測度論與積分</a>
+<a href="ch09.html"><span class="n">09</span>幾何：歐氏空間與流形</a>
+<a href="ch10.html"><span class="n">10</span>代數的深水區</a>
+<a href="ch11.html"><span class="n">11</span>資料、有限與組合</a>
+<a href="ch12.html"><span class="n">12</span>範疇論與策略</a>
+<a href="appA.html"><span class="n">A</span>mathlib 檔案地圖</a>
+<a href="appB.html"><span class="n">B</span>速查與陷阱</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

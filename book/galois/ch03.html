@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 3 章　可分性與分裂域 — 伽瑪瓦理論</title>
+<meta name="description" content="什麼是「好」的根？形式導數、分裂域的正規性與 Artin 引理。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">伽瑪瓦理論</a></h1>
+  <span class="sub">第 3 章　可分性與分裂域</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch03.html">第 3 章</a>
+  <a class="btn" href="ch02.html">← 上章</a>
+  <a class="btn" href="ch04.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>3.1 可分性：什麼是「好的」根 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">不是所有多項式都值得研究：$x^2-1$ 在特徵 $2$ 的域裡是 $(x-1)^2$，它的「兩個根」其實是一個。</p>
+
+    <div class="box def">
+      <div class="hd">定義（可分）</div>
+      <p>設 $f \in k[x]$。若 $f$ 沒有相異的重根（在代數閉包 $\bar k$ 中），
+      稱 $f$ 是<strong>可分的</strong>（separable）。
+      對不可約的 $f$，等價地說：$f$ 在 $\bar k$ 中的每個根都<strong>相異</strong>。</p>
+      <p>元素 $\alpha$ 代數於 $k$ 稱為<strong>可分的</strong>，若其最小多項式可分；
+      擴張 $L/k$ 稱為<strong>可分擴張</strong>，若 $L$ 中每個元素都代數且可分於 $k$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（形式導數判準）</div>
+      <p>設 $k$ 是域，$f \in k[x]$，$f' = \dfrac{df}{dx}$ 為形式導數。則</p>
+      <div class="math-block">$$f \text{ 可分} \iff \gcd(f, f') = 1 \iff \exists a,b \in k[x],\ a f + b f' = 1.$$</div>
+      <p>特別地，若 $\operatorname{char} k = 0$，則每個 $f \in k[x]$ 都可分。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明</div>
+      <p><strong>第一步</strong>：在代數閉包 $\bar k$ 中分解 $f = \prod_i (x - \alpha_i)^{e_i}$。
+      形式導數滿足乘法規則 $(gh)' = g'h + gh'$，由歸納法可得</p>
+      <div class="math-block">$$f' = \sum_i e_i\Big(\prod_{j \neq i}(x-\alpha_j)^{e_j}\Big),$$</div>
+      <p>因此 $\alpha$ 是 $f$ 與 $f'$ 的共同根 $\iff$ 對某個 $i$ 有 $e_i > 1$ 且 $e_i \cdot 1 = 0$，
+      也就是說（在特徵 $0$ 下）$f$ 有重根 $\iff$ $\gcd(f,f') \neq 1$。
+      由 Bézout 恆等式，$\gcd(f,f') = 1$ 等價於存在 $a,b \in k[x]$ 使 $af + bf' = 1$，
+      而這個恆等式可以在 $k[x]$ 內部成立（不必擴到 $\bar k$）。</p>
+      <p><strong>第二步</strong>：若 $\operatorname{char} k = 0$，則對 $f = \sum a_ix^i$ 有
+      $f' = \sum i a_i x^{i-1}$，其中 $i a_i \neq 0$（$a_i \neq 0$ 且 $i \cdot 1 \neq 0$），
+      故 $\deg f' = \deg f - 1$，$f \ne 0$ 時 $f' \ne 0$。
+      若 $\gcd(f,f') \ne 1$，則 $\deg(\gcd) \ge 1$，於是
+      $\deg f \ge \deg(\gcd) + \deg(f/\gcd) \ge 1 + \deg f' = \deg f$，矛盾。故 $\gcd(f,f') = 1$。</p>
+      <p><strong>反例（特徵 $p$）</strong>：$f = x^p - t$（$t$ 是超越元素）的導數是 $px^{p-1} = 0$，
+      這個多項式在代數閉包中只有一個根（重數 $p$）。這是第 11 章會再回來的主題。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：可分的定義（與形式導數互質）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/FieldTheory/Separable.lean" target="_blank" rel="noopener">mathlib/Mathlib/FieldTheory/Separable.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">separable_def</span> (f : <span class="bi">R</span>[<span class="bi">X</span>]) : f.<span class="bi">Separable</span> ↔ <span class="bi">IsCoprime</span> f (derivative f) :=
+  <span class="bi">Iff</span>.<span class="kw">rfl</span></code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>3.2 分裂域 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（分裂域）</div>
+      <p>設 $f \in k[x]$ 非零，$K$ 是包含 $k$ 的域。若 $f$ 在 $K$ 中完全分解為線性因子，
+      稱 $f$ 在 $K$ 中<strong>分裂</strong>（splits）。</p>
+      <p>若 $K$ 是 $f$ 的分裂域，即 $f$ 在 $K$ 中分裂、且 $K$ 由 $f$ 的根生成，
+      則 $f$ 決定了 $K$（直到 $k$-同構）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">存在性</div>
+      <p>取 $f$ 的所有根 $\alpha_1,\dots,\alpha_n \in \bar k$，令 $K = k(\alpha_1,\dots,\alpha_n)$。
+      顯然 $f$ 在 $K$ 中分裂，且 $K$ 由根生成。$K/k$ 是有限擴張
+      （每個 $\alpha_i$ 代數於 $k$，故 $K$ 由有限個代數元素生成）。</p>
+      <p><strong>唯一性（到同構）</strong>：若 $K$ 與 $K'$ 都是 $f$ 的分裂域，
+      則有 $k$-同構 $K \cong K'$。理由：對每個 $\alpha_i$ 選一個同構
+      $\sigma_i : k(\alpha_i) \to K'$（存在性由「代數閉包中的元素可以同構延伸」保證），
+      再用<strong>拼接引理</strong>（gluing lemma）把它們拼起來：
+      若 $k(\alpha_1,\dots,\alpha_{i-1})$ 與 $k(\alpha_1,\dots,\alpha_i)$ 上的兩個同構
+      在前者上相等，則可以延伸到後者。逐層拼接即得 $K \cong K'$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$x^3-2 \in \mathbb{Q}[x]$：分裂域 $\mathbb{Q}(\sqrt[3]{2},\omega)$，次數 $6$。</li>
+        <li>$x^2+x+1 \in \mathbb{Q}[x]$：分裂域 $\mathbb{Q}(\omega)$，次數 $2$。</li>
+        <li>$x^4-1$：分裂域 $\mathbb{Q}(i)$（因為 $x^4-1 = (x-1)(x+1)(x^2+1)$）。</li>
+        <li>$x^2+1 \in \mathbb{R}[x]$：$\mathbb{R}$ 中沒有分裂域——
+          說明「分裂域存在」的前提是允許進一步擴張。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 的分裂域建構<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/FieldTheory/SplittingField/Construction.lean" target="_blank" rel="noopener">mathlib/Mathlib/FieldTheory/SplittingField/Construction.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">SplittingField</span> (f : <span class="bi">K</span>[<span class="bi">X</span>]) :=
+  <span class="bi">MvPolynomial</span> (<span class="bi">SplittingFieldAux</span> f.natDegree f) <span class="bi">K</span> ⧸
+    <span class="bi">RingHom</span>.ker (<span class="bi">MvPolynomial</span>.aeval (<span class="bi">R</span> := <span class="bi">K</span>) id).toRingHom
+deriving <span class="bi">Inhabited</span></code></pre>
+</details>
+    <details class="lean">
+<summary>對照：「$f$ 在 $L$ 中分裂」的結構體<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/FieldTheory/SplittingField/IsSplittingField.lean" target="_blank" rel="noopener">mathlib/Mathlib/FieldTheory/SplittingField/IsSplittingField.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">IsSplittingField</span> (f : <span class="bi">K</span>[<span class="bi">X</span>]) : Prop <span class="kw">where</span>
+  <span class="bi">splits'</span> : <span class="bi">Splits</span> (f.<span class="bi">map</span> (algebraMap <span class="bi">K</span> <span class="bi">L</span>))
+  <span class="bi">adjoin_rootSet'</span> : <span class="bi">Algebra</span>.adjoin <span class="bi">K</span> (f.rootSet <span class="bi">L</span> : <span class="bi">Set</span> <span class="bi">L</span>) = ⊤</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>3.3 正規性：分裂域是「封閉」的 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p>為什麼分裂域特別重要？因為它是<strong>對稱</strong>的：任何 $k$-嵌入都把它送回自己。</p>
+
+    <div class="box def">
+      <div class="hd">定義（正規擴張）</div>
+      <p>擴張 $L/k$ 稱為<strong>正規</strong>（normal），若每個 $k$-嵌入 $\sigma : L \to \bar k$
+      都滿足 $\sigma(L) = L$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>(i) 若 $L$ 是 $f \in k[x]$ 的分裂域，則 $L/k$ 正規。</li>
+        <li>(ii) 若 $L/k$ 有限代數擴張，則 $L/k$ 正規 $\iff$ $L$ 是某個 $f \in k[x]$ 的分裂域。</li>
+        <li>(iii) 若 $L/k$ 正規且 $M$ 是 $L$ 的中間域，則 $M/k$ 也正規。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明 (i)</div>
+      <p>設 $\sigma : L \to \bar k$ 是 $k$-嵌入，$L = k(\alpha_1,\dots,\alpha_n)$ 是 $f$ 的分裂域。
+      對每個 $i$，$f(\sigma(\alpha_i)) = \sigma(f(\alpha_i)) = \sigma(0) = 0$，
+      所以 $\sigma(\alpha_i)$ 仍是 $f$ 的根。又因 $f$ 在 $L$ 中分裂，$f$ 的<strong>所有</strong>根都在 $L$ 中，
+      故 $\sigma(\alpha_i) \in L$。於是 $\sigma(L) \subseteq L$。
+      反過來：$\sigma$ 是 $k$-線性的單射 $L \to L$，而 $L$ 對 $k$ 有限維，
+      故有限維的線性單射必為滿射，得 $\sigma(L) = L$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明 (ii) 的想法</div>
+      <p>設 $L/k$ 有限代數擴張且正規。取 $L$ 的一組 $k$-基 $\alpha_1,\dots,\alpha_n$（$n = [L:k]$），
+      令</p>
+      <div class="math-block">$$f = \prod_{\sigma}\bigl(x - \sigma(\alpha_1)\bigr),$$</div>
+      <p>其中 $\sigma$ 遍歷所有 $k$-嵌入 $L \to \bar k$。這個 $f$ 的根集合被 $G = \operatorname{Aut}_k(L)$
+      置換（把 $\sigma$ 換成 $\tau\sigma$ 只是重新排列），故 $f$ 的係數被所有 $\sigma$ 固定，
+      即 $f \in k[x]$。</p>
+      <p>接著要證明 $f$ 在 $L$ 中分裂。關鍵是<strong>嵌入的個數</strong>：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$k$-嵌入 $L \to \bar k$ 的個數恰為 $n = [L:k]$：$L = k(\alpha_1,\dots,\alpha_n)$，
+          每個 $\alpha_i$ 的像必須是最小多項式的根，而每個嵌入恰好由這些像決定（第 2.3 節引理 4）。</li>
+        <li>由正規性，每個 $k$-嵌入 $L \to \bar k$ 的像都等於 $L$；又 $L/k$ 有限，
+          故這些嵌入都是 $L$ 的自同構。</li>
+        <li>因此 $f$ 恰有 $n$ 個<strong>相異</strong>根，都在 $L$ 中，故 $f$ 在 $L$ 中分裂。</li>
+      </ul>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（Galois 擴張）</div>
+      <p>擴張 $L/k$ 稱為 <strong>Galois</strong>，若它<strong>有限</strong>、<strong>正規</strong>且<strong>可分</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">等價的判準（本章最重要的一句話）</div>
+      <p>若 $k$ 的特徵為 $0$，則</p>
+      <div class="math-block">$$L/k \text{ 是 Galois} \iff L \text{ 是某個 } f \in k[x] \text{ 的分裂域}.$$</div>
+      <p>「可分」條件在特徵 $0$ 下自動成立（第 3.1 節）。
+      在一般特徵下，只要 $f$ 可分即可：$L$ 是<strong>可分多項式</strong>的分裂域 $\iff$ $L/k$ 是 Galois。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：「可分且正規」等價於「Galois」<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/FieldTheory/Galois/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/FieldTheory/Galois/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">isGalois_iff</span> : <span class="bi">IsGalois</span> <span class="bi">F</span> <span class="bi">E</span> ↔ <span class="bi">Algebra</span>.<span class="bi">IsSeparable</span> <span class="bi">F</span> <span class="bi">E</span> ∧ <span class="bi">Normal</span> <span class="bi">F</span> <span class="bi">E</span> :=
+  ⟨<span class="kw">fun</span> h =&gt; ⟨h.<span class="bi">to_isSeparable</span>, h.<span class="bi">to_normal</span>⟩, <span class="kw">fun</span> h =&gt;
+    { <span class="bi">to_isSeparable</span> := h.<span class="num">1</span>
+      <span class="bi">to_normal</span> := h.<span class="num">2</span> }⟩
+
+<span class="kw">attribute</span> [<span class="kw">instance</span> <span class="num">100</span>] <span class="bi">IsGalois</span>.<span class="bi">to_isSeparable</span> <span class="bi">IsGalois</span>.<span class="bi">to_normal</span>
+
+<span class="cm">-- see Note [lower instance priority]</span></code></pre>
+</details>
+    <details class="lean">
+<summary>對照：可分分裂域給出 Galois 擴張<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/FieldTheory/Galois/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/FieldTheory/Galois/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">is_separable_splitting_field</span> [<span class="bi">FiniteDimensional</span> <span class="bi">F</span> <span class="bi">E</span>] [<span class="bi">IsGalois</span> <span class="bi">F</span> <span class="bi">E</span>] :
+    ∃ p : <span class="bi">F</span>[<span class="bi">X</span>], p.<span class="bi">Separable</span> ∧ p.<span class="bi">IsSplittingField</span> <span class="bi">F</span> <span class="bi">E</span> := <span class="kw">by</span>
+  obtain ⟨α, h1⟩ := <span class="bi">Field</span>.exists_primitive_element <span class="bi">F</span> <span class="bi">E</span>
+  use minpoly <span class="bi">F</span> α, <span class="bi">separable</span> <span class="bi">F</span> α, <span class="bi">IsGalois</span>.<span class="bi">splits</span> <span class="bi">F</span> α
+  <span class="kw">rw</span> [eq_top_iff, ← <span class="bi">IntermediateField</span>.top_toSubalgebra, ← h1]
+  <span class="kw">rw</span> [<span class="bi">IntermediateField</span>.adjoin_simple_toSubalgebra_of_isAlgebraic (<span class="bi">integral</span> <span class="bi">F</span> α).isAlgebraic]
+  <span class="kw">apply</span> <span class="bi">Algebra</span>.adjoin_mono
+  <span class="kw">rw</span> [<span class="bi">Set</span>.singleton_subset_iff, <span class="bi">Polynomial</span>.mem_rootSet]
+  <span class="kw">exact</span> ⟨minpoly.ne_zero (<span class="bi">integral</span> <span class="bi">F</span> α), minpoly.aeval _ _⟩</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>3.4 Artin 引理：固定域的次數 <span class="tag">關鍵引理</span></h2>
+  <div class="body">
+    <p>這是整本定理的技術核心，也是最需要仔細讀的一段。</p>
+
+    <div class="box def">
+      <div class="hd">定義（固定域）</div>
+      <p>設 $G \le \operatorname{Aut}(L)$，記</p>
+      <div class="math-block">$$L^G := \{x \in L \mid \sigma(x) = x \ \text{對所有 } \sigma \in G\}.$$</div>
+      <p>（當 $G = \operatorname{Aut}_k(L)$ 時，常寫成 $L^{\operatorname{Gal}(L/k)}$，簡記 $L^k$。）</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Artin 引理）</div>
+      <p>設 $L$ 是域，$G \le \operatorname{Aut}(L)$ 是有限子群，$|G| = n$。
+      則 $L^G$ 是 $L$ 的子域，且</p>
+      <div class="math-block">$$[L : L^G] = n = |G|.$$</div>
+      <p>特別地，$L/L^G$ 是有限擴張。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明</div>
+      <p><strong>步驟 0：$L^G$ 是子域。</strong>
+      對 $\sigma\in G$：$\sigma(x+y) = \sigma(x)+\sigma(y)$，$\sigma(xy)=\sigma(x)\sigma(y)$，
+      $\sigma(1)=1$，故 $L^G$ 對加、乘、減封閉（$0,1 \in L^G$）。
+      對逆元：若 $x \in L^G$，$x \neq 0$，則 $\sigma(x^{-1}) = \sigma(x)^{-1} = x^{-1}$，
+      故 $x^{-1} \in L^G$。所以 $L^G$ 是子域。</p>
+
+      <p><strong>步驟 1：$[L:L^G] \le |G|$（同時證明 $L/L^G$ 有限）。</strong>
+      考慮映射</p>
+      <div class="math-block">$$\Phi : L \longrightarrow (L^G)^{G}, \qquad
+        x \longmapsto \bigl(\sigma(x)\bigr)_{\sigma \in G},$$</div>
+      <p>把 $L$ 看成 $L^G$-向量空間（每個 $\sigma$ 固定 $L^G$ 中的元素，故每個座標映射
+      $x \mapsto \sigma(x)$ 是 $L^G$-線性的；於是 $\Phi$ 是 $L^G$-線性的）。</p>
+      <p>$\Phi$ 是<strong>單射</strong>：若 $\Phi(x) = 0$，則對所有 $\sigma \in G$ 有 $\sigma(x) = 0$；
+      特別地取 $\sigma = \mathrm{id}$ 得 $x = 0$。</p>
+      <p>而 $\dim_{L^G}(L^G)^G = |G| = n$（標準基）。故由單射知
+      $[L : L^G] \le n$。（順帶也證明了 $L/L^G$ 有限——這是後面計數的前提。）</p>
+
+      <p><strong>步驟 2：$|G| \le [L:L^G]$。</strong>
+      每個 $\sigma \in G$ 都是 $L^G$-嵌入 $L \to L \subseteq \bar L$。
+      用標準計數定理：「$L/L^G$ 的 $L^G$-嵌入（到代數閉包）的個數 $\le [L:L^G]$」。
+      該定理的證明：寫 $L = L^G(\alpha_1,\dots,\alpha_r)$，每個 $\alpha_i$ 的像必須是其最小多項式的根，
+      至多 $\deg m_{\alpha_i}$ 個選擇，而嵌入由這些像唯一決定，故個數
+      $\le \prod_i \deg m_{\alpha_i} = [L:L^G]$。
+      不同的 $\sigma$ 給出不同的嵌入，故 $|G| \le [L:L^G]$。</p>
+
+      <p><strong>合併</strong>：兩個不等式給出 $[L:L^G] = n = |G|$。$\square$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">關於這個證明的兩點說明</div>
+      <p><strong>（甲）為什麼不能說「$\{\sigma(x)\}$ 在 $L^G$ 上線性無關」？</strong>
+      那個常見的說法是<strong>錯的</strong>。反例：取 $L = \mathbb{Q}(t)$，
+      $G = \{\mathrm{id},\sigma\}$，$\sigma(t) = -t$，則固定域是 $F = \mathbb{Q}(t^2)$。
+      此時 $t$ 與 $\sigma(t) = -t$ 在 $F$ 上是線性相關的（$1\cdot t + 1\cdot(-t) = 0$），
+      儘管 $[L:F] = 2 = |G|$ 成立。
+      正確的機制是步驟 1 的那個注入 $\Phi : L \hookrightarrow F^G$：
+      它把 $L$ 塞進「所有軌道值組成的座標空間」，而不是說單一軌道的元素獨立。</p>
+      <p><strong>（乙）步驟 1 的計數定理</strong>是全書反覆使用的工具。
+      它的一個常用強化版是：$L/F$ 有限可分時，$F$-嵌入 $L \to \bar F$ 的個數<strong>恰好</strong>是 $[L:F]$，
+      且當 $L/F$ 正規時它們全部是自同構（$L/F$ Galois 的定義性特徵）。
+      第 4 章會用它來證明「$|\operatorname{Gal}(L/K)| = [L:K]$」。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 的固定子群 / 固定域<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/FieldTheory/Galois/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/FieldTheory/Galois/Basic.lean</a></summary>
+<pre class="lean"><code>nonrec <span class="kw">def</span> fixingSubgroup : <span class="bi">Subgroup</span> <span class="bi">Gal</span>(<span class="bi">E</span>/<span class="bi">F</span>) :=
+  fixingSubgroup <span class="bi">Gal</span>(<span class="bi">E</span>/<span class="bi">F</span>) (<span class="bi">K</span> : <span class="bi">Set</span> <span class="bi">E</span>)</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>3.5 分裂域上的自同構群 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（分裂域上的 Artin 定理）</div>
+      <p>設 $f \in k[x]$ 不可約、可分，次數為 $n$，根為 $\alpha_1,\dots,\alpha_n$，
+      $L$ 是 $f$ 在 $k$ 上的分裂域。則：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>(i) $\operatorname{Gal}(L/k)$ 作為 $S_n$ 的子群，作用在根上是<strong>傳遞</strong>的；</li>
+        <li>(ii) $|\operatorname{Gal}(L/k)| = [L:k]$；</li>
+        <li>(iii) $L^{\operatorname{Gal}(L/k)} = k$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明</div>
+      <p><strong>（i）傳遞性。</strong>任意兩根 $\alpha_i,\alpha_j$ 都是 $f$ 的根。
+      由「代數閉包中代數元素的同構延伸定理」，存在 $k$-嵌入 $\tau : k(\alpha_i) \to \bar k$
+      且 $\tau(\alpha_i) = \alpha_j$（因為 $\alpha_j$ 與 $\alpha_i$ 有相同最小多項式 $f$，
+      兩者共軛）。此 $\tau$ 可延伸成 $k$-嵌入 $\sigma : L \to \bar k$。
+      由 $L/k$ 正規（第 3.3 節 (i)），$\sigma(L) = L$，且 $L/k$ 有限，故 $\sigma$ 是自同構。
+      於是 $\operatorname{Gal}(L/k)$ 傳遞地作用在根上。</p>
+      <p>同時，$\operatorname{Gal}(L/k)$ 作用在根上<strong>faithful</strong>：
+      若 $\sigma$ 固定所有根，則 $\sigma$ 固定由根生成的 $L$，即 $\sigma = \mathrm{id}$。
+      因此 $\operatorname{Gal}(L/k) \le S_n$。</p>
+      <p><strong>（ii）計數。</strong>由第 3.3 節 (ii) 的論證，
+      $k$-嵌入 $L \to \bar k$ 的個數等於 $[L:k]$；由正規性，每個這樣的嵌入都是 $L$ 的自同構；
+      而每個自同構也是這樣的嵌入。故 $|\operatorname{Gal}(L/k)| = [L:k]$。</p>
+      <p><strong>（iii）固定域。</strong>由 Artin 引理，
+      $[L : L^{\operatorname{Gal}(L/k)}] = |\operatorname{Gal}(L/k)| = [L:k]$。
+      又 $k \subseteq L^{\operatorname{Gal}(L/k)}$，故由塔公式
+      $[L:k] = [L : L^{\operatorname{Gal}(L/k)}]\cdot[L^{\operatorname{Gal}(L/k)}:k]$，
+      得到 $[L^{\operatorname{Gal}(L/k)}:k] = 1$，即 $L^{\operatorname{Gal}(L/k)} = k$。$\square$</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">小心：$|G|$ 一般不等於 $\deg f$</div>
+      <p>常見的誤解是「$n$ 次不可約多項式的 Galois 群有 $n$ 個元素」。
+      那是 <strong>$K(\alpha_1)$ 的</strong>嵌入個數；Galois 群的大小是 $[L:k]$，
+      而 $L$ 是<strong>分裂域</strong>，通常比 $k(\alpha_1)$ 大得多。</p>
+      <p>例：$x^3-2$ 不可約、次數 $3$，但 $\operatorname{Gal}(\mathbb{Q}(\sqrt[3]{2},\omega)/\mathbb{Q}) \cong S_3$，
+      有 <strong>6</strong> 個元素。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$x^3-2$ 與 $[L:k] = 6$</div>
+      <p>回頭算一次：$L = \mathbb{Q}(\sqrt[3]{2},\omega)$，$[\mathbb{Q}(\sqrt[3]{2}):\mathbb{Q}] = 3$，
+      $\omega \notin \mathbb{Q}$，$[\mathbb{Q}(\omega):\mathbb{Q}] = 2$。
+      由塔公式 $[L:\mathbb{Q}] = 6$，故 Galois 群有 $6$ 個元素。
+      它傳遞地作用在 $3$ 個根上，所以它是 $S_3$ 的<strong>傳遞</strong>子群，
+      而 $S_3$ 的傳遞子群只有 $A_3$ 與 $S_3$；又因 $L$ 含有 $\mathbb{Q}(\omega)$（二次子域）
+      而 $A_3$ 不對應任何二次子域，故 $\operatorname{Gal} \cong S_3$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：$|\operatorname{Gal}(L/k)| = [L:k]$<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/FieldTheory/Galois/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/FieldTheory/Galois/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">card_aut_eq_finrank</span> [<span class="bi">FiniteDimensional</span> <span class="bi">F</span> <span class="bi">E</span>] [<span class="bi">IsGalois</span> <span class="bi">F</span> <span class="bi">E</span>] :
+    Nat.card <span class="bi">Gal</span>(<span class="bi">E</span>/<span class="bi">F</span>) = finrank <span class="bi">F</span> <span class="bi">E</span> := <span class="kw">by</span>
+  obtain ⟨α, hα⟩ := <span class="bi">Field</span>.exists_primitive_element <span class="bi">F</span> <span class="bi">E</span>
+  <span class="kw">let</span> iso : <span class="bi">F</span>⟮α⟯ ≃ₐ[<span class="bi">F</span>] <span class="bi">E</span> :=
+    { <span class="bi">toFun</span> e := e.val
+      <span class="bi">invFun</span> e := ⟨e, <span class="kw">by</span> <span class="kw">rw</span> [hα]; <span class="kw">exact</span> <span class="bi">IntermediateField</span>.mem_top⟩
+      map_mul' _ _ := <span class="kw">rfl</span>
+      map_add' _ _ := <span class="kw">rfl</span>
+      map_smul' _ _ := <span class="kw">rfl</span> }
+  <span class="kw">have</span> <span class="bi">H</span> : <span class="bi">IsIntegral</span> <span class="bi">F</span> α := <span class="bi">IsGalois</span>.<span class="bi">integral</span> <span class="bi">F</span> α
+  <span class="kw">have</span> h_sep : <span class="bi">IsSeparable</span> <span class="bi">F</span> α := <span class="bi">IsGalois</span>.<span class="bi">separable</span> <span class="bi">F</span> α
+  <span class="kw">have</span> h_splits : ((minpoly <span class="bi">F</span> α).map (<span class="bi">algebraMap</span> <span class="bi">F</span> <span class="bi">E</span>)).<span class="bi">Splits</span> := <span class="bi">IsGalois</span>.<span class="bi">splits</span> <span class="bi">F</span> α
+  replace h_splits : ((minpoly <span class="bi">F</span> α).map (<span class="bi">algebraMap</span> <span class="bi">F</span> <span class="bi">F</span>⟮α⟯)).<span class="bi">Splits</span> := <span class="kw">by</span>
+    simpa [<span class="bi">Polynomial</span>.map_map] using! h_splits.map iso.symm.toRingHom
+  <span class="kw">rw</span> [← <span class="bi">LinearEquiv</span>.finrank_eq iso.toLinearEquiv]
+  <span class="kw">rw</span> [← <span class="bi">IntermediateField</span>.<span class="bi">AdjoinSimple</span>.<span class="bi">card_aut_eq_finrank</span> <span class="bi">F</span> <span class="bi">E</span> <span class="bi">H</span> h_sep h_splits]
+  <span class="kw">apply</span> Nat.card_congr
+  <span class="kw">exact</span> <span class="bi">Equiv</span>.mk (<span class="kw">fun</span> ϕ =&gt; iso.trans (ϕ.trans iso.symm)) <span class="kw">fun</span> ϕ =&gt; iso.symm.trans (ϕ.trans iso)</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>3.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>可分 $\iff \gcd(f,f') = 1$；特徵 $0$ 下自動可分。</li>
+      <li>分裂域存在且唯一（到 $k$-同構）；分裂域 $\Rightarrow$ 正規。</li>
+      <li>$L/k$ Galois $\iff$ 有限 + 正規 + 可分 $\iff$ $L$ 是可分多項式的分裂域（特徵 $0$）。</li>
+      <li><strong>Artin 引理</strong>：$[L:L^G] = |G|$。證明的兩步是「嵌入計數」與「注入 $L \hookrightarrow (L^G)^G$」。</li>
+      <li>分裂域上的 Galois 群 $\le S_n$，傳遞，且 $|$它$| = [L:k]$。</li>
+      <li>固定域還原基域：$L^{\operatorname{Gal}(L/k)} = k$。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch02.html"><span class="lbl">← 第 2 章</span>域與擴張</a>
+<a class="next" href="ch04.html"><span class="lbl">第 4 章 →</span>伽瑪瓦對應</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>伽瑪瓦的問題</a>
+<a href="ch02.html"><span class="n">02</span>域與擴張</a>
+<a href="ch03.html" class="active"><span class="n">03</span>可分性與分裂域</a>
+<a href="ch04.html"><span class="n">04</span>伽瑪瓦對應</a>
+<a href="ch05.html"><span class="n">05</span>可解群</a>
+<a href="ch06.html"><span class="n">06</span>準可解性定理</a>
+<a href="ch07.html"><span class="n">07</span>Abel–Ruffini</a>
+<a href="ch08.html"><span class="n">08</span>三次與四次方程</a>
+<a href="ch09.html"><span class="n">09</span>伽瑪瓦群是置換群</a>
+<a href="ch10.html"><span class="n">10</span>函數域與 Kummer 理論</a>
+<a href="ch11.html"><span class="n">11</span>有限域與無窮伽瑪瓦</a>
+<a href="appA.html"><span class="n">A</span>mathlib 伽瑪瓦 API 導覽</a>
+<a href="appB.html"><span class="n">B</span>進階主題與文獻</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

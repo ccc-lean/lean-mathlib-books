@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 14 章　附錄：格林與 Stokes — 微積分</title>
+<meta name="description" content="向量場、格林公式與 Stokes 定理的直覺。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">微積分</a></h1>
+  <span class="sub">第 14 章　附錄：格林與 Stokes</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch14.html">第 14 章</a>
+  <a class="btn" href="ch13.html">← 上章</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>14.1 格林定理（平面） <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「區域上的面積分」與「邊界上的線積分」連結起來。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（格林定理）</div>
+      <p>若 $D$ 是有界、邊界分片光滑的平面區域，$P,Q$ 有連續偏導數，則</p>
+      <div class="math-block">$$\oint_{\partial D} P\,dx + Q\,dy = \iint_D \left(\frac{\partial Q}{\partial x} - \frac{\partial P}{\partial y}\right)\,dx\,dy$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">直覺</div>
+      <p>把區域切成小塊，每塊的邊界積分加起來，
+      內部的小邊界兩兩抵消，只剩外邊界。
+      右邊是「旋轉」$\partial_x Q - \partial_y P$ 的總和。</p>
+      <p>所以格林定理是「微分形式的守恆」：內部邊界成對消失。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：格林公式算面積</div>
+      <p>取 $P=-y$、$Q=x$，則 $\partial_xQ - \partial_yP = 2$，
+      所以面積 $=\frac12\oint(x\,dy-y\,dx)$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>14.2 Stokes 定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Stokes）</div>
+      <p>若 $S$ 是分片光滑的曲面、$\partial S$ 是其邊界，
+      $\mathbf{F}$ 是 $C^1$ 向量場，則</p>
+      <div class="math-block">$$\oint_{\partial S}\mathbf{F}\cdot d\mathbf{r} = \iint_S (\nabla\times\mathbf{F})\cdot \mathbf{n}\,dS$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">三個定理的統一</div>
+      <pre class="mermaid">
+flowchart TD
+  FT["微積分基本定理<br/>∫ f = F(b)-F(a)"] --> G["格林定理<br/>平面：邊界 ↔ 區域"]
+  G --> S["Stokes 定理<br/>曲面：邊界 ↔ 曲面"]
+  G --> D["div 定理<br/>體積：邊界 ↔ 體積"]
+    </pre>
+      <p>它們都是「積分可以互相轉換」的定理：
+      區間 ↔ 端點，平面區域 ↔ 邊界，曲面 ↔ 邊界，區域 ↔ 邊界。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：Stokes 算磁通</div>
+      <p>取 $\mathbf{F} = (-y/2, x/2, 0)$（繞 $z$ 軸的旋轉場），
+      則 $\nabla\times\mathbf{F}=(0,0,1)$，
+      所以通過圓盤的磁通等於邊界上的環流 $2\pi\cdot\frac12R^2$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>14.3 保守場與路徑無關 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（保守場）</div>
+      <p>$\mathbf{F}$ 保守，若存在位能 $\phi$ 使 $\mathbf{F}=\nabla\phi$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>保守 $\Rightarrow$ 線積分與路徑無關，只與端點有關；</li>
+        <li>在單連通區域上，$\nabla\times\mathbf{F}=0$ $\Rightarrow$ 保守；</li>
+        <li>保守場的環流為零（Stokes 的直接推論）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">單連通為什麼必要</div>
+      <p>在 $\mathbb{R}^2\setminus\{0\}$ 上，$(-y,x)/(x^2+y^2)$ 的旋度為零，
+      但繞原點一圈的環流是 $2\pi\ne0$。</p>
+      <p>這是「洞」的效應——第 11 冊《拓撲學》的基本群正是為此而生。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>14.4 本書回顧 <span class="tag">總結</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">微分與積分是同一件事的兩面</div>
+      <ol style="margin:.2rem 0 0">
+        <li>導數把函數「線性化」，積分把「線性化」累積回來；</li>
+        <li>基本定理說明兩者互逆；</li>
+        <li>Green / Stokes / div 定理是同一原理在不同維度上的版本。</li>
+      </ol>
+      <p>下一本《測度論》會把積分推廣到「更一般的可測函數」，
+      並處理「交換積分順序」的嚴格條件。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>14.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>格林定理：平面區域的旋轉 ↔ 邊界環流。</li>
+      <li>Stokes 定理：曲面的旋度 ↔ 邊界環流。</li>
+      <li>保守場 ⇔ 路徑無關（在單連通區域上 ⇔ 旋度為零）。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch13.html"><span class="lbl">← 第 13 章</span>多重積分與換元</a>
+<a class="next" href="index.html"><span class="lbl">讀完了 →</span>回到本書目錄</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>導數的直覺</a>
+<a href="ch02.html"><span class="n">02</span>極限的語言</a>
+<a href="ch03.html"><span class="n">03</span>連續</a>
+<a href="ch04.html"><span class="n">04</span>導數</a>
+<a href="ch05.html"><span class="n">05</span>中值定理</a>
+<a href="ch06.html"><span class="n">06</span>極值與拐點</a>
+<a href="ch07.html"><span class="n">07</span>超越函數</a>
+<a href="ch08.html"><span class="n">08</span>無窮級數</a>
+<a href="ch09.html"><span class="n">09</span>黎曼積分</a>
+<a href="ch10.html"><span class="n">10</span>反常積分與 Gamma</a>
+<a href="ch11.html"><span class="n">11</span>微積分基本定理</a>
+<a href="ch12.html"><span class="n">12</span>多元微積</a>
+<a href="ch13.html"><span class="n">13</span>多重積分與換元</a>
+<a href="ch14.html" class="active"><span class="n">14</span>附錄：格林與 Stokes</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

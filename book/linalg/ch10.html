@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 10 章　正交化與分解 — 線性代數</title>
+<meta name="description" content="Gram–Schmidt、QR、LU 與 Cholesky 分解。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">線性代數</a></h1>
+  <span class="sub">第 10 章　正交化與分解</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch10.html">第 10 章</a>
+  <a class="btn" href="ch09.html">← 上章</a>
+  <a class="btn" href="ch11.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>10.1 Gram–Schmidt 正交化 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">任何基都能變成 orthonormal 基。</p>
+
+    <div class="box def">
+      <div class="hd">定義（Gram–Schmidt）</div>
+      <p>給定線性獨立組 $(v_1,\dots,v_n)$，令</p>
+      <div class="math-block">$$u_1 = v_1, \qquad
+        u_{k} = v_k - \sum_{j<k} \frac{\langle v_k, u_j\rangle}{\langle u_j,u_j\rangle}u_j$$</div>
+      <p>則 $(u_1,\dots,u_n)$ 正交；正規化後得到 orthonormal 基。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 的 Gram–Schmidt 正交化<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/InnerProductSpace/GramSchmidtOrtho.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/InnerProductSpace/GramSchmidtOrtho.lean</a></summary>
+<pre class="lean"><code><span class="kw">noncomputable</span> <span class="kw">def</span> <span class="bi">gramSchmidt</span> (f : ι → <span class="bi">E</span>) (n : ι) : <span class="bi">E</span> :=
+  f n - ∑ i : <span class="bi">Iio</span> n, (𝕜 ∙ <span class="bi">gramSchmidt</span> f i).starProjection (f n)
+termination_by n
+decreasing_by <span class="kw">exact</span> mem_Iio.<span class="num">1</span> i.property</code></pre>
+</details>
+
+    <div class="box ex">
+      <div class="hd">例子：$\mathbb{R}^2$</div>
+      <p>取 $v_1 = (1,1)$、$v_2 = (1,-1)$。已經正交。
+      換 $v_2 = (2,0)$：</p>
+      <div class="math-block">$$u_1 = (1,1), \qquad
+        u_2 = (2,0) - \frac{(2,0)\cdot(1,1)}{2}(1,1) = (2,0) - (1,1) = (1,-1)$$</div>
+      <p>正規化：$e_1 = \frac{1}{\sqrt2}(1,1)$，$e_2 = \frac{1}{\sqrt2}(1,-1)$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Gram–Schmidt 的真正價值</div>
+      <p>它把「一般基」變成「正交基」，而正交基帶來：
+      投影公式簡單、Gram 矩陣是對角、QR 分解存在、
+      最小二乘問題有唯一解。</p>
+      <p>另外注意：Gram–Schmidt 對<strong>數值</strong>不穩定
+      （誤差會被放大），所以實務中常用 Householder 變換或修改版 Gram–Schmidt。
+      這提醒我們：數學上的存在性與計算上的穩定性是兩回事。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>10.2 QR 分解 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（QR 分解）</div>
+      <p>若 $A$ 的列獨立，則存在 $Q$（列 orthonormal）與 $R$（上三角，對角線為正）使
+      $A = QR$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（$R$ 的對角線）</div>
+      <p>若 $A$ 的列獨立，則 $R$ 的對角線元素全為正。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">QR 分解的用途</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>最小二乘</strong>：解 $\min\|Ax-b\|$；</li>
+        <li><strong>特徵值計算</strong>（QR 演算法）：把矩陣正交相似化，反覆迭代逼近上三角矩陣；</li>
+        <li><strong>證明可逆性</strong>：$A$ 可逆 $\iff$ $R$ 的對角線皆非零。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>10.3 LU 分解 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（LU 分解）</div>
+      <p>若 $A$ 的主子式皆非零，則存在單位下三角 $L$ 與上三角 $U$ 使 $A = LU$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">與高斯消元的關係</div>
+      <p>LU 分解就是把高斯消元的<strong>過程</strong>記錄下來：
+      $L$ 記錄消元時用的倍數，$U$ 是消元後的上三角矩陣。</p>
+      <p>它的價值在於：解多個具有相同係數矩陣的方程組時，
+      只需做一次消元（算出 $L, U$），之後每次求解都只需代入。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$2\times2$</div>
+      <p>$A = \begin{pmatrix}2&1\\4&3\end{pmatrix}$：
+      消去第二列的第一項需要減去 $2$ 倍第一列。</p>
+      <div class="math-block">$$L = \begin{pmatrix}1&0\\2&1\end{pmatrix}, \qquad
+        U = \begin{pmatrix}2&1\\0&1\end{pmatrix}$$</div>
+      <p>驗證 $LU = \begin{pmatrix}2&1\\4&3\end{pmatrix}$ ✓</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>10.4 Cholesky 分解 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（Cholesky）</div>
+      <p>若 $A$ 對稱正定，則存在對角線為正的下三角 $L$ 使 $A = LL^T$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼正定性保證存在</div>
+      <p>因為正定矩陣有 Cholesky 分解，這個定理的證明基本上是
+      Gram–Schmidt 的矩陣版本：把標準基逐個正交化，
+      過程中保證每個對角項為正。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>$A = \begin{pmatrix}4&2\\2&3\end{pmatrix}$：
+      $L = \begin{pmatrix}2&0\\1&\sqrt2\end{pmatrix}$，
+      驗證 $LL^T = \begin{pmatrix}4&2\\2&3\end{pmatrix}$ ✓</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>10.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li><strong>Gram–Schmidt</strong>：任何基 $\to$ orthonormal 基；數值上不穩定。</li>
+      <li><strong>QR</strong>：$A = QR$；用於最小二乘、QR 演算法。</li>
+      <li><strong>LU</strong>：高斯消元的記錄；多次求解同一系統時省時間。</li>
+      <li><strong>Cholesky</strong>：$A = LL^T$（正定對稱情形），QR 的對稱版本。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch09.html"><span class="lbl">← 第 9 章</span>內積空間</a>
+<a class="next" href="ch11.html"><span class="lbl">第 11 章 →</span>雙線性形式與對偶</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>向量空間與模</a>
+<a href="ch02.html"><span class="n">02</span>線性映射</a>
+<a href="ch03.html"><span class="n">03</span>基與維數</a>
+<a href="ch04.html"><span class="n">04</span>矩陣</a>
+<a href="ch05.html"><span class="n">05</span>行列式</a>
+<a href="ch06.html"><span class="n">06</span>秩與線性方程組</a>
+<a href="ch07.html"><span class="n">07</span>特徵多項式與特徵值</a>
+<a href="ch08.html"><span class="n">08</span>對角化與最小多項式</a>
+<a href="ch09.html"><span class="n">09</span>內積空間</a>
+<a href="ch10.html" class="active"><span class="n">10</span>正交化與分解</a>
+<a href="ch11.html"><span class="n">11</span>雙線性形式與對偶</a>
+<a href="ch12.html"><span class="n">12</span>范數與壓縮算子</a>
+<a href="ch13.html"><span class="n">13</span>Jordan 與奇異值分解</a>
+<a href="ch14.html"><span class="n">14</span>無限維線性代數預覽</a>
+<a href="ch15.html"><span class="n">15</span>附錄：張量與外積</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

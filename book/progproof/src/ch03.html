@@ -1,0 +1,87 @@
+<section class="sec" id="s1">
+  <h2>3.1 結構遞迴 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">遞迴呼叫必須嚴格「變小」。</p>
+
+    {{lean:reverse_rec|對照：以結構遞迴定義 list 反轉}}
+
+    <div class="box note">
+      <div class="hd">兩種遞迴</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>結構遞迴</strong>：對資料結構的某個更小的子結構遞迴；</li>
+        <li><strong>良基遞迴</strong>：對某個「大小函數」嚴格遞減遞迴。</li>
+      </ul>
+      <p>兩者都保證終止。結構遞迴用型別本身保證；
+      良基遞迴需要一個關係與其良基性證明。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要有「不允許的模式匹配」</div>
+      <p>Lean 預設禁止對「不是明顯更小的結構」做遞迴，
+      因為那樣可能不終止。
+      這迫使你把遞迴的終止理由<strong>寫出來</strong>——
+      而這正是證明中最容易含糊帶過的部分。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>3.2 良基遞迴 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:wf_fix|對照：良基遞迴的運算子——由良基關係導出遞迴定義}}
+
+    <div class="box def">
+      <div class="hd">定義（良基）</div>
+      <p>關係 $r$ 良基，若沒有無窮下降鏈 $x_0 \mathrel{r} x_1 \mathrel{r}\cdots$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">例子：$<$ 對 $\mathbb{N}$ 良基</div>
+      <p>所以任何「每次至少減 1」的遞迴都會終止。
+      這是數學中「無窮遞降法」的機器版本：
+      若每次規模嚴格減小且沒有無窮鏈，則過程有限。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>良基性必須<strong>證明</strong>，不能假設。
+      例如對 $\mathbb{R}$ 的 $<$ 不良基（可以無窮下降 $1,1/2,1/4,\dots$），
+      這正是「遞迴實數」的終止性問題。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>3.3 總函數與部分函數 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:list_getI|對照：從列表取元素——用 Inhabited 假設保證有結果}}
+
+    <div class="box note">
+      <div class="hd">兩種風格</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>總函數</strong>：一定回傳值（用 <code>Option</code> 表示可能失敗，
+          或用類別假設如 <code>Inhabited</code> 保證有預設值）；</li>
+        <li><strong>部分函數</strong>：<code>α →. β</code>，可能沒有值。</li>
+      </ul>
+      <p>部分函數在實務上更誠實：它把「此路不通」寫進型別裡。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">設計選擇</div>
+      <p>若失敗是正常的（查不到、解析失敗），用 <code>Option</code>／<code>Except</code>；
+      若失敗是程式錯誤，用例外或 panic；
+      若失敗需要詳細原因，用 <code>Except</code> 攜帶錯誤值。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>3.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>結構遞迴與良基遞迴是兩種終止保證。</li>
+      <li>Lean 要求你明確說明終止理由。</li>
+      <li>總函數 vs 部分函數：把失敗寫進型別通常更好。</li>
+    </ul>
+  </div>
+</section>

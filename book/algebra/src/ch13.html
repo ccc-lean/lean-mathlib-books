@@ -1,0 +1,128 @@
+<section class="sec" id="s1">
+  <h2>13.1 一張地圖 <span class="tag">回顧</span></h2>
+  <div class="body">
+    <p class="lead">我們花了 12 章走過一條路，現在把它畫成一張圖。</p>
+
+    <pre class="mermaid">
+flowchart TD
+  SM["半群 Semigroup<br/>結合律"] --> MO["幺半群 Monoid<br/>+ 單位元"]
+  MO --> CM["交換幺半群 CommMonoid<br/>+ 交換律"]
+  CM --> AG["Abel 群 AddCommGroup<br/>+ 逆元（加法）"]
+  MO --> GP["群 Group<br/>+ 逆元（乘法）"]
+  GP --> CG["交換群 CommGroup"]
+  SM["半群"] --> SR["半環 Semiring"]
+  AG --> SR
+  SR --> RG["環 Ring<br/>+ 乘法單位元"]
+  RG --> CR["交換環 CommRing"]
+  CR --> DOM["整環 IsDomain<br/>+ 無零因子"]
+  DOM --> FLD["域 Field<br/>+ 非零元可逆"]
+  AG --> MOD["模 Module<br/>+ 標量作用"]
+    </pre>
+
+    <div class="box note">
+      <div class="hd">讀圖的方式</div>
+      <p>箭頭表示「加一個新公理，得到更強的類別」。
+      越往下走，能處理的對象越少，但可用定理越強。</p>
+      <p>這就是數學中「一般性 vs 實用性」的取捨：
+      我們寧可在<strong>更大的</strong>類別裡證明定理（一次處理所有例子），
+      只在必要時才下到更小的類別。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>13.2 Lean 中的類別階層 <span class="tag">對照</span></h2>
+  <div class="body">
+    <p>上面這張圖在 mathlib 裡是<strong>真的類別繼承鏈</strong>。
+    我們把它並排看：</p>
+
+    {{lean:group|對照：群類別的繼承結構}}
+
+    {{lean:ring|對照：環類別的繼承結構}}
+
+    {{lean:field|對照：域類別的繼承結構}}
+
+    <div class="box note">
+      <div class="hd">兩個數學上的約定</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>加法版</strong>：<code>AddCommGroup</code>、<code>AddMonoid</code>、
+          <code>AddCommMonoid</code>、<code>ZeroAddMonoid</code>；</li>
+        <li><strong>乘法版</strong>：<code>Group</code>、<code>Monoid</code>、
+          <code>CommMonoid</code>、<code>MulOneClass</code>。</li>
+      </ul>
+      <p>兩者幾乎完全平行——因為「加法群」與「乘法群」在公理上無差別。
+      這是本書第 2 章說過的「符號慣例」的正式版本。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>13.3 加什麼、失去什麼 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（類別的「代價」）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>從群加「交換律」：失去一般的共軛結構，但獲得重排元素的自由 → 有限交換群可完全分類。</li>
+        <li>從整環加「每個非零元可逆」：失去零因子世界的豐富性，但獲得「唯一分解」與「Galois 理論」的舞台。</li>
+        <li>從域加「有限」：失去無窮大的自由，但獲得可計算的結構 → 有限域理論（第 14 章）。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：可解性的代價</div>
+      <p>交換群的子群都是正規的 → 任何交換群都可解。
+      但非交換群的子群不必正規，子群鏈就難以建立 → 可解性成為非平凡的性質。</p>
+      <p>這正是第 9 章 Galois 判準的張力來源：
+      為了讓「根式」有結構對稱性，我們要放棄交換性；
+      放棄之後，就必須用可解群這種更細的概念來捕捉「還能不能解」。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">理想與正規子群的平行性</div>
+      <p>第 3 章與第 5 章其實講了同一個故事：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>群裡：<strong>正規子群</strong> ↔ 商群；</li>
+        <li>環裡：<strong>理想</strong> ↔ 商環。</li>
+      </ul>
+      <p>在 Lean 裡，這兩件事甚至用了同一套基礎設施：
+      <code>Subgroup</code> 與 <code>Ideal</code> 都是
+      <code>SetLike</code> + 一個「封閉性」的類別。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>13.4 同一個定理的多個版本 <span class="tag">方法論</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">Lagrange 定理的家族</div>
+      <ul style="margin:.2rem 0 0">
+        <li>群：$|H| \mid |G|$；</li>
+        <li>環（加法群）：$R/I$ 的階等於 $|R|/|I|$（若有限）；</li>
+        <li>向量空間（Abel 群）：$[V : W]$ 整除 $|V|$，且 $[V:W] = \dim(V/W)$。</li>
+      </ul>
+      <p>三者是同一個定理在三個類別裡的版本。
+      這就是抽象的報酬：一份工作，三處收穫。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「用最强的假設證明，再用弱的假設重述」</div>
+      <p>實務上，我們常在<strong>整環</strong>（或 UFD）層次證明定理，
+      再推廣到一般環。
+      相反的方向——在更弱的假設下證明更強的結論——則稱為「最佳化定理」，
+      是數學中很受推崇的工作方式。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>13.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>階層鏈：半群 → 幺半群 → 群 → 環 → 整環 → 域，每一步加入一個公理。</li>
+      <li>Lean 的類別繼承鏈就是這條鏈；加法版與乘法版平行。</li>
+      <li>更強的類別 = 更少的例子 = 更強的定理。</li>
+      <li>理想與正規子群是同一個故事；Lagrange 定理有三個版本。</li>
+    </ul>
+  </div>
+</section>

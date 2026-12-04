@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 4 章　存在與唯一性 — 微分方程</title>
+<meta name="description" content="Peano 存在性、Picard–Lindelöf 唯一性與壓縮映射證明。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">微分方程</a></h1>
+  <span class="sub">第 4 章　存在與唯一性</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch04.html">第 4 章</a>
+  <a class="btn" href="ch03.html">← 上章</a>
+  <a class="btn" href="ch05.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>4.1 問題的精確陳述 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">給定初值，解是否存在？是否唯一？</p>
+
+    <div class="box def">
+      <div class="hd">定義（初值問題, IVP）</div>
+      <p>求 $\gamma$ 使 $\gamma'(t)=v(t)(\gamma(t))$，
+      且 $\gamma(t_0)=x_0$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">兩條假設</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>連續性</strong>：$v$ 連續 $\Rightarrow$ 局部存在解；</li>
+        <li><strong>Lipschitz</strong>：$v$ 對第二個變數 Lipschitz
+          $\Rightarrow$ 局部唯一。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：Picard–Lindelöf 定理的假設打包<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/ODE/PicardLindelof.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/ODE/PicardLindelof.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">IsPicardLindelof</span> {<span class="bi">E</span> : Type*} [<span class="bi">NormedAddCommGroup</span> <span class="bi">E</span>]
+    (f : ℝ → <span class="bi">E</span> → <span class="bi">E</span>) {tmin tmax : ℝ} (t₀ : <span class="bi">Icc</span> tmin tmax) (x₀ : <span class="bi">E</span>) (a r <span class="bi">L</span> <span class="bi">K</span> : ℝ≥<span class="num">0</span>) : Prop <span class="kw">where</span>
+  <span class="cm">/-- The vector field at any time is Lipschitz with constant `K` within a closed ball. -/</span>
+  <span class="bi">lipschitzOnWith</span> : ∀ t ∈ <span class="bi">Icc</span> tmin tmax, <span class="bi">LipschitzOnWith</span> <span class="bi">K</span> (f t) (closedBall x₀ a)
+  <span class="cm">/-- The vector field is continuous in time within a closed ball. -/</span>
+  <span class="bi">continuousOn</span> : ∀ x ∈ closedBall x₀ a, <span class="bi">ContinuousOn</span> (f · x) (<span class="bi">Icc</span> tmin tmax)
+  <span class="cm">/-- `L` is an upper bound of the norm of the vector field. -/</span>
+  <span class="bi">norm_le</span> : ∀ t ∈ <span class="bi">Icc</span> tmin tmax, ∀ x ∈ closedBall x₀ a, ‖f t x‖ ≤ <span class="bi">L</span>
+  <span class="cm">/-- The time interval of validity -/</span>
+  <span class="bi">mul_max_le</span> : <span class="bi">L</span> * max (tmax - t₀) (t₀ - tmin) ≤ a - r</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>4.2 Picard–Lindelöf 定理 <span class="tag">核心</span></h2>
+  <div class="box">
+    <div class="hd">定理（Picard–Lindelöf）</div>
+    <p>若 $v$ 在 $t_0$ 附近連續，且對 $y$ 變數 Lipschitz（常數 $L$），
+    則存在唯一的解存在於 $t_0$ 的某個鄰域上。</p>
+  </div>
+
+    <details class="lean">
+<summary>對照：解的存在唯一性定理<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/ODE/ExistUnique.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/ODE/ExistUnique.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">exists_forall_mem_closedBall_eq_hasDerivWithinAt_continuousOn</span>
+    (hf : <span class="bi">IsPicardLindelof</span> f t₀ x₀ a r <span class="bi">L</span> <span class="bi">K</span>) :
+    ∃ α : <span class="bi">E</span> × ℝ → <span class="bi">E</span>, (∀ x ∈ closedBall x₀ r, α ⟨x, t₀⟩ = x ∧
+      ∀ t ∈ <span class="bi">Icc</span> tmin tmax, <span class="bi">HasDerivWithinAt</span> (α ⟨x, ·⟩) (f t (α ⟨x, t⟩)) (<span class="bi">Icc</span> tmin tmax) t) ∧
+      <span class="bi">ContinuousOn</span> α (closedBall x₀ r ×ˢ <span class="bi">Icc</span> tmin tmax) := <span class="kw">by</span>
+  obtain ⟨α, hα1, <span class="bi">L'</span>, hα2⟩ := hf.<span class="bi">exists_forall_mem_closedBall_eq_hasDerivWithinAt_lipschitzOnWith</span>
+  <span class="kw">refine</span> ⟨uncurry α, hα1, ?_⟩
+  <span class="kw">apply</span> continuousOn_prod_of_continuousOn_lipschitzOnWith _ <span class="bi">L'</span> _ hα2
+  <span class="kw">exact</span> <span class="kw">fun</span> x hx ↦ <span class="bi">HasDerivWithinAt</span>.continuousOn (hα1 x hx).<span class="num">2</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：解的唯一性<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/ODE/ExistUnique.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/ODE/ExistUnique.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">ODE_solution_unique_of_mem_Icc</span>
+    (hv : ∀ t ∈ <span class="bi">Ioo</span> a b, <span class="bi">LipschitzOnWith</span> <span class="bi">K</span> (v t) (s t))
+    (ht : t₀ ∈ <span class="bi">Ioo</span> a b)
+    (hf : <span class="bi">ContinuousOn</span> f (<span class="bi">Icc</span> a b))
+    (hf' : ∀ t ∈ <span class="bi">Ioo</span> a b, <span class="bi">HasDerivAt</span> f (v t (f t)) t)
+    (hfs : ∀ t ∈ <span class="bi">Ioo</span> a b, f t ∈ s t)
+    (hg : <span class="bi">ContinuousOn</span> g (<span class="bi">Icc</span> a b))
+    (hg' : ∀ t ∈ <span class="bi">Ioo</span> a b, <span class="bi">HasDerivAt</span> g (v t (g t)) t)
+    (hgs : ∀ t ∈ <span class="bi">Ioo</span> a b, g t ∈ s t)
+    (heq : f t₀ = g t₀) :
+    <span class="bi">EqOn</span> f g (<span class="bi">Icc</span> a b) := <span class="kw">by</span>
+  <span class="kw">rw</span> [← <span class="bi">Icc_union_Icc_eq_Icc</span> (le_of_lt ht.<span class="num">1</span>) (le_of_lt ht.<span class="num">2</span>)]
+  <span class="kw">apply</span> <span class="bi">EqOn</span>.union
+  · <span class="kw">have</span> hss : <span class="bi">Ioc</span> a t₀ ⊆ <span class="bi">Ioo</span> a b := <span class="bi">Ioc_subset_Ioo_right</span> ht.<span class="num">2</span>
+    <span class="kw">exact</span> <span class="bi">ODE_solution_unique_of_mem_Icc_left</span> (<span class="kw">fun</span> t ht ↦ hv t (hss ht))
+      (hf.mono &lt;| <span class="bi">Icc_subset_Icc_right</span> &lt;| le_of_lt ht.<span class="num">2</span>)
+      (<span class="kw">fun</span> _ ht' ↦ (hf' _ (hss ht')).hasDerivWithinAt) (<span class="kw">fun</span> _ ht' ↦ (hfs _ (hss ht')))
+      (hg.mono &lt;| <span class="bi">Icc_subset_Icc_right</span> &lt;| le_of_lt ht.<span class="num">2</span>)
+      (<span class="kw">fun</span> _ ht' ↦ (hg' _ (hss ht')).hasDerivWithinAt) (<span class="kw">fun</span> _ ht' ↦ (hgs _ (hss ht'))) heq
+  · <span class="kw">have</span> hss : <span class="bi">Ico</span> t₀ b ⊆ <span class="bi">Ioo</span> a b := <span class="bi">Ico_subset_Ioo_left</span> ht.<span class="num">1</span>
+    <span class="kw">exact</span> <span class="bi">ODE_solution_unique_of_mem_Icc_right</span> (<span class="kw">fun</span> t ht ↦ hv t (hss ht))
+      (hf.mono &lt;| <span class="bi">Icc_subset_Icc_left</span> &lt;| le_of_lt ht.<span class="num">1</span>)
+      (<span class="kw">fun</span> _ ht' ↦ (hf' _ (hss ht')).hasDerivWithinAt) (<span class="kw">fun</span> _ ht' ↦ (hfs _ (hss ht')))
+      (hg.mono &lt;| <span class="bi">Icc_subset_Icc_left</span> &lt;| le_of_lt ht.<span class="num">1</span>)
+      (<span class="kw">fun</span> _ ht' ↦ (hg' _ (hss ht')).hasDerivWithinAt) (<span class="kw">fun</span> _ ht' ↦ (hgs _ (hss ht'))) heq</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">證明 idea：壓縮映射</div>
+      <ol style="margin:.2rem 0 0">
+        <li>把方程改寫為積分方程 $\gamma(t)=x_0+\int_{t_0}^t v(s)(\gamma(s))\,ds$；</li>
+        <li>在適當的函數空間（連續函數 Banach 空間）上定義算子 $T$；</li>
+        <li>Lipschitz 條件給出 $T$ 是壓縮映射；</li>
+        <li>Banach 固定點定理給出唯一不動點。</li>
+      </ol>
+      <p>這就是「用泛函分析解決ODE」的第一個例子——
+      工具來自第 9 冊《泛函分析與傅立葉》第 3 章。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>4.3 Peano 存在性與間歇解 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Peano）</div>
+      <p>若 $v$ 連續，則至少存在一個局部解。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">唯一性可能失敗</div>
+      <p>若 Lipschitz 條件不成立，可能有多解。
+      典型例子：$y'=y^{2/3}$、$y(0)=0$，
+      可以在 $0$ 停留任意時間再出發。</p>
+      <p>這類解稱為<strong>間歇解</strong>（或「粘住」的解）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">延拓</div>
+      <p>局部解可以往兩端延拓，只要向量場仍有定義。
+      在整個 $\mathbb{R}^n$ 上連續的向量場，解總是存在於整條時間軸上
+      （可能無界，但不會「爆炸」——這本身是個不平凡的定理）。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：時間平移把積分曲線變成另一條積分曲線<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/ODE/Transform.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/ODE/Transform.lean</a></summary>
+<pre class="lean"><code>lemma <span class="bi">IsIntegralCurveOn</span>.comp_add (hγ : <span class="bi">IsIntegralCurveOn</span> γ v s) (dt : ℝ) :
+    <span class="bi">IsIntegralCurveOn</span> (γ ∘ (· + dt)) (v ∘ (· + dt)) (-dt +ᵥ s) := <span class="kw">by</span>
+  <span class="kw">intros</span> t ht
+  <span class="kw">rw</span> [comp_apply, hasDerivWithinAt_iff_hasFDerivWithinAt, <span class="bi">Function</span>.comp_def,
+    hasFDerivWithinAt_comp_add_right, ← hasDerivWithinAt_iff_hasFDerivWithinAt, vadd_neg_vadd]
+  <span class="kw">apply</span> hγ (t + dt)
+  rwa [mem_vadd_set_iff_neg_vadd_mem, neg_neg, vadd_eq_add, add_comm] <span class="kw">at</span> ht</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>4.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>連續 $\Rightarrow$ 存在；連續 + Lipschitz $\Rightarrow$ 唯一。</li>
+      <li>Picard–Lindelöf 的證明 = 積分方程 + Banach 固定點。</li>
+      <li>Lipschitz 失效時可能有多解（間歇解）。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch03.html"><span class="lbl">← 第 3 章</span>可代換降階的方程</a>
+<a class="next" href="ch05.html"><span class="lbl">第 5 章 →</span>線性方程組</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>微分方程與積分曲線</a>
+<a href="ch02.html"><span class="n">02</span>一階方程</a>
+<a href="ch03.html"><span class="n">03</span>可代換降階的方程</a>
+<a href="ch04.html" class="active"><span class="n">04</span>存在與唯一性</a>
+<a href="ch05.html"><span class="n">05</span>線性方程組</a>
+<a href="ch06.html"><span class="n">06</span>矩陣指數</a>
+<a href="ch07.html"><span class="n">07</span>高階方程</a>
+<a href="ch08.html"><span class="n">08</span>相平面與平衡點</a>
+<a href="ch09.html"><span class="n">09</span>穩定性</a>
+<a href="ch10.html"><span class="n">10</span>Gronwall 與估計</a>
+<a href="ch11.html"><span class="n">11</span>邊值問題</a>
+<a href="ch12.html"><span class="n">12</span>Laplace 變換</a>
+<a href="ch13.html"><span class="n">13</span>數值方法</a>
+<a href="ch14.html"><span class="n">14</span>附錄：mathlib 中的微分方程</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

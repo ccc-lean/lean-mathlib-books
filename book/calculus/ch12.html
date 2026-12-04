@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 12 章　多元微積 — 微積分</title>
+<meta name="description" content="偏導數、全微分、梯度、Jacobian 與 Lagrange 乘數。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">微積分</a></h1>
+  <span class="sub">第 12 章　多元微積</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch12.html">第 12 章</a>
+  <a class="btn" href="ch11.html">← 上章</a>
+  <a class="btn" href="ch13.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>12.1 偏導數 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把每個方向分開看。</p>
+
+    <div class="box def">
+      <div class="hd">定義（偏導數）</div>
+      <p>$$\frac{\partial f}{\partial x}(a,b) = \lim_{h\to0}\frac{f(a+h,b)-f(a,b)}{h}$$</div>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$f(x,y)=x^2y$</div>
+      <p>$f_x = 2xy$，$f_y = x^2$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">偏導數存在 $\nRightarrow$ 可微</div>
+      <p>經典反例：$f(x,y)=\frac{xy}{x^2+y^2}$（$(0,0)$ 處定為 $0$）。
+      沿 $y=x$ 的偏導數是 $\frac12$，沿 $y=-x$ 是 $-\frac12$，
+      但 $f$ 在 $(0,0)$ 不可微。</p>
+      <p>所以偏導數只是「各方向的一階資訊」，不足以描述函數。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>12.2 全微分與可微性 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（可微）</div>
+      <p>$f$ 在 $a$ 可微，若存在線性映射 $L$ 使
+      $f(a+h) = f(a) + L(h) + o(\|h\|)$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>若 $f$ 可微，則 $L(h) = f_x h_1 + f_y h_2$，
+      且 $f$ 的偏導數存在。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">梯度</div>
+      <p>$\nabla f = (f_x, f_y)$ 是那個線性映射的係數向量。
+      它是最陡上升的方向。</p>
+      <p>微積分基本定理的多元版本（方向導數的最大值）：
+      $D_{\mathbf u}f = \nabla f\cdot\mathbf u$，
+      所以最陡上升方向是 $\nabla f$ 本身，最大上升率是 $\|\nabla f\|$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$f(x,y)=x^2+y^2$</div>
+      <p>$\nabla f = (2x,2y)$，在 $(1,0)$ 處最陡上升方向是 $(1,0)$，
+      上升率 $2$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>12.3 方向導數與梯度 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（方向導數）</div>
+      <p>$D_{\mathbf u} f(a) = \lim_{h\to0^+}\frac{f(a+h\mathbf u)-f(a)}{h}$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>若 $f$ 可微，則 $D_{\mathbf u}f = \nabla f\cdot\mathbf u$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">等高線與梯度垂直</div>
+      <p>沿等高線移動，函數值不變，所以梯度與等高線的切向垂直。
+      這解釋了「梯度垂直於等高線」這個GIS與物理中的常見現象。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>12.4 Lagrange 乘數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Lagrange 乘數）</div>
+      <p>若 $f$ 在 $g=0$ 上有極值，且 $\nabla g\ne0$，則存在 $\lambda$ 使
+      $\nabla f = \lambda\nabla g$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：最大面積的矩形</div>
+      <p>周長 $2(x+y)=P$ 固定，最大化 $xy$。
+      $\nabla(xy)=(y,x)$，$\nabla(x+y)=(1,1)$，
+      所以 $(y,x)=\lambda(1,1)$ $\Rightarrow$ $x=y=P/4$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">幾何意義</div>
+      <p>最優點處，等高線（$f$ 的）與約束曲線（$g$ 的）相切——
+      否則沿約束曲線還能繼續改善 $f$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>12.5 向量與矩陣 <span class="tag">連結</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">線性代數的語言</div>
+      <p>多元微積分的「導數」是線性映射（第 4 冊《線性代數》第 8 章）：
+      <code>HasFDerivAt</code> 表達它。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Frechet 導數的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Calculus/FDeriv/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Calculus/FDeriv/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">HasFDerivAt</span> (f : <span class="bi">E</span> → <span class="bi">F</span>) (f' : <span class="bi">E</span> →<span class="bi">L</span>[𝕜] <span class="bi">F</span>) (x : <span class="bi">E</span>) :=
+  <span class="bi">HasFDerivAtFilter</span> f f' (𝓝 x ×ˢ pure x)</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：矩陣乘向量（線性映射的座標形式）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/Matrix/Mul.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/Matrix/Mul.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">mulVec</span> [<span class="bi">Fintype</span> n] (<span class="bi">M</span> : <span class="bi">Matrix</span> m n α) (v : n → α) : m → α
+  | i =&gt; (<span class="kw">fun</span> j =&gt; <span class="bi">M</span> i j) ⬝ᵥ v
+
+@[inherit_doc]</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：叉積（垂直於兩個向量的方向）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/LinearAlgebra/CrossProduct.lean" target="_blank" rel="noopener">mathlib/Mathlib/LinearAlgebra/CrossProduct.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">crossProduct</span> : (Fin <span class="num">3</span> → <span class="bi">R</span>) →ₗ[<span class="bi">R</span>] (Fin <span class="num">3</span> → <span class="bi">R</span>) →ₗ[<span class="bi">R</span>] Fin <span class="num">3</span> → <span class="bi">R</span> := <span class="kw">by</span>
+  <span class="kw">apply</span> <span class="bi">LinearMap</span>.mk₂ <span class="bi">R</span> <span class="kw">fun</span> a b : Fin <span class="num">3</span> → <span class="bi">R</span> =&gt;
+      ![a <span class="num">1</span> * b <span class="num">2</span> - a <span class="num">2</span> * b <span class="num">1</span>, a <span class="num">2</span> * b <span class="num">0</span> - a <span class="num">0</span> * b <span class="num">2</span>, a <span class="num">0</span> * b <span class="num">1</span> - a <span class="num">1</span> * b <span class="num">0</span>]
+  · <span class="kw">intros</span>
+    simp_rw [vec3_add, <span class="bi">Pi</span>.add_apply]
+    <span class="kw">apply</span> vec3_eq &lt;;&gt; ring
+  · <span class="kw">intros</span>
+    simp_rw [smul_vec3, <span class="bi">Pi</span>.smul_apply, smul_sub, smul_mul_assoc]
+  · <span class="kw">intros</span>
+    simp_rw [vec3_add, <span class="bi">Pi</span>.add_apply]
+    <span class="kw">apply</span> vec3_eq &lt;;&gt; ring
+  · <span class="kw">intros</span>
+    simp_rw [smul_vec3, <span class="bi">Pi</span>.smul_apply, smul_sub, mul_smul_comm]
+
+@[inherit_doc] <span class="kw">scoped</span>[<span class="bi">Matrix</span>] infixl:<span class="num">74</span> <span class="str">" ⨯₃ "</span> =&gt; <span class="bi">crossProduct</span></code></pre>
+</details>
+
+    <div class="box ex">
+      <div class="hd">例子：旋轉的雅可比</div>
+      <p>旋轉矩陣的行列式是 $1$，所以面積不變——
+      這是第 13 章換元公式的特例。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>12.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>偏導數存在 $\nRightarrow$ 可微；可微 $\Rightarrow$ 偏導數存在。</li>
+      <li>梯度給出最陡上升方向；等高線與梯度垂直。</li>
+      <li><strong>Lagrange 乘數</strong>：最優點處兩個梯度平行。</li>
+      <li>多元導數是線性映射（Frechet 導數）。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch11.html"><span class="lbl">← 第 11 章</span>微積分基本定理</a>
+<a class="next" href="ch13.html"><span class="lbl">第 13 章 →</span>多重積分與換元</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>導數的直覺</a>
+<a href="ch02.html"><span class="n">02</span>極限的語言</a>
+<a href="ch03.html"><span class="n">03</span>連續</a>
+<a href="ch04.html"><span class="n">04</span>導數</a>
+<a href="ch05.html"><span class="n">05</span>中值定理</a>
+<a href="ch06.html"><span class="n">06</span>極值與拐點</a>
+<a href="ch07.html"><span class="n">07</span>超越函數</a>
+<a href="ch08.html"><span class="n">08</span>無窮級數</a>
+<a href="ch09.html"><span class="n">09</span>黎曼積分</a>
+<a href="ch10.html"><span class="n">10</span>反常積分與 Gamma</a>
+<a href="ch11.html"><span class="n">11</span>微積分基本定理</a>
+<a href="ch12.html" class="active"><span class="n">12</span>多元微積</a>
+<a href="ch13.html"><span class="n">13</span>多重積分與換元</a>
+<a href="ch14.html"><span class="n">14</span>附錄：格林與 Stokes</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

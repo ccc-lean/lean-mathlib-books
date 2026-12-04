@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 2 章　線性映射 — 線性代數</title>
+<meta name="description" content="核、像、第一同定理與秩–零度定理。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">線性代數</a></h1>
+  <span class="sub">第 2 章　線性映射</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch02.html">第 2 章</a>
+  <a class="btn" href="ch01.html">← 上章</a>
+  <a class="btn" href="ch03.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>2.1 線性映射 <span class="tag">定義</span></h2>
+  <div class="body">
+    <p class="lead">線性映射是同時尊重加法與倍率的映射。</p>
+
+    <div class="box def">
+      <div class="hd">定義（$R$-線性映射）</div>
+      <p>映射 $f : M \to N$ 是 $R$-線性的，若對所有 $x, y \in M$、$r \in R$：</p>
+      <div class="math-block">$$f(x + y) = f(x) + f(y), \qquad f(r \cdot x) = r \cdot f(x)$$</div>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 的線性映射結構<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Module/LinearMap/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Module/LinearMap/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">LinearMap</span> {<span class="bi">R</span> <span class="bi">S</span> : Type*} [<span class="bi">Semiring</span> <span class="bi">R</span>] [<span class="bi">Semiring</span> <span class="bi">S</span>] (σ : <span class="bi">R</span> →+* <span class="bi">S</span>) (<span class="bi">M</span> : Type*)
+    (<span class="bi">M</span>₂ : Type*) [<span class="bi">AddCommMonoid</span> <span class="bi">M</span>] [<span class="bi">AddCommMonoid</span> <span class="bi">M</span>₂] [<span class="bi">Module</span> <span class="bi">R</span> <span class="bi">M</span>] [<span class="bi">Module</span> <span class="bi">S</span> <span class="bi">M</span>₂] extends
+    <span class="bi">AddHom</span> <span class="bi">M</span> <span class="bi">M</span>₂, <span class="bi">MulActionHom</span> σ <span class="bi">M</span> <span class="bi">M</span>₂
+
+<span class="cm">/-- The `MulActionHom` underlying a `LinearMap`. -/</span>
+add_decl_doc <span class="bi">LinearMap</span>.toMulActionHom
+
+<span class="cm">/-- The `AddHom` underlying a `LinearMap`. -/</span>
+add_decl_doc <span class="bi">LinearMap</span>.toAddHom</code></pre>
+</details>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\mathbb{R}^n \to \mathbb{R}^m$ 的矩陣乘法：線性；</li>
+        <li>求導 $D : \mathbb{R}[x] \to \mathbb{R}[x]$：線性；</li>
+        <li>積分 $I : C[0,1] \to \mathbb{R}$：線性；</li>
+        <li>平移 $x \mapsto x + v$：<strong>不</strong>線性（$f(0) = v \ne 0$）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">線性映射由基決定</div>
+      <p>若 $f$ 在某個基 $\{e_i\}$ 上的值已知，那麼 $f$ 就完全確定了：
+      因為每個 $x = \sum x_i e_i$，所以 $f(x) = \sum x_i f(e_i)$。</p>
+      <p>這是「有限維線性代數」所有算法的根源：
+      把問題降維成「對每個基向量做同樣的事」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>2.2 核與像 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>核</strong> $\ker f = \{x \mid f(x) = 0\}$；</li>
+        <li><strong>像</strong> $\operatorname{im} f = f[M]$。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：線性映射的核<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Module/Submodule/Ker.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Module/Submodule/Ker.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">ker</span> (f : <span class="bi">M</span> →ₛₗ[τ₁₂] <span class="bi">M</span>₂) : <span class="bi">Submodule</span> <span class="bi">R</span> <span class="bi">M</span> :=
+  comap f ⊥
+
+@[<span class="kw">simp</span>]</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：線性映射的像<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Module/Submodule/Range.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Module/Submodule/Range.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">range</span> [<span class="bi">RingHomSurjective</span> τ₁₂] (f : <span class="bi">M</span> →ₛₗ[τ₁₂] <span class="bi">M</span>₂) : <span class="bi">Submodule</span> <span class="bi">R</span>₂ <span class="bi">M</span>₂ :=
+  (map f ⊤).copy (<span class="bi">Set</span>.<span class="bi">range</span> f) <span class="bi">Set</span>.image_univ.symm</code></pre>
+</details>
+
+    <div class="box thm">
+      <div class="hd">定理（第一同定理）</div>
+      <p>存在唯一的同構 $M/\ker f \cong \operatorname{im} f$，使合成 $\pi \circ f$ 等於它。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">和第 3 冊《代數學》完全平行</div>
+      <p>那裡是「群同態 $\Rightarrow$ 商群同構」，這裡是「線性映射 $\Rightarrow$ 商模同構」。
+      同構的證明方式也一樣：定義 $\bar f(x + \ker f) = f(x)$，
+      再驗證它是良定義的線性同構。</p>
+      <p>這就是抽象的報酬：一份技巧用十次。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>2.3 秩–零度定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（秩–零度）</div>
+      <p>若 $M$ 有限維且 $f : M \to N$ 線性，則</p>
+      <div class="math-block">$$\dim M = \dim\ker f + \dim \operatorname{im} f$$</div>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：一個三元方程組</div>
+      <p>設 $f : \mathbb{R}^3 \to \mathbb{R}^2$ 線性。若 $\dim\ker f = 1$，
+      則 $\dim\operatorname{im} f = 2$，因此 $f$ 是滿射；
+      反過來，若像的維數是 $1$，則核的維數是 $2$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這個定理如此基本</div>
+      <p>它把「解的空間有多大」和「答案的空間有多大」連接起來。
+      線性方程組的解集是仿射空間 $x_0 + \ker f$，
+      所以解的個數（連續情形下是「自由度」）完全由核的維數決定。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>2.4 線性同構 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（線性同構）</div>
+      <p>線性映射 $f : M \to N$ 是<strong>同構</strong>，若存在線性映射 $g : N \to M$
+      使 $g \circ f = \mathrm{id}_M$ 且 $f \circ g = \mathrm{id}_N$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：線性同構的結構<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Module/Equiv/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Module/Equiv/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">LinearEquiv</span> {<span class="bi">R</span> : Type*} {<span class="bi">S</span> : Type*} [<span class="bi">Semiring</span> <span class="bi">R</span>] [<span class="bi">Semiring</span> <span class="bi">S</span>] (σ : <span class="bi">R</span> →+* <span class="bi">S</span>)
+  {σ' : <span class="bi">S</span> →+* <span class="bi">R</span>} [<span class="bi">RingHomInvPair</span> σ σ'] [<span class="bi">RingHomInvPair</span> σ' σ] (<span class="bi">M</span> : Type*) (<span class="bi">M</span>₂ : Type*)
+  [<span class="bi">AddCommMonoid</span> <span class="bi">M</span>] [<span class="bi">AddCommMonoid</span> <span class="bi">M</span>₂] [<span class="bi">Module</span> <span class="bi">R</span> <span class="bi">M</span>] [<span class="bi">Module</span> <span class="bi">S</span> <span class="bi">M</span>₂] extends <span class="bi">LinearMap</span> σ <span class="bi">M</span> <span class="bi">M</span>₂, <span class="bi">M</span> ≃+ <span class="bi">M</span>₂
+
+<span class="kw">attribute</span> [coe] <span class="bi">LinearEquiv</span>.toLinearMap
+
+<span class="cm">/-- The linear map underlying a linear equivalence. -/</span>
+add_decl_doc <span class="bi">LinearEquiv</span>.toLinearMap
+
+<span class="cm">/-- The additive equivalence of types underlying a linear equivalence. -/</span>
+add_decl_doc <span class="bi">LinearEquiv</span>.<span class="bi">toAddEquiv</span>
+
+<span class="cm">/-- The backwards directed function underlying a linear equivalence. -/</span>
+add_decl_doc <span class="bi">LinearEquiv</span>.<span class="bi">invFun</span>
+
+<span class="cm">/-- `LinearEquiv.invFun` is a right inverse to the linear equivalence's underlying function. -/</span>
+add_decl_doc <span class="bi">LinearEquiv</span>.<span class="bi">right_inv</span>
+
+<span class="cm">/-- `LinearEquiv.invFun` is a left inverse to the linear equivalence's underlying function. -/</span>
+add_decl_doc <span class="bi">LinearEquiv</span>.<span class="bi">left_inv</span></code></pre>
+</details>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>$f : M \to N$ 是同構 $\iff$ $f$ 是單射 $\iff$ $f$ 是滿射
+      $\iff$ $\dim\ker f = 0$（有限維）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>$(x, y) \mapsto (x + y, x - y)$ 是 $\mathbb{R}^2 \to \mathbb{R}^2$ 的同構，
+      逆映射是 $(u, v) \mapsto ((u+v)/2, (u-v)/2)$。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">無限維要小心</div>
+      <p>在有限維，單射 $\iff$ 滿射 $\iff$ 同構。
+      在無限維則<strong>失敗</strong>：單射映射 $\mathbb{R}^{\mathbb{N}} \to \mathbb{R}^{\mathbb{N}}$
+      $(x_0,x_1,\dots)\mapsto (0,x_0,x_1,\dots)$ 單射但不是滿射。</p>
+      <p>第 14 章會回到這件事：無限維線性代數有本质不同的味道。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>2.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li><strong>線性映射</strong>尊重加法與倍率；由基上的值完全決定。</li>
+      <li><strong>核</strong>與<strong>像</strong>是兩個子模；第一同定理給出 $M/\ker f \cong \operatorname{im} f$。</li>
+      <li><strong>秩–零度定理</strong>：$\dim M = \dim\ker f + \dim\operatorname{im} f$。</li>
+      <li>有限維時「單射 $\iff$ 滿射 $\iff$ 同構」；無限維時失敗。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch01.html"><span class="lbl">← 第 1 章</span>向量空間與模</a>
+<a class="next" href="ch03.html"><span class="lbl">第 3 章 →</span>基與維數</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>向量空間與模</a>
+<a href="ch02.html" class="active"><span class="n">02</span>線性映射</a>
+<a href="ch03.html"><span class="n">03</span>基與維數</a>
+<a href="ch04.html"><span class="n">04</span>矩陣</a>
+<a href="ch05.html"><span class="n">05</span>行列式</a>
+<a href="ch06.html"><span class="n">06</span>秩與線性方程組</a>
+<a href="ch07.html"><span class="n">07</span>特徵多項式與特徵值</a>
+<a href="ch08.html"><span class="n">08</span>對角化與最小多項式</a>
+<a href="ch09.html"><span class="n">09</span>內積空間</a>
+<a href="ch10.html"><span class="n">10</span>正交化與分解</a>
+<a href="ch11.html"><span class="n">11</span>雙線性形式與對偶</a>
+<a href="ch12.html"><span class="n">12</span>范數與壓縮算子</a>
+<a href="ch13.html"><span class="n">13</span>Jordan 與奇異值分解</a>
+<a href="ch14.html"><span class="n">14</span>無限維線性代數預覽</a>
+<a href="ch15.html"><span class="n">15</span>附錄：張量與外積</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

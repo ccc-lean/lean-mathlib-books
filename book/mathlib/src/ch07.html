@@ -1,0 +1,166 @@
+<section class="sec" id="s1">
+  <h2>7.1 范數空間：先有度量，再有向量 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">分析學的第一個物件是「帶距離的加法群」，然後才是「帶向量結構的空間」。</p>
+
+    <div class="box def">
+      <div class="hd">定義（<code>NormedAddCommGroup</code> 與 <code>NormedSpace</code>）</div>
+      <p><code>NormedAddCommGroup E</code>：一個交換加法群，帶一個範數
+      <code>norm : E → ℝ</code>，滿足正定性與三角不等式；
+      其距離定義為 $d(x,y) = \|x-y\|$。</p>
+      <p><code>NormedSpace R E</code>：<code>NormedAddCommGroup E</code> 加上
+      <code>Algebra R E</code>，並要求</p>
+      <div class="math-block">$$\|r \cdot x\| = \|r\| \cdot \|x\| \qquad (r \in R, x \in E).$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼分成兩層</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>先群</strong>：加法群 + 範數就足以談「連續」「極限」「完备性」，
+          與有沒有向量結構無關。於是「$\mathbb{R}$ 上的連續函數」這類概念
+          不需要任何線性代數。</li>
+        <li><strong>後空間</strong>：加上標量作用後，才能談線性映射、基、維數。</li>
+      </ul>
+      <p>這個分層也解釋了為什麼 <code>ContinuousLinearMap</code> 需要
+      <code>NormedSpace</code>：連續性需要度量，度量需要範數，範數需要群。</p>
+    </div>
+
+    {{lean:normed_space|對照：<code>NormedSpace</code>——范數 + 標量作用}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>7.2 連續線性映射 <span class="tag">核心</span></h2>
+  <div class="box def">
+      <div class="hd">定義（<code>ContinuousLinearMap</code>）</div>
+      <p>「連續的線性映射」被<strong>打包</strong>成一個結構：
+      底層是一個 <code>LinearMap</code>，外加連續性證明。
+      它的運算（合成、加法、scalar 作用）在類別層面定義。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">打包的好處</div>
+      <ul style="margin:.2rem 0 0">
+        <li>可以直接寫 <code>ContinuousLinearMap ℝ E E'</code> 作為定理的主語，
+          而不是「$\forall f : E →ₗ[ℝ] E', \mathrm{Continuous}\ f \to \dots$」；</li>
+        <li>它自帶「連續」資訊，於是合成定理不需要再提連續性；
+          這對「算子代數」特別重要（合成運算子連續是有意義的命題）。</li>
+        <li>範數 $\lVert f\rVert := \sup_{\|x\|\le1}\|f(x)\|$ 可以被證明是有限且達成。</li>
+      </ul>
+      <p>類似的打包還有 <code>LinearMap</code>、<code>LinearEquiv</code>、
+      <code>AddMonoidHom</code>、<code>RingHom</code>、<code>AlgHom</code>……
+      這是 mathlib 的風格：<strong>把「有結構的映射」當成一等公民</strong>。</p>
+    </div>
+
+    {{lean:continuous_linear_map|對照：<code>ContinuousLinearMap</code>——連續線性映射的打包}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>7.3 導數與光滑性 <span class="tag">核心</span></h2>
+  <div class="box note">
+      <div class="hd">兩個層次：逐點與整體</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>HasDerivAt f x f'</code>：在<strong>一點</strong>可微，微分恰為 $f'$；
+          這是「唯一線性近似」的精確版本（第 2 章的 <code>HasFDerivAt</code> 的多變數版）。</li>
+        <li><code>HasMFDerivAt</code>、<code>MDifferentiableAt</code>：流形上的對應物。</li>
+        <li><code>ContDiff n f</code>：$n$ 階連續可微——「整體」的光滑性。</li>
+      </ul>
+      <p>兩者的分工：逐點的版本適合做局部推理（泰勒展開、鏈式法則），
+      整體的版本適合做結構性陳述（插值不等式、函數空間）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「階」的無窮版本</div>
+      <p><code>ContDiff ℝ ∞ f</code> 表示「每個有限階都光滑」。
+      mathlib 還有 <code>ContDiffWithinAt</code>（帶範圍）、
+      <code>ContDiffAt</code>（逐點），
+      以及 <code>WithLp</code> 之類的「$p$-可微」變體（對 $p\ne1$ 的 Sobolev 空間）。</p>
+    </div>
+
+    {{lean:has_deriv_at|對照：<code>HasDerivAt</code>——「微分恰為此」的結構}}
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>7.4 L-space 與 E-space <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">兩種風格的微積分</div>
+      <p>mathlib 的分析裡有兩套並行的記號，歷史上有「L-space」（Lebesgue 風格）
+      與「E-space」（Euclidean 風格）之分，今天已融合但痕跡仍在：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>E-space</strong>：<code>Continuous f</code>、<code>ContinuousAt</code>、
+          <code>HasFDerivAt</code>、<code>IsOpen</code>……
+          特色是「每個量都有自己的前綴」。</li>
+        <li><strong>L-space</strong>：<code>MeasurableSet</code>、<code>a.e.</code>、
+          <code>integral</code>……特色是「一切以測度論為背景」。</li>
+      </ul>
+      <p>兩者的橋樑是 <code>Filter</code>：<code>Continuous</code> 與
+      <code>MeasureTheory.Measure.a.e.</code> 都能用濾表達，
+      於是「幾乎處處」的陳述可以與「連續」的陳述互相轉換。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">數學上的對應</div>
+      <p>「$\epsilon$–$\delta$」與「序列準則」的等價，在一般拓撲空間裡<strong>不成立</strong>
+      （需要第一可數性）；在度量空間裡成立。
+      mathlib 把這個差別寫成類別
+      <code>FirstCountableTopology</code>、<code>SecondCountableTopology</code>，
+      並在 <code>Topology/Instances/ENNReal.lean</code> 等處為標準空間提供實例。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>7.5 分析的檔案地圖 <span class="tag">導覽</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd"><code>Mathlib/Analysis/</code> 的分區</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>Calculus/</code>：導數、積分（<code>Deriv/</code>、<code>FDeriv/</code>、
+          <code>ContDiff/</code>、<code>MeanValue.lean</code>、<code>ImplicitFunction/</code>）；</li>
+        <li><code>Normed/</code>：范數空間、賦值（<code>Normed/</code>、<code>Module/</code>）、
+          巴拿赫空間；</li>
+        <li><code>InnerProductSpace/</code>：內積空間、希爾伯特空間、傅立葉分析；</li>
+        <li><code>SpecialFunctions/</code>：Γ 函數、Bessel、多項式（Hurwitz、Legendre…）；</li>
+        <li><code>Asymptotics/</code>：漸近展開；</li>
+        <li><code>Complex/</code>：複數與上半平面（含<strong>雙曲度量</strong>）；</li>
+        <li><code>Distribution/</code>：分佈理論（Dirac δ、函數空間上的作用）；</li>
+        <li><code>Calculus/Deriv.lean</code> 等：<code>Deriv</code> 的各種版本。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>7.6 陷阱與要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box warn">
+      <div class="hd">陷阱：連續 ≠ 可微</div>
+      <p>mathlib 把它們分成兩個類別（<code>Continuous</code> 與 <code>HasDerivAt</code>），
+      所以「連續函數可微」這種錯誤會直接編譯失敗。
+      這是類別系統的又一項好處：<strong>把錯誤擋在型別層面</strong>。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱：連續線性映射的「有界性」是免費的</div>
+      <p>在有限維空間上，任何線性映射都連續；但在一般的範數空間上，
+      線性映射可能不連續（例如 $\mathbb{R}^{\mathbb{N}}$ 上的某些算子）。
+      mathlib 的定理 <code>LinearMap.continuous_of_finiteDimensional</code>
+      說明有限維時自動連續。
+      寫定理時若要「任意線性映射」，就要小心加上這個假設。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li><code>NormedAddCommGroup</code>（群 + 範數）→ <code>NormedSpace</code>（加標量作用）。</li>
+        <li>連續線性映射被打包成結構，自帶連續性資訊。</li>
+        <li>逐點（<code>HasDerivAt</code>）與整體（<code>ContDiff</code>）的分工。</li>
+        <li>L-space 與 E-space 兩套記號，橋樑是 <code>Filter</code>。</li>
+        <li>類別系統把「連續卻不可微」這類錯誤擋在編譯期。</li>
+      </ul>
+    </div>
+  </div>
+</section>

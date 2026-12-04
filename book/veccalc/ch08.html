@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 8 章　格林函數與基本解 — 向量微積分</title>
+<meta name="description" content="Green 恆等式、Dirichlet 格林函數、Laplace 的基本解與映像法。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">向量微積分</a></h1>
+  <span class="sub">第 8 章　格林函數與基本解</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch08.html">第 8 章</a>
+  <a class="btn" href="ch07.html">← 上章</a>
+  <a class="btn" href="ch09.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>8.1 格林函數：把「解方程」變成「算積分」 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">格林函數是偏微分方程與積分之間的橋樑：它把 $f$ 變成一個可以積分的函數。</p>
+
+    <div class="box def">
+      <div class="hd">定義（Dirichlet 格林函數）</div>
+      <p>設 $\Omega\subseteq\mathbb{R}^n$ 是有界區域。格林函數 $G(x,y)$（$x,y\in\Omega$）滿足：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>(i) 對每個 $y$，函數 $x \mapsto G(x,y)$ 在 $\Omega\setminus\{y\}$ 上滿足
+        $$-\Delta_x G(x,y) = 0 ,$$</li>
+        <li>(ii) $G(x,y) = 0$ 對 $x\in\partial\Omega$；</li>
+        <li>(iii) $G$ 在 $(x,y)=(y,y)$ 處有奇性：$\lim_{x\to y} G(x,y) = +\infty$，
+        而「奇性的大小」由 $\Delta_x G(x,y) = -\delta_y$ 精確記錄。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">怎樣「看見」奇性</div>
+      <p>取 $x$ 在以 $y$ 為心、半徑 $\varepsilon$ 的球內，
+      對 $-\Delta_x G(\cdot,y)$ 用高斯定理：</p>
+      <div class="math-block">$$\int_{B_\varepsilon(y)} -\Delta_x G(x,y)\,dx
+        = -\int_{\partial B_\varepsilon(y)}\partial_n G\,dS \to -1 ,$$</div>
+      <p>（最後一步由 $G\sim \Phi$，即 $G \approx c\,|x-y|^{2-n}$，算出面積分。）
+      這就是「$\Delta_x G = -\delta_y$」在分佈意義下的意思。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（格林函數的表示公式）</div>
+      <p>設 $u\in C^2(\Omega)\cap C(\overline\Omega)$ 滿足</p>
+      <div class="math-block">$$\Delta u = f \text{ 於 }\Omega, \qquad u = 0 \text{ 於 }\partial\Omega.$$</div>
+      <p>則</p>
+      <div class="math-block">$$u(x) = \int_\Omega G(x,y)\,f(y)\,dy .$$</div>
+      <p>特別地，$G$ 唯一（由唯一的 Dirichlet 問題解得出），
+      而且 $G(x,y) = G(y,x)$（對稱性）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的骨架</div>
+      <p>對 $u$ 與 $G(\cdot,y)$ 使用第二格林恆等式
+      （第 5.4 節），但在 $y$ 處挖去一個小球 $B_\varepsilon(y)$：</p>
+      <ol style="margin:.2rem 0 0">
+        <li>在 $\Omega\setminus\overline{B_\varepsilon(y)}$ 上套用第二格林恆等式：</li>
+        <li>內邊界 $\partial B_\varepsilon(y)$ 上的項給出
+        $\int_{\partial B_\varepsilon} G\,\partial_n u - u\,\partial_n G$，
+        令 $\varepsilon\to0$：$u$ 項趨於 $0$（$u$ 有界、面積 $\to0$），
+        $G$ 項趨於 $-u(y)$（用 $G$ 的奇性與 $\int_{\partial B_\varepsilon}\partial_nG\to-1$）；</li>
+        <li>外邊界 $\partial\Omega$ 上的項因 $u=0$、$G=0$ 而消失；</li>
+        <li>留下的正是 $u(x) = \int_\Omega G(x,y)f(y)\,dy$ ✓。</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>8.2 Laplace 方程的基本解 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（基本解 / 格林函數在 ℝⁿ）</div>
+      <p>令 $\omega_{n-1} := |S^{n-1}|$ 為單位球面 $(n-1)$ 維測度。
+      對 $n\ge3$：</p>
+      <div class="math-block">$$\Phi(x) = -\frac{1}{(n-2)\omega_{n-1}}\,\|x\|^{2-n}
+        \qquad\text{滿足}\qquad \Delta\Phi = \delta_0 .$$</div>
+      <p>對 $n=2$：$\Phi(x) = \dfrac{1}{2\pi}\log\|x\|$，同樣滿足 $\Delta\Phi = \delta_0$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">基本解的推導（徑向函數）</div>
+      <p>猜測 $\Phi(x) = c\,\|x\|^{2-n}$（徑向）。對 $r = \|x\|$，
+      在 $r\ne0$ 處</p>
+      <div class="math-block">$$\Delta \Phi = \Phi'' + \frac{n-1}{r}\Phi' ,$$</div>
+      <p>其中 $\Phi' = c(2-n)r^{1-n}$、$\Phi'' = c(2-n)(1-n)r^{-n}$，
+      相加得 $\Delta\Phi = 0$ ✓（在 $r>0$）。</p>
+      <p>常数 $c$ 由「奇性」決定：對 $B_\varepsilon(0)$ 用高斯定理，</p>
+      <div class="math-block">$$1 = \int_{B_\varepsilon}\Delta\Phi
+        = \int_{\partial B_\varepsilon}\partial_n\Phi\,dS
+        = \Phi'(\varepsilon)\cdot \omega_{n-1}\varepsilon^{n-1}
+        = c(2-n)\omega_{n-1},$$</div>
+      <p>故 $c = -\dfrac{1}{(n-2)\omega_{n-1}}$ ✓。</p>
+      <p>三維情形：$\omega_2 = 4\pi$，故 $\Phi(x) = -\dfrac{1}{4\pi\|x\|}$ ✓
+      （這正是點電荷的電位，$\frac{1}{4\pi\varepsilon_0}$ 的因子由單位制決定）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">基本解的物理意義</div>
+      <p>$\Phi$ 是「把單位質量的源放在原點」所產生的位勢：
+      它的通量在每個半徑 $r$ 的球面上都是 $1$，
+      正符合「源產生固定的總流出量」這一事實。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：球體體積（基本解常數中的 $\omega_{n-1}$）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Measure/Lebesgue/VolumeOfBalls.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Measure/Lebesgue/VolumeOfBalls.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">volume_ball</span> (x : <span class="bi">EuclideanSpace</span> ℝ ι) (r : ℝ) :
+    volume (<span class="bi">Metric</span>.ball x r) = (.ofReal r) ^ card ι *
+      .ofReal (√π ^ card ι / <span class="bi">Gamma</span> (card ι / <span class="num">2</span> + <span class="num">1</span>)) := <span class="kw">by</span>
+  obtain hr | hr := le_total r <span class="num">0</span>
+  · <span class="kw">rw</span> [<span class="bi">Metric</span>.ball_eq_empty.mpr hr, measure_empty, ← zero_eq_ofReal.mpr hr, zero_pow card_ne_zero,
+      zero_mul]
+  · suffices volume (<span class="bi">Metric</span>.ball (<span class="num">0</span> : <span class="bi">EuclideanSpace</span> ℝ ι) <span class="num">1</span>) =
+        .ofReal (√π ^ card ι / <span class="bi">Gamma</span> (card ι / <span class="num">2</span> + <span class="num">1</span>)) <span class="kw">by</span>
+      <span class="kw">rw</span> [<span class="bi">Measure</span>.addHaar_ball _ _ hr, <span class="kw">this</span>, ofReal_pow hr, finrank_euclideanSpace]
+    <span class="kw">rw</span> [← (<span class="bi">PiLp</span>.volume_preserving_toLp ι).measure_preimage
+      measurableSet_ball.nullMeasurableSet]
+    <span class="kw">simp</span> only [<span class="bi">Set</span>.preimage, ball_zero_eq _ zero_le_one, one_pow, <span class="bi">Set</span>.mem_ofPred_eq]
+    convert! volume_sum_rpow_lt_one ι one_le_two using <span class="num">4</span>
+    · <span class="kw">simp</span> [sq_abs]
+    · <span class="kw">rw</span> [<span class="bi">Gamma_add_one</span> (<span class="kw">by</span> <span class="kw">simp</span>), <span class="bi">Gamma_one_half_eq</span>, ← mul_assoc, mul_div_cancel₀ _
+        two_ne_zero, one_mul]</code></pre>
+</details>
+    <details class="lean">
+<summary>對照：歐氏空間中的球體體積<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Measure/Lebesgue/VolumeOfBalls.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Measure/Lebesgue/VolumeOfBalls.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">volume_ball</span> (x : <span class="bi">E</span>) (r : ℝ) :
+    volume (<span class="bi">Metric</span>.ball x r) = (.ofReal r) ^ finrank ℝ <span class="bi">E</span> *
+      .ofReal (√π ^ finrank ℝ <span class="bi">E</span> / <span class="bi">Gamma</span> (finrank ℝ <span class="bi">E</span> / <span class="num">2</span> + <span class="num">1</span>)) := <span class="kw">by</span>
+  <span class="kw">rw</span> [← ((stdOrthonormalBasis ℝ <span class="bi">E</span>).measurePreserving_repr_symm).measure_preimage
+      measurableSet_ball.nullMeasurableSet]
+  <span class="kw">have</span> : <span class="bi">Nonempty</span> (Fin (finrank ℝ <span class="bi">E</span>)) := Fin.pos_iff_nonempty.mp finrank_pos
+  <span class="kw">have</span> := <span class="bi">EuclideanSpace</span>.<span class="bi">volume_ball</span> (Fin (finrank ℝ <span class="bi">E</span>)) ((stdOrthonormalBasis ℝ <span class="bi">E</span>).repr x) r
+  simp_rw [<span class="bi">Fintype</span>.card_fin] <span class="kw">at</span> <span class="kw">this</span>
+  convert <span class="kw">this</span>
+  <span class="kw">simp</span> only [<span class="bi">LinearIsometryEquiv</span>.preimage_ball, <span class="bi">LinearIsometryEquiv</span>.symm_symm]</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>8.3 映像法 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（球內的格林函數）</div>
+      <p>設 $\Omega = B_R(0)\subseteq\mathbb{R}^3$，$y\ne0$，
+      令 $y^* := \dfrac{R^2}{\|y\|^2}y$（$y$ 關於球面 $B_R$ 的<strong>反演點</strong>）。
+      則</p>
+      <div class="math-block">$$G(x,y) = -\frac{1}{4\pi}\left(\frac{1}{\|x-y\|} - \frac{R}{\|x-y^*\|}\right)$$</div>
+      <p>是 $B_R$ 的 Dirichlet 格林函數。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這個公式對</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>齊次性</strong>：兩項都是基本解的平移，故在 $x\ne y$ 處
+        $\Delta_x G = 0$ ✓。</li>
+        <li><strong>奇性</strong>：只有第一項在 $x=y$ 處有奇性，
+        第二項在 $x=y^*$ 處有奇性，但 $y^*\notin B_R$，故在 $B_R$ 內無奇點 ✓。</li>
+        <li><strong>邊界零值</strong>：當 $x\in\partial B_R$（即 $\|x\|=R$）時，
+        有 $\dfrac{1}{\|x-y\|} = \dfrac{R}{\|x-y^*\|}$——
+        這是反演的定義的直接結論（可由餘弦定理驗證），
+        故 $G(x,y)=0$ ✓。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：球內的點電荷</div>
+      <p>設 $\Omega = B_R(0)$，$q$ 為置於原點的電荷。
+      電位滿足 $\Delta\varphi = 0$（$\Omega$ 內除原點）、
+      $\varphi|_{\partial\Omega} = 0$。用格林函數：</p>
+      <div class="math-block">$$\varphi(x) = -\frac{q}{4\pi}\left(\frac{1}{\|x\|}-\frac{R}{\|x^*\|}\right),
+        \qquad x^* = \frac{R^2}{\|x\|^2}x .$$</div>
+      <p>當 $x \to 0$ 時，第一項發散（點電荷的奇性），
+      第二項趨近 $-R/\|x^*\| = -\|x\|/R \to 0$ ✓。
+      這就是「影像法」：把邊界條件反射成另一個源。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>8.4 陷阱與要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box warn">
+      <div class="hd">陷阱：格林函數依賴區域與邊界條件</div>
+      <p>$G(x,y)$ 不是 $\Phi(x-y)$：它必須滿足「在邊界上為零」，
+      因此依賴 $\Omega$ 與邊界條件（Dirichlet、Neumann、Robin 各有不同）。
+      對 Neumann 條件，格林函數改成「在邊界上 $\partial_n G = 0$」，
+      且其定義有一個加法常數的歧義（對應零模態）。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱：對稱性不是自動的</div>
+      <p>$G(x,y)=G(y,x)$ 是相當深刻的結果（它對應 Green 函數的自伴性），
+      它的證明需要對兩個變數同時用格林恆等式。
+      在實際計算中，人們常用「對稱性」來加速：只算一半的區域。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>Dirichlet 格林函數：$-\Delta_xG(x,y)=\delta_y$，$G|_{\partial\Omega}=0$。</li>
+        <li>表示公式：$u(x)=\int_\Omega G(x,y)f(y)dy$（由第二格林恆等式 + 挖去小球）。</li>
+        <li>基本解：$\Phi = -\frac{1}{(n-2)\omega_{n-1}}\|x\|^{2-n}$（$n\ge3$），$\frac{1}{2\pi}\log\|x\|$（$n=2$）。</li>
+        <li>映像法：球內格林函數 $G = \Phi(x-y)-\Phi(x-y^*)$，$y^*$ 為反演點。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch07.html"><span class="lbl">← 第 7 章</span>Helmholtz 分解</a>
+<a class="next" href="ch09.html"><span class="lbl">第 9 章 →</span>曲線坐標系</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>向量與向量場</a>
+<a href="ch02.html"><span class="n">02</span>重積分與換元</a>
+<a href="ch03.html"><span class="n">03</span>曲線與曲面</a>
+<a href="ch04.html"><span class="n">04</span>線積分與面積分</a>
+<a href="ch05.html"><span class="n">05</span>三大定理</a>
+<a href="ch06.html"><span class="n">06</span>微分形式的統一</a>
+<a href="ch07.html"><span class="n">07</span>Helmholtz 分解</a>
+<a href="ch08.html" class="active"><span class="n">08</span>格林函數與基本解</a>
+<a href="ch09.html"><span class="n">09</span>曲線坐標系</a>
+<a href="ch10.html"><span class="n">10</span>物理應用</a>
+<a href="ch11.html"><span class="n">11</span>張量記號</a>
+<a href="appA.html"><span class="n">A</span>mathlib 向量微積分 API 導覽</a>
+<a href="appB.html"><span class="n">B</span>進階主題與文獻</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

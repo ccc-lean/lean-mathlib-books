@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 11 章　收斂模式 — 機率統計</title>
+<meta name="description" content="依概率、依分佈、$L^p$、幾乎必然及其關係。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">機率統計</a></h1>
+  <span class="sub">第 11 章　收斂模式</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch11.html">第 11 章</a>
+  <a class="btn" href="ch10.html">← 上章</a>
+  <a class="btn" href="ch12.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>11.1 四種收斂 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">「$X_n\to X$」在機率論裡有四種意思，它們互相關聯但不等價。</p>
+
+    <div class="box def">
+      <div class="hd">定義（四種收斂）</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>依概率</strong>（$\to\mathbb{P}$）：$\forall\varepsilon,\ \mathbb{P}(|X_n-X|>\varepsilon)\to0$；</li>
+        <li><strong>幾乎必然</strong>（$\to$ a.s.）：壞事件只發生有限次；</li>
+        <li><strong>依分佈</strong>（$\to_d$）：CDF 逐點收斂（有限度的跳躍點除外）；</li>
+        <li><strong>依 $L^p$</strong>：$\mathbb{E}|X_n-X|^p\to0$。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：依測度收斂的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Function/ConvergenceInMeasure.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Function/ConvergenceInMeasure.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">TendstoInMeasure</span> [<span class="bi">EDist</span> <span class="bi">E</span>] {_ : <span class="bi">MeasurableSpace</span> α} (μ : <span class="bi">Measure</span> α) (f : ι → α → <span class="bi">E</span>)
+    (l : <span class="bi">Filter</span> ι) (g : α → <span class="bi">E</span>) : Prop :=
+  ∀ ε, <span class="num">0</span> &lt; ε → <span class="bi">Tendsto</span> (<span class="kw">fun</span> i =&gt; μ { x | ε ≤ edist (f i x) (g x) }) l (𝓝 <span class="num">0</span>)</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：依分佈收斂的積分刻畫<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Function/ConvergenceInDistribution.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Function/ConvergenceInDistribution.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">tendstoInDistribution_iff_forall_integral_rclike_tendsto</span>
+    (𝕜 : Type*) [<span class="bi">RCLike</span> 𝕜] [<span class="bi">OpensMeasurableSpace</span> <span class="bi">E</span>]
+    (hX : ∀ i, <span class="bi">AEMeasurable</span> (<span class="bi">X</span> i) (μ i)) (hZ : <span class="bi">AEMeasurable</span> <span class="bi">Z</span> μ') :
+    <span class="bi">TendstoInDistribution</span> <span class="bi">X</span> l <span class="bi">Z</span> μ μ' ↔
+      ∀ f : <span class="bi">E</span> →ᵇ 𝕜, <span class="bi">Tendsto</span> (<span class="kw">fun</span> i ↦ ∫ ω, f (<span class="bi">X</span> i ω) ∂(μ i)) l (𝓝 (∫ ω, f (<span class="bi">Z</span> ω) ∂μ')) := <span class="kw">by</span>
+  <span class="kw">have</span> h_map (i) (f : <span class="bi">E</span> →ᵇ 𝕜) :
+      ∫ x, f x ∂(μ i).map (<span class="bi">X</span> i) = ∫ ω, f (<span class="bi">X</span> i ω) ∂(μ i) := integral_map (hX i) (<span class="kw">by</span> fun_prop)
+  <span class="kw">have</span> h_map' (f : <span class="bi">E</span> →ᵇ 𝕜) :
+      ∫ x, f x ∂μ'.map <span class="bi">Z</span> = ∫ ω, f (<span class="bi">Z</span> ω) ∂μ' := integral_map hZ (<span class="kw">by</span> fun_prop)
+  <span class="kw">refine</span> ⟨<span class="kw">fun</span> h f ↦ ?_, <span class="kw">fun</span> h ↦ ⟨hX, hZ, ?_⟩⟩
+  · <span class="kw">have</span> hf := (<span class="bi">ProbabilityMeasure</span>.tendsto_iff_forall_integral_rclike_tendsto 𝕜).mp h.<span class="bi">tendsto</span> f
+    simpa [h_map, h_map'] using hf
+  · <span class="kw">apply</span> (<span class="bi">ProbabilityMeasure</span>.tendsto_iff_forall_integral_rclike_tendsto (Ω := <span class="bi">E</span>) 𝕜).mpr
+    <span class="kw">intro</span> f
+    simpa [h_map, h_map'] using h f</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>11.2 關係圖 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（收斂模式之間的包含）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>幾乎必然 $\Rightarrow$ 依概率 $\Rightarrow$ 依分佈；</li>
+        <li>$L^p$ 收斂 $\Rightarrow$ 依概率 $\Rightarrow$ 依分佈；</li>
+        <li>依概率 + 有界（被某個可積隨機變數控制）$\Rightarrow$ 依分佈；
+        </li>
+        <li>依分佈 + 極限為常數 $\Rightarrow$ 依概率。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：依分佈不推出依概率</div>
+      <p>令 $X_n$ 在 $\mathbb{N}$ 上均勻取值 $\{1,\dots,n\}$。
+      對每個固定的 $k$，$\mathbb{P}(X_n=k)\to0$，所以 $X_n\to0$ 依分佈；
+      但對 $\varepsilon=1/2$，$\mathbb{P}(|X_n|>1/2)=1$ 對每個 $n$，
+      不依概率收斂。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Skorokhod 表示</div>
+      <p>在適當條件下，依分佈收斂可以「改造」成幾乎必然收斂——
+      這說明依分佈資訊其實相當豐富。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>11.3 應用：連續映射定理 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（連續映射定理）</div>
+      <p>若 $X_n\to X$ 依概率（或依分佈）且 $g$ 連續，則 $g(X_n)\to g(X)$ 依概率。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼 CLT 只用「依分佈」</div>
+      <p>因為 CLT 斷言的是分布的性質，不是「樣本路徑」的性質。
+      用 Skorokhod 定理可以把依分佈轉成幾乎必然，再套用連續映射定理——
+      這是證明 CLT 的標準策略。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">連續性假設不可去</div>
+      <p>若 $g$ 不連續，結論可能失敗：
+      令 $X_n\equiv X$，則 $X_n\to X$ 依分佈，
+      但若 $g$ 在 $X$ 的值處不連續，$g(X_n)$ 可能不收斂到 $g(X)$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>11.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>四種收斂：a.s.、依概率、依分佈、$L^p$。</li>
+      <li>a.s. 與 $L^p$ 都推出依概率；依概率推出依分佈。</li>
+      <li>連續映射定理把收斂性傳給極限。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch10.html"><span class="lbl">← 第 10 章</span>中央極限定理</a>
+<a class="next" href="ch12.html"><span class="lbl">第 12 章 →</span>抽樣與估計</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>樣本空間與事件</a>
+<a href="ch02.html"><span class="n">02</span>條件機率</a>
+<a href="ch03.html"><span class="n">03</span>獨立性</a>
+<a href="ch04.html"><span class="n">04</span>隨機變數與分布函數</a>
+<a href="ch05.html"><span class="n">05</span>期望</a>
+<a href="ch06.html"><span class="n">06</span>變異數與矩</a>
+<a href="ch07.html"><span class="n">07</span>聯合分布與邊際</a>
+<a href="ch08.html"><span class="n">08</span>條件期望</a>
+<a href="ch09.html"><span class="n">09</span>大數定律</a>
+<a href="ch10.html"><span class="n">10</span>中央極限定理</a>
+<a href="ch11.html" class="active"><span class="n">11</span>收斂模式</a>
+<a href="ch12.html"><span class="n">12</span>抽樣與估計</a>
+<a href="ch13.html"><span class="n">13</span>假設檢定與 p 值</a>
+<a href="ch14.html"><span class="n">14</span>隨機過程</a>
+<a href="ch15.html"><span class="n">15</span>附錄：貝氏計算與後驗</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

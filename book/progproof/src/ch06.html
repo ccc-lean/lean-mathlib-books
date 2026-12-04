@@ -1,0 +1,87 @@
+<section class="sec" id="s1">
+  <h2>6.1 有限型 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">可以窮舉的型別。</p>
+
+    {{lean:fintype_card|對照：Fintype.card——有限型的元素個數}}
+
+    <div class="box def">
+      <div class="hd">定義（有限型）</div>
+      <p>型別 $\alpha$ 有限，若存在一個值的清單恰好把它列出來。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">有限型帶來什麼</div>
+      <ul style="margin:.2rem 0 0">
+        <li>可以窮舉（<code>Finset.univ</code>）；</li>
+        <li>基數有明確意義（<code>card</code>）；</li>
+        <li>可以對它做「對所有元素」的有限和／積。</li>
+      </ul>
+      <p>所以很多「對所有 $x$」的命題在有限型上可以逐個檢查——
+      這是計算群論與有限模型檢查的基礎。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>6.2 索引型與向量 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:fin_equiv|對照：Fin n 等價於「小於 n 的自然數」的子型}}
+
+    {{lean:vector_last|對照：Vector 的最後一個元素——長度在型別裡}}
+
+    {{lean:vector_reverse|對照：Vector 的反轉——型別保證長度不變}}
+
+    <div class="box note">
+      <div class="hd">向量 vs 列表</div>
+      <ul style="margin:.2rem 0 0">
+        <li>列表：長度是資料的一部分（<code>List.length</code>），可增長；</li>
+        <li>向量：長度寫在型別裡（<code>Vector α n</code>），操作不需證明長度。</li>
+      </ul>
+      <p>取 <code>v.last</code> 時，型別 <code>n + 1</code> 保證它存在；
+      對列表則需要額外證明「非空」。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">同倫</div>
+      <p><code>Fin n ≃ (Fin n → α)</code>：長度為 $n$ 的向量，
+      等價於從 $\texttt{Fin}\,n$ 到 $\alpha$ 的函數。
+      這是「索引等價」的典型例子，也是第 10 冊《微分幾何》
+      裡「切空間是映射」的離散版。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>6.3 空型別與消去律 <span class="tag">延伸</span></h2>
+  <div class="body">
+    {{lean:fin_zero|對照：從 Fin 0 出發的函數——空型別帶來的消去}}
+
+    <div class="box note">
+      <div class="hd">矛盾免費</div>
+      <p>$\texttt{Fin}\,0$ 無值，故 $\texttt{Fin}\,0\to\alpha$ 的函數可以從
+      「假設有 $x:\texttt{Fin}\,0$」推出任何結論——
+      因為那個假設是矛盾的。</p>
+      <p>在 Lean 裡這是 <code>Fin.elim0</code>：
+      不需要任何前提就能得到矛盾。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">無用引理與邏輯</div>
+      <p>「從矛盾推出一切」是第 1 冊《邏輯學》的爆炸律；
+      在型別系統裡它體現為「空型別的函數唯一」——
+      這是把邏輯與型別理論連結起來的漂亮例子。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>6.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>有限型可窮舉，基數有意義。</li>
+      <li>向量把長度放進型別，省去大量長度證明。</li>
+      <li>空型別帶來免費的消去律（爆炸律的型別版）。</li>
+    </ul>
+  </div>
+</section>

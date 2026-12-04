@@ -1,0 +1,86 @@
+<section class="sec" id="s1">
+  <h2>5.1 線性方程組 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把 $n$ 個方程寫成一個矩陣方程。</p>
+
+    <div class="box def">
+      <div class="hd">定義（線性方程組）</div>
+      <p>$\dot x=Ax+b$，其中 $A$ 是常矩陣，$b$ 是常向量。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">矩陣的兩個角色</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$A$ 描述<strong>線性變換</strong>：把狀態向量送到速度；</li>
+        <li>解是「從初值出發，沿 $A$ 生成的流」：$x(t)=e^{At}x_0$。</li>
+      </ul>
+    </div>
+
+    {{lean:matrix_mulvec|對照：矩陣乘向量——線性方程組的寫法}}
+
+    <div class="box note">
+      <div class="hd">為什麼矩陣是對的工具</div>
+      <p>標量方程有「相乘」這個交換結構，矩陣沒有——
+      但矩陣有「冪」與「指數」，足以扮演指數的角色。</p>
+      <p>代數上：$\frac{d}{dt}e^{At}=Ae^{At}$，
+      恰好是 $e^{At}$ 滿足方程的方式。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>5.2 線性方程組的解空間 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（解空間結構）</div>
+      <p>齊次方程 $\dot x=Ax$ 的解集是 $n$ 維向量空間，
+      基由 $e^{At}v_i$（$v_i$ 為標準基）給出。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">非齊次方程</div>
+      <p>$\dot x=Ax+b$ 的解 = 齊次解 + 一個特解；
+      特解可用變數代換 $x=e^{At}y$ 化為積分方程
+      $y'=e^{-At}b$，故</p>
+      <div class="math-block">$$x(t)=e^{A(t-t_0)}x_0+\int_{t_0}^t e^{A(t-s)}b\,ds$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">這是「變分-of-constants 公式」</div>
+      <p>它把非齊次問題化為「齊次 + 一個積分」——
+      積分因子思想的高階版本。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>5.3 線性化的思想 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">非線性問題的第一步</div>
+      <p>對非線性向量場 $v(x)$，在平衡點 $x_*$ 附近做泰勒展開：
+      $v(x)=v(x_*)+Dv(x_*)(x-x_*)+\cdots$。</p>
+      <p>由於 $v(x_*)=0$，線性化方程就是
+      $\dot{\xi}=Dv(x_*)\xi$——常係數線性方程組！</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">線性化何時有效</div>
+      <p> Hartman–Grobman 定理：若平衡點是雙曲的
+      （$Dv(x_*)$ 的特徵值沒有實部為零者），則線性化與原系統拓撲共軛——
+      平衡點的類型完全由 $A$ 決定。</p>
+      <p>非雙曲情形（特徵值純虛）則線性化可能給出錯誤答案。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>5.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>$\dot x=Ax+b$；解空間是 $n$ 維向量空間。</li>
+      <li>變數代換給出變分-of-constants 公式。</li>
+      <li>線性化是非線性問題的第一步；Hartman–Grobman 給出其適用範圍。</li>
+    </ul>
+  </div>
+</section>

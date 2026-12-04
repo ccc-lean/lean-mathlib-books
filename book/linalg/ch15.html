@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 15 章　附錄：張量與外積 — 線性代數</title>
+<meta name="description" content="張量積、外代數、體積形式與辛形式。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">線性代數</a></h1>
+  <span class="sub">第 15 章　附錄：張量與外積</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch15.html">第 15 章</a>
+  <a class="btn" href="ch14.html">← 上章</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>15.1 張量積：最「通用」的乘法 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把兩個向量空間「相乘」的最一般方式。</p>
+
+    <div class="box def">
+      <div class="hd">定義（張量積）</div>
+      <p>$M \otimes_R N$ 是由「純張量」$m \otimes n$ 生成，並強制</p>
+      <div class="math-block">$$(r m) \otimes n = m \otimes (r n), \qquad
+        (m_1 + m_2)\otimes n = m_1\otimes n + m_2\otimes n$$</div>
+      <p>的商模。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 的張量積構造<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/LinearAlgebra/TensorProduct/Projective.lean" target="_blank" rel="noopener">mathlib/Mathlib/LinearAlgebra/TensorProduct/Projective.lean</a></summary>
+<pre class="lean"><code><span class="kw">instance</span> <span class="bi">Projective</span>.tensorProduct [hM : <span class="bi">Module</span>.<span class="bi">Projective</span> <span class="bi">R</span> <span class="bi">M</span>] [hN : <span class="bi">Module</span>.<span class="bi">Projective</span> <span class="bi">R</span>₀ <span class="bi">N</span>] :
+    <span class="bi">Module</span>.<span class="bi">Projective</span> <span class="bi">R</span> (<span class="bi">M</span> ⊗[<span class="bi">R</span>₀] <span class="bi">N</span>) := <span class="kw">by</span>
+  obtain ⟨sM, hsM⟩ := hM
+  obtain ⟨sN, hsN⟩ := hN
+  <span class="kw">have</span> : <span class="bi">Module</span>.<span class="bi">Projective</span> <span class="bi">R</span> (<span class="bi">M</span> ⊗[<span class="bi">R</span>₀] (<span class="bi">N</span> →₀ <span class="bi">R</span>₀)) := <span class="kw">by</span>
+    fapply <span class="bi">Projective</span>.of_split (<span class="bi">R</span> := <span class="bi">R</span>) (<span class="bi">M</span> := ((<span class="bi">M</span> →₀ <span class="bi">R</span>) ⊗[<span class="bi">R</span>₀] (<span class="bi">N</span> →₀ <span class="bi">R</span>₀)))
+    · <span class="kw">exact</span> (<span class="bi">AlgebraTensorModule</span>.map sM (<span class="bi">LinearMap</span>.id (<span class="bi">R</span> := <span class="bi">R</span>₀) (<span class="bi">M</span> := <span class="bi">N</span> →₀ <span class="bi">R</span>₀)))
+    · <span class="kw">exact</span> (<span class="bi">AlgebraTensorModule</span>.map
+        (<span class="bi">Finsupp</span>.linearCombination <span class="bi">R</span> id) (<span class="bi">LinearMap</span>.id (<span class="bi">R</span> := <span class="bi">R</span>₀) (<span class="bi">M</span> := <span class="bi">N</span> →₀ <span class="bi">R</span>₀)))
+    · ext; <span class="kw">simp</span> [hsM _]
+  fapply <span class="bi">Projective</span>.of_split (<span class="bi">R</span> := <span class="bi">R</span>) (<span class="bi">M</span> := (<span class="bi">M</span> ⊗[<span class="bi">R</span>₀] (<span class="bi">N</span> →₀ <span class="bi">R</span>₀)))
+  · <span class="kw">exact</span> (<span class="bi">AlgebraTensorModule</span>.map (<span class="bi">LinearMap</span>.id (<span class="bi">R</span> := <span class="bi">R</span>) (<span class="bi">M</span> := <span class="bi">M</span>)) sN)
+  · <span class="kw">exact</span> (<span class="bi">AlgebraTensorModule</span>.map (<span class="bi">LinearMap</span>.id (<span class="bi">R</span> := <span class="bi">R</span>) (<span class="bi">M</span> := <span class="bi">M</span>))
+      (<span class="bi">Finsupp</span>.linearCombination <span class="bi">R</span>₀ id))
+  · ext; <span class="kw">simp</span> [hsN _]</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">Universal property：唯一的定義方式</div>
+      <p>$M \otimes N$ 的特點是：任何雙線性映射 $B : M\times N \to P$
+      都唯一分解成一個線性映射 $\tilde B : M\otimes N \to P$。</p>
+      <p>所以張量積不是「構造出來的」，而是「被逼出來的」——
+      只要決定了所有雙線性映射，唯一可能的落點就是它。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：矩陣的外積</div>
+      <p>向量 $u \in \mathbb{R}^m$ 與 $v \in \mathbb{R}^n$ 的外積 $uv^T$ 是矩陣，
+      其 $(i,j)$ 元為 $u_i v_j$。這正是 $\mathbb{R}^m \otimes \mathbb{R}^n$ 的基底展開。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>15.2 對稱與反對稱 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">對稱冪與反對稱冪</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$M^{\otimes n}$：$n$ 個向量的張量積；</li>
+        <li>$\mathrm{Sym}^n(M)$：其中對稱的部分（交換兩個因子不變）；</li>
+        <li>$\mathrm{Alt}^n(M)$：反對稱的部分（交換兩個因子變號）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼反對稱特別有意思</div>
+      <p>因為反對稱性帶來<strong>符號</strong>：
+      交換兩個因子會變號，而符號讓我們能計算「體積」——
+      有序基底的外積在反對稱冪中給出一個體積元素。</p>
+      <p>Wedge 積（$\wedge$）就是反對稱冪裡的乘積，
+      它滿足 $x \wedge x = 0$ 與交換律變號，
+      正是第 11 章提到的辛形式的推廣。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>15.3 外代數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（外代數）</div>
+      <p>$\Lambda(M)$ 是由 $M$ 生成、並強制 $x \wedge x = 0$ 與 $x\wedge y = -y\wedge x$ 的商代數。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 的外代數<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/LinearAlgebra/ExteriorAlgebra/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/LinearAlgebra/ExteriorAlgebra/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">abbrev</span> <span class="bi">ExteriorAlgebra</span> :=
+  <span class="bi">CliffordAlgebra</span> (<span class="num">0</span> : <span class="bi">QuadraticForm</span> <span class="bi">R</span> <span class="bi">M</span>)</code></pre>
+</details>
+
+    <div class="box thm">
+      <div class="hd">定理（維數）</div>
+      <p>若 $\dim M = n$，則 $\dim \Lambda^k(M) = \binom{n}{k}$，
+      特別地 $\dim \Lambda^n(M) = 1$（體積元素的空間）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$\Lambda^2(\mathbb{R}^3)$</div>
+      <p>維數 $\binom{3}{2} = 3$。
+      基底是 $e_1\wedge e_2$、$e_1\wedge e_3$、$e_2\wedge e_3$。
+      這三個元素其實是三個「面」的定向面積元，
+      而 $e_1\wedge e_2\wedge e_3$ 是體積元素。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">體積元素與行列式</div>
+      <p>若 $\omega$ 是 $n$ 維空間上的體積形式（top-degree 形式），
+      則對基 $(e_1,\dots,e_n)$ 有 $\omega(e_1,\dots,e_n) = \det$（某個座標）。</p>
+      <p>這就是「行列式 = 體積」在代數上的精確表述：
+      改變基時，體積形式的值按<strong>行列式的因子</strong>變化。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>15.4 辛形式與體積形式 <span class="tag">連結</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">$2n$ 維辛向量空間上的體積</div>
+      <p>若 $\omega$ 是 $2n$ 維的非退化反對稱形式，
+      則 $\omega^n$ 是非零的體積形式。</p>
+      <p>這是「Hamilton 力學中相空間有體積」這件事的代數解釋，
+      也是 Liouville 定理（第 9 冊《機率統計》或第 11 冊）的起點。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>在 $\mathbb{R}^{2n}$ 上，標準辛形式
+      $\omega = \sum_i \mathrm{d}q_i\wedge \mathrm{d}p_i$ 滿足
+      $\omega^n = n!\,(\mathrm{d}q_1\wedge\mathrm{d}p_1\wedge\cdots\wedge\mathrm{d}q_n\wedge\mathrm{d}p_n)$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>15.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li><strong>張量積</strong>由 universal property 唯一決定，是「最一般的乘法」。</li>
+      <li><strong>外代數</strong> $\Lambda(M)$：反對稱冪的總和，$\dim\Lambda^k = \binom nk$。</li>
+      <li>Top-degree 元素 = 體積元素；改基時按行列式因子變化。</li>
+      <li>辛形式的 $n$ 次冪給出體積形式——力學與幾何的交會點。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch14.html"><span class="lbl">← 第 14 章</span>無限維線性代數預覽</a>
+<a class="next" href="index.html"><span class="lbl">讀完了 →</span>回到本書目錄</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>向量空間與模</a>
+<a href="ch02.html"><span class="n">02</span>線性映射</a>
+<a href="ch03.html"><span class="n">03</span>基與維數</a>
+<a href="ch04.html"><span class="n">04</span>矩陣</a>
+<a href="ch05.html"><span class="n">05</span>行列式</a>
+<a href="ch06.html"><span class="n">06</span>秩與線性方程組</a>
+<a href="ch07.html"><span class="n">07</span>特徵多項式與特徵值</a>
+<a href="ch08.html"><span class="n">08</span>對角化與最小多項式</a>
+<a href="ch09.html"><span class="n">09</span>內積空間</a>
+<a href="ch10.html"><span class="n">10</span>正交化與分解</a>
+<a href="ch11.html"><span class="n">11</span>雙線性形式與對偶</a>
+<a href="ch12.html"><span class="n">12</span>范數與壓縮算子</a>
+<a href="ch13.html"><span class="n">13</span>Jordan 與奇異值分解</a>
+<a href="ch14.html"><span class="n">14</span>無限維線性代數預覽</a>
+<a href="ch15.html" class="active"><span class="n">15</span>附錄：張量與外積</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

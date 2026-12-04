@@ -1,0 +1,30 @@
+{
+  "title": "測度論",
+  "subtitle": "從長度到機率",
+  "tagline": "Lebesgue 把「切區間」換成「量點」，於是整個分析的地基換了。",
+  "math": "$$\\mu\\Big(\\bigcup_n A_n\\Big) = \\sum_n \\mu(A_n)\\qquad (A_n \\text{ pairwise disjoint})$$",
+  "desc": "σ-代數、Carathéodory 可測性、Lebesgue 測度、積分、收斂定理、$L^p$ 空間、Fubini 與 Radon–Nikodym。",
+  "leadin": "這是一本<strong>以數學為主體</strong>的測度論教科書。每一章先講清楚\n  「這個概念是什麼、為什麼這樣定義、定理怎麼來的」，然後在旁邊附上\n  <strong>同一件事的 Lean 形式化版本</strong>——那個版本是給想確認「這話到底對不對」的人看的，\n  <strong>預設收合起來，點一下才會出現</strong>。",
+  "keypoints": "第 3 章、第 8 章、第 11 章",
+  "features": [
+    "<strong>先直覺，後公理。</strong>每一個新概念都先給「為什麼會需要它」的動機，再給形式定義，然後才是例子與陷阱。",
+    "<strong>Carathéodory 的故事線。</strong>外測度 → 可測性 → 測度，完整重建 Lebesgue 1901 年的方案。",
+    "<strong>可驗證。</strong>所有 Lean 片段逐字取自 mathlib（<code>Mathlib/MeasureTheory/</code>、<code>Mathlib/Analysis/Normed/Lp/</code>）與 Lean 核心，並連回 GitHub 原始碼。"
+  ],
+  "foundation": "<p>本書需要第 2 冊《集合論》的 $\\sigma$-代數與可數性，第 5 冊《分析》的極限與級數。</p><p>第 11 冊《拓撲學》的局部緊緻空間用於第 12 章的 Riesz–Markov 定理。</p>",
+  "chapters": [
+    ["ch01", "為什麼要測度", "測度公理、外測度的動機與不可測集合的存在。"],
+    ["ch02", "σ-代數", "可測集合族、Borel σ-代數與生成的 σ-代數。"],
+    ["ch03", "Carathéodory 可測性", "外測度、切開條件與測度的構造。"],
+    ["ch04", "Lebesgue 測度", "區間測度、平移不變性與 a.e. 等價。"],
+    ["ch05", "Riemann 與 Lebesgue 積分", "兩種積分的比較、各自的適用範圍。"],
+    ["ch06", "可測函數", "水平集預像、a.e. 概念與閉包性質。"],
+    ["ch07", "Lebesgue 積分", "簡單函數、非負積分與可積性。"],
+    ["ch08", "收斂定理與 $L^p$", "MCT、Fatou、DCT 與 L^p 空間。"],
+    ["ch09", "乘積測度與 Fubini", "Tonelli、Fubini 與多重積分的基礎。"],
+    ["ch10", "複測度", "帶符號測度、變差與 Jordan 分解。"],
+    ["ch11", "Radon–Nikodym 定理", "絕對連續性、密度與 Lebesgue 分解。"],
+    ["ch12", "測度與對偶", "Riesz–Markov 定理與測度對偶方法論。"],
+    ["ch13", "附錄：機率基礎", "隨機變數、期望、條件機率與獨立性。"]
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "has_deriv_at": {
+    "name": "HasDerivAt"
+  },
+  "fderiv": {
+    "file": "Mathlib/Analysis/Calculus/FDeriv/Defs.lean",
+    "start": "^@\\[no_expose\\] def fderiv ",
+    "end": "@decl"
+  },
+  "euclidean_space": {
+    "name": "EuclideanSpace"
+  },
+  "fubini_integral_prod": {
+    "name": "integral_prod"
+  },
+  "interval_integral_symm": {
+    "name": "intervalIntegral.integral_symm"
+  },
+  "matrix_det": {
+    "name": "Matrix.det"
+  },
+  "matrix_mulvec": {
+    "name": "Matrix.mulVec"
+  },
+  "has_fderiv_at": {
+    "name": "HasFDerivAt"
+  },
+  "curve_integral_def": {
+    "name": "curveIntegral_def"
+  },
+  "curve_integrable": {
+    "name": "CurveIntegrable"
+  },
+  "divergence_1d": {
+    "name": "MeasureTheory.integral_divergence_of_hasFDerivAt_off_countable"
+  },
+  "divergence_2d": {
+    "name": "integral2_divergence_prod_of_hasFDerivAt"
+  },
+  "homotopy_curve_integral": {
+    "file": "Mathlib/MeasureTheory/Integral/CurveIntegral/Poincare.lean",
+    "start": "^theorem curveIntegral_add_curveIntegral_eq_of_diffContOnCl",
+    "end": "@decl"
+  },
+  "integration_by_parts": {
+    "name": "intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDeriv_right"
+  },
+  "volume_ball": {
+    "name": "EuclideanSpace.volume_ball"
+  },
+  "euclidean_volume_ball": {
+    "name": "InnerProductSpace.volume_ball"
+  },
+  "leibniz_rule": {
+    "file": "Mathlib/MeasureTheory/Integral/DivergenceTheorem.lean",
+    "start": "^theorem integral_eq_of_hasDerivAt_off_countable_of_le",
+    "end": "@decl"
+  }
+}

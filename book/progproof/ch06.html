@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 6 章　有限型與索引型 — 程式與證明</title>
+<meta name="description" content="Fintype.card、Fin、Vector 與空型別的消去律。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">程式與證明</a></h1>
+  <span class="sub">第 6 章　有限型與索引型</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch06.html">第 6 章</a>
+  <a class="btn" href="ch05.html">← 上章</a>
+  <a class="btn" href="ch07.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>6.1 有限型 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">可以窮舉的型別。</p>
+
+    <details class="lean">
+<summary>對照：Fintype.card——有限型的元素個數<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/Fintype/Card.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/Fintype/Card.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">card</span> (α) [<span class="bi">Fintype</span> α] : ℕ :=
+  (@univ α _).<span class="bi">card</span></code></pre>
+</details>
+
+    <div class="box def">
+      <div class="hd">定義（有限型）</div>
+      <p>型別 $\alpha$ 有限，若存在一個值的清單恰好把它列出來。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">有限型帶來什麼</div>
+      <ul style="margin:.2rem 0 0">
+        <li>可以窮舉（<code>Finset.univ</code>）；</li>
+        <li>基數有明確意義（<code>card</code>）；</li>
+        <li>可以對它做「對所有元素」的有限和／積。</li>
+      </ul>
+      <p>所以很多「對所有 $x$」的命題在有限型上可以逐個檢查——
+      這是計算群論與有限模型檢查的基礎。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>6.2 索引型與向量 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：Fin n 等價於「小於 n 的自然數」的子型<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/Fin/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/Fin/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">equivSubtype</span> : Fin n ≃ { i // i &lt; n } <span class="kw">where</span>
+  toFun a := ⟨a.val, a.isLt⟩
+  invFun a := ⟨a.val, a.property⟩</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：Vector 的最後一個元素——長度在型別裡<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/Vector/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/Vector/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">last</span> (v : <span class="bi">Vector</span> α (n + <span class="num">1</span>)) : α :=
+  v.get (Fin.<span class="bi">last</span> n)</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：Vector 的反轉——型別保證長度不變<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/Vector/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/Vector/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">reverse</span> (v : <span class="bi">Vector</span> α n) : <span class="bi">Vector</span> α n :=
+  ⟨v.toList.<span class="bi">reverse</span>, <span class="kw">by</span> <span class="kw">simp</span>⟩</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">向量 vs 列表</div>
+      <ul style="margin:.2rem 0 0">
+        <li>列表：長度是資料的一部分（<code>List.length</code>），可增長；</li>
+        <li>向量：長度寫在型別裡（<code>Vector α n</code>），操作不需證明長度。</li>
+      </ul>
+      <p>取 <code>v.last</code> 時，型別 <code>n + 1</code> 保證它存在；
+      對列表則需要額外證明「非空」。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">同倫</div>
+      <p><code>Fin n ≃ (Fin n → α)</code>：長度為 $n$ 的向量，
+      等價於從 $\texttt{Fin}\,n$ 到 $\alpha$ 的函數。
+      這是「索引等價」的典型例子，也是第 10 冊《微分幾何》
+      裡「切空間是映射」的離散版。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>6.3 空型別與消去律 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：從 Fin 0 出發的函數——空型別帶來的消去<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/Fin/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/Fin/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">finZeroElim</span> {α : Fin <span class="num">0</span> → Sort*} (x : Fin <span class="num">0</span>) : α x :=
+  x.elim0</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">矛盾免費</div>
+      <p>$\texttt{Fin}\,0$ 無值，故 $\texttt{Fin}\,0\to\alpha$ 的函數可以從
+      「假設有 $x:\texttt{Fin}\,0$」推出任何結論——
+      因為那個假設是矛盾的。</p>
+      <p>在 Lean 裡這是 <code>Fin.elim0</code>：
+      不需要任何前提就能得到矛盾。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">無用引理與邏輯</div>
+      <p>「從矛盾推出一切」是第 1 冊《邏輯學》的爆炸律；
+      在型別系統裡它體現為「空型別的函數唯一」——
+      這是把邏輯與型別理論連結起來的漂亮例子。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>6.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>有限型可窮舉，基數有意義。</li>
+      <li>向量把長度放進型別，省去大量長度證明。</li>
+      <li>空型別帶來免費的消去律（爆炸律的型別版）。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch05.html"><span class="lbl">← 第 5 章</span>可判定性與執行</a>
+<a class="next" href="ch07.html"><span class="lbl">第 7 章 →</span>有限集合與多重集</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>型別是契約</a>
+<a href="ch02.html"><span class="n">02</span>歸納型與模式匹配</a>
+<a href="ch03.html"><span class="n">03</span>函數、遞迴與終止</a>
+<a href="ch04.html"><span class="n">04</span>型別類與多態</a>
+<a href="ch05.html"><span class="n">05</span>可判定性與執行</a>
+<a href="ch06.html" class="active"><span class="n">06</span>有限型與索引型</a>
+<a href="ch07.html"><span class="n">07</span>有限集合與多重集</a>
+<a href="ch08.html"><span class="n">08</span>等價與雙射</a>
+<a href="ch09.html"><span class="n">09</span>演算法與正確性證明</a>
+<a href="ch10.html"><span class="n">10</span>狀態、錯誤與副作用</a>
+<a href="ch11.html"><span class="n">11</span>證明風格與策略</a>
+<a href="ch12.html"><span class="n">12</span>複雜度與效能</a>
+<a href="ch13.html"><span class="n">13</span>附錄：資源與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

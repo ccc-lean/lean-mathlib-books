@@ -1,0 +1,177 @@
+<section class="sec" id="s1">
+  <h2>8.1 模型：球面 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">球面是「最簡單」的非歐幾何：它只是把歐氏平面彎折成一個球。</p>
+
+    <div class="box def">
+      <div class="hd">定義（球面幾何）</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>點</strong>：單位球面 $S^2 = \{x \in \mathbb{R}^3 : \|x\| = 1\}$ 上的點；</li>
+        <li><strong>直線</strong>：<strong>大圓</strong>（球面與過球心的平面的交）；
+          兩點 $x,y$（不互為對徑點）決定唯一的大圓；</li>
+        <li><strong>距離</strong>：$d(x,y) = \arccos(x\cdot y)$（球心角，弧度制）；</li>
+        <li><strong>角</strong>：兩條大圓在交點處的切線夾角。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">球面幾何破壞了什麼</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>平行公理</strong>：任何兩條大圓都相交（兩點，且若是大圓則必是對徑點）。
+          所以「過點 $P$ 有多少條與 $l$ 平行的直線？」的答案是 <strong>0 條</strong>——
+          這是比雙曲幾何更「極端」的否定。</li>
+        <li><strong>內角和</strong>：球面三角形的內角和 $>\pi$。</li>
+        <li><strong>歐拉定理</strong>：直角三角形的外接圓心（球面上的「圓心」是大圓的極點）
+          可能在三角形外——中性幾何的歐拉定理在球面失敗 ✓。</li>
+      </ul>
+      <p>但球面幾何<strong>保留</strong>了：SSS、SAS、ASA 全等判準，
+      以及大部分中性定理（EAT、內錯角和 $\le\pi$……）。
+      這說明「中性幾何」是球面與雙曲的共同基底 ✓。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>8.2 球面三角形 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（球面三角形）</div>
+      <p>若 $T$ 是球面上由三條大圓弧界成的小於半球的面積 $A$，
+      內角為 $\alpha,\beta,\gamma$，則</p>
+      <div class="math-block">$$\alpha+\beta+\gamma = \pi + A .$$</div>
+      <p>因此內角和 $>\pi$；特別地，面積 $A = (\alpha+\beta+\gamma)-\pi$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的思路</div>
+      <p>這是 Gauss–Bonnet 定理在球面上的樣子（曲率 $K=+1$）：
+      $$\int_T K\,dA + \sum_i (\pi-\theta_i) = 2\pi.$$</div>
+      <p>代入 $K=1$ 得 $A + 3\pi - (\alpha+\beta+\gamma) = 2\pi$，
+      即 $\alpha+\beta+\gamma = \pi + A$ ✓。</p>
+      <p>不用曲率的初等證明也可以：把三角形「大圓化」——
+      選一個大圓使得三角形三個頂點到它的距離相等，
+      然後用平面幾何的三角形角度關係（把球面三角形「投影」成三個平面三角形）
+      直接算出內角和比平面情形多出 $A$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：球面上的八分之一球</div>
+      <p>取第一卦限：頂點 $(1,0,0),(0,1,0),(0,0,1)$，三條邊都是大圓的四分之一弧。
+      每個角都是 $\pi/2$，故內角和 $= 3\pi/2$。
+      由公式 $A = 3\pi/2 - \pi = \pi/2$：正好是球面積 $4\pi$ 的八分之一 ✓。</p>
+    </div>
+
+    {{lean:sphere_structure|對照：mathlib 的球面結構}}
+    {{lean:oangle_center|對照：球面上的圓周角定理（大圓所對的圓周角）}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>8.3 圓周角定理與 Ptolemy <span class="tag">工具</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（球面上的圓周角定理）</div>
+      <p>設 $A,B,C$ 在同一個大圓上，$P$ 在另一個大圓上，
+      且 $P$ 不在 $A,B,C$ 所在的大圓上。則 $\angle APB$ 等於弧 $AB$ 的一半（弧度制）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這個定理值得注意</div>
+      <p>它是歐氏平面圓周角定理在球面上的對應版本，
+      而且在球面上它是<strong>精確</strong>成立的（用弧度制），
+      不像雙曲幾何中要加「修正因子」。
+      它是理解球面幾何「有點像平面幾何」的第一個例子：
+      球面幾何保留了圓周角定理的形狀。</p>
+      <p>但在<strong>平面</strong>上，圓周角定理的對應版本是
+      「$\angle APB = \frac12$ 弧 $AB$ 或 $\pi - \frac12$ 弧 $AB$」——
+      差別在於平面上「$A,B$」把圓分成兩段，
+      而球面上的大圓是封閉的，兩段都存在。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Ptolemy，歐氏平面與球面）</div>
+      <p>若 $A,B,C,D$ 四點共圓（球面上：共大圓），則</p>
+      <div class="math-block">$$|AC|\cdot|BD| = |AB|\cdot|CD| + |BC|\cdot|AD| .$$</div>
+      <p>（平面情形需要適當的「次序」條件；在球面上，四點共大圓時恆成立。）</p>
+    </div>
+
+    {{lean:ptolemy|對照：Ptolemy 定理（共球的四點）}}
+    {{lean:cospherical|對照：共球性}}
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>8.4 三種幾何的對照 <span class="tag">總覽</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">一張對照表</div>
+      <table style="width:100%;border-collapse:collapse;font-size:.95em">
+        <tr style="text-align:left;border-bottom:1px solid var(--line)">
+          <th style="padding:.3rem .4rem"></th>
+          <th style="padding:.3rem .4rem">歐氏</th>
+          <th style="padding:.3rem .4rem">雙曲</th>
+          <th style="padding:.3rem .4rem">球面</th>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">曲率</td>
+          <td style="padding:.3rem .4rem">$0$</td>
+          <td style="padding:.3rem .4rem">$-1$</td>
+          <td style="padding:.3rem .4rem">$+1$</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">三角形內角和</td>
+          <td style="padding:.3rem .4rem">$=\pi$</td>
+          <td style="padding:.3rem .4rem">$<\pi$</td>
+          <td style="padding:.3rem .4rem">$>\pi$</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">平行線數</td>
+          <td style="padding:.3rem .4rem">$1$</td>
+          <td style="padding:.3rem .4rem">$\infty$</td>
+          <td style="padding:.3rem .4rem">$0$</td>
+        </tr>
+        <tr style="border-bottom:1px solid solid var(--line)">
+          <td style="padding:.3rem .4rem">三角形面積</td>
+          <td style="padding:.3rem .4rem">任意大</td>
+          <td style="padding:.3rem .4rem">$<\pi$</td>
+          <td style="padding:.3rem .4rem">$>\pi$（小於半球）</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--line)">
+          <td style="padding:.3rem .4rem">是否緊緻</td>
+          <td style="padding:.3rem .4rem">否</td>
+          <td style="padding:.3rem .4rem">否</td>
+          <td style="padding:.3rem .4rem">是</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="box note">
+      <div class="hd">射影幾何的分類</div>
+      <p>在射影平面 $\mathbb{RP}^2$ 上選一條「絕對形」（一條虛的或實的共軛圓錐），
+      就能得到不同的幾何：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>虛的絕對形 → <strong>歐氏幾何</strong>；</li>
+        <li>實的絕對形 → <strong>球面幾何</strong>；</li>
+        <li>虛的但非實的 → <strong>雙曲幾何</strong>。</li>
+      </ul>
+      <p>這說明三者是同一個「框架」的三種實例，
+      也說明「平行公理」在更廣的背景下是<strong>一個參數</strong>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>8.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>球面模型：大圓是「直線」；沒有平行線。</li>
+        <li>球面三角形內角和 $=\pi+A>\pi$；面積 $A=(\alpha+\beta+\gamma)-\pi$。</li>
+        <li>球面保留中性幾何的大部分定理（SSS/SAS/ASA、EAT），但歐拉定理失敗。</li>
+        <li>圓周角定理、Ptolemy 定理在球面上的版本。</li>
+        <li>歐氏／雙曲／球面 = 曲率 $0/-1/+1$；射影絕對形的分類。</li>
+      </ul>
+    </div>
+  </div>
+</section>

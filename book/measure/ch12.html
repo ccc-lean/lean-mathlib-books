@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 12 章　測度與對偶 — 測度論</title>
+<meta name="description" content="Riesz–Markov 定理與測度對偶方法論。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">測度論</a></h1>
+  <span class="sub">第 12 章　測度與對偶</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch12.html">第 12 章</a>
+  <a class="btn" href="ch11.html">← 上章</a>
+  <a class="btn" href="ch13.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>12.1 對偶的問題 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">能不能用「連續函數」完全決定一個測度？</p>
+
+    <div class="box note">
+      <div class="hd">Stone–Weierstrass 的想法</div>
+      <p>第 5 冊《分析》第 13 章：連續函數在緊緻空間上能均勻逼近任意連續函數。
+      那麼對測度而言，連續函數是否也「夠用」？
+      答案是肯定的——這就是 Riesz–Markov 定理。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Riesz–Markov–Kakutani）</div>
+      <p>若 $X$ 是局部緊緻 Hausdorff 空間，則存在唯一的正 Borel 測度 $\mu$，
+      滿足</p>
+      <ul style="margin:.2rem 0 0">
+        <li>對每個非負連續緊支函數 $f$，有
+          $\int f\,d\mu = L(f)$，其中 $L$ 是預測度；</li>
+        <li>對 $f\ge0$ 連續緊支，有 $\mu(\{x: f(x)>0\})\le \sup\int f$；
+        </li>
+        <li>正則性：$\mu(K)=\inf\{\mu(U): K\subseteq U, U\text{ 開}\}$（對緊集 $K$）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要有「正則性」條件</div>
+      <p>因為單靠對連續函數積分的條件不足以唯一確定測度：
+      存在「非正則」的病態測度（Dirac 型）。正則性排除它們。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>12.2 對偶空間 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（測度的對偶）</div>
+      <p>定義線性泛函</p>
+      <div class="math-block">$$L_\mu : C_c(X,\mathbb{R}) \to \mathbb{R}, \qquad L_\mu(f) = \int f\,d\mu$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Riesz 表示與此對照</div>
+      <p>第 4 冊《線性代數》第 12 章：Hilbert 空間中的連續線性泛函都可寫成
+      $\langle f, y\rangle$。這裡是 Banach 空間 $C_c(X)$ 的版本，
+      泛函由一個測度表示。</p>
+      <p>兩者共同的哲學：
+      <strong>對偶空間是研究原空間的最自然工具</strong>。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$C(\mathbb{R})$ 上的泛函</div>
+      <p>泛函 $L(f)=\sum_n f(n)$ 對某類 $f$ 良定義，
+      但它無法由 Lebesgue 測度表示——因為它對常數 $f\equiv1$ 給出 $\infty$，
+      而測度積分對常數給出 $\mu(\mathbb{R})$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>12.3 對偶的應用 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">測度與對偶：一個方法論</div>
+      <p>想證明某個關於測度的定理時，一個有效策略是：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>先對連續函數證明（此時可用 Stone–Weierstrass 逼近）；</li>
+        <li>再用正則性把結論延伸到一般可測函數。</li>
+      </ul>
+      <p>這與「先證多項式、再用 Weierstrass 逼近到連續函數」的策略完全平行。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：Laplace 變換</div>
+      <p>$\mathcal{L}(f)(s)=\int_0^\infty e^{-st}f(t)\,dt$ 是 $f$ 的線性泛函，
+      在適當條件下它由測度（乘以 $e^{-st}$）表示。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>12.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Riesz–Markov 定理：測度由對連續函數的作用 + 正則性決定。</li>
+      <li>測度對偶：$C_c(X)$ 上的線性泛函 $f\mapsto\int f\,d\mu$。</li>
+      <li>方法論：先對連續函數證明，再用逼近推廣。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch11.html"><span class="lbl">← 第 11 章</span>Radon–Nikodym 定理</a>
+<a class="next" href="ch13.html"><span class="lbl">第 13 章 →</span>附錄：機率基礎</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>為什麼要測度</a>
+<a href="ch02.html"><span class="n">02</span>σ-代數</a>
+<a href="ch03.html"><span class="n">03</span>Carathéodory 可測性</a>
+<a href="ch04.html"><span class="n">04</span>Lebesgue 測度</a>
+<a href="ch05.html"><span class="n">05</span>Riemann 與 Lebesgue 積分</a>
+<a href="ch06.html"><span class="n">06</span>可測函數</a>
+<a href="ch07.html"><span class="n">07</span>Lebesgue 積分</a>
+<a href="ch08.html"><span class="n">08</span>收斂定理與 $L^p$</a>
+<a href="ch09.html"><span class="n">09</span>乘積測度與 Fubini</a>
+<a href="ch10.html"><span class="n">10</span>複測度</a>
+<a href="ch11.html"><span class="n">11</span>Radon–Nikodym 定理</a>
+<a href="ch12.html" class="active"><span class="n">12</span>測度與對偶</a>
+<a href="ch13.html"><span class="n">13</span>附錄：機率基礎</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 10 章　形式化的極限 — 邏輯：從命題到形式化</title>
+<meta name="description" content="哥德爾不完備定理，以及形式化實際上帶來了什麼">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">邏輯：從命題到形式化</a></h1>
+  <span class="sub">第 10 章　形式化的極限</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch10.html">第 10 章</a>
+  <a class="btn" href="ch09.html">← 上章</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>10.1 把語法變成資料 <span class="tag">技術</span></h2>
+  <div class="body">
+    <p class="lead">要談「某個命題無法被證明」，第一步是把命題變成可以操作的物件。</p>
+
+    <p>命題、證明、公式——它們在紙上是一串符號。要讓電腦處理它們，
+    就要把它們編碼成自然數。這個想法來自哥德爾，
+    而且是二十世紀數學最重要的技術之一。</p>
+
+    <div class="box def">
+      <div class="hd">定義（可編碼性）</div>
+      <p>一個類型 $\alpha$ 稱為<strong>可編碼</strong>（encodable），
+      若存在「編碼」函數 $\text{encode} : \alpha \to \mathbb{N}$
+      與「解碼」函數 $\text{decode} : \mathbb{N} \to \text{Option}\,\alpha$，
+      使得解碼是編碼的逆（至少在合法的編號上）。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：可編碼類別<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Logic/Encodable/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Logic/Encodable/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Encodable</span> (α : Type*) <span class="kw">where</span>
+  <span class="cm">/-- Encoding from Type α to ℕ -/</span>
+  <span class="bi">encode</span> : α → ℕ
+  <span class="cm">/-- Decoding from ℕ to Option α -/</span>
+  <span class="bi">decode</span> : ℕ → Option α
+  <span class="cm">/-- Invariant relationship between encoding and decoding -/</span>
+  <span class="bi">encodek</span> : ∀ a, <span class="bi">decode</span> (<span class="bi">encode</span> a) = some a
+
+<span class="kw">attribute</span> [<span class="kw">simp</span>] <span class="bi">Encodable</span>.<span class="bi">encodek</span></code></pre>
+</details>
+
+    <p>關鍵性質是<strong>單射</strong>：不同的物件有不同的編號。
+    這讓「兩個公式是否相同」變成一個<strong>可判定的</strong>問題。</p>
+
+    <details class="lean">
+<summary>對照：編碼的單射性<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Logic/Encodable/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Logic/Encodable/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">encode_inj</span> [<span class="bi">Encodable</span> α] {a b : α} : <span class="bi">encode</span> a = <span class="bi">encode</span> b ↔ a = b :=
+  <span class="bi">encode_injective</span>.eq_iff
+
+<span class="cm">-- The priority of the instance below is less than the priorities of `Subtype.Countable`</span>
+<span class="cm">-- and `Quotient.Countable`</span></code></pre>
+</details>
+
+    <p>而解碼與編碼的相容性，則讓我們能問「編號 $n$ 對應的是哪個公式」。</p>
+
+    <details class="lean">
+<summary>對照：解碼的正確性<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Logic/Encodable/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Logic/Encodable/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">decode</span>₂_eq_some [<span class="bi">Encodable</span> α] {n : ℕ} {a : α} : <span class="bi">decode</span>₂ α n = some a ↔ <span class="bi">encode</span> a = n :=
+  <span class="bi">mem_decode</span>₂
+
+@[<span class="kw">simp</span>]</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼這一步很重要</div>
+      <p>因為它讓「所有命題」變成<strong>自然數的子集</strong>，
+      從而可以用第 9 章的工具（對角線法、歸納法）來分析它。
+      哥德爾就是這樣構造出他的不完備定理的：
+      他把「某個公式是定理」寫成自然數上的<strong>可計算</strong>的性質，
+      然後用對角線法找到一個逃出來的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>10.2 可計算的函數 <span class="tag">背景</span></h2>
+  <div class="body">
+    <p class="lead">「可計算」這個詞需要一個精確定義。</p>
+
+    <div class="box def">
+      <div class="hd">定義（部分遞迴函數）</div>
+      <p>「$f : \alpha \to \sigma$ 是部分可遞迴的」（partially recursive），
+      意思是它由初始函數（投影、逐點合成、原始遞迴）經有限次運算得到，
+      而且允許「在某些輸入上沒有輸出」。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：部分遞迴函數<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Computability/Partrec.lean" target="_blank" rel="noopener">mathlib/Mathlib/Computability/Partrec.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">Partrec</span> {α σ} [<span class="bi">Primcodable</span> α] [<span class="bi">Primcodable</span> σ] (f : α →. σ) :=
+  Nat.<span class="bi">Partrec</span> <span class="kw">fun</span> n =&gt; <span class="bi">Part</span>.<span class="bi">bind</span> (<span class="bi">decode</span> (α := α) n) <span class="kw">fun</span> a =&gt; (f a).<span class="bi">map</span> <span class="bi">encode</span></code></pre>
+</details>
+
+    <p>這個定義的重要性在於：它與「$\alpha$ 與 $\sigma$ 可編碼」緊密相關——
+    幾乎所有可編碼的類型上的函數都是部分可遞迴的，反之亦然。</p>
+
+    <div class="box note">
+      <div class="hd">Church–Turing 命題</div>
+      <p>這個「可計算」的定義（在幾個看起來毫不相關的形式中）與
+      <strong>圖靈機</strong>所能計算的函數<strong>完全一致</strong>。</p>
+      <p>換句話說：「可計算」有一個<strong>唯一</strong>的自然含義，
+      與你用圖靈機、λ-演算、遞迴函數還是 Lean 的 <code>decide</code>
+      來定義它無關。</p>
+      <p>這是形式化最迷人的成果之一：把「能算」這件事，
+      從模糊的直覺變成精確的定義，而且這個定義<strong>獨立於實現</strong>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>10.3 哥德爾不完備定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">有一類系統，無法證明自己的無矛盾性。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（哥德爾第二不完全性定理，1931）</div>
+      <p>任何「充分強」的遞迴公理系統 $T$（例如 Peano 算術），
+      在假設 $T$ 一致的條件下，<strong>無法證明</strong>「$T$ 是一致的」這件事。</p>
+    </div>
+
+    <p>更精確的說明：存在一個句子 $G$，它在 $T$ 中恰好等價於
+    「$T$ 是一致的」。於是：</p>
+    <ul>
+      <li>若 $T$ 一致，$G$ 為真但 $T$ <strong>證不出</strong> $G$；</li>
+      <li>若 $T$ 不一致，$T$ 能證明<strong>任何</strong>句子，包括 $G$。</li>
+    </ul>
+
+    <div class="box note">
+      <div class="hd">哥德爾第一不完全性定理</div>
+      <p>第一定理更早也更讓人震驚：任何上述系統都有無法被證明的真句子。</p>
+      <p>直觀的想法是「自指」：如果系統能描述自己的算術，
+      那麼它可以構造一句「我沒有被證明」的句子，
+      而這句話在系統裡恰好<strong>無法</strong>被證明——
+      否則它就是假的了。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">這不是說「數學不可靠」</div>
+      <p>常見的誤解。定理說的是：<strong>沒有任何一個固定的系統能證明自己的無矛盾性</strong>。
+      它完全沒有說「數學命題可能是假的」，也沒有說「我們不能確定任何事」。</p>
+      <p>實際上，我們可以做的事多得多：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>證明比 $T$ <strong>更強</strong>的系統是一致的（例如 ZFC 證明了 PA 一致）；
+        只要我們對更強的系統有信心，就間接得到 $T$ 的一致性；</li>
+        <li>對<strong>具體的</strong>系統做計算機檢查（例如檢查 ZFC 的一個大片段），
+        這在實務上非常有力；</li>
+        <li>用「相對一致性」的方式處理：說明「若 ZFC 一致，則 ZFC + 某公理一致」。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>10.4 不完全定理與「真但不可證」 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">不完備定理的真正含義，比「有些東西證不出來」更精確。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（Rosser 的強化）</div>
+      <p>存在句子 $R$，使得 $T + R$ 一致當且僅當 $T$ 一致；
+      而且不論 $T$ 是否一致，$T$ 都<strong>無法</strong>證明 $R$ 或 $\neg R$。</p>
+    </div>
+
+    <p>Rosser 的句子把哥德爾的結論加強成：「真但不可證」與「假但不可證」，
+    兩者都存在。這說明：</p>
+
+    <div class="math-block">$$\{\text{真}\} \neq \{\text{可證}\} \neq \{\text{假}\}$$</div>
+
+    <p>在邏輯內部，「真」是一個<strong>語意</strong>概念（所有模型都滿足），
+    「可證」是一個<strong>語法</strong>概念（有有限的推導）。</p>
+
+    <div class="box note">
+      <div class="hd">這與第 7 章的完全性定理不矛盾嗎？</div>
+      <p>不矛盾，因為兩者說的是不同的東西：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>完全性</strong>：$T \vDash \varphi \Rightarrow T \vdash \varphi$。
+          它保證「真的」$\Rightarrow$「可證的」。</li>
+        <li><strong>不完全性</strong>：存在真句子 $T$ 證不出。
+          它似乎違反上一條！</li>
+      </ul>
+      <p>關鍵在於：不完全性定理裡的「真」是指<strong>在標準模型 $\mathbb{N}$ 中為真</strong>，
+      而完全性定理說的是「在<strong>所有</strong>模型中都為真」（$\vDash$）。
+      那些無法證明的句子，在某些<strong>非標準模型</strong>裡是假的——
+      正因如此，$T$ 才無法證明它。</p>
+      <p>這是第 7.5 節「非標準模型」與第 9.6 節「Peano 算術不唯一」的深層回響：
+      <strong>公理不足以確定模型</strong>，這兩件事是同一個現象的兩面。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>10.5 形式化實際上怎麼改變數學 <span class="tag">實踐</span></h2>
+  <div class="body">
+    <p class="lead">把所有定理都形式化，是不可能的；那麼形式化還有什麼用？</p>
+
+    <p>答案是：形式化被用在<strong>「值得形式化的那些地方」</strong>，
+    而它的價值不在於「取代證明」，而在於幾個具體的用途：</p>
+
+    <ol style="margin:.3rem 0 0">
+      <li><strong>找出隱藏的假設。</strong>
+        把一個定理形式化，會強迫你補上所有隱含的條件。
+        Lean 社群裡流傳的玩笑是：「形式化最大的收穫是發現論文裡的錯誤。」</li>
+      <li><strong>消除「檢查數百個案例」的痛苦。</strong>
+        數學家現在真的會去形式化一些計算量大的、
+        機械性很強的定理——因為那正好是電腦擅長的。</li>
+      <li><strong>建立可信的基底。</strong>
+        Lean 的核心（<code>lean</code> 本身）是一個極小的可信核心，
+        大約幾千行。整個數學只需要信任它。</li>
+      <li><strong>教學。</strong>
+        一份形式化的證明會把「隱含的推理步驟」全部攤開，
+        這對學習極有幫助——某種意義上，形式化是<strong>可檢查的教材</strong>。</li>
+    </ol>
+
+    <div class="box note">
+      <div class="hd">trust base：可信基</div>
+      <p>Lean 的可信鏈是這樣的：</p>
+      <pre class="mermaid">
+flowchart TD
+  K["Lean's kernel<br/>（約 3000 行 Rust + 少量 C）"] --> C["已驗證的數學庫<br/>Mathlib / Batteries"]
+  C --> P["你的定理"]
+  K --> C
+      </pre>
+      <p>你不需要相信 Mathlib 的每個定理都是對的——
+      你只需要相信核心是對的，然後<strong>自己跑一次編譯</strong>，
+      整個庫就會被重新驗證一遍。這在數學史上是全新的：
+      數學第一次有了「可以整批重新檢查」的基礎設施。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>10.6 結語：這本書想讓你帶走的 <span class="tag">回顧</span></h2>
+  <div class="body">
+    <p>回顧整本書的路線：</p>
+
+    <pre class="mermaid">
+flowchart LR
+  A["命題與真值<br/>第 1-2 章"] --> B["蘊含與證明<br/>第 3 章"]
+  B --> C["等價・排中律<br/>第 4 章"]
+  C --> D["謂詞與量詞<br/>第 5 章"]
+  D --> E["一階語意<br/>第 6 章"]
+  E --> F["可靠性與完全性<br/>第 7 章"]
+  F --> G["命題即型別<br/>第 8 章"]
+  G --> H["歸納法與自然數<br/>第 9 章"]
+  H --> I["不可判定與形式化<br/>第 10 章"]
+    </pre>
+
+    <p>如果這本書只能留下一句話，我希望是這句：</p>
+
+    <div class="box note">
+      <div class="hd">一句話</div>
+      <p><strong>邏輯不是數學的附加物，而是數學得以持續的條件。</strong>
+      它告訴我們「從什麼可以用什麼推出來」，從而讓推理可以被檢查、
+      錯誤可以被定位、結果可以被信賴。</p>
+      <p>第 1 冊講的是它怎麼運作；第 2 冊會告訴你，
+      用同樣這套語言，我們能說出多少關於集合的事。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s7">
+  <h2>10.7 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li><strong>可編碼性</strong>：把語法變成自然數，是分析「可證性」的第一步。</li>
+      <li>「可計算」有<strong>唯一</strong>的自然含義（Church–Turing）。</li>
+      <li><strong>哥德爾第二不完全性</strong>：系統無法證明自己的無矛盾性；
+      <strong>Rosser</strong> 加強成「真而不可證」與「假而不可證」都存在。</li>
+      <li>不完備性與完全性不矛盾，因為「真」指的是<strong>標準模型</strong>中的真。</li>
+      <li>形式化的實際價值：找出隱藏假設、處理機械性計算、建立可信基、
+      以及<strong>可檢查的教材</strong>。</li>
+      <li>整套書的主張：邏輯是數學得以持續的條件。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch09.html"><span class="lbl">← 第 9 章</span>歸納法與自然數</a>
+<a class="next" href="index.html"><span class="lbl">讀完了 →</span>回到本書目錄</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>命題與真值</a>
+<a href="ch02.html"><span class="n">02</span>否定、合取與析取</a>
+<a href="ch03.html"><span class="n">03</span>蘊含與證明</a>
+<a href="ch04.html"><span class="n">04</span>等價、重言式與範式</a>
+<a href="ch05.html"><span class="n">05</span>謂詞與量詞</a>
+<a href="ch06.html"><span class="n">06</span>前束範式與一階語意</a>
+<a href="ch07.html"><span class="n">07</span>可靠性與完全性</a>
+<a href="ch08.html"><span class="n">08</span>從命題到項</a>
+<a href="ch09.html"><span class="n">09</span>歸納法與自然數</a>
+<a href="ch10.html" class="active"><span class="n">10</span>形式化的極限</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

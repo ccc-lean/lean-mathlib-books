@@ -1,0 +1,239 @@
+<section class="sec" id="s1">
+  <h2>3.1 外錯角定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">中性幾何的第一件武器：一個角的外角比它的任一「不相鄰內角」都大。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（外錯角定理，Exterior Angle Theorem）</div>
+      <p>設 $A-B-C$、$B-D-C$ 是三角形 $ABC$ 的兩邊，$D$ 在 $BC$ 的延長線上。
+      則</p>
+      <div class="math-block">$$\angle ADB > \angle DAB \qquad\text{且}\qquad \angle ADB > \angle ABD .$$</div>
+      <p>（注意 $\angle ADB$ 是外角，$\angle DAB$ 與 $\angle ABC$ 是「不相鄰內角」。）</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的思路</div>
+      <p>用 EAT 自身的「弱形式」與 SAS 證明，標準的歐氏證明分兩步：</p>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>第一步</strong>：證明「外角 $\ge$ 不相鄰內角」。做法是取 $AC$ 上（或其延長線上）
+          的一點 $E$，使得 $\angle ADE = \angle ADB$（用 SAS：因為 $\angle DBE$ 是公共角，
+          且可選擇 $E$ 使 $DE = DB$），再用 EAT 的弱形式得到
+          $\angle DAE > \angle ADE = \angle ADB$，故 $\angle BAC > \angle ADB$？</li>
+        <li>把步驟對調，得到「外角 $\ge$ 內角」；再用「若相等則可構造矛盾」
+          （在雙曲幾何中這一步會失敗，正是我們要的）。</li>
+      </ol>
+      <p>典型的歐氏證明：假設 $\angle ADB \le \angle DAB$。在 $AC$ 上取 $E$ 使 $DE = DB$
+      且 $\angle DBE = \angle DBC$（用 SAS 唯一性）；於是 $\angle BED = \angle ADE$。
+      再用 EAT 弱形式於三角形 $ADE$ 得 $\angle ADE > \angle DAE$，
+      而 $\angle ADE = \angle BED > \angle ECD$…… 逐步逼出矛盾。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">EAT 是「角度比較」的基本工具</div>
+      <p>在中性幾何裡，「角的大小比較」是一個可以操作的量
+      （由公理 (VI)，角可以搬運；由 SAS，可以作指定角的角）。
+      EAT 提供了第一條比較規則，後面的定理都建立在它之上。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>3.2 內錯角可定矩形存在 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Legendre）</div>
+      <p>在中性幾何中，存在一個<strong>矩形</strong>：一個四邊形，四角皆為直角，
+      且對邊相等（進而四邊皆相等）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的思路</div>
+      <p>標準構造：</p>
+      <ol style="margin:.2rem 0 0">
+        <li>取任一直線上的兩點 $A, B$；在 $A$ 處作垂直線 $a$，在 $B$ 處作垂直線 $b$。</li>
+        <li>（關鍵）證明 $a$ 與 $b$ <strong>不相交</strong>。
+          在歐氏幾何裡這正是平行公理，但在中性幾何裡必須用別的方式證明：
+          若它們相交於 $P$，則用 EAT 與角度比較可以構造出矛盾
+          （具體地，$\angle PAB = \angle PBA = \pi/2$，
+          於是三角形 $PAB$ 的內角和 $\ge \pi$，與第 3.4 節的 Saccheri–Legendre 定理矛盾）。</li>
+        <li>在 $a$ 上取 $C$ 使 $AC = AB$；在 $b$ 上取 $D$ 使 $BD = AB$；
+          連 $CD$，證明 $CD \parallel a$，且 $ABCD$ 是矩形。</li>
+      </ol>
+      <p>第 2 步用到「中性幾何中兩條同側的垂線必不相交」——
+      這是<strong>雙側內錯角定理</strong>（第 3.4 節）的一個應用，
+      或者說是它的一個前置版本。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼「矩形」在中性幾何裡特別重要</div>
+      <p>因為它提供了<strong>可移動的正方形</strong>。
+      在中性幾何裡我們可以：把一個正方形沿一邊「翻過去」得到相鄰的正方形，
+      並且知道相鄰正方形與原來的公共邊上的兩個角互補（由 EAT 與角度比較）。
+      這個「平方格」的裝置是所有後續構造（例如 Saccheri 圖形）的基礎。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2b">
+  <h2>3.3 歐拉定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Euler）</div>
+      <p>在中性幾何中，若三角形 $ABC$ 在 $A$ 處為直角，
+      則其<strong>外接圓心</strong>（到 $A,B,C$ 等距的點）位於三角形<strong>內部</strong>
+      （更精確：位於邊 $BC$ 上的圓心與 $A$ 之間）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的思路</div>
+      <p>設 $M$ 是直角三角形 $ABC$（直角在 $A$）的外接圓心。
+      由 $MA = MB$ 得三角形 $MAB$ 是等腰三角形，故其底角相等：
+      $\angle MAB = \angle MBA$；同理 $\angle MAC = \angle MCA$。</p>
+      <p>由 EAT 與「等腰三角形兩底角相等」可得：
+      在等腰三角形 $MAB$ 中，頂角 $\angle AMB$ 與底角 $\angle MAB$ 比較，
+      方向取決於 $M$ 在 $AB$ 的哪一側；把兩個等腰三角形的角度加起來，
+      再用「直角被分成兩部分、每部分都 $< \pi/2$」，
+      可證 $M$ 必在三角形內部。</p>
+      <p>細節上要小心 $M$ 落在哪個區域（用 Pasch 公理分成幾種情形），
+      逐一排除 $M$ 在三角形外部的情形，
+      用的工具是 EAT 與「直角必大於銳角」。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">歐拉定理的用處</div>
+      <p>它是「圓心在三角形內」這個直覺在中性幾何裡的第一個保證，
+      也是後來 Saccheri 圖形與「內錯角可定圓」理論的基礎。
+      在球面幾何中，這個定理會<strong>失敗</strong>（球面上的「圓」是大圓，
+      直角三角形的外接圓心可能在三角形外）——
+      這正好用來區分球面幾何與雙曲幾何（第 8 章）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>3.4 Saccheri 圖形與 Saccheri–Legendre 定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（Saccheri 圖形）</div>
+      <p>設 $AB$ 為一線段，在 $A$、$B$ 處各作垂直線 $AD$、$BC$（$D$、$C$ 在 $AB$ 同側），
+      使 $AD = BC$。四邊形 $ADCB$ 稱為 <strong>Saccheri 圖形</strong>。</p>
+      <p>$AD$ 與 $BC$ 稱為其<strong>雙邊</strong>（legs），
+      $DC$ 稱為<strong>底</strong>（base），$AB$ 稱為<strong>頂</strong>（apex）。
+      $D$、$C$ 處的角稱為<strong>底角</strong>。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Saccheri–Legendre）</div>
+      <p>在中性幾何中，任何三角形的內角和 $\le \pi$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的思路（Legendre 的方法）</div>
+      <p>Legendre 的證明用一個精巧的技巧：把「內錯角和 $\ge \pi$」的三角形
+      變成一個<strong>更小</strong>的同類三角形，造成無限下降。</p>
+      <ol style="margin:.2rem 0 0">
+        <li>設三角形 $ABC$ 的內角和 $\ge \pi$。
+          在 $BC$ 上取 $D$ 使 $\angle BAD = \angle BAC - \angle DAC$（用角的平移與作圖）；
+          適當選點可得三角形 $ABD$ 與 $ADC$ 中至少一個的內角和 $\ge \pi$，
+          且它的面積嚴格小於原三角形。</li>
+        <li>重複此步驟，得到無限多個面積趨於 $0$ 的三角形，
+          每個內角和都 $\ge \pi$。</li>
+        <li>但由 EAT 與中性幾何的角度比較，可以證明：
+          內角和 $\ge \pi$ 的三角形必須有某個角 $\ge \pi/2$；
+          而三個角都 $\ge \pi/2$ 會導致「面積為零」的退化情形，與 Pasch 公理矛盾。</li>
+      </ol>
+      <p>（更早期的 Saccheri 證明用外錯角定理，得到稍弱的結論：
+      內角和 $\le \pi + \varepsilon$，$\varepsilon$ 任意小；
+      Legendre 改進為 $\le \pi$。）</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（雙側內錯角定理）</div>
+      <p>若 Saccheri 圖形的兩個底角都是直角，則其頂角 $\le \pi/2$，
+      且<strong>兩條雙邊互不相交</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這個定理是關鍵</div>
+      <p>它給出中性幾何與歐氏幾何的分水嶺：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>在<strong>歐氏</strong>幾何中，雙邊確實平行（不相交）。</li>
+        <li>在<strong>雙曲</strong>幾何中，雙邊也確實不相交——但它們是「極限平行」的，
+          且頂角 $< \pi/2$。</li>
+        <li>在<strong>球面</strong>幾何中，雙邊會相交！</li>
+      </ul>
+      <p>所以「雙邊不相交」是中性幾何能給出的最強結論；
+      而「是否相交」正是三種幾何的分界。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>3.5 垂直線存在定理 <span class="tag">關鍵</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Legendre，垂直線存在定理）</div>
+      <p>在中性幾何中，若三角形的內角和<strong>等於</strong> $\pi$，
+      則存在垂直線：給定線 $l$ 與線外一點 $P$，存在過 $P$ 且垂直於 $l$ 的直線。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">這個定理的意義</div>
+      <p>它把「垂直線存在」與「三角形內角和 $= \pi$」連結起來。
+      而在雙曲幾何中，所有三角形的內角和都<strong>嚴格小於</strong> $\pi$，
+      所以在雙曲幾何中我們<strong>無法</strong>用「內角和 $= \pi$」這個條件來構造垂直線——
+      垂直線的存在必須用<strong>另一種</strong>方式證明
+      （這是雙曲幾何中最技術性的一段工作，
+      通常用「連續性公理 + 一個極限構造」來做）。</p>
+      <p>這也說明為什麼「歐氏幾何裡隨手可得垂直線」在非歐幾何裡需要特別注意：
+      在雙曲平面的圓盤模型裡，
+      過圓心與圓心的「對徑點」的直線是唯一的對徑軸，
+      而過圓外一點的垂線需要用圓的相交來定義。</p>
+    </div>
+
+    {{lean:angle_le_pi|對照：mathlib 的角不超過 $\pi$（歐氏幾何的「角度比較」）}}
+    {{lean:angle_nonneg|對照：角的非負性}}
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>3.6 這些定理怎麼用 <span class="tag">總結</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">一張「工具表」</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>EAT</strong>：外角 &gt; 不相鄰內角 → 角度比較的基礎。</li>
+        <li><strong>矩形存在</strong>：可移動的正方形 → 平方格構造。</li>
+        <li><strong>歐拉定理</strong>：直角三角形外接圓心在內 → 圓心在三角形內。</li>
+        <li><strong>Saccheri–Legendre</strong>：內角和 $\le \pi$ → 排除「過度張開」。</li>
+        <li><strong>雙側內錯角</strong>：雙邊互不相交 → 平行性在雙曲幾何中成立。</li>
+        <li><strong>垂直線存在</strong>：內角和 $=\pi \Rightarrow$ 垂直線 → 區分歐氏與雙曲。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">下一步的計畫</div>
+      <p>有了這些工具，第 4 章處理「平行公理的各種形式」，
+      第 6 章則用<strong>模型</strong>證明：雙曲幾何中內角和可以嚴格小於 $\pi$，
+      而且每一個 $\pi$ 以下的數都能出現——
+      也就是說，雙曲幾何與歐氏幾何是「真正不同」的世界。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>3.7 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>外錯角定理（EAT）：中性幾何的第一工具。</li>
+        <li>內錯角可定矩形存在（Legendre）→ 可移動的正方形。</li>
+        <li>歐拉定理：直角三角形的外接圓心在內（球面幾何中會失敗）。</li>
+        <li><strong>Saccheri–Legendre</strong>：三角形內角和 $\le \pi$。</li>
+        <li>雙側內錯角定理：Saccheri 圖形的雙邊互不相交。</li>
+        <li>垂直線存在定理：內角和 $=\pi \Rightarrow$ 垂直線存在（雙曲幾何中失效）。</li>
+      </ul>
+    </div>
+  </div>
+</section>

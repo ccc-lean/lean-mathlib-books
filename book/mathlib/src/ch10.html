@@ -1,0 +1,159 @@
+<section class="sec" id="s1">
+  <h2>10.1 群論 <span class="tag">導覽</span></h2>
+  <div class="body">
+    <p class="lead">mathlib 的代數是「三層樓」：<code>Algebra/</code>（基礎）、<code>RingTheory/</code>（環與理想）、<code>FieldTheory/</code>（域與擴張）。</p>
+
+    <div class="box note">
+      <div class="hd"><code>Mathlib/GroupTheory/</code></div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>Subgroup/</code>、<code>Quotient/</code>：子群與商群；</li>
+        <li><code>Sylow.lean</code>：Sylow 定理；</li>
+        <li><code>Solvable.lean</code>：可解群（導出群列）；</li>
+        <li><code>Perm/</code>、<code>SpecificGroups/Alternating/</code>：
+          對稱群與交錯群的單性；</li>
+        <li><code>Abelianization/</code>、<code>Commutator/</code>、<code>Order/</code>：交換化；</li>
+        <li><code>FreeGroup/</code>、<code>PresentableGroup/</code>：自由群與呈現；</li>
+        <li><code>Schreier.lean</code>：Schreier 敘述。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">命名慣例值得注意</div>
+      <p>在群論裡，數學家說「$H$ 是 $G$ 的子群」寫作 <code>Subgroup G</code>；
+      在環論裡，「$R$ 是 $S$ 的子環」寫作 <code>Subring S</code>，
+      但在<strong>交換</strong>環的語境裡，<code>Subring</code> 與
+      <code>Subsemiring</code> 的差別會讓人心煩，於是 mathlib 另有
+      <code>Subring</code>（不要求交換）與 <code>Subring</code>（要求交換）之別——
+      具體名字要看該領域的慣例，這也是為什麼同一個概念在不同目錄有不同名字。</p>
+      <p>實用的規則：<strong>在每個領域的第一個檔案裡確認命名</strong>，不要靠猜。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>10.2 環論與理想 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd"><code>Mathlib/RingTheory/</code> 的內容</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>Ideal/</code>：理想、商環；</li>
+        <li><code>Prime/</code>、<code>Maximal/</code>：素理想與極大理想；
+          <code>PrimeRing</code>、<code>JacobsonRadical</code> 等；</li>
+        <li><code>Localization/</code>：局部化（分式環的推廣）；</li>
+        <li><code>DedekindDomain/</code>、<code>PrincipalIdealDomain/</code>、
+          <code>UniqueFactorization/</code>：PID、UFD；</li>
+        <li><code>Noetherian/</code>：諾特性；</li>
+        <li><code>Congruence/</code>、<code>PowerReduce/</code> 等：各種專題。</li>
+      </ul>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（<code>Ideal</code>）</div>
+      <p>理想 $I \subseteq R$ 是一個子環，且對每個 $r \in R$ 有 $rI \subseteq I$。
+      mathlib 的寫法是</p>
+      <div class="math-block">$$\textbf{structure Ideal} (R) [Semiring R] \;\textbf{extends}\; \texttt{Subring R} \;\textbf{where}$$
+      $$\hspace{3cm}\texttt{smul_mem} : \forall r \in R, \forall x \in I,\ r \cdot x \in I$$</div>
+      <p>注意它<strong>不是</strong> <code>Subring</code> 的子類，
+      而是一個獨立的結構——這讓「子環」與「理想」在型別上分開，
+      避免把「理想」誤當成任意子環（第 3.4 節）。</p>
+    </div>
+
+    {{lean:ideal|對照：<code>Ideal</code>——子環 + 吸收性}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>10.3 域論與伽瑪瓦理論 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd"><code>Mathlib/FieldTheory/</code></div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>Separable.lean</code>、<code>SeparableClosure.lean</code>：可分性；</li>
+        <li><code>SplittingField/</code>：分裂域的建構（<code>SplittingField</code>、
+          <code>IsSplittingField</code>）；</li>
+        <li><code>Galois/</code>：<strong>伽瑪瓦理論的主場</strong>
+          （<code>Basic.lean</code>、<code>Abelian.lean</code>、<code>Sylow.lean</code>、
+          <code>Infinite.lean</code>、<code>Profinite.lean</code>）；</li>
+        <li><code>KummerExtension.lean</code>：Kummer 理論的具體版本；</li>
+        <li><code>AbelRuffini.lean</code>：Abel–Ruffini 定理（方向一）；</li>
+        <li><code>AlgebraicClosure.lean</code>、<code>Perfect/</code>、<code>Normal/</code>：
+          代數閉包、正規性。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一個「現代化」的伽瑪瓦理論</div>
+      <p>mathlib 的 <code>IsGalois F E</code> 不是「一條平行公理」，
+      而是一個<strong>結構</strong>，其欄位是：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>可分性與正規性（以 <code>IsSeparable</code>、<code>Normal</code> 給出）；</li>
+        <li><code>equiv</code>：<strong>同構</strong>到 $\operatorname{Aut}_F(E)$ 的自同構群；</li>
+        <li><code>fixedField</code>：到 $\operatorname{Aut}_F(E)$ 的固定域的同構。</li>
+      </ul>
+      <p>這是「把定理的結論直接放進資料裡」的風格：
+      有了這些欄位，伽瑪瓦對應的各種推論都變成一句
+      <code>rw</code> 或 <code>simpa</code>。</p>
+    </div>
+
+    {{lean:is_galois|對照：<code>IsGalois</code>——把伽瑪瓦對應的結論放進資料裡}}
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>10.4 數論、表示論、代數幾何 <span class="tag">導覽</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">幾個大方向</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>Mathlib/NumberTheory/</code>：質數與整除（<code>Prime/</code>）、
+          模與同餘（<code>ModEq/</code>）、估值（<code>Valuation/</code>）、
+          冪剩餘（<code>PowerResidue/</code>）、韋恩定理、二次剩餘、
+          連續分數、數論函數、以及數域（<code>NumberField/</code>）。</li>
+        <li><code>Mathlib/RepresentationTheory/</code>：群的表示、Schur 引理、
+          有限群表示的分解（<code>Complex/</code> 目錄）。</li>
+        <li><code>Mathlib/AlgebraicGeometry/</code>：概形、仿射概形、
+          概形上的正則映射。</li>
+        <li><code>Mathlib/Combinatorics/</code>：圖論（<code>Graph/</code>）、
+          物種（<code>Species/</code>）、排組、design theory。</li>
+        <li><code>Mathlib/Probability/</code>、<code>InformationTheory/</code>、
+          <code>Computability/</code>、<code>ModelTheory/</code>、<code>Control/</code>：
+          各自的領域。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一條貫穿的設計風格</div>
+      <p>注意所有這些領域都<strong>從底層的代數階層長出來</strong>：
+      數論的定理寫在 <code>Int</code>、<code>Nat</code> 與多項式環上；
+      表示論寫在群與其代數上；
+      代數幾何寫在環與模上。
+      這是「一切皆類別 + 一切皆實例」的結果：
+      一個領域的深度，不在於它有多少定理，而在於它的<strong>底層結構</strong>有多 expressive。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>10.5 陷阱與要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box warn">
+      <div class="hd">陷阱：跨領域的同名類別意思不同</div>
+      <p><code>Subring</code> 在交換環領域與非交換環領域的用法不同；
+      <code>Ideal</code> 在代數幾何裡指「理想層」；
+      <code>Group</code> 在拓撲裡指「拓撲群」。
+      跨領域引用時，一定要用具體的命名空間
+      （例如 <code>MeasureTheory.Measure</code>、<code>CategoryTheory.Category</code>）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>代數三層樓：<code>Algebra/</code>（基礎）、<code>RingTheory/</code>（理想）、
+          <code>FieldTheory/</code>（擴張與伽瑪瓦）。</li>
+        <li><code>Ideal</code> 是獨立結構（子環 + 吸收），不是子環的子類。</li>
+        <li><code>IsGalois</code> 把「伽瑪瓦對應」的結論放進資料欄位。</li>
+        <li>數論、表示論、代數幾何都從同一套底層代數長出來。</li>
+      </ul>
+    </div>
+  </div>
+</section>

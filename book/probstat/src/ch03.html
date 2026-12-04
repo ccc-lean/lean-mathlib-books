@@ -1,0 +1,85 @@
+<section class="sec" id="s1">
+  <h2>3.1 獨立的定義 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">「互不影響」在機率裡是精確的等式。</p>
+
+    <div class="box def">
+      <div class="hd">定義（獨立）</div>
+      <p>事件 $A,B$ 獨立，若 $\mathbb{P}(A\cap B)=\mathbb{P}(A)\mathbb{P}(B)$。</p>
+      <p>一族事件 $\{A_i\}_{i\in I}$ 相互獨立，若對任何有限子集 $J\subset I$：</p>
+      <div class="math-block">$$\mathbb{P}\Big(\bigcap_{j\in J}A_j\Big)=\prod_{j\in J}\mathbb{P}(A_j)$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼用可數族</div>
+      <p>無限族無法用「所有子集」定義（會有 $2^{|I|}$ 個子集）。
+      可數族只要檢查有限子集即可，這在技術上非常方便。</p>
+    </div>
+
+    {{lean:indep_sets|對照：事件族的獨立性定義}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>3.2 獨立的推論 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（獨立的直接後果）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$A,B$ 獨立 $\Rightarrow$ $A^c,B$ 獨立、$A,B^c$ 獨立、$A^c,B^c$ 獨立；</li>
+        <li>兩族各自獨立且彼此獨立 $\Rightarrow$ 聯邦獨立；</li>
+        <li>獨立事件的任一「可測函數像」仍獨立。</li>
+      </ul>
+    </div>
+
+    {{lean:indep|對照：兩個 $\sigma$-代數的獨立}}
+
+    {{lean:indep_fun|對照：隨機變數的獨立性}}
+
+    <div class="box note">
+      <div class="hd">獨立與「互不相容」的差別</div>
+      <p>不相容：$A\cap B=\varnothing$，即 $\mathbb{P}(A\cap B)=0$。
+      獨立：$\mathbb{P}(A\cap B)=\mathbb{P}(A)\mathbb{P}(B)$。</p>
+      <p>兩者完全不同：拋一枚公平硬幣，頭與尾互斥但<strong>不獨立</strong>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>3.3 獨立的微妙處 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box warn">
+      <div class="hd">兩兩獨立 ≠ 相互獨立</div>
+      <p>「兩兩獨立」只要求兩兩的等式；
+      相互獨立要求所有有限子集。三者不等價，
+      而且有著名的例子（$\mathbb{F}_2^2$ 上的三個隨機變數）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">獨立不是「沒有因果關係」</div>
+      <p>數學上的獨立只是概率等式，不包含任何因果資訊。
+      抽煙與肺癌相關，並不意味著數學上不獨立；
+      反之，獨立變數也可能有共同原因。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：獨立與乘積測度</div>
+      <p>若 $\Omega=\Omega_1\times\Omega_2$ 且 $\mathbb{P}=\mathbb{P}_1\times\mathbb{P}_2$，
+      則由 Fubini（第 8 冊《測度論》第 9 章）
+      得 $\mathbb{P}(A_1\times A_2)=\mathbb{P}_1(A_1)\mathbb{P}_2(A_2)$——獨立。</p>
+      <p>反過來，獨立性讓我們可以把聯合分布<strong>因子化</strong>——
+      這是貝葉斯計算（第 15 章）的全部技術基礎。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>3.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>獨立 = 概率可乘；兩兩獨立不等於相互獨立。</li>
+      <li>獨立在取補、聯邦、函數像下穩定。</li>
+      <li>獨立讓聯合分布可因子化。</li>
+    </ul>
+  </div>
+</section>

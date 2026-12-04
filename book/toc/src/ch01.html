@@ -1,0 +1,84 @@
+<section class="sec" id="s1">
+  <h2>1.1 什麼是計算 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「一個問題」換成「一個語言的成員問題」。</p>
+
+    <div class="box def">
+      <div class="hd">定義（語言）</div>
+      <p>字母表 $\Sigma$ 上的<strong>語言</strong>是 $\Sigma^*$ 的子集。
+      $\Sigma^*$ 是有限字串的集合。</p>
+    </div>
+
+    {{lean:language|對照：語言的定義}}
+
+    <div class="box note">
+      <div class="hd">為什麼用語言這個詞</div>
+      <p>因為字串是資訊的最基本單位。
+      「判斷一個字串是否在語言中」就是最原始的計算問題；
+      語言理論把所有計算問題按難度分層。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>1.2 語言的運算 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">三種基本運算</div>
+      <ul style="margin:.2rem 0 0">
+        <li>聯集 $L+M$：是 $L$ 或 $M$ 的字串；</li>
+        <li>連接 $L\cdot M$：先取 $L$ 的字串再接 $M$ 的字串；</li>
+        <li>克星 $L^{*}$：任意多個 $L$ 的字串接起來。</li>
+      </ul>
+    </div>
+
+    {{lean:language_mul|對照：連接的成員條件}}
+
+    {{lean:language_kstar|對照：克星的成員條件}}
+
+    <div class="box note">
+      <div class="hd">這三種運算會撐起整本書</div>
+      <p>有限自動機正則表達式、上下文無關文法，
+      幾乎都是「用這三種運算描述可解的語言」；
+      而它們對應的機器（DFA、圖靈機）能力天差地別——
+      這正是第 5 章到第 8 章要說的故事。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>1.3 編碼 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（編碼）</div>
+      <p>編碼是把物件（數、字串）變成字串的一個<strong>單射</strong>。</p>
+    </div>
+
+    {{lean:encoding|對照：編碼的結構}}
+
+    <div class="box note">
+      <div class="hd">為什麼編碼重要</div>
+      <p>因為要證明「某個函數不可計算」，
+      必須把不同的輸入用同一套符號系統寫出來，
+      否則「模擬另一台機器」的說法就沒有嚴格基礎。
+      編碼把機器之間的比較變成集合之間的比較。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>編碼必須是<strong>單射</strong>且<strong>有效</strong>（可計算），
+      否則「把 A 轉成 B 的程式」的說法會失效。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>1.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>語言 = 字母表上字串的集合；計算問題 = 成員問題。</li>
+      <li>三種運算：並、連接、克星。</li>
+      <li>編碼是把跨領域問題統一起來的技術裝置。</li>
+    </ul>
+  </div>
+</section>

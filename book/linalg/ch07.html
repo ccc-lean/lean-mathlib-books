@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 7 章　特徵多項式與特徵值 — 線性代數</title>
+<meta name="description" content="三種等價定義、代數重數與幾何重數。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">線性代數</a></h1>
+  <span class="sub">第 7 章　特徵多項式與特徵值</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch07.html">第 7 章</a>
+  <a class="btn" href="ch06.html">← 上章</a>
+  <a class="btn" href="ch08.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>7.1 特徵值的兩種定義 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">特徵值是「不改變方向的線性映射」所對應的標量。</p>
+
+    <div class="box def">
+      <div class="hd">定義（特徵向量、特徵值）</div>
+      <p>若 $f : V \to V$ 線性，存在 $\lambda$ 與非零 $v$ 使 $f(v) = \lambda v$，
+      則 $\lambda$ 是<strong>特徵值</strong>，$v$ 是<strong>特徵向量</strong>。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（核的說法）</div>
+      <p>$\lambda$ 是特徵值 $\iff$ $\ker(f - \lambda I) \ne \{0\}$。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（行列式的說法）</div>
+      <p>$\lambda$ 是特徵值 $\iff$ $\det(f - \lambda I) = 0$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">三種說法為什麼等價</div>
+      <p>$\ker(f-\lambda I) \ne 0$ $\iff$ $f - \lambda I$ 不是單射
+      $\iff$ $f - \lambda I$ 不可逆 $\iff$ $\det(f-\lambda I) = 0$。</p>
+      <p>這就是第 2 章與第 5 章的等價說法串起來的結果。
+      在 Lean 裡，<code>eigenspace</code> 直接用核來定義。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：特徵空間（用核定義）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/LinearAlgebra/Eigenspace/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/LinearAlgebra/Eigenspace/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">abbrev</span> <span class="bi">eigenspace</span> (f : <span class="bi">End</span> <span class="bi">R</span> <span class="bi">M</span>) (μ : <span class="bi">R</span>) : <span class="bi">Submodule</span> <span class="bi">R</span> <span class="bi">M</span> :=
+  f.<span class="bi">genEigenspace</span> μ <span class="num">1</span></code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>7.2 特徵多項式 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（特徵多項式）</div>
+      <p>$\chi_f(x) = \det(x I - f)$，是一個首一 $n$ 次多項式。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 的特徵多項式<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/LinearAlgebra/Matrix/Charpoly/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/LinearAlgebra/Matrix/Charpoly/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">charpoly</span> (<span class="bi">M</span> : <span class="bi">Matrix</span> n n <span class="bi">R</span>) : <span class="bi">R</span>[<span class="bi">X</span>] :=
+  (<span class="bi">charmatrix</span> <span class="bi">M</span>).det</code></pre>
+</details>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\chi_f$ 的根（代數閉包中）恰為特徵值；</li>
+        <li>$\chi_f$ 在 $k$ 上<strong>分裂</strong> $\iff$ $f$ 在 $k$ 上可對角化（第 8 章）；</li>
+        <li>$\chi_f$ 不依賴基的選擇。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$2\times2$</div>
+      <p>對 $A = \begin{pmatrix} a & b\\ c & d\end{pmatrix}$：</p>
+      <div class="math-block">$$\chi_A(x) = x^2 - (a+d)x + (ad - bc)$$</div>
+      <p>即 $\chi_A(x) = x^2 - \operatorname{tr}(A)x + \det A$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Cayley–Hamilton 定理</div>
+      <p>$\chi_f(f) = 0$：把特徵多項式代入 $f$ 本身，得到零映射。</p>
+      <p>這個定理是「多項式與算子互相作用」的第一步，
+      也是最小多項式理論（第 8 章）的基礎。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>7.3 代數重數與幾何重數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>代數重數</strong>：$\lambda$ 作為 $\chi_f$ 的根的重數；</li>
+        <li><strong>幾何重數</strong>：$\dim\ker(f - \lambda I)$。</li>
+      </ul>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>幾何重數 $\le$ 代數重數。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：兩種重數不同的情形</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$A = \begin{pmatrix}1&1\\0&1\end{pmatrix}$：
+          $\chi_A(x) = (x-1)^2$，代數重數 $2$；
+          但 $\ker(A - I) = \mathrm{span}\{(1,0)\}$，幾何重數 $1$。</li>
+        <li>$A = I_2$：$\chi = (x-1)^2$，代數重數 $2$，
+          $\ker(A-I) = \mathbb{R}^2$，幾何重數 $2$。</li>
+      </ul>
+      <p>這兩者幾何重數相同 ⇔ 可對角化（在特徵值都存在的前提下）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼不等式成立</div>
+      <p>因為 $\ker(f-\lambda I) \subseteq \ker(f-\lambda I)^k$ 對所有 $k$，
+      而 $\chi_f = \prod (x - \lambda_i)^{a_i}$ 的重數結構
+      逼迫 $\dim\ker(f-\lambda I)^k \le a_i$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>7.4 特徵空間的結構 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>不同特徵值的特徵空間之和是直和；</li>
+        <li>因此不同特徵值的特徵向量必獨立；</li>
+        <li>$\dim V = \sum_\lambda \dim E_\lambda$（若所有特徵值都在基域且已計入重數）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">這是「個數」的來源</div>
+      <p>當 $n$ 個特徵值（含重複）都在基域中時，
+      我們至少能找到 $n$ 個獨立的特徵向量（取每個特徵空間的基），
+      於是得到一組基 → $f$ 可對角化。</p>
+      <p>第 8 章會把這件事反過來做。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>7.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>特徵值 $\iff$ $\ker(f-\lambda I)\ne 0$ $\iff$ $\det(f-\lambda I)=0$。</li>
+      <li><strong>特徵多項式</strong> $\chi_f(x)=\det(xI-f)$ 是不變量；Cayley–Hamilton：$\chi_f(f)=0$。</li>
+      <li>幾何重數 $\le$ 代數重數；相等 $\iff$（該特徵值部分）可對角化。</li>
+      <li>不同特徵值的特徵空間之和是直和。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch06.html"><span class="lbl">← 第 6 章</span>秩與線性方程組</a>
+<a class="next" href="ch08.html"><span class="lbl">第 8 章 →</span>對角化與最小多項式</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>向量空間與模</a>
+<a href="ch02.html"><span class="n">02</span>線性映射</a>
+<a href="ch03.html"><span class="n">03</span>基與維數</a>
+<a href="ch04.html"><span class="n">04</span>矩陣</a>
+<a href="ch05.html"><span class="n">05</span>行列式</a>
+<a href="ch06.html"><span class="n">06</span>秩與線性方程組</a>
+<a href="ch07.html" class="active"><span class="n">07</span>特徵多項式與特徵值</a>
+<a href="ch08.html"><span class="n">08</span>對角化與最小多項式</a>
+<a href="ch09.html"><span class="n">09</span>內積空間</a>
+<a href="ch10.html"><span class="n">10</span>正交化與分解</a>
+<a href="ch11.html"><span class="n">11</span>雙線性形式與對偶</a>
+<a href="ch12.html"><span class="n">12</span>范數與壓縮算子</a>
+<a href="ch13.html"><span class="n">13</span>Jordan 與奇異值分解</a>
+<a href="ch14.html"><span class="n">14</span>無限維線性代數預覽</a>
+<a href="ch15.html"><span class="n">15</span>附錄：張量與外積</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

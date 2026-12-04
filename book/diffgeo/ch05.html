@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 5 章　Lie 群與 Lie 代數 — 微分幾何</title>
+<meta name="description" content="左不變向量場、Lie 代數、Lie 的第三定理與 BCH 公式。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">微分幾何</a></h1>
+  <span class="sub">第 5 章　Lie 群與 Lie 代數</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch05.html">第 5 章</a>
+  <a class="btn" href="ch04.html">← 上章</a>
+  <a class="btn" href="ch06.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>5.1 Lie 群：群與流形的結合 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">Lie 群是「乘法（或加法）也光滑」的流形；它是幾何與代數交會的地方。</p>
+
+    <div class="box def">
+      <div class="hd">定義（Lie 群）</div>
+      <p>$G$ 是一個 Lie 群，若它同時是：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>一個流形；</li>
+        <li>一個群，其乘法 $G\times G \to G$ 與逆映射 $G \to G$ 都是光滑映射。</li>
+      </ul>
+      <p>Lie <strong>加</strong>群（Lie additive group）則把乘法改成加法，
+      逆映射改成取負號。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>$\mathrm{GL}(n,\mathbb{R})$</strong>：開子集 $\det \neq 0$，矩陣乘法是多項式映射 → 光滑。</li>
+        <li><strong>$\mathrm{O}(n)$</strong>：$A^TA = I$ 的解集，是 $\mathrm{GL}(n)$ 的閉子群；
+          $\mathrm{SO}(n) = \mathrm{O}(n)\cap\{\det = 1\}$。</li>
+        <li><strong>$\mathrm{U}(n)$</strong>、<strong>$\mathrm{SU}(n)$</strong>：酉矩陣群；
+          $\mathrm{SU}(2)$ 是三維流形（同胚於 $S^3$）。</li>
+        <li><strong>$\mathbb{T}^n = \mathbb{R}^n/\mathbb{Z}^n$</strong>：加法群（Lie 加法群）。</li>
+        <li><strong>仿射群</strong> $\mathrm{Aff}(\mathbb{R}^n) = \mathbb{R}^n \rtimes \mathrm{GL}(n,\mathbb{R})$：
+          作用 $(v,A)\cdot w = Aw + v$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼 Lie 群值得單獨研究</div>
+      <p>因為它們同時帶著兩種結構：離散的（群）與連續的（流形）。
+      而「這兩種結構如何相容」正是微分幾何最深刻的問題之一。
+      例如：$G$ 上的<strong>左平移</strong>映射 $L_g : G\to G$ 都是微分同胚，
+      這讓我們可以從單位元處的資訊「重建」整個群。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 的 Lie 群結構<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Geometry/Manifold/Algebra/LieGroup.lean" target="_blank" rel="noopener">mathlib/Mathlib/Geometry/Manifold/Algebra/LieGroup.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">LieGroup</span> {𝕜 : Type*} [<span class="bi">NontriviallyNormedField</span> 𝕜] {<span class="bi">H</span> : Type*} [<span class="bi">TopologicalSpace</span> <span class="bi">H</span>]
+    {<span class="bi">E</span> : Type*} [<span class="bi">NormedAddCommGroup</span> <span class="bi">E</span>] [<span class="bi">NormedSpace</span> 𝕜 <span class="bi">E</span>] (<span class="bi">I</span> : <span class="bi">ModelWithCorners</span> 𝕜 <span class="bi">E</span> <span class="bi">H</span>)
+    (n : ℕ∞ω) (<span class="bi">G</span> : Type*)
+    [<span class="bi">Group</span> <span class="bi">G</span>] [<span class="bi">TopologicalSpace</span> <span class="bi">G</span>] [<span class="bi">ChartedSpace</span> <span class="bi">H</span> <span class="bi">G</span>] : Prop extends <span class="bi">ContMDiffMul</span> <span class="bi">I</span> n <span class="bi">G</span> <span class="kw">where</span>
+  <span class="cm">/-- Inversion is smooth in a Lie group. -/</span>
+  <span class="bi">contMDiff_inv</span> : <span class="bi">CMDiff</span> n <span class="kw">fun</span> a : <span class="bi">G</span> ↦ a⁻¹</code></pre>
+</details>
+    <details class="lean">
+<summary>對照：Lie 加法群<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Geometry/Manifold/Algebra/LieGroup.lean" target="_blank" rel="noopener">mathlib/Mathlib/Geometry/Manifold/Algebra/LieGroup.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">LieAddGroup</span> {𝕜 : Type*} [<span class="bi">NontriviallyNormedField</span> 𝕜] {<span class="bi">H</span> : Type*} [<span class="bi">TopologicalSpace</span> <span class="bi">H</span>]
+    {<span class="bi">E</span> : Type*} [<span class="bi">NormedAddCommGroup</span> <span class="bi">E</span>] [<span class="bi">NormedSpace</span> 𝕜 <span class="bi">E</span>] (<span class="bi">I</span> : <span class="bi">ModelWithCorners</span> 𝕜 <span class="bi">E</span> <span class="bi">H</span>)
+    (n : ℕ∞ω) (<span class="bi">G</span> : Type*)
+    [<span class="bi">AddGroup</span> <span class="bi">G</span>] [<span class="bi">TopologicalSpace</span> <span class="bi">G</span>] [<span class="bi">ChartedSpace</span> <span class="bi">H</span> <span class="bi">G</span>] : Prop extends <span class="bi">ContMDiffAdd</span> <span class="bi">I</span> n <span class="bi">G</span> <span class="kw">where</span>
+  <span class="cm">/-- Negation is smooth in an additive Lie group. -/</span>
+  <span class="bi">contMDiff_neg</span> : <span class="bi">CMDiff</span> n <span class="kw">fun</span> a : <span class="bi">G</span> ↦ -a
+
+<span class="cm">-- See note [Design choices about smooth algebraic structures]</span></code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>5.2 左不變向量場 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義</div>
+      <p>向量場 $X$ 稱為<strong>左不變</strong>（left invariant），若對每個 $g \in G$，
+      $(dL_g)_e X(e) = X(g)$，其中 $L_g(h) = gh$ 是左平移。</p>
+      <p>換言之：$X$ 的值只由「相對於單位元的群元素」決定。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（左不變向量場與 $T_eG$ 的對應）</div>
+      <p>每個 $v \in T_eG$ 唯一決定一個左不變向量場，記作 $v^{\sharp}$；
+      反之每個左不變向量場在單位元處的值唯一決定它。
+      因此</p>
+      <div class="math-block">$$\{\text{左不變向量場}\} \;\cong\; T_eG .$$</div>
+      <p>而且這個對應保持 Lie bracket：</p>
+      <div class="math-block">$$[u^{\sharp}, v^{\sharp}]^{\sharp} = [u,v] \quad (u,v \in T_eG),$$</div>
+      <p>其中右邊的 bracket 取自 $T_eG$ 作為切向量空間的 bracket
+      （等價地，$T_eG$ 的 bracket 由群結構決定，見 5.3 節）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">定理的證明</div>
+      <p><strong>存在性</strong>：給定 $v \in T_eG$，定義
+      $X(g) := (dL_g)_e(v)$。由 $L_g$ 光滑，$X$ 光滑；
+      對 $h \in G$，$(dL_{hg})_e(v) = (dL_h)_g((dL_g)_e(v))$，故 $X$ 左不變。</p>
+      <p><strong>唯一性</strong>：若 $X$ 左不變，則 $X(g) = (dL_g)_e(X(e))$，
+      所以 $X$ 由 $X(e)$ 決定。</p>
+      <p><strong>保持 bracket</strong>：設 $u,v \in T_eG$，$X = u^\sharp$、$Y = v^\sharp$。
+      要證明 $[X,Y] = [u,v]^\sharp$。
+      用「流」的觀點：$u^\sharp$ 的流是左平移流 $t \mapsto \exp(tu)g$
+      （其中 $\exp$ 是第 5.4 節的指數映射），
+      而 $[X,Y]$ 的流由「先沿 $X$ 走再沿 $Y$ 走」與「先沿 $Y$ 走再沿 $X$ 走」的差給出；
+      這個差在單位元處的速度恰是 $[u,v]$。
+      用導子的語言可以更直接：
+      對任意光滑函數 $f$，$X(f) = (df_g)(X(g)) = (df_g)((dL_g)_e(u)) = u(f\circ L_g)$，
+      故 $X$ 就是「對 $g$ 求值」的算子 $u\circ$；
+      於是 $[X,Y]f = X(Yf) - Y(Xf)$ 在 $e$ 處的值是 $[u,v](f)$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 的左不變導子<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Geometry/Manifold/Algebra/LeftInvariantDerivation.lean" target="_blank" rel="noopener">mathlib/Mathlib/Geometry/Manifold/Algebra/LeftInvariantDerivation.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">LeftInvariantDerivation</span> extends <span class="bi">Derivation</span> 𝕜 <span class="bi">C</span>^∞⟮<span class="bi">I</span>, <span class="bi">G</span>; 𝕜⟯ <span class="bi">C</span>^∞⟮<span class="bi">I</span>, <span class="bi">G</span>; 𝕜⟯ <span class="kw">where</span>
+  <span class="bi">left_invariant''</span> :
+    ∀ g, 𝒅ₕ (smoothLeftMul_one <span class="bi">I</span> g) (<span class="bi">Derivation</span>.<span class="bi">evalAt</span> <span class="num">1</span> toDerivation) =
+      <span class="bi">Derivation</span>.<span class="bi">evalAt</span> g toDerivation</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>5.3 Lie 代數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（Lie 群 $G$ 的 Lie 代數）</div>
+      <p>$\mathfrak{g} := T_eG$，bracket 定義為：給定 $u,v \in T_eG$，
+      取左不變向量場 $u^\sharp, v^\sharp$，令</p>
+      <div class="math-block">$$[u,v] := [u^\sharp, v^\sharp](e).$$</div>
+      <p>這是良定義的（由定理，$u^\sharp$ 由 $u$ 決定）。
+      這樣的 $(\mathfrak{g},[\cdot,\cdot])$ 稱為 $G$ 的 <strong>Lie 代數</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Lie 代數是 Lie 群的「一次近似」</div>
+      <p>用一句話說：$\mathfrak{g}$ 記錄了 $G$ 在單位元附近的<strong>一階</strong>資訊。
+      群乘法 $\mu : G\times G \to G$ 在 $(e,e)$ 處的微分滿足
+      $$d\mu_{(e,e)}(u,v) = u + v \qquad (u,v \in \mathfrak{g}),$$</div>
+      <p>而 Lie bracket 就是這個微分的<strong>反對稱部分</strong>：</p>
+      <div class="math-block">$$[u,v] = d\mu_{(e,e)}(u,v) - d\mu_{(e,e)}(v,u) .$$</div>
+      <p>這個公式說明：bracket 完全由群的乘法決定，而且「乘法的一階資訊」就足以重建它。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（微分同胚推導出 Lie 代數同構）</div>
+      <p>若 $\varphi : G \to H$ 是 Lie 群同態（連續且可微），則
+      $d\varphi_e : \mathfrak{g}\to\mathfrak{h}$ 是 Lie 代數同構。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明</div>
+      <p>對 $u \in \mathfrak{g}$，$\varphi\circ L_g = L_{\varphi(g)}\circ\varphi$，
+      故 $(d\varphi)_g((dL_g)_e u) = (dL_{\varphi(g)})_e(d\varphi_e u)$，
+      即 $d\varphi$ 與左平移可交換，於是
+      $(d\varphi)_g(u^\sharp) = (d\varphi_e u)^{\sharp}$。
+      對 bracket：$[\varphi(u),\varphi(v)]$ 由上式與 bracket 的定義給出
+      $d\varphi_e([u,v])$。$\square$</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>5.4 指數映射與 BCH 公式 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（指數映射）</div>
+      <p>對 $u \in \mathfrak{g}$，令 $u^\sharp$ 是對應的左不變向量場，
+      考慮它的流 $\varphi_t$。因為 $u^\sharp$ 左不變，流滿足
+      $\varphi_t(g) = \varphi_t(e)\cdot g$。定義</p>
+      <div class="math-block">$$\exp(u) := \varphi_1(e) \in G.$$</div>
+      <p>則 $\exp(tu) = \varphi_t(e)$，且 $\exp$ 是 $G$ 的整體微分同胚到其像。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（BCH 公式）</div>
+      <p>若 $u,v \in \mathfrak{g}$ 充分小，則</p>
+      <div class="math-block">$$\log(\exp(u)\exp(v)) = u + v + \tfrac12[u,v] + \tfrac1{12}([u,[u,v]] + [v,[v,u]]) + \cdots$$</div>
+      <p>一般地，$\log(\exp(u)\exp(v))$ 是 $u,v$ 的<strong>形式冪級數</strong>，
+      每一項都是 $u,v$ 的 Lie word。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">BCH 的想法與應用</div>
+      <p>關鍵是把群乘法「線性化」：在座標於 $e$ 的圖中，
+      $\exp(u) = e + u + O(u^2)$。把 $\log(\exp(u)\exp(v))$ 的展開代入，
+      比較各階項，就得到係數由 Lie bracket 組成的遞迴公式。
+      這個公式是計算理論物理裡<strong>規範化</strong>的基礎：
+      場的重新定義 $A \mapsto A + \partial A$ 對應到 $\mathfrak{g}$ 的平移。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$\mathfrak{sl}_2$ 的 BCH</div>
+      <p>取 $H = \begin{pmatrix}1&0\\0&-1\end{pmatrix}$、
+      $E = \begin{pmatrix}0&1\\0&0\end{pmatrix}$、$F = \begin{pmatrix}0&0\\1&0\end{pmatrix}$，
+      則 $[H,E] = 2E$，$[H,F] = -2F$，$[E,F] = H$。
+      因此 $\log(\exp(tE)\exp(sF)) = tE + sF + \frac{ts}{2}H + O(3)$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>5.5 Lie 的第三定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Lie 的第三定理）</div>
+      <p>每個<strong>有限維實</strong> Lie 代數 $\mathfrak{g}$ 都唯一地（同構於）
+      對應一個連通的 Lie 群 $G$（在同構意義下唯一），
+      使得 $\mathfrak{g} \cong \mathfrak{g}(G)$；
+      而且這個 $G$ 唯一到「微分同胚」（作為流形）。</p>
+      <p>更精確地：存在一個唯一的、直到有限覆蓋的連通 Lie 群 $G$；
+      任意兩個對應的 Lie 群互相微分同胚。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">定理的意義</div>
+      <p>Lie 代數比 Lie 群<strong>簡單得多</strong>：Lie 代數是一個有限維向量空間加上一個
+      反對稱雙線性映射，而 Lie 群是流形 + 群。
+      第三定理說明「連續的群」完全由它的線性化決定。</p>
+      <p>注意兩個限制：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>只對<strong>實</strong> Lie 代數成立（複 Lie 代數的分類是另一個故事）；
+        </li>
+        <li>只對<strong>連通</strong> Lie 群成立；不連通的情形由有限群的部分決定。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的核心（Lie–Poincaré 的積分方程）</div>
+      <p>構造方法：對每個 $X \in \mathfrak{g}$，用指數映射
+      $\exp : \mathfrak{g}\to G$ 造出局部坐標，
+      再用「平行移動」把這些局部坐標粘成整體坐標。
+      關鍵是證明粘合時相容：這正是 BCH 公式的作用——
+      BCH 的「重合公式」（$\log(\exp(X)\exp(Y)) = \log(\exp(Y)\exp(X))$）
+      說明兩種路徑給出同一個座標。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>5.6 完整例子：$\mathrm{SO}(3)$ 與 $\mathrm{SU}(2)$ <span class="tag">例子</span></h2>
+  <div class="body">
+    <div class="box ex">
+      <div class="hd">計算 $\mathfrak{so}(3)$</div>
+      <p>$\mathfrak{so}(3) = \{A \in M_3(\mathbb{R}) : A^T = -A\}$，3 維。
+      記 $J = \begin{pmatrix}0&-1&0\\1&0&0\\0&0&0\end{pmatrix}$、
+      $K = \begin{pmatrix}0&0&0\\0&0&-1\\0&1&0\end{pmatrix}$、
+      $L = \begin{pmatrix}0&0&1\\0&0&0\\-1&0&0\end{pmatrix}$。
+      則 $[J,K] = L$、$[K,L] = J$、$[L,J] = K$，
+      這是 $\mathfrak{so}(3) \cong \mathfrak{so}(3)$ 的標準結構
+      （注意 $\mathfrak{so}(3)$ 不可換——這與 $\mathfrak{so}(2)$ 相反）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">$\mathrm{SU}(2)\cong S^3$</div>
+      <p>$\mathrm{SU}(2)$ 由形如
+      $$\begin{pmatrix}a & b\\ -\bar b & \bar a\end{pmatrix}, \qquad |a|^2+|b|^2 = 1$$
+      的矩陣組成，參數 $(a,b)\in\mathbb{C}^2 \cong \mathbb{R}^4$ 满足 $|a|^2+|b|^2=1$，
+      所以 $\mathrm{SU}(2) \cong S^3$（作為流形）。
+      其 Lie 代數 $\mathfrak{su}(2)$ 是 3 維的實向量空間，
+      自同構 $A \mapsto \begin{pmatrix}a&b\\-\bar b&\bar a\end{pmatrix}$
+      把它送到 $\mathfrak{so}(3)\cong\mathbb{R}^3$。</p>
+      <p>覆蓋映射 $\mathrm{SU}(2)\to\mathrm{SO}(3)$（$A \mapsto$ 對 $A$ 的共軛作用）
+      是 2 重的，這是「$S^3$ 覆蓋 $\mathbb{RP}^3$」的表現。</p>
+      <p>這說明了一件重要的事：<strong>同構 Lie 群可以有不同的流形</strong>
+      （$\mathrm{SU}(2)$ 與 $\mathrm{SO}(3)$ 的 Lie 代數同構，但它們不是微分同胚），
+      差別在「中心」：$\mathrm{SU}(2)$ 的中心是 $\{I,-I\}$，$\mathrm{SO}(3)$ 的中心是 $\{I\}$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s7">
+  <h2>5.7 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>Lie 群 = 流形 + 光滑群運算；$\mathrm{GL}(n)$、$\mathrm{SO}(n)$、$\mathrm{SU}(n)$ 是典型例子。</li>
+        <li>左不變向量場與 $T_eG$ 一一對應，且保持 Lie bracket。</li>
+        <li>$\mathfrak{g} = T_eG$，bracket 由群乘法的反對稱部分給出。</li>
+        <li>指數映射 $\exp:\mathfrak{g}\to G$；BCH 公式給出 $\log(\exp u \exp v)$ 的冪級數。</li>
+        <li>Lie 的第三定理：有限維實 Lie 代數唯一決定（至多有限覆蓋）一個連通 Lie 群。</li>
+        <li>$\mathrm{SU}(2)\cong S^3$、$\mathfrak{su}(2)\cong\mathfrak{so}(3)$：同構 Lie 群可有不同流形。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch04.html"><span class="lbl">← 第 4 章</span>向量場與 Lie bracket</a>
+<a class="next" href="ch06.html"><span class="lbl">第 6 章 →</span>de Rham 複形</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>流形：局部歐氏化</a>
+<a href="ch02.html"><span class="n">02</span>切空間與微分</a>
+<a href="ch03.html"><span class="n">03</span>張量與外代數</a>
+<a href="ch04.html"><span class="n">04</span>向量場與 Lie bracket</a>
+<a href="ch05.html" class="active"><span class="n">05</span>Lie 群與 Lie 代數</a>
+<a href="ch06.html"><span class="n">06</span>de Rham 複形</a>
+<a href="ch07.html"><span class="n">07</span>黎曼幾何</a>
+<a href="ch08.html"><span class="n">08</span>曲率</a>
+<a href="ch09.html"><span class="n">09</span>Stokes 與 Gauss–Bonnet</a>
+<a href="ch10.html"><span class="n">10</span>曲面上的分析</a>
+<a href="appA.html"><span class="n">A</span>mathlib 微分幾何 API 導覽</a>
+<a href="appB.html"><span class="n">B</span>進階主題與文獻</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

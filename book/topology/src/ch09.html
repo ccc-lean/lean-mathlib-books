@@ -1,0 +1,96 @@
+<section class="sec" id="s1">
+  <h2>9.1 第一可數性 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">一般空間不能只用序列描述極限。</p>
+
+    <div class="box def">
+      <div class="hd">定義（第一可數）</div>
+      <p>$X$ 第一可數，若每個點 $x$ 有一個可數的局部基
+      $\{U_n\}$：任何含 $x$ 的開鄰域都含某個 $U_n$。</p>
+    </div>
+
+    {{lean:first_countable|對照：第一可數性}}
+
+    <div class="box note">
+      <div class="hd">為什麼重要</div>
+      <p>第一可數空間中，$x\in\overline A\iff$ 存在 $A$ 的點列趨近 $x$。
+      所以「序列的方法」在第一可數空間裡是完整的。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">度量空間都是第一可數</div>
+      <p>用 $B(x,1/n)$ 作局部基即可。
+      這就是為什麼序列在分析中佔主導地位。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>9.2 第二可數與可分離 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>第二可數</strong>：存在可數的拓撲基；</li>
+        <li><strong>可分離</strong>：存在可數的稠密子集。</li>
+      </ul>
+    </div>
+
+    {{lean:second_countable|對照：第二可數性}}
+
+    {{lean:separable|對照：可分離性}}
+
+    <div class="box note">
+      <div class="hd">兩者的關係</div>
+      <ul style="margin:.2rem 0 0">
+        <li>第二可數 $\Rightarrow$ 可分離 $\Rightarrow$ 第一可數；</li>
+        <li>反之皆不成立（在無需 Hausdorff 時）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼「可數基」這麼有威力</div>
+      <ul style="margin:.2rem 0 0">
+        <li>可數個開集的並若開，只需可數多個基元素參與；</li>
+        <li>因此「可數覆蓋」可以細分成可數的離散族——這是覆蓋引理的技術核心；</li>
+        <li>配合 Hausdorff，連續函數由可數多個值決定（因而可由序列逼近）。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>9.3 權重與序列 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">權重（cardinality）</div>
+      <p>$w(X)$：基的最小基數；$d(X)$：稠密子集的最小基數。
+      對 Hausdorff 空間有 $d(X)\le w(X)\le 2^{d(X)}$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">序列空間</div>
+      <p>$X$ 序列空間，若可數個開集的並是開的。
+      這在 $T_1$ 空間中等價於「每個開集是 $F_\sigma$ 集」。</p>
+      <p>第二可數空間都是序列空間——這讓「逐點構造」變得可靠。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$\mathbb{R}$ 是第二可數的</div>
+      <p>有理端點的開區間構成可數基；$\mathbb{Q}$ 是可數稠密子集。</p>
+      <p>相對地，$\mathbb{R}^{\mathbb{R}}$（所有函數）沒有可數基——
+      它是「太大」的空間。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>9.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>第一可數：局部鄰域可數化，序列刻畫閉包。</li>
+      <li>第二可數：全域基可數化；可分離：稠密子集可數。</li>
+      <li>第二可數 $\Rightarrow$ 可分離 $\Rightarrow$ 第一可數。</li>
+    </ul>
+  </div>
+</section>

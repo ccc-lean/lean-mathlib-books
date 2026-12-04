@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 2 章　算術基本定理 — 數論</title>
+<meta name="description" content="質數、唯一分解、Euclid 與素數定理的敘述。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">數論</a></h1>
+  <span class="sub">第 2 章　算術基本定理</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch02.html">第 2 章</a>
+  <a class="btn" href="ch01.html">← 上章</a>
+  <a class="btn" href="ch03.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>2.1 質數 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">不可再分的整數。</p>
+
+    <div class="box def">
+      <div class="hd">定義（質數）</div>
+      <p>$p>1$ 是質數，若它的正因數只有 $1$ 與 $p$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：質數的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/Nat/Prime/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/Nat/Prime/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">Prime</span> (p : ℕ) :=
+  <span class="bi">Irreducible</span> p</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">質數是「不可分解」的</div>
+      <p>在整除的語言中，質數就是不可分解的元素。
+      這使整數環成為一個<strong>整域</strong>（第 3 冊《代數學》的主題）——
+      整數環的不可分解元。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>2.2 算術基本定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（算術基本定理）</div>
+      <p>每個 $n>1$ 都能唯一寫成</p>
+      <div class="math-block">$$n=p_1^{a_1}\cdots p_k^{a_k}$$</div>
+      <p>其中 $p_i$ 是互異的質數，$a_i\ge1$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">存在性與唯一性</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>存在性</strong>：強歸納法（若 $n$ 不是質數，則 $n=ab$ 且 $a,b<n$）；</li>
+        <li><strong>唯一性</strong>：用 Euclid 引理。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：質因數分解的結構<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/Nat/Factorization/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/Nat/Factorization/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">factorization</span> (n : ℕ) : ℕ →₀ ℕ :=
+  <span class="bi">Multiset</span>.toFinsupp n.primeFactorsList
+
+<span class="cm">/-- The support of `n.factorization` is exactly `n.primeFactors`. -/</span>
+@[<span class="kw">simp</span>] lemma support_factorization (n : ℕ) : (<span class="bi">factorization</span> n).support = n.primeFactors := <span class="kw">rfl</span></code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>2.3 質數有無窮多個 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Euclid）</div>
+      <p>質數有無窮多個。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Euclid 的質數無窮性定理<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/Nat/Prime/Infinite.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/Nat/Prime/Infinite.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">exists_infinite_primes</span> (n : ℕ) : ∃ p, n ≤ p ∧ <span class="bi">Prime</span> p :=
+  <span class="kw">let</span> p := minFac (n ! + <span class="num">1</span>)
+  <span class="kw">have</span> f1 : n ! + <span class="num">1</span> ≠ <span class="num">1</span> := ne_of_gt &lt;| succ_lt_succ &lt;| factorial_pos _
+  <span class="kw">have</span> pp : <span class="bi">Prime</span> p := minFac_prime f1
+  <span class="kw">have</span> np : n ≤ p :=
+    le_of_not_ge <span class="kw">fun</span> h =&gt;
+      <span class="kw">have</span> h₁ : p ∣ n ! := dvd_factorial (minFac_pos _) h
+      <span class="kw">have</span> h₂ : p ∣ <span class="num">1</span> := (Nat.dvd_add_iff_right h₁).<span class="num">2</span> (minFac_dvd _)
+      pp.not_dvd_one h₂
+  ⟨p, np, pp⟩</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">證明 idea</div>
+      <p>反證法：假設只有有限多個質數 $p_1,\dots,p_k$，
+      考慮 $N=p_1\cdots p_k+1$。它不被任何 $p_i$ 整除，
+      但 $N>1$ 必有一個質因數——矛盾。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">更強的版本</div>
+      <p>「對任意 $N$，存在質數 $p>N$」。
+      這個版本更實用，是證明「質數在算術級數中分佈」的起點（第 10 章）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$n!+1$</div>
+      <p>$n!+1$ 的每個質因數都大於 $n$——這是構造大質數的實用手法。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>2.4 素數定理的敘述 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（素數定理）</div>
+      <p>$\pi(x)\sim x/\ln x$，即 $\lim_{x\to\infty}\frac{\pi(x)\ln x}{x}=1$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這個定理如此難</div>
+      <p>「質數在數線上的密度是零」直覺上容易相信，但精確的極限需要
+      仔細控制誤差項。Erdős 與 Selberg 的初等證明（1948）也用了很深的技巧。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：階乘——組合數與估計的基本工具<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/Nat/Factorial/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/Nat/Factorial/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">factorial</span> : ℕ → ℕ
+  | <span class="num">0</span> =&gt; <span class="num">1</span>
+  | succ n =&gt; succ n * <span class="bi">factorial</span> n</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>2.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>質數 = 整除的不可分解元。</li>
+      <li>算術基本定理：分解的存在與唯一。</li>
+      <li>Euclid：質數無窮多；素數定理給出密度 $\sim 1/\ln x$。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch01.html"><span class="lbl">← 第 1 章</span>整除與同餘</a>
+<a class="next" href="ch03.html"><span class="lbl">第 3 章 →</span>中國剩餘定理</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>整除與同餘</a>
+<a href="ch02.html" class="active"><span class="n">02</span>算術基本定理</a>
+<a href="ch03.html"><span class="n">03</span>中國剩餘定理</a>
+<a href="ch04.html"><span class="n">04</span>費馬小定理與乘法階</a>
+<a href="ch05.html"><span class="n">05</span>二次剩餘</a>
+<a href="ch06.html"><span class="n">06</span>二次互反律</a>
+<a href="ch07.html"><span class="n">07</span>原根與指標</a>
+<a href="ch08.html"><span class="n">08</span>二次型與類數</a>
+<a href="ch09.html"><span class="n">09</span>解析數論工具</a>
+<a href="ch10.html"><span class="n">10</span>Dirichlet 定理與解析方法</a>
+<a href="ch11.html"><span class="n">11</span>費馬大定理與 Wiles</a>
+<a href="ch12.html"><span class="n">12</span>附錄：$p$-進數與局部方法</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

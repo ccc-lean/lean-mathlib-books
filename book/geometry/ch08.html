@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 8 章　向量幾何 — 幾何學</title>
+<meta name="description" content="點積、叉積、正交分解與力學。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">幾何學</a></h1>
+  <span class="sub">第 8 章　向量幾何</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch08.html">第 8 章</a>
+  <a class="btn" href="ch07.html">← 上章</a>
+  <a class="btn" href="ch09.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>8.1 向量幾何 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「點」與「方向」分開，是向量方法的起點。</p>
+
+    <div class="box note">
+      <div class="hd">兩種內積</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>點積</strong> $a\cdot b = a_1b_1 + a_2b_2$：給出投影與垂直；</li>
+        <li><strong>叉積</strong> $a\times b$：給出面積、方向與旋轉軸。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：點積<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/Matrix/Mul.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/Matrix/Mul.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">dotProduct</span> [<span class="bi">Mul</span> α] [<span class="bi">AddCommMonoid</span> α] (v w : m → α) : α :=
+  ∑ i, v i * w i</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：叉積<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/LinearAlgebra/CrossProduct.lean" target="_blank" rel="noopener">mathlib/Mathlib/LinearAlgebra/CrossProduct.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">crossProduct</span> : (Fin <span class="num">3</span> → <span class="bi">R</span>) →ₗ[<span class="bi">R</span>] (Fin <span class="num">3</span> → <span class="bi">R</span>) →ₗ[<span class="bi">R</span>] Fin <span class="num">3</span> → <span class="bi">R</span> := <span class="kw">by</span>
+  <span class="kw">apply</span> <span class="bi">LinearMap</span>.mk₂ <span class="bi">R</span> <span class="kw">fun</span> a b : Fin <span class="num">3</span> → <span class="bi">R</span> =&gt;
+      ![a <span class="num">1</span> * b <span class="num">2</span> - a <span class="num">2</span> * b <span class="num">1</span>, a <span class="num">2</span> * b <span class="num">0</span> - a <span class="num">0</span> * b <span class="num">2</span>, a <span class="num">0</span> * b <span class="num">1</span> - a <span class="num">1</span> * b <span class="num">0</span>]
+  · <span class="kw">intros</span>
+    simp_rw [vec3_add, <span class="bi">Pi</span>.add_apply]
+    <span class="kw">apply</span> vec3_eq &lt;;&gt; ring
+  · <span class="kw">intros</span>
+    simp_rw [smul_vec3, <span class="bi">Pi</span>.smul_apply, smul_sub, smul_mul_assoc]
+  · <span class="kw">intros</span>
+    simp_rw [vec3_add, <span class="bi">Pi</span>.add_apply]
+    <span class="kw">apply</span> vec3_eq &lt;;&gt; ring
+  · <span class="kw">intros</span>
+    simp_rw [smul_vec3, <span class="bi">Pi</span>.smul_apply, smul_sub, mul_smul_comm]
+
+@[inherit_doc] <span class="kw">scoped</span>[<span class="bi">Matrix</span>] infixl:<span class="num">74</span> <span class="str">" ⨯₃ "</span> =&gt; <span class="bi">crossProduct</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：三維向量<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/Vector3.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/Vector3.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">Vector3</span> (α : Type u) (n : ℕ) : Type u :=
+  <span class="bi">Fin2</span> n → α</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">在實數上計算</div>
+      <p>幾何的數字通常是實數；而平方根、平方等運算在實數上的行為
+      需要小心處理（例如 $\sqrt{x^2} = |x|$ 而非 $x$）。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：實數型別<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Basic/Real/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Basic/Real/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Real</span> <span class="kw">where</span> ofCauchy ::
+  <span class="cm">/-- The underlying Cauchy completion -/</span>
+  <span class="bi">cauchy</span> : <span class="bi">CauSeq</span>.<span class="bi">Completion</span>.<span class="bi">Cauchy</span> (abs : ℚ → ℚ)
+
+@[inherit_doc]</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：平方根<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Real/Sqrt.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Real/Sqrt.lean</a></summary>
+<pre class="lean"><code>@[irreducible] <span class="kw">noncomputable</span> <span class="kw">def</span> <span class="bi">sqrt</span> (x : ℝ) : ℝ :=
+  <span class="bi">NNReal</span>.<span class="bi">sqrt</span> (<span class="bi">Real</span>.toNNReal x)
+
+<span class="cm">-- TODO: replace this with a typeclass</span>
+@[inherit_doc]</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>8.2 投影與分解 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（投影）</div>
+      <p>$b$ 在 $a$ 上的投影：$\operatorname{proj}_a b = \frac{a\cdot b}{\|a\|^2}a$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（正交分解）</div>
+      <p>任意 $b$ 可唯一分解為 $b = \operatorname{proj}_a b + b^\perp$，
+      其中 $b^\perp \perp a$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">分解 = 幾何的「正交化」</div>
+      <p>這個分解正是第 4 冊《線性代數》第 10 章 Gram–Schmidt 的一步。
+      幾何與線性代數在這裡完全一致。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$b=(3,4)$、$a=(1,0)$</div>
+      <p>$\operatorname{proj}_a b = 3(1,0) = (3,0)$，殘差 $(0,4)$。
+      這就是「把水平與垂直分量分開」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>8.3 力學與幾何的統一 <span class="tag">應用</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">力矩與角速度</div>
+      <p>力矩 $\tau = r\times F$；角動量 $L = r\times p$。</p>
+      <p>叉積把「位置」與「力」合成一個新的向量，
+      它的方向垂直於兩者所在的平面，模長等於「力臂 × 力」——
+      這正是力矩的定義。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：槓桿</div>
+      <p>槓桿平衡條件 $\tau_1 + \tau_2 = 0$，
+      即 $r_1\times F_1 = -r_2\times F_2$，
+      兩者方向相反（都在垂直紙面的方向上），
+      所以 $r_1F_1 = r_2F_2$——力矩平衡。✓</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">數學中的向量幾何</div>
+      <p>「向量幾何」不是只關於力學的。
+      它在微分幾何中描述曲線的切向量與曲率，
+      在線性代數中描述子空間的幾何，
+      在機器學習中描述資料的座標。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>8.4 逆與除法 <span class="tag">連結</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">「除以一個向量」</div>
+      <p>在向量空間裡沒有乘法逆元，但可以「除以一個數量」：
+      $v/c$ 是把 $v$ 縮放 $1/c$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：乘法逆元（純量倍數的逆）<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Data/Rat/Basic.lean" target="_blank" rel="noopener">lean/Init/Data/Rat/Basic.lean</a></summary>
+<pre class="lean"><code>@[irreducible] <span class="kw">protected</span> <span class="kw">def</span> <span class="bi">inv</span> (a : <span class="bi">Rat</span>) : <span class="bi">Rat</span> :=
+  <span class="kw">if</span> h : a.<span class="bi">num</span> &lt; <span class="num">0</span> <span class="kw">then</span>
+    { <span class="bi">num</span> := -a.<span class="bi">den</span>, <span class="bi">den</span> := a.<span class="bi">num</span>.natAbs
+      <span class="bi">den_nz</span> := <span class="kw">by</span> <span class="kw">exact</span> Nat.ne_of_gt (Int.natAbs_pos.<span class="num">2</span> (Int.ne_of_lt h))
+      <span class="bi">reduced</span> := <span class="kw">by</span> <span class="kw">exact</span> Int.natAbs_neg a.<span class="bi">den</span> ▸ a.<span class="bi">reduced</span>.symm }
+  <span class="kw">else</span> <span class="kw">if</span> h : a.<span class="bi">num</span> &gt; <span class="num">0</span> <span class="kw">then</span>
+    { <span class="bi">num</span> := a.<span class="bi">den</span>, <span class="bi">den</span> := a.<span class="bi">num</span>.natAbs
+      <span class="bi">den_nz</span> := <span class="kw">by</span> <span class="kw">exact</span> Nat.ne_of_gt (Int.natAbs_pos.<span class="num">2</span> (Int.ne_of_gt h))
+      <span class="bi">reduced</span> := <span class="kw">by</span> <span class="kw">exact</span> a.<span class="bi">reduced</span>.symm }
+  <span class="kw">else</span>
+    a</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：範數<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/QuadraticAlgebra/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/QuadraticAlgebra/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">norm</span> : <span class="bi">QuadraticAlgebra</span> <span class="bi">R</span> a b →* <span class="bi">R</span> <span class="kw">where</span>
+  toFun z := z.re * z.re + b * z.re * z.im - a * z.im * z.im
+  map_mul' z w := <span class="kw">by</span> <span class="kw">simp</span> only [re_mul, im_mul]; ring
+  <span class="bi">map_one'</span> := <span class="kw">by</span> <span class="kw">simp</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：平方根的平方等於原數<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Real/Sqrt.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Real/Sqrt.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">sq_sqrt</span> (h : <span class="num">0</span> ≤ x) : √x ^ <span class="num">2</span> = x := <span class="kw">by</span> <span class="kw">rw</span> [sq, <span class="bi">mul_self_sqrt</span> h]
+
+@[<span class="kw">simp</span>]</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>8.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>點積給投影與垂直；叉積給面積與旋轉軸。</li>
+      <li>正交分解是 Gram–Schmidt 的一步。</li>
+      <li>力矩 $\tau=r\times F$：物理學的幾何化。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch07.html"><span class="lbl">← 第 7 章</span>圓錐曲線</a>
+<a class="next" href="ch09.html"><span class="lbl">第 9 章 →</span>仿射幾何</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>歐氏幾何的公理</a>
+<a href="ch02.html"><span class="n">02</span>三角形與全等</a>
+<a href="ch03.html"><span class="n">03</span>相似與比例</a>
+<a href="ch04.html"><span class="n">04</span>圓與角</a>
+<a href="ch05.html"><span class="n">05</span>面積</a>
+<a href="ch06.html"><span class="n">06</span>座標幾何</a>
+<a href="ch07.html"><span class="n">07</span>圓錐曲線</a>
+<a href="ch08.html" class="active"><span class="n">08</span>向量幾何</a>
+<a href="ch09.html"><span class="n">09</span>仿射幾何</a>
+<a href="ch10.html"><span class="n">10</span>射影幾何</a>
+<a href="ch11.html"><span class="n">11</span>非歐幾何</a>
+<a href="ch12.html"><span class="n">12</span>附錄：黎曼幾何導論</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

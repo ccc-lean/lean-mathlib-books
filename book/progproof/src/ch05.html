@@ -1,0 +1,80 @@
+<section class="sec" id="s1">
+  <h2>5.1 可判定性 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">每個命題都能判定——這是 Lean 的預設設定。</p>
+
+    {{lean:decidable_cases|對照：by_cases——依可判定性拆成兩種情形}}
+
+    <div class="box note">
+      <div class="hd">兩種可判定性</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>建構性</strong>：給出把命題化為真的資料；</li>
+        <li><strong>非建構性</strong>：用 <code>Classical.em</code> 引理，
+          在證明中允許「是或否」而不指明哪個。</li>
+      </ul>
+      <p>Lean 預設建構性；要用非建構性需顯式
+      <code>open Classical</code> 或 <code>by_cases ... </code>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼預設要建構性</div>
+      <p>因為建構性保證證明可以抽出程式：
+      從一個建構性證明可以機械地抽出計算該命題的程式。
+      這是「證明即程式」的一個重要面向。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>5.2 資料驅動的計算 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:finset_card_empty|對照：空集合的基數——可判定的例子}}
+
+    <div class="box note">
+      <div class="hd">可判定性讓程式可執行</div>
+      <p>有了 <code>Decidable p</code>，就有 <code>decide</code> 這個程式：
+      輸入證明，輸出布林值。</p>
+      <p>因此「證明某個有限計算的結果」可以讓編譯器<strong>直接驗證</strong>，
+      例如 <code>example : decide (2 + 2 = 4) = true := rfl</code>。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">非建構性證明不可執行</div>
+      <p>用 <code>Classical</code> 證明的命題無法抽出程式；
+      這也是為什麼 Lean 社群在意「建構性程度」：
+      它決定了證明是否能變成可執行的程式。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>5.3 反射與決定性計算 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">讓電腦算給你看</div>
+      <p>若一個命題的證明其實是「用計算器算出來的」，
+      那就讓計算器算：<code>decide</code>、<code>rfl</code>、
+      <code>native_decide</code>。</p>
+      <p>這是「計算」與「證明」最直接的匯流點：
+      命題 $2^{100}$ 的末幾位是什麼，是算題也是證題。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">數學家的看法</div>
+      <p>第 11 冊《數論》中「費馬小定理」與第 9 冊《泛函分析》中
+      「傅立葉係數的計算」都可以用同樣方式在 Lean 裡被驗證——
+      敘述性定理與計算性定理共用一套基礎設施。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>5.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Lean 預設建構性：<code>Decidable p</code> 是基礎假設。</li>
+      <li>可判定性讓「證明」可以變成「可執行的計算」。</li>
+      <li>反射式證明（decide、rfl）是計算與證明的匯流點。</li>
+    </ul>
+  </div>
+</section>

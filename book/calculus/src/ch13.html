@@ -1,0 +1,122 @@
+<section class="sec" id="s1">
+  <h2>13.1 Fubini 定理 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把二重積分拆成兩次單重積分。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（Fubini）</div>
+      <p>若 $f$ 在矩形 $[a,b]\times[c,d]$ 上連續，則</p>
+      <div class="math-block">$$\int_a^b\int_c^d f(x,y)\,dy\,dx = \int_c^d\int_a^b f(x,y)\,dx\,dy$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼能交換順序</div>
+      <p>因為連續函數在緊集上「絕對可積」，
+      所以兩種順序都收斂到同一個值。</p>
+      <p>這在第 8 冊《測度論》中會升級為一般的 Fubini 定理
+      （對非負函數用 Tonelli，對有條件收斂的用絕對可積性）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$\int_0^1\int_0^1 xy\,dx\,dy$</div>
+      <p>$= \int_0^1 \frac{y^2}{2}dy = \frac16$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>13.2 極座標 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（極座標）</div>
+      <p>$x=r\cos\theta$、$y=r\sin\theta$，$r\ge0$，$\theta\in[0,2\pi)$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（換元公式）</div>
+      <p>$$\iint_D f(x,y)\,dx\,dy = \iint_{D'} f(r\cos\theta, r\sin\theta)\,r\,dr\,d\theta$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">那個 $r$ 是哪來的</div>
+      <p>它是<strong>雅可比行列式</strong>：
+      $$\left|\frac{\partial(x,y)}{\partial(r,\theta)}\right| = r$$</p>
+      <p>幾何上：小面積元的形狀近似平行四邊形，
+      邊長 $dr$ 與 $r\,d\theta$，面積 $r\,dr\,d\theta$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：單位圓的面積</div>
+      <p>$$\iint_D 1 = \int_0^{2\pi}\int_0^1 r\,dr\,d\theta = 2\pi\cdot\frac12=\pi$$</div>
+      <p>這正是「圓周長 $\times$ 半徑」的高斯積分技巧。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：高斯積分</div>
+      <p>$$\iint e^{-(x^2+y^2)}dx\,dy = \int_0^{2\pi}\int_0^\infty e^{-r^2}r\,dr\,d\theta = \pi$$</div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>13.3 一般換元與雅可比 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（雅可比行列式）</div>
+      <p>對變換 $T$ 的微分 $DT$，令 $J = |\det DT|$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（換元定理）</div>
+      <p>若 $T$ 是一一對應且可微、$J\ne0$，則</p>
+      <div class="math-block">$$\int_{T(D)} f = \int_D f(T(u))\,J(u)\,du$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">幾何意義</div>
+      <p>$J$ 是「體積的放大倍率」。所以
+      $\int_{T(D)}1 = \int_D J$，左邊是區域的體積。</p>
+      <p>換元定理把「在奇怪形狀上的積分」變成「在簡單形狀上的積分」——
+      這是所有計算的目標。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：橢球的體積</div>
+      <p>取 $x=au$、$y=bv$，$J=ab$，所以
+      $V = ab\cdot V_{\text{單位球}} = \frac43\pi ab$（二維時 $V=\pi ab$）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>13.4 體積與三重積分 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">球座標</div>
+      <p>$x=r\sin\varphi\cos\theta$、$y=r\sin\varphi\sin\theta$、$z=r\cos\varphi$，
+      雅可比為 $r^2\sin\varphi$。</p>
+      <p>球 $R$ 的體積 $=\frac43\pi R^3$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">在 Lean 裡</div>
+      <p>mathlib 的 <code>MeasureTheory.Measure</code> 與
+      <code>volume_Icc</code> 提供了測度與區間體積；
+      一般的換元定理在 <code>Mathlib/MeasureTheory/Integral/</code>
+      下的 <code>IntegralChangeOfVariables.lean</code>。</p>
+    </div>
+
+    {{lean:measure_integral|對照：Lebesgue 積分的正式定義}}
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>13.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Fubini：連續函數可交換積分順序。</li>
+      <li>極座標的雅可比是 $r$；換元定理用雅可比調整面積。</li>
+      <li>$J$ 是體積放大倍率；換元把複雜區域變簡單。</li>
+    </ul>
+  </div>
+</section>

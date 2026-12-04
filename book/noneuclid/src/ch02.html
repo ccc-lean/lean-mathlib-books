@@ -1,0 +1,183 @@
+<section class="sec" id="s1">
+  <h2>2.1 為什麼要公理化 <span class="tag">動機</span></h2>
+  <div class="body">
+    <p class="lead">公理化的目的不是「列出規則」，而是<strong>把每一句直覺拆成可以獨立檢查的零件</strong>。</p>
+
+    <div class="box note">
+      <div class="hd">公理化能做什麼</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>證明定理</strong>：若命題 φ 由公理集合 A 推出，則在任何滿足 A 的模型中都成立。</li>
+        <li><strong>證明獨立性</strong>：若 φ 由 A 推出，但存在模型滿足 A 而違反 φ，
+          則 φ 與 A 獨立。</li>
+        <li><strong>發現隱藏假設</strong>：很多「顯而易見」的命題其實用了平行公理；
+          公理化逼我們把它寫出來。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">一個「隱藏假設」的實際例子</div>
+      <p>在歐氏幾何裡，「若兩條直線被第三條直線所截，則它們被截出的內錯角和等於 $2$ 直角」，
+      聽起來像是「平行公理」的推論。
+      在雙曲幾何裡它變成「內錯角和 < $2$ 直角」。
+      兩者都不能從中性公理推出——但「內錯角和 $\le 2$ 直角」可以。
+      這就是為什麼要把公理拆得這麼細（第 3 章）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>2.2 關聯與順序公理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">公理（關聯，incidence）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>(I1) 任意兩不同點恰有一條直線通過它們；</li>
+        <li>(I2) 任意一直線上至少有兩個點；</li>
+        <li>(I3) 存在三點不共線。</li>
+      </ul>
+    </div>
+
+    <div class="box def">
+      <div class="hd">公理（順序，order / betweenness）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>(II1) 若 $B$ 在 $A$ 與 $C$ 之間（記 $A-B-C$），則 $C$ 在 $A$ 與 $B$ 之間；</li>
+        <li>(II2) 給定 $A,B$，在直線 $AB$ 上存在 $C$ 使 $A-B-C$；且存在 $D$ 使 $A-B-D$；</li>
+        <li>(II3) 給定三個共線點，其中恰有一個在另兩個之間；</li>
+        <li>(II4) (Pasch) 若 $A-B-C$ 且 $B$ 在三角形 $PQR$ 的某邊上，
+          則直線 $AB$ 與三角形另外兩邊之一交於內部（且只交於一點）。</li>
+      </ul>
+      <p>再加上 <strong>連續性公理</strong>（Dedekind 切割）：直線上的點集不能「被一點分開成兩半而沒有分界點」。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼需要 Pasch 與連續性</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>Pasch 公理</strong>保證「直線穿過三角形只穿一次」，
+          這是「內部」這個概念能被好好使用的基礎。</li>
+        <li><strong>連續性公理</strong>保證直線「沒有洞」：它讓我們可以談
+          「在兩點之間取中點」、「靠近某點的點」。
+          沒有它，某些「看起來明顯」的結論會失敗——
+          在非阿基米德幾何裡（例如射影平面與「費馬型」幾何），
+          連續性公理被拿掉會導致很奇怪的行為。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>2.3 度量公理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">公理（度量／全等，congruence）</div>
+      <p>對「線段」與「角」定義全等 $\cong$，要求：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>(III) 全等是等價關係；</li>
+        <li>(IV) 給定線段 $AB$ 與線段 $A'B'$，存在 $B''$ 使 $AB \cong A'B''$ 且 $A'B'' \cong A'B'$；</li>
+        <li>(V) 給定射線 $OA$ 與角 $\alpha$，每個角 $\beta$ 恰有一個角與之全等
+          （在給定的一側）；</li>
+        <li>(VI) <strong>角的全等可平移</strong>：若 $\angle AOB \cong \angle A'OB'$，
+          則 $\angle A'O'B' \cong \angle A''O'B''$（對任意 $A''$）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">公理 (VI) 是「角」的關鍵</div>
+      <p>(VI) 說明角的大小與「頂點在哪、朝哪邊」無關——
+      這正是「把角搬過去」這件事的根據。
+      有了它與 (IV)，可以證明下面的全等判準（都只需用到中性公理）：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>SAS</strong>（邊角邊）：兩邊及其夾角全等 $\Rightarrow$ 三角形全等；</li>
+        <li><strong>SSS</strong>（邊邊邊）：三邊全等 $\Rightarrow$ 三角形全等；</li>
+        <li><strong>ASA</strong>（角邊角）、<strong>AAS</strong>（角角邊）。</li>
+      </ul>
+      <p>注意：這些判準在雙曲幾何中同樣成立——它們屬於<strong>中性幾何</strong>。</p>
+    </div>
+
+    {{lean:angle_def|對照：mathlib 的角（由內積定義）}}
+    {{lean:congruence_sss|對照：SSS 全等判準}}
+    {{lean:congruence_sas|對照：SAS 全等判準}}
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>2.4 平行公理與中立幾何 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">公理（平行，Hilbert 的版本）</div>
+      <p>若 $a, b, c, d$ 是四點，$b$ 在 $ac$ 與 $ad$ 之間，$c$ 在 $ab$ 與 $bd$ 之間，
+      且</p>
+      <div class="math-block">$$\angle CBD + \angle BDC < \pi ,$$</div>
+      <p>則 $a$ 與 $d$ 在 $b$ 處所夾的角內向該角內側的射線相交。</p>
+      <p>等價的現代說法（Playfair）：<strong>過直線外一點，恰有一條直線與給定直線平行</strong>。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（中立幾何 / 絕對幾何）</div>
+      <p>把平行公理拿掉、其餘公理（關聯、順序、度量、連續性）保留，
+      得到的幾何稱為<strong>中立幾何</strong>（neutral geometry）或
+      <strong>絕對幾何</strong>（absolute geometry）。</p>
+      <p>由中立公理推出、且在歐氏與雙曲幾何中都成立的定理，稱為
+      <strong>中性定理</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼「拿掉平行公理」是一個好選擇</div>
+      <p>因為中立幾何是<strong>所有</strong>「在歐氏平面與雙曲平面都成立」的幾何的公共部分。
+      在它的基礎上，可以朝三個方向走：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>加上平行公理 $\Rightarrow$ <strong>歐氏幾何</strong>；</li>
+        <li>加上「平行公理的否定」$\Rightarrow$ <strong>雙曲幾何</strong>；</li>
+        <li>加上「沒有平行線」$\Rightarrow$ <strong>球面幾何</strong>（第 8 章）。</li>
+      </ul>
+      <p>這種「共同基底 + 一個關鍵選擇」的結構，是本書第 3–9 章的骨架。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>2.5 模型：什麼是「一個幾何」 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（模型）</div>
+      <p>一個幾何 $G$ 稱為公理系統 $A$ 的<strong>模型</strong>，若 $G$ 滿足 $A$ 的所有公理。</p>
+      <p>兩個模型若存在保持全部結構的雙射，稱為<strong>同構</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">模型法（model method）</div>
+      <p>要證明命題 φ 與公理 A <strong>獨立</strong>，需要兩件事：</p>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>相容性</strong>：證明 $A \cup \{\varphi\}$ 有模型
+          （或者證明 $A \vdash \varphi$，即 φ 是 A 的後果）；</li>
+        <li><strong>獨立性</strong>：證明 $A \cup \{\neg\varphi\}$ 有模型。</li>
+      </ol>
+      <p>「模型」的證明通常比公理推導容易得多——因為模型是<strong>具體的</strong>：
+      一個圓盤、一個球面。這個不對稱性是非歐幾何能被發現的關鍵。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一個必須小心的地方：模型的「可見性」</div>
+      <p>我們希望模型能被「畫出來」，但<strong>紙上的圖永遠是歐氏的</strong>。
+      這就是為什麼第 9 章要處理一個精密的問題：
+      能不能把雙曲平面<strong>嵌入</strong>到歐氏平面，使得直線仍是直線、角仍是角？
+      答案是否定的（第 9.4 節的「不可嵌入定理」），
+      而這個否定本身是很有價值的理論結果。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>2.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>公理化的三個功能：證明定理、證明獨立性、揭露隱藏假設。</li>
+        <li>Hilbert 公理系統：關聯、順序（含 Pasch）、度量（含角的平移）、平行、連續性。</li>
+        <li>全等判準（SAS/SSS/ASA/AAS）是<strong>中性</strong>的。</li>
+        <li>中立幾何 = 去掉平行公理；三個分支：歐氏、雙曲、球面。</li>
+        <li>模型法：相容性 + 獨立性 = 獨立於公理系統。</li>
+      </ul>
+    </div>
+  </div>
+</section>

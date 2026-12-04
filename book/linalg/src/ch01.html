@@ -1,0 +1,104 @@
+<section class="sec" id="s1">
+  <h2>1.1 為什麼需要向量空間 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">線性代數處理「可以加、可以乘倍數」的對象。</p>
+
+    <p>第 3 冊《代數學》講過：抽象的威力在於一份定理同時處理許多例子。
+    線性代數就是最成功的一次抽象——幾何、力學、量子力學、統計、
+    機器學習裡的每一個「輸入是向量」的情況，都用同一套工具。</p>
+
+    <div class="box note">
+      <div class="hd">一句話定義</div>
+      <p>向量空間是「一個加法群 + 一個來自域的純量作用」，並且兩者相容。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">向量空間的例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\mathbb{R}^n$：最標準的例子；</li>
+        <li>多項式 $R[x]$（模 $R$）；</li>
+        <li>矩陣 $M_{m\times n}(\mathbb{R})$；</li>
+        <li>函數空間 $C(X, \mathbb{R})$、$L^2(X)$（第 11 冊《泛函分析》）；</li>
+        <li>一個群 $G$ 的群環 $R[G]$（第 3 冊第 6 章）；</li>
+        <li>任意域上的多項式環 $k[t_1,\dots,t_n]$：這是代數幾何（第 7 冊）的舞台。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>1.2 模：向量空間的推廣 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（模）</div>
+      <p>域 $R$ 上的<strong>模</strong>（module）$M$ 是：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>一個交換加法群 $(M, +, 0)$；</li>
+        <li>一個<strong>作用</strong> $R \times M \to M$，記作 $r \cdot m$，滿足</li>
+      </ul>
+      <div class="math-block">$$(r_1 + r_2)\cdot m = r_1 \cdot m + r_2 \cdot m, \qquad
+        (r_1 r_2)\cdot m = r_1 \cdot (r_2 \cdot m), \qquad 1 \cdot m = m$$</div>
+    </div>
+
+    {{lean:module|對照：mathlib 的模類別}}
+
+    <div class="box note">
+      <div class="hd">把「域」換成「環」</div>
+      <p>向量空間與模的差別只有一處：模的係數來自<strong>環</strong>而不是域。</p>
+      <p>為什麼要這樣推廣？因為在環上，
+      「除以 $a$」可能做不到——$2x = 1$ 在 $\mathbb{Z}$ 上無解。
+      模理論就是研究「沒有除法也能做線性代數」的學問。</p>
+      <p>本書以向量空間（模的特例）為主，但所有定理都在模的層次敘述，
+      這樣你之後讀代數幾何或表示論時不會需要重學。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$\mathbb{Z}/6\mathbb{Z}$ 上的模</div>
+      <p>取 $M = \mathbb{Z}$ 與 $R = \mathbb{Z}/6\mathbb{Z}$：
+      $([a]) \cdot m = am$。這是合法的模，因為 $[a]\cdot([b]\cdot m) = [ab]\cdot m$。</p>
+      <p>但 $M = \mathbb{Z}/6\mathbb{Z}$ 配 $R = \mathbb{Z}$ <strong>不是</strong>模：
+      得定義 $1\cdot \bar 1 = \bar 1$，但 $[6]\cdot \bar 1 = \bar 0 \ne \bar 1$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>1.3 子模 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（子模）</div>
+      <p>$N \subseteq M$ 是<strong>子模</strong>，若 $N$ 是加法子群且對作用封閉：
+      $r \cdot n \in N$ 對所有 $r \in R$、$n \in N$。</p>
+    </div>
+
+    {{lean:submodule|對照：子模的定義}}
+
+    <div class="box note">
+      <div class="hd">與代數章的對照</div>
+      <p>子模扮演第 3 冊裡「正規子群」的角色：
+      它是能拿來做<strong>商</strong>的東西。$M/N$ 又是一個模，
+      這使得「降階」成為模論的核心操作。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\mathbb{R}^3$ 中的平面 $z = 0$：子模；</li>
+        <li>$\mathbb{R}[x]$ 中次數 $\le 2$ 的多項式：子模；</li>
+        <li>核 $\ker f$ 與像 $\operatorname{im} f$：子模（第 2 章）。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>1.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li><strong>模</strong> = 加法交換群 + 來自環的相容作用；向量空間是環為域的特例。</li>
+      <li>推廣到模的代價：不能自由地「除以標量」。</li>
+      <li><strong>子模</strong>是模的「子結構」，扮演群論中正規子群的角色。</li>
+      <li>所有定理都在模的層次敘述，是為了能用到更一般的場合。</li>
+    </ul>
+  </div>
+</section>

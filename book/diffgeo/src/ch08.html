@@ -1,0 +1,177 @@
+<section class="sec" id="s1">
+  <h2>8.1 曲率：平行移動的「不平行」 <span class="tag">動機</span></h2>
+  <div class="body">
+    <p class="lead">在平面上，沿三角形邊界平行移動向量，回到原點時向量不變；在球面上會變。這個差就是曲率。</p>
+
+    <div class="box note">
+      <div class="hd">一個能親手做的實驗</div>
+      <p>取球面上的一個小三角形，把一個向量沿三條邊平行移動一周。
+      回到起點時，向量轉過一個角度，這個角度正比於三角形所圍的面積，
+      比例常數就是球面的曲率。</p>
+      <p>這個「繞一圈的偏差」有兩個等價的精確版本：
+      <strong>黎曼曲率張量</strong>（局部、張量、可用代數計算）
+      與 <strong>平行移動的共軛點</strong>（整體、幾何）。兩者的關係由 Schur 定理給出。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>8.2 黎曼曲率張量 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（黎曼曲率張量）</div>
+      <p>設 $\nabla$ 是黎曼連接。定義 $(1,3)$-型張量場 $R$：</p>
+      <div class="math-block">$$R(X,Y)Z := \nabla_X\nabla_YZ - \nabla_Y\nabla_XZ - \nabla_{[X,Y]}Z .$$</div>
+      <p>（約定 $R(X,Y) = \nabla_{[X,Y]} - [\nabla_X,\nabla_Y]$；
+      不同文獻的符號約定不同，務必對照。）</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">由 (1,3) 型到 (0,4) 型</div>
+      <p>因為 $R(X,Y,Z,\cdot)$ 是 $T_xM$ 上的線性映射（且由 $\nabla$ 的相容性可知是對稱的），
+      可以定義曲率的 $(0,4)$-型版本</p>
+      <div class="math-block">$$R(X,Y,Z,W) := g(R(X,Y)Z, W),$$</div>
+      <p>它滿足 <strong>Bianchi 恆等式</strong></p>
+      <div class="math-block">$$R(X,Y,Z,W) + R(Y,Z,X,W) + R(Z,X,Y,W) = 0$$</div>
+      <p>與 <strong>反對稱性</strong> $R(X,Y,Z,W) = -R(Y,X,Z,W)$、
+      $R(X,Y,Z,W) = -R(X,Y,W,Z)$。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（曲率的對稱性與分解）</div>
+      <p>$R$ 滿足：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>(i) $R(X,Y,Z,W) = -R(Y,X,Z,W) = -R(X,Y,W,Z) = R(Z,W,X,Y)$；</li>
+        <li>(ii) Bianchi 恆等式；</li>
+        <li>(iii) 在一點處，黎曼曲率張量可以<strong>唯一分解</strong>為
+        $$R = \underbrace{\text{Weyl}}_{B} + \underbrace{\text{Ric} \wedge g}_{\text{Schur 部分}};$$</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">分解的說明</div>
+      <p>在三維（以及任意維，但三維最簡單）中，
+      每個曲率張量可寫成 $R = B + (\text{Ric} \owedge g)$，
+      其中 $B$ 是 <strong>Weyl 張量</strong>，滿足「無跡」條件
+      $\sum_i g(R(X,Y)e_i, e_i) = 0$。</p>
+      <p>在二維，只有一個獨立分量 $K$（<strong>高斯曲率</strong>），
+      且 $R(X,Y)Z = K\,g(X,Z)Y - K\,g(Y,Z)X$。</p>
+      <p>在三維，$Ric = \frac{K}{2}g$（$K$ 為截面曲率），
+      故 Riemann 曲率完全由 $Ric$ 決定；在更高維則不然。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Ricci 與 scalar 曲率</div>
+      <p>定義 <strong>Ricci 曲率</strong></p>
+      <div class="math-block">$$\mathrm{Ric}(X,Y) := \sum_{i=1}^n g(R(e_i,X)Y, e_i),$$</div>
+      <p>其中 $e_1,\dots,e_n$ 是任一 $x$ 處的 $g$-正交基底（定義與基底無關，因為它是 $R$ 的跡）。
+      再定義 <strong>標量曲率</strong></p>
+      <div class="math-block">$$\mathrm{Scal} := \sum_{i=1}^n \mathrm{Ric}(e_i,e_i).$$</div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>8.3 二次基本形式與 Gauss 方程 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（二次基本形式）</div>
+      <p>設 $M \subset \mathbb{R}^3$ 是二維曲面，$\nabla$ 是其黎曼連接（取自 $\mathbb{R}^3$），
+      $N$ 是單位法向量場，$II$ 是 <strong>Gauss 映射</strong> $N : M \to S^2$ 的微分。
+      定義 <strong>第二基本形式</strong></p>
+      <div class="math-block">$$\mathrm{II}(X,Y) := g(\mathrm{II}(X,Y), N) = -g(\nabla_X Y, N),$$</div>
+      <p>它是一個對稱 $(0,2)$-型張量場。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Gauss 方程）</div>
+      <p>曲面 $M\subset\mathbb{R}^3$ 的黎曼曲率由第二基本形式決定：</p>
+      <div class="math-block">$$\langle R(X,Y)Y, X\rangle = \langle \mathrm{II}(X,X), \mathrm{II}(Y,Y)\rangle
+        - \langle \mathrm{II}(X,Y), \mathrm{II}(X,Y)\rangle .$$</div>
+      <p>特別地，若 $X,Y$ 是 $g$-正交的單位向量，則高斯曲率
+      $$K = \langle \mathrm{II}(X,X), \mathrm{II}(Y,Y)\rangle .$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的想法</div>
+      <p>把 $R(X,Y)Z$ 的定義展開，代入
+      $\nabla_X\nabla_YZ - \nabla_Y\nabla_XZ - \nabla_{[X,Y]}Z$，
+      用 $\nabla_XZ = (\nabla_X Z)^{\top} + (\nabla_X Z)^{\perp}$，
+      切向部分正是 $[X,Y]$ 的切向部分（消去），法向部分由
+      $d\langle N, \cdot\rangle = -\mathrm{II}$ 得到。</p>
+      <p>關鍵恆等式：$\mathrm{II}(X,Y) = -\langle \nabla_XY, N\rangle$ 與
+      $X(N) = -\mathrm{II}(X,Y)^{\sharp}$（Gauss 映射的微分是第二基本形式的尖化）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：球面與柱面</div>
+      <ul style="margin:.2rem 0 0">
+        <li>半徑 $r$ 的球面：$\mathrm{II}(X,Y) = -\frac1r g(X,Y)N$，
+          故 $K = \frac{1}{r^2}$，$\mathrm{Ric} = \frac1{r^2}g$，$\mathrm{Scal} = \frac{n-1}{r^2}$。</li>
+        <li>柱面：一個主曲率為 $0$、另一個為 $\frac1r$，故 $K = 0$。</li>
+        <li>鞍面 $z = xy$ 在原點：$II$ 的主曲率一正一負，故 $K < 0$。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>8.4 曲率的幾何意義 <span class="tag">工具</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Schur）</div>
+      <p>若 $M$ 是 $n\ge3$ 維黎曼流形，且截面曲率 $K$ 只依賴於點（不依賴二維子空間），
+      則 $K$ 是常數。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">定理（Bonnet–Myers）</div>
+      <p>若 $\mathrm{Ric} \ge (n-1)k\,g$ 且 $k>0$，則 $M$ 是緊緻的，
+      且 $\mathrm{diam}(M) \le \pi/\sqrt{k}$。</p>
+      <p>證明思路：沿測地線考慮長度函數 $s \mapsto \|\dot\gamma\|^2$，
+      用 Ricci 曲率的 Harnack 不等式（Second Variation Theorem）
+      說明「速度平方」是凹函數；配合 $\mathrm{Ric}$ 的下界，
+      得到 $\gamma$ 在長度 $\pi/\sqrt{k}$ 內必有共軛點，
+      再由 Bonnet–Myers 的「最小化變分」論證得直徑上界。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">曲率的兩個極端</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$K \equiv 0$：局部平坦。著名的例子有圓柱、圓錐（除頂點）、
+          以及所有二維可嵌入曲面的情形（編曲定理的逆）。</li>
+        <li>$K > 0$：正曲率流形。球面是模型；
+          「正曲率流形的部分定理」（Hopf 猜想的現代版本）是很活躍的研究領域。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">mathlib 的現況</div>
+      <p>mathlib 已有黎曼流形、協變微分、撓曲與 Levi–Civita 連接，
+      但<strong>尚未</strong>形式化黎曼曲率張量、Ricci 曲率與 Bonnet–Myers。
+      這是自然的下一步：曲率張量的定義只需要張量代數與 $\nabla$ 的作用規則，
+      技術上相當可行。</p>
+      <p>下面兩段是曲率定義的「零件」：協變微分（用來寫 $\nabla_X\nabla_YZ$）
+      與撓曲張量（曲率最接近的親戚，也是 Levi–Civita 定理的關鍵）。</p>
+    </div>
+
+    {{lean:covariant_derivative|對照：協變微分（曲率定義的基礎）}}
+    {{lean:torsion|對照：撓曲張量（曲率的近親）}}
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>8.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>曲率張量 $R(X,Y)Z = \nabla_X\nabla_YZ - \nabla_Y\nabla_XZ - \nabla_{[X,Y]}Z$。</li>
+        <li>$(0,4)$ 型版本滿足反對稱性與 Bianchi 恆等式；可分解為 Weyl + Schur 部分。</li>
+        <li>Ricci 曲率是 $R$ 的跡；標量曲率是 Ricci 的跡。</li>
+        <li><strong>Gauss 方程</strong>：曲面的曲率由第二基本形式決定。</li>
+        <li>Schur 定理、Bonnet–Myers 定理把曲率與全局幾何連起來。</li>
+      </ul>
+    </div>
+  </div>
+</section>

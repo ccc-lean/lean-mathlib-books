@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>附錄 B　進階主題與文獻 — 非歐幾何</title>
+<meta name="description" content="Klein 群、γ 函數、索菲亞正交圓、模型論方法與歷史。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">非歐幾何</a></h1>
+  <span class="sub">附錄 B　進階主題與文獻</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="appB.html">附錄 B</a>
+  <a class="btn" href="appA.html">← 上章</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>B.1 Klein 群與「雙曲平面 = 射影平面的一塊 <span class="tag">進階</span></h2>
+  <div class="body">
+    <p class="lead">雙曲幾何的自同構群是 $\mathrm{PSL}(2,\mathbb{R})$；它的表現揭示了雙曲平面的「組合結構」。</p>
+
+    <div class="box note">
+      <div class="hd">Klein 群</div>
+      <p>$\mathrm{PSL}(2,\mathbb{R}) = \mathrm{SL}(2,\mathbb{R})/\{\pm I\}$
+      以 Möbius 變換 $z \mapsto \dfrac{az+b}{cz+d}$ 的形式作用在上半平面。
+      它是<strong>連續</strong>、<strong>非離散</strong>、<strong>非緊</strong>的，
+      這與歐氏平面的 $\mathrm{Sim}(2)$（平移 + 旋轉）形成對比：
+      雙曲平面的對稱群「更大」。</p>
+      <p>從「格」的觀點看：
+      雙曲平面上有一個<strong>正方格</strong>結構，
+      由兩族互相正交的測地線給出；
+      這個格的存在性與唯一的正方形格子，正是雙曲幾何版本的
+      「畢達哥拉斯定理」。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">正方格與「面積最小的多邊形」</div>
+      <p>在雙曲平面上，給定邊長的正方形面積仍可算，
+      而且正方形是<strong>面積最小</strong>的四邊形（與歐氏相同）。
+      但在三角形中，「周長固定時哪個面積最大」的答案不同：
+      歐氏的答案是正三角形；雙曲的答案是<strong>極限理想三角形</strong>
+      （內角和 $=0$，面積 $=\pi$）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>B.2 索菲亞正交圓與歐拉公式 <span class="tag">進階</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">索菲亞正交圓</div>
+      <p>雙曲平面上有一個優美的構形：從圓周上一點出發，
+      依次作「垂直於前一條直線」的四條線段 $a_1,a_2,a_3,a_4$，
+      構成一個四邊形（其中兩條對邊垂直相交於圓內、一條對邊垂直相交於圓周上）。
+      這個構形稱為 <strong>Sophia's rectangled hyperbola</strong>。</p>
+      <p>關鍵結果：這四條線段構成一個「正交圓」的兩條直徑，
+      從而可以用歐拉的「兩條互相垂直的割線」定理算出
+      各段長度之間的關係（例如 $a_1a_3 = a_2a_4$ 型的關係）。
+      這是雙曲幾何版本的「畢達哥拉斯定理」，
+      也是計算雙曲多邊形面積的實用工具。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>B.3 模型論與「證明」 <span class="tag">進階</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">模型論的精確版本</div>
+      <p>第 9.3 節的討論可以用模型論精確化：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>幾何 = 某個一階語言的<strong>理論</strong>（公理集合）；</li>
+        <li>模型 = 該理論的結構；</li>
+        <li>獨立 = 該理論對某句子既不決定它、也不決定其否定。</li>
+      </ul>
+      <p>由於公理化幾何的理論是<strong>一階的</strong>（可以只用一階邏輯表述），
+      模型論的兩個基本定理直接適用：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>Gödel 完备性定理</strong>：理論完备 $\iff$ 對每個句子都能證明它或其否定。</li>
+        <li><strong>模型存在定理</strong>：一個理論相容 $\iff$ 它的每個有限子集都有模型。</li>
+      </ul>
+      <p>這給出一個實用的策略：<strong>要證明獨立性，只需構造一個模型</strong>，
+      不需要邏輯地推導「推不出」——
+      因為「推不出」可以由模型的存在反證。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Tarski 的工作</div>
+      <p>Alfred Tarski 在 1920 年代證明了：
+      歐氏幾何的公理系統（加上適當的連續性公理）是
+      <strong>范畴完备</strong>的，也就是說它唯一決定了所有的幾何事實；
+      而雙曲幾何的公理系統也是完备的，但與歐氏的<strong>不相容</strong>。</p>
+      <p>這把第 5.4 節的希爾伯特唯一性定理推到了「所有句子」的高度，
+      是幾何學與邏輯學交會的里程碑。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>B.4 延伸閱讀 <span class="tag">書目</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">標準教材</div>
+      <ul style="margin:.2rem 0 0">
+        <li>Marvin Greenberg, <em>Euclidean and Non-Euclidean Geometries</em>：
+          最完整也最易讀的處理；含雙曲幾何的模型與 Tarski 的結果。</li>
+        <li>David Hilbert, <em>Foundations of Geometry</em>（1899）：
+          公理化的原典；公理化幾何的第一本文。</li>
+        <li>George E. Martin, <em>Foundations of Hyperbolic Geometry</em>：
+          雙曲幾何的專著，含模型與射影方法。</li>
+        <li>Rachel C. Kendall, <em>Euclidean and Non-Euclidean Geometry</em>：
+          對稱群觀點的處理。</li>
+        <li>Stillwell, <em>The Four Pillars of Geometry</em>：
+          以「柱」為線索的敘事，講清了中性幾何與各種模型的關係。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">歷史與原始文獻</div>
+      <ul style="margin:.2rem 0 0">
+        <li>Nicolas Lobachevsky, <em>Imaginary Geometry</em>（1829–1830）；</li>
+        <li>János Bolyai, <em>Appendix</em>（1832，父子的通信）；</li>
+        <li>Felix Klein, <em>Über die nicht-Euklidische Geometrie</em>（1871）：
+          「守恆模型」的提出；</li>
+        <li>Henri Poincaré, <em>Sur les équations de la dynamique et le problème des trois corps</em>（1890）：
+          圓盤模型的出現。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">進階主題</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>Dehn 定理</strong>：等面積問題——在雙曲平面中，
+          正方形不能剖分成有限個正方形（Dehn 證明），
+          這是 Hilbert 第三問題的第一個非平凡案例。</li>
+        <li><strong>雙曲體積與 $\gamma$ 函數</strong>：
+          高維雙曲空間的體積涉及 $\Gamma$ 函數
+          （$\mathrm{vol}(B^n)= \frac{\omega_n}{2}(1-\delta_{n,1})\sinh^n R$）。</li>
+        <li><strong>Busemann 幾何</strong>：由 Busemann 函數確定的幾何
+          （雙曲、歐氏、球面是三個極端例子）。</li>
+        <li><strong>隨機雙曲幾何</strong>：Poisson 點過程、滲透模型、
+          高維雙曲圖的相位轉換。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>B.5 全書回顧 <span class="tag">總結</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">各章的邏輯位置</div>
+      <ul style="margin:.2rem 0 0">
+        <li>第 1 章：歷史與問題。</li>
+        <li>第 2 章：Hilbert 公理系統、中立幾何、模型的概念。</li>
+        <li>第 3 章：中性定理（EAT、歐拉、Saccheri–Legendre、垂直線存在）。</li>
+        <li>第 4 章：平行公理的五種形式與它的否定。</li>
+        <li>第 5 章：歐氏模型、唯一性定理、歐氏幾何的特權。</li>
+        <li>第 6 章：龐加萊圓盤模型與雙曲距離。</li>
+        <li>第 7 章：雙曲三角形、平行線分類、面積公式。</li>
+        <li>第 8 章：球面幾何與三者的對照。</li>
+        <li>第 9 章：Klein 模型、模型論、不可嵌入定理。</li>
+        <li>第 10 章：Busemann、理想邊界、體積比較、曲率 $-1$。</li>
+        <li>第 11 章：廣義相對論與應用。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一句話總結全書</div>
+      <p>幾何不是「關於空間是什麼」的必然真理，而是
+      <strong>公理 + 模型的選擇</strong>；
+      平行公理是其中一個可以被「關掉」的選擇，
+      而關掉它之後所得的世界，是我們今天稱為雙曲幾何的那個——
+      它有圓盤模型、有 $d^2 = 2\pi(\cosh R-1)$ 的面積公式，
+      也正是相對論中黑洞附近的空間。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：上半平面的雙曲度量空間（真正的「雙曲平面」）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/UpperHalfPlane/Metric.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/UpperHalfPlane/Metric.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">metricSpaceAux</span> : <span class="bi">MetricSpace</span> ℍ <span class="kw">where</span>
+  <span class="bi">dist</span> := <span class="bi">dist</span>
+  dist_self z := <span class="kw">by</span> <span class="kw">rw</span> [<span class="bi">dist_eq</span>, dist_self, zero_div, arsinh_zero, mul_zero]
+  <span class="bi">dist_comm</span> := <span class="bi">UpperHalfPlane</span>.<span class="bi">dist_comm</span>
+  <span class="bi">dist_triangle</span> := <span class="bi">UpperHalfPlane</span>.<span class="bi">dist_triangle</span>
+  eq_of_dist_eq_zero {z w} h := <span class="kw">by</span>
+    simpa [<span class="bi">dist_eq</span>, <span class="bi">Real</span>.sqrt_eq_zero', (mul_pos z.im_pos w.im_pos).not_ge, <span class="bi">Set</span>.ext_iff] using h</code></pre>
+</details>
+    <details class="lean">
+<summary>對照：球面結構（第 8 章的模型）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Geometry/Euclidean/Sphere/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Geometry/Euclidean/Sphere/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Sphere</span> [<span class="bi">MetricSpace</span> <span class="bi">P</span>] <span class="kw">where</span>
+  <span class="cm">/-- center of this sphere -/</span>
+  <span class="bi">center</span> : <span class="bi">P</span>
+  <span class="cm">/-- radius of the sphere; not required to be positive -/</span>
+  <span class="bi">radius</span> : ℝ</code></pre>
+</details>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="appA.html"><span class="lbl">← 附錄 A</span>mathlib 非歐幾何 API 導覽</a>
+<a class="next" href="index.html"><span class="lbl">讀完了 →</span>回到本書目錄</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>問題的歷史</a>
+<a href="ch02.html"><span class="n">02</span>公理化幾何</a>
+<a href="ch03.html"><span class="n">03</span>中性幾何</a>
+<a href="ch04.html"><span class="n">04</span>平行公理的等價形式</a>
+<a href="ch05.html"><span class="n">05</span>歐氏幾何與唯一性</a>
+<a href="ch06.html"><span class="n">06</span>龐加萊圓盤模型</a>
+<a href="ch07.html"><span class="n">07</span>雙曲三角形</a>
+<a href="ch08.html"><span class="n">08</span>球面幾何</a>
+<a href="ch09.html"><span class="n">09</span>模型與獨立性</a>
+<a href="ch10.html"><span class="n">10</span>雙曲幾何的度量理論</a>
+<a href="ch11.html"><span class="n">11</span>非歐幾何與物理</a>
+<a href="appA.html"><span class="n">A</span>mathlib 非歐幾何 API 導覽</a>
+<a href="appB.html" class="active"><span class="n">B</span>進階主題與文獻</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

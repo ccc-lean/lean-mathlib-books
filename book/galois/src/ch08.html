@@ -1,0 +1,200 @@
+<section class="sec" id="s1">
+  <h2>8.1 三次方程：完整推導 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">把 Cardano 公式從頭推一遍，並看清它的每一步在群論裡是什麼。</p>
+
+    <p>考慮 $x^3 + px + q = 0$（已消去二次項；平移 $x \mapsto y - b/3$ 恆可做到）。
+    令 $x = u + v$，代入：</p>
+
+    <div class="math-block">$$(u+v)^3 + p(u+v) + q = (u^3+v^3) + 3uv(u+v) + p(u+v) + q = 0.$$</div>
+
+    <p>我們<strong>選擇</strong> $uv$ 使得含 $u+v$ 的項消失，即令</p>
+
+    <div class="math-block">$$3uv + p = 0 \quad\Longleftrightarrow\quad uv = -\frac{p}{3}.$$</div>
+
+    <p>於是方程化為</p>
+
+    <div class="math-block">$$u^3 + v^3 + q = 0 \quad\text{且}\quad uv = -\frac{p}{3}.$$</div>
+
+    <p>由 $(u+v)^3 = u^3+v^3+3uv(u+v)$ 得
+    $x^3 = u^3+v^3+3uvx = u^3+v^3 - px$，
+    與 $x^3 + px + q = 0$ 比較得 $u^3+v^3 = -q$。所以 $u^3, v^3$ 是</p>
+
+    <div class="math-block">$$T^2 + qT - \frac{p^3}{27} = 0$$</div>
+
+    <p>的兩個根，即</p>
+
+    <div class="math-block">$$u^3 = \frac{-q}{2} + \sqrt{\frac{q^2}{4} + \frac{p^3}{27}}, \qquad
+      v^3 = \frac{-q}{2} - \sqrt{\frac{q^2}{4} + \frac{p^3}{27}}.$$</div>
+
+    <div class="box note">
+      <div class="hd">一個常被忽略的約束</div>
+      <p>我們必須<strong>同時</strong>滿足 $u^3 v^3 = (uv)^3 = -p^3/27$。
+      由韋達定理，$u^3v^3 = \frac{q^2}{4} - (\frac{q^2}{4}+\frac{p^3}{27}) = -\frac{p^3}{27}$ ✓，
+      所以約束自動相容——但仍須<strong>搭配</strong> $u$ 與 $v$ 的立方根，
+      也就是要從三個立方根中選出使 $uv = -p/3$ 成立的那一對。</p>
+      <p>這就是 Cardano 公式「有三個分支」的原因，也是 Galois 理論在此處的第一個身影：
+      三個立方根 × 三個立方根 = $9$ 種搭配，只有 $3$ 種滿足條件。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$x^3 - 2 = 0$</div>
+      <p>$p = 0$，$q = -2$。於是
+      $u^3 = 1 + \sqrt{1} = 2$，$v^3 = 1 - \sqrt{1} = 0$，故 $u = \sqrt[3]{2}$，$v = 0$，
+      得 $x = \sqrt[3]{2}$。最簡單的情形。</p>
+      <p>再看 $x^3 - 3x + 1 = 0$：$p=-3$，$q=1$，
+      $\frac{q^2}{4}+\frac{p^3}{27} = \frac14 - 1 = -\frac34$，
+      所以 Cardano 公式給出
+      $x = \sqrt[3]{\frac{-1}{2}+\frac{\sqrt3}{2}i} + \sqrt[3]{\frac{-1}{2}-\frac{\sqrt3}{2}i}$。
+      這是 casus irreducibilis：三個根都是實數，公式卻用到 $i$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>8.2 三次方程的 Galois 群 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>設 $f \in \mathbb{Q}[x]$ 是不可約三次多項式，$L$ 是其分裂域。則
+      $\operatorname{Gal}(L/\mathbb{Q})$ 是以下三者之一：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$C_3 = A_3$（當判別式 $\Delta$ 是有理數的平方）；</li>
+        <li>$S_3$（當 $\Delta$ 不是平方）。</li>
+      </ul>
+      <p>其中三次多項式 $x^3+px+q$ 的判別式為
+      $$\Delta = -4p^3 - 27q^2.$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明</div>
+      <p>$G \le S_3$ 傳遞（$f$ 不可約）。$S_3$ 的傳遞子群只有 $A_3$ 與 $S_3$，
+      故只有兩種可能。</p>
+      <p><strong>判別式的角色</strong>：令 $\alpha_1,\alpha_2,\alpha_3$ 為根，
+      置 $D = \prod_{i<j}(\alpha_i-\alpha_j)$（Vandermonde 積）。
+      $D^2 = \Delta$（對三次式可直接計算；一般地 $D^2$ 就是判別式）。
+      對 $\sigma \in G$，$\sigma(D) = \operatorname{sgn}(\sigma)\,D$。
+      因此：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>若 $D \in \mathbb{Q}$（即 $\Delta$ 是平方），則 $D$ 被 $G$ 固定，
+          故 $G \subseteq A_3$，由傳遞性得 $G = A_3$；</li>
+        <li>若 $D \notin \mathbb{Q}$，則 $D$ 是 $L$ 中的二次代數元素，
+          $\mathbb{Q}(D)$ 是二次子域；由第 4 章，$G$ 有一個指數 $2$ 的子群，
+          故 $|G| = 6$，$G = S_3$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">第三個可能：分裂域就是 $\mathbb{Q}(\alpha)$</div>
+      <p>注意上定理假設 $f$ 不可約。若 $f$ 可約（完全分解或有線性因子），
+      群可以是 $\{1\}$ 或 $C_2$。例如 $x^3-1 = (x-1)(x^2+x+1)$ 的分裂域是
+      $\mathbb{Q}(\omega)$，群是 $C_2$。</p>
+    </div>
+
+    {{lean:gal_X_pow_sub_C_isSolvable|對照：$x^n - a$ 的 Galois 群可解}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>8.3 四次方程：Ferrari 的預解式 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p>四次方程的關鍵是：把它<strong>降成一個二次方程</strong>（預解式），
+    然後用二次公式。</p>
+
+    <div class="box note">
+      <div class="hd">推導</div>
+      <p>考慮 $x^4 + px^2 + qx + r = 0$（先用平移消去三次項）。
+      我們尋找一個「配方」：把左邊寫成兩個平方之差</p>
+      <div class="math-block">$$(x^2 + m)^2 - \bigl((x^2+m)^2 - (x^4+px^2+qx+r)\bigr) = 0,$$</div>
+      <p>令括號中的量為 $0$：
+      $$x^4+px^2+qx+r = (x^2+m)^2 \iff (2m-p)x^2 - qx + (m^2 - r) = 0.$$</div>
+      <p>現在選擇 $m$ 使右邊關於 $x$ 是<strong>完全平方</strong>：
+      判別式為 $0$，即
+      $$q^2 - 4(2m-p)(m^2-r) = 0.$$</div>
+      <p>這是 $m$ 的<strong>三次</strong>方程（Ferrari 的預解式）：
+      $$8m^3 - 4pm^2 - 8rm + 4pr - q^2 = 0.$$</p>
+      <p>解出 $m$ 後，原方程變成
+      $$x^2 + m = \pm\sqrt{(2m-p)x^2 - qx + (m^2-r)} = \pm\Bigl(\sqrt{2m-p}\,x - \frac{q}{2\sqrt{2m-p}}\Bigr),$$</div>
+      <p>於是得到兩個二次方程：
+      $$x^2 \mp \sqrt{2m-p}\,x + \left(m \pm \frac{q}{2\sqrt{2m-p}}\right) = 0.$$</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$x^4 - 2x^2 + 2 = 0$</div>
+      <p>$p = -2$，$q = 0$，$r = 2$。預解式：
+      $8m^3 + 8m^2 - 16m - 16 = 0 \Rightarrow m^3+m^2-2m-2 = 0
+      \Rightarrow (m+1)(m^2-2) = 0$。取 $m = \sqrt2$（或 $m=-1$）。
+      用 $m=-1$：$2m-p = 0$，退化。用 $m=\sqrt2$：
+      $\sqrt{2m-p} = \sqrt{2\sqrt2 + 2}$，得到二次方程。</p>
+      <p>答案可以驗算：$x^4-2x^2+2 = 0 \Rightarrow x^2 = 1 \pm i$，故
+      $x = \pm\sqrt{1\pm i}$。這也說明此例的分裂域含有 $\sqrt i$（二次）與四次根。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>8.4 四次方程的 Galois 群 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>設 $f \in \mathbb{Q}[x]$ 是不可約四次多項式。則
+      $\operatorname{Gal}(f) \le S_4$ 是下列之一，且<strong>全部可解</strong>：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$S_4$（階 $24$）；$A_4$（階 $12$）；$D_4$（二面體群，階 $8$）；
+          $V_4$（Klein 四元群，階 $4$）；$C_4$（階 $4$）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">可解性的驗算</div>
+      <p>$S_4$ 的導出群列：$S_4' = A_4$（$3$-循環是對換的交換子），
+      $A_4' = V_4$（$A_4$ 中的 $3$-循環互相生成的交換子給出 $V_4$），
+      $V_4' = \{1\}$。所以
+      $$S_4 \triangleright A_4 \triangleright V_4 \triangleright \{1\}$$
+      給出可解性，而它的子群當然也可解。</p>
+      <p>這與「四次方程有公式」完全一致：可解性 $\Rightarrow$ 準可解性定理
+      $\Rightarrow$ 根式解 ✓（第 6 章）。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱：$S_4$ 可解，$S_5$ 不可解</div>
+      <p>很多人以為「對稱群都不可解」。事實上 $S_n$ 可解 $\iff n \le 4$。
+      關鍵分水嶺在 $A_5$：$A_5$ 是第一個非交換的單群（第 5.4 節）。
+      $S_4$ 的合成因子是 $C_2, C_3$，$S_5$ 的合成因子含 $A_5$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>8.5 mathlib 的對照 <span class="tag">實務</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">多項式的 Galois 群</div>
+      <p>mathlib 有一個專門的結構 <code>Polynomial.Gal f</code>：
+      多項式 $f$ 的分裂域上的 Galois 群。
+      它的定義用「分裂域的特徵自同構群」，並提供
+      <code>Polynomial.Gal.restrict</code>、<code>Gal.splits_in_splittingField_of_comp</code>
+      等工具。</p>
+      <p>在 <code>Mathlib/FieldTheory/AbelRuffini.lean</code> 裡，
+      這些工具被用來證明「分裂域之間的塔」保持可解性——
+      這正是本章「二次 → 三次 → 四次」降次鏈的形式化版本。</p>
+    </div>
+
+    {{lean:polynomial_gal|對照：多項式的 Galois 群}}
+    {{lean:gal_isSolvable_of_splits|對照：分裂關係下的可解性}}
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>8.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Cardano：令 $uv = -p/3$，得 $u^3, v^3$ 滿足 $T^2+qT-p^3/27 = 0$。</li>
+      <li>三次：$\operatorname{Gal} \cong A_3$（判別式是平方）或 $S_3$。</li>
+      <li>Vandermonde 積 $D$：$\sigma(D) = \operatorname{sgn}(\sigma)D$，這是判別式的群論意義。</li>
+      <li>四次：Ferrari 的預解式是關於 $m$ 的三次方程；之後回到二次方程。</li>
+      <li>四次：$\operatorname{Gal} \le S_4$，全部可解（$S_4 \triangleright A_4 \triangleright V_4 \triangleright 1$）。</li>
+      <li>$S_n$ 可解 $\iff n \le 4$：分水嶺是 $A_5$。</li>
+    </ul>
+  </div>
+</section>

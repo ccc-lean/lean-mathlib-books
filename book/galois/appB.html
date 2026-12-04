@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>附錄 B　進階主題與文獻 — 伽瑪瓦理論</title>
+<meta name="description" content="符號、特設群、局部域、類域論，以及延伸閱讀。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">伽瑪瓦理論</a></h1>
+  <span class="sub">附錄 B　進階主題與文獻</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="appB.html">附錄 B</a>
+  <a class="btn" href="appA.html">← 上章</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>B.1 符號理論 <span class="tag">進階</span></h2>
+  <div class="body">
+    <p class="lead">伽瑪瓦理論把「對稱」從幾何帶回了代數；而符號理論是它最深刻的延伸。</p>
+
+    <div class="box def">
+      <div class="hd">定義（符號）</div>
+      <p>對域 $K$ 的擴張 $L/K$，若 $L$ 是多項式 $f \in K[x]$ 的分裂域（$f$ 可分），
+      則 $f$ 的根置換群 $\operatorname{Gal}(L/K) \le S_n$ 稱為 $L/K$ 的<strong>符號</strong>
+      （symbol）。由第 9 章，符號是 Galois 群的一個<strong>模型</strong>：
+      群本身是抽象的，符號把它畫成具體的置換。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">符號理論的問題</div>
+      <p>兩個符號何時「等價」（即存在同構把 Galois 群送到 Galois 群並相容於根的標號）？
+      Galois 對（第 2 類問題）與 Shafarevich 定理回答了它。</p>
+      <p>更實際的版本是：給定一個置換群 $G \le S_n$，哪些域擴張 $L/K$ 的符號是 $G$？
+      這就是 <strong>Shafarevich 定理</strong>：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>對每個有限群 $G$，存在整數 $n$ 與一個 Galois 擴張 $L/K$，
+          使得 $\operatorname{Gal}(L/K) \cong G$（且 $L$ 是 $K$ 的 Galois 擴張）；</li>
+        <li>更強：存在「$G$ 的一個自由 Galois 擴張」，它的符號是 $G$ 的<strong>自由置換表示</strong>。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：循環群 $C_m$</div>
+      <p>取 $K = \mathbb{Q}(\zeta_m)$（$m$ 次單位根），
+      則 $x^m - 1$ 的分裂域就是 $K$ 本身，符號是平凡群。
+      要得到符號是 $C_m$ 的擴張，可以取 $K$ 的某個 $m$ 次循環擴張。</p>
+      <p>另一族例子：分圓域 $\mathbb{Q}(\zeta_m)$ 本身是 $\varphi(m)$ 次 Galois 擴張，
+      其 Galois 群是 $(\mathbb{Z}/m\mathbb{Z})^\times$（第 11 章的有限域理論的「無窮版本」）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>B.2 特設群 <span class="tag">進階</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（特設群）</div>
+      <p>域 $K$ 的<strong>特設群</strong>（special group）是 $K$ 的所有有限 Galois 擴張的
+      Galois 群的有向極限（在 Krull 拓撲下）。它是 $K$ 的<strong>絕對 Galois 群</strong>
+      $G_K = \operatorname{Gal}(K^{\mathrm{alg}}/K)$ 的<strong>自同構群</strong>
+      $\operatorname{Aut}(G_K)$ 中的閉子群。</p>
+      <p>「特設群」這個名字來自 Hilbert 的第九問題：把 $K$ 的 Galois 群作為不變量來刻畫 $K$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">已知的事實</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\operatorname{Aut}(G_K)$ 中至少包含 $G_K$ 本身（透過共軛作用）；
+          特設群是 $\operatorname{Aut}(G_K)$ 中包含 $G_K$ 的閉子群。</li>
+        <li>若 $K$ 是有限域，則 $G_K \cong \widehat{\mathbb{Z}}$，
+          特設群是 $\widehat{\mathbb{Z}}$（Aut 是 $\widehat{\mathbb{Z}}^\times$，
+          但特設群是 $\widehat{\mathbb{Z}}$ 本身）。</li>
+        <li>若 $K = \mathbb{Q}$（或一般的數域），特設群的結構非常複雜，
+          至今仍是活躍的研究領域。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>B.3 局部域與類域論 <span class="tag">進階</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">局部域的 Galois 理論</div>
+      <p>設 $K$ 是 $p$-進數域 $\mathbb{Q}_p$ 的有限擴張。
+      則 $K$ 的<strong>最大非 Galois 擴張</strong>（$p$-進閉包的固定域）是：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>若 $K$ 包含 $\mu_p$，則是 $K(\sqrt[p]{p})$；</li>
+        <li>否則是 $K(\sqrt[p^2]{p})$（局部 Artin–Schreier 理論）。</li>
+      </ul>
+      <p>特別地，$\mathbb{Q}_p$ 的 Galois 群是 $\mathbb{Z}_p^\times$（$p$ 奇時）
+      或 $\mathbb{Z}_2^\times$（$p=2$）——這是 $p$-進版本的第 11 章。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">類域論</div>
+      <p>類域論是伽瑪瓦理論最宏大的延伸：它給出「哪些阿貝爾擴張存在」的完整分類。
+      對數域 $K$，其阿貝爾擴張由 $K$ 的<strong>模群</strong>（ideals 的群）
+      與各處的<strong>局部條件</strong>（單位群、惯性群、符號）完全決定：
+      $K$ 的阿貝爾 Galois 擴張與滿足相容局部條件的有限商模群一一對應。</p>
+      <p>這裡可以看到伽瑪瓦對應的深層影響：類域論把「域的擴張」換成「群的商」，
+      並且給出<strong>存在性</strong>與<strong>唯一性</strong>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>B.4 伽瑪瓦表示 <span class="tag">進階</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">把 Galois 群拉回線性世界</div>
+      <p>設 $L/K$ 是有限 Galois 擴張，$G = \operatorname{Gal}(L/K)$。
+      $L$ 是 $K$-向量空間，$G$ 在上面有一個<strong>表示</strong>（representation）：
+      $\rho : G \to \mathrm{GL}_n(K)$。$G$ 的表示理論告訴我們：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>可分代數的 Galois 擴張 $\leftrightarrow$ $G$ 的模 $K$ 的有限維表示（互相對應）；</li>
+        <li>不可分擴張 $\leftrightarrow$ $G$ 的非可分表示。</li>
+      </ul>
+      <p>由於 $G$ 是<strong>有限</strong>群，其模 $p$ 表示由 Brauer 字符理論完全控制；
+      這是「數論與表示理論交會」的無數成果之一。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：二次擴張與二次特徵</div>
+      <p>$\operatorname{Gal}(L/K) \cong C_2$ 的情形對應於 $K$ 上的一個二次特徵
+      $\chi : \operatorname{Gal}(L/K) \to \{\pm1\}$，也對應於 $K^\times/K^{\times2}$ 的一個類
+      （即某個 $a$ 使得 $L = K(\sqrt a)$）。</p>
+      <p>這就是為什麼「二次擴張」在所有領域裡都扮演著特殊的角色：
+      它是「最小的非平凡 Galois 擴張」，也是二平方和、Hilbert 符號、
+      二次型理論的共同起點。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>B.5 延伸閱讀 <span class="tag">書目</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">標準教材</div>
+      <ul style="margin:.2rem 0 0">
+        <li>Ivan N. Stewart, <em>Galois Theory</em>：最平衡的本科教材，
+          符號理論與可解性的處理尤其好。</li>
+        <li>David A. Cox, <em>Galois Theory</em>：有大量計算例子與歷史註記，
+          適合作為入門的補充。</li>
+        <li>Thomas Hungerford, <em>Algebra</em>：章節安排清晰，適合自學。</li>
+        <li>Rotman, <em>Galois Theory</em>：符號理論部分最完整。</li>
+        <li>Serre, <em>Local Fields</em> 與 <em>Galois Cohomology</em>：進階。</li>
+        <li>Neukirch, <em>Algebraic Number Theory</em>：類域論的標準參考。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">歷史文獻</div>
+      <ul style="margin:.2rem 0 0">
+        <li>Évariste Galois 的原始論文（1830–1832，1846 出版）：
+          <em>代數方程式的可解性</em>與<em>有限群的理論</em>。</li>
+        <li>Artin, <em>Algebraic Numbers and Algebraic Functions</em>（1948）：
+          Galois 對應的教科書處理。</li>
+        <li>Artin 的 Galois 理論講義（Artin 的「Class Field Theory」講義前段），
+          是那份著名的「把 Galois 理論教成體系」的講義。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>B.6 全書回顧：一張依賴圖 <span class="tag">總結</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">各章的邏輯位置</div>
+      <ul style="margin:.2rem 0 0">
+        <li>第 1 章：問題與歷史。</li>
+        <li>第 2 章：域、擴張、最小多項式、塔公式、單元素生成。</li>
+        <li>第 3 章：可分性、分裂域、正規性、<strong>Artin 引理</strong>。</li>
+        <li>第 4 章：<strong>伽瑪瓦基本定理</strong>（子群 ↔ 中間域）。</li>
+        <li>第 5 章：可解群、導出群列、$A_5$ 單。</li>
+        <li>第 6 章：<strong>準可解性定理</strong>（根式 ↔ 可解群）。</li>
+        <li>第 7 章：Abel–Ruffini（$S_5$ 不可解）。</li>
+        <li>第 8 章：三次、四次的具體計算。</li>
+        <li>第 9 章：Galois 群作為置換群、判別式。</li>
+        <li>第 10 章：超越與 Kummer 理論。</li>
+        <li>第 11 章：有限域與無窮伽瑪瓦理論（Krull 拓撲）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一句話總結全書</div>
+      <p>把多項式的根放進分裂域，然後問「這個域有哪些自同構」；
+      自同構群記住了根之間的全部對稱性；
+      伽瑪瓦對應把中間域還原成子群；
+      於是「能不能用根式解」變成「群是不是可解」——
+      一個純粹的群論問題。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：$|X| \ge 5$ 時 $S_X$ 不可解（一般版本）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/GroupTheory/Solvable.lean" target="_blank" rel="noopener">mathlib/Mathlib/GroupTheory/Solvable.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">Equiv</span>.<span class="bi">Perm</span>.not_isSolvable (<span class="bi">X</span> : Type*) (hX : <span class="num">5</span> ≤ <span class="bi">Cardinal</span>.mk <span class="bi">X</span>) :
+    ¬<span class="bi">Group</span>.<span class="bi">IsSolvable</span> (<span class="bi">Equiv</span>.<span class="bi">Perm</span> <span class="bi">X</span>) := <span class="kw">by</span>
+  <span class="kw">intro</span> h
+  <span class="kw">have</span> key : <span class="bi">Nonempty</span> (Fin <span class="num">5</span> ↪ <span class="bi">X</span>) := <span class="kw">by</span>
+    rwa [← <span class="bi">Cardinal</span>.lift_mk_le, <span class="bi">Cardinal</span>.mk_fin, <span class="bi">Cardinal</span>.lift_natCast, <span class="bi">Cardinal</span>.lift_id]
+  <span class="kw">exact</span>
+    <span class="bi">Equiv</span>.<span class="bi">Perm</span>.not_isSolvable_fin_5 (<span class="bi">Group</span>.<span class="bi">isSolvable_of_isSolvable_injective</span>
+      (<span class="bi">Equiv</span>.<span class="bi">Perm</span>.viaEmbeddingHom_injective (<span class="bi">Nonempty</span>.some key)))
+
+@[deprecated (since := <span class="str">"2026-07-16"</span>)]
+alias <span class="bi">Equiv</span>.<span class="bi">Perm</span>.not_solvable := <span class="bi">Equiv</span>.<span class="bi">Perm</span>.not_isSolvable</code></pre>
+</details>
+    <details class="lean">
+<summary>對照：絕對 Galois 群（再次）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/FieldTheory/AbsoluteGaloisGroup.lean" target="_blank" rel="noopener">mathlib/Mathlib/FieldTheory/AbsoluteGaloisGroup.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">absoluteGaloisGroup</span> := <span class="bi">AlgebraicClosure</span> <span class="bi">K</span> ≃ₐ[<span class="bi">K</span>] <span class="bi">AlgebraicClosure</span> <span class="bi">K</span>
+deriving <span class="bi">Group</span>, <span class="bi">TopologicalSpace</span>, <span class="bi">IsTopologicalGroup</span>
+
+<span class="cm">/-- `absoluteGaloisGroup` is a topological space with the Krull topology. -/</span>
+add_decl_doc instTopologicalSpaceAbsoluteGaloisGroup
+
+local notation <span class="str">"G_K"</span> =&gt; <span class="bi">absoluteGaloisGroup</span></code></pre>
+</details>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="appA.html"><span class="lbl">← 附錄 A</span>mathlib 伽瑪瓦 API 導覽</a>
+<a class="next" href="index.html"><span class="lbl">讀完了 →</span>回到本書目錄</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>伽瑪瓦的問題</a>
+<a href="ch02.html"><span class="n">02</span>域與擴張</a>
+<a href="ch03.html"><span class="n">03</span>可分性與分裂域</a>
+<a href="ch04.html"><span class="n">04</span>伽瑪瓦對應</a>
+<a href="ch05.html"><span class="n">05</span>可解群</a>
+<a href="ch06.html"><span class="n">06</span>準可解性定理</a>
+<a href="ch07.html"><span class="n">07</span>Abel–Ruffini</a>
+<a href="ch08.html"><span class="n">08</span>三次與四次方程</a>
+<a href="ch09.html"><span class="n">09</span>伽瑪瓦群是置換群</a>
+<a href="ch10.html"><span class="n">10</span>函數域與 Kummer 理論</a>
+<a href="ch11.html"><span class="n">11</span>有限域與無窮伽瑪瓦</a>
+<a href="appA.html"><span class="n">A</span>mathlib 伽瑪瓦 API 導覽</a>
+<a href="appB.html" class="active"><span class="n">B</span>進階主題與文獻</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

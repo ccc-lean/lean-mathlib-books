@@ -1,0 +1,86 @@
+<section class="sec" id="s1">
+  <h2>10.1 齊次座標 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「點」與「方向」統一成一個東西。</p>
+
+    <div class="box def">
+      <div class="hd">定義（齊次座標）</div>
+      <p>仿射平面的一點 $(x,y)$ 用 $[x:y:1]$ 表示；
+      方向 $(u,v)$ 用 $[u:v:0]$ 表示。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這樣統一</div>
+      <p>因為投影變換 $z\mapsto \frac{az+b}{cz+d}$ 對 $(x,y,1)$ 的作用是
+      齊次座標的線性變換</p>
+      <div class="math-block">$$\begin{pmatrix}x'\\y'\\1\end{pmatrix}
+        \propto \begin{pmatrix}a&b&c\\d&e&f\\g&h&i\end{pmatrix}
+        \begin{pmatrix}x\\y\\1\end{pmatrix}$$</div>
+      <p>——這正是第 4 冊《線性代數》的矩陣！
+      射影幾何因此成為「線性代數 + 一個等價類」的應用。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>10.2 射影平面 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（射影平面）</div>
+      <p>$\mathbb{P}^2(\mathbb{R})$ = $\mathbb{R}^3\setminus\{0\}$ 上的等價類，
+      等價關係是「成非零比例」。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（基本性質）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>兩條不同直線恰交於一點；</li>
+        <li>兩條不同直線恰有一條公共的射影直線；</li>
+        <li>每個點在每條直線上。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「兩直線只交一點」在射影幾何中總成立</div>
+      <p>在仿射平面，平行線不相交；在射影平面，它們交於「無窮遠點」。
+      這就是為什麼射影幾何更「均勻」——沒有平行這回事。</p>
+      <p>證明（座標）：直線 $ax+by+cz=0$ 與 $a'x+b'y+c'z=0$
+      的交點由叉積 $[b c' - c b', c a' - a c', a b' - b a']$ 給出，
+      這是一個非零向量（否則兩直線相同）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>10.3 透視與調和點列 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">透視與調和共軛</div>
+      <p>四個共線點 $(A,B;C,D)$ 調和，若交叉比
+      $(A,B;C,D) = -1$。</p>
+      <p>調和點列在射影變換下不變，
+      這讓它成為「只靠交叉比就能刻畫的組合結構」。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">在 Lean 裡</div>
+      <p>射影幾何在 mathlib 中以「射影模」的形式出現
+      （<code>Module.Projective</code>）：一個模是射影的，
+      若任何滿射 $A\to B$ 都能被提升。</p>
+      <p>這個代數條件正是「幾何上每個圖形都能被嵌入某個空間」的代數版本。</p>
+    </div>
+
+    {{lean:projective|對照：射影模的定義}}
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>10.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>齊次座標統一點與方向；投影變換變成矩陣作用。</li>
+      <li>射影平面：兩直線必交於一點（平行線交於無窮遠點）。</li>
+      <li>交叉比與調和點列是射影不變量。</li>
+    </ul>
+  </div>
+</section>

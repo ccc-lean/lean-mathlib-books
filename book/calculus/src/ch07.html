@@ -1,0 +1,129 @@
+<section class="sec" id="s1">
+  <h2>7.1 指數與對數 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">超越函數不是「算出來的」，而是「定義出來的」。</p>
+
+    <div class="box def">
+      <div class="hd">定義（指數）</div>
+      <p>$e^x := \sum_{n=0}^\infty \frac{x^n}{n!}$。</p>
+    </div>
+
+    {{lean:exp|對照：mathlib 中的實指數函數}}
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$e^{x+y}=e^xe^y$、$e^0=1$、$e^1=e$；</li>
+        <li>$\frac{d}{dx}e^x = e^x$（逐項求導）；</li>
+        <li>$e^x>0$ 且嚴格遞增。</li>
+      </ul>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（對數）</div>
+      <p>$\log x$ 是 $e^x$ 的反函數（$x>0$）。</p>
+    </div>
+
+    {{lean:log|對照：mathlib 中的實對數函數}}
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>$(\log x)' = 1/x$，$\log(xy)=\log x+\log y$，$\log 1=0$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>7.2 三角函數 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:sin|對照：正弦函數}}
+
+    {{lean:cos|對照：餘弦函數}}
+
+    {{lean:tan|對照：正切函數}}
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$(\sin x)'=\cos x$、$(\cos x)'=-\sin x$、$(\tan x)'=1+\tan^2x$；</li>
+        <li>加法公式；$\sin^2+\cos^2=1$；週期 $2\pi$。</li>
+      </ul>
+    </div>
+
+    {{lean:pi|對照：圓周率 $\pi$ 的定義（弧長）}}
+
+    <div class="box note">
+      <div class="hd">為什麼用弧度制</div>
+      <p>只有弧度制下 $\lim_{x\to0}\frac{\sin x}{x}=1$，
+      也只有弧度制下 $(\sin x)' = \cos x$ 成立（沒有比例因子）。
+      弧度制定義了「角度 = 弧長」，是自然的選擇。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">反三角函數</div>
+      <p>$\arcsin$、$\arccos$、$\arctan$ 是反函數；
+      它們的值域受限，所以要小心分支問題。</p>
+    </div>
+
+    {{lean:arcsin|對照：反正弦函數}}
+
+    {{lean:arctan|對照：反正切函數}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>7.3 雙曲函數 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義</div>
+      <p>$\sinh x = \frac{e^x - e^{-x}}2$，$\cosh x = \frac{e^x+e^{-x}}2$。</p>
+    </div>
+
+    {{lean:sinh|對照：雙曲正弦函數}}
+
+    {{lean:cosh|對照：雙曲餘弦函數}}
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>$(\sinh x)'=\cosh x$，$(\cosh x)'=\sinh x$，
+      且 $\cosh^2 x - \sinh^2 x = 1$（對應 $\cos^2+\sin^2=1$）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它們不是裝飾</div>
+      <p>$\cosh$ 出現在懸鏈線（catenary）方程、雙曲幾何（第 7 冊《幾何學》），
+      以及相對論的洛倫茲因子中。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>7.4 微分方程 <span class="tag">連結</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">指數函數的定義性方程</div>
+      <p>$y'=y$，$y(0)=1$ 的唯一解是 $y=e^x$。</p>
+      <p>這就是「指數增長」的數學表達：
+      增長率與存量成正比。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">人口模型</</div>
+      <p>$P'(t)=kP(t)$，$P(0)=P_0$ $\Rightarrow$ $P(t)=P_0e^{kt}$。</p>
+      <p>連同 $P'(t)=kP(t)(M-P(t))$（logistic），
+      這是第 9 冊《機率統計》隨機過程章節的連續對應。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>7.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>超越函數以微分方程或冪級數定義，再證明加法公式。</li>
+      <li>$e^x$、$\log x$、$\sin$、$\cos$、$\tan$ 及其導數。</li>
+      <li>弧度制是唯一使 $(\sin x)'=\cos x$ 成立的度量方式。</li>
+      <li>$\sinh,\cosh$ 是指數的「三角對應物」。</li>
+    </ul>
+  </div>
+</section>

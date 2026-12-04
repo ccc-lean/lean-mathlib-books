@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 8 章　收斂定理與 $L^p$ — 測度論</title>
+<meta name="description" content="MCT、Fatou、DCT 與 L^p 空間。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">測度論</a></h1>
+  <span class="sub">第 8 章　收斂定理與 $L^p$</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch08.html">第 8 章</a>
+  <a class="btn" href="ch07.html">← 上章</a>
+  <a class="btn" href="ch09.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>8.1 單調收斂定理 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把極限搬到積分號裡，需要謹慎。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（單調收斂定理, MCT）</div>
+      <p>若 $0\le f_n \uparrow f$ a.e.，則</p>
+      <div class="math-block">$$\int f \, d\mu = \lim_{n\to\infty}\int f_n\,d\mu$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼需要單調</div>
+      <p>因為非負可測函數的積分是從下方逼近的極限；
+      單調性讓「極限的積分」與「積分的極限」兼容。</p>
+      <p>把 $f$ 分成正負兩部分，分別套用，就得到一般的單調收斂定理。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：上積分的單調收斂定理<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Integral/Lebesgue/Add.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Integral/Lebesgue/Add.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">lintegral_iSup</span> {f : ℕ → α → ℝ≥<span class="num">0</span>∞} (hf : ∀ n, <span class="bi">Measurable</span> (f n)) (h_mono : <span class="bi">Monotone</span> f) :
+    ∫⁻ a, ⨆ n, f n a ∂μ = ⨆ n, ∫⁻ a, f n a ∂μ := <span class="kw">by</span>
+  set c : ℝ≥<span class="num">0</span> → ℝ≥<span class="num">0</span>∞ := (↑)
+  set <span class="bi">F</span> := <span class="kw">fun</span> a : α =&gt; ⨆ n, f n a
+  <span class="kw">refine</span> le_antisymm ?_ (iSup_lintegral_le _)
+  <span class="kw">rw</span> [lintegral_eq_nnreal]
+  <span class="kw">refine</span> iSup_le <span class="kw">fun</span> s =&gt; iSup_le <span class="kw">fun</span> hsf =&gt; ?_
+  <span class="kw">refine</span> <span class="bi">ENNReal</span>.le_of_forall_lt_one_mul_le <span class="kw">fun</span> a ha =&gt; ?_
+  rcases <span class="bi">ENNReal</span>.lt_iff_exists_coe.<span class="num">1</span> ha <span class="kw">with</span> ⟨r, <span class="kw">rfl</span>, _⟩
+  <span class="kw">have</span> ha : r &lt; <span class="num">1</span> := <span class="bi">ENNReal</span>.coe_lt_coe.<span class="num">1</span> ha
+  <span class="kw">let</span> rs := s.map <span class="kw">fun</span> a =&gt; r * a
+  <span class="kw">have</span> eq_rs : rs.map c = (const α r : α →ₛ ℝ≥<span class="num">0</span>∞) * map c s := <span class="kw">rfl</span>
+  <span class="kw">have</span> eq : ∀ p, rs.map c ⁻¹' {p} = ⋃ n, rs.map c ⁻¹' {p} ∩ { a | p ≤ f n a } := <span class="kw">by</span>
+    <span class="kw">intro</span> p
+    <span class="kw">rw</span> [← inter_iUnion]; nth_rw <span class="num">1</span> [← inter_univ (map c rs ⁻¹' {p})]
+    <span class="kw">refine</span> <span class="bi">Set</span>.ext <span class="kw">fun</span> x =&gt; and_congr_right <span class="kw">fun</span> hx =&gt; (iff_of_eq (true_iff _)).<span class="num">2</span> ?_
+    by_cases p_eq : p = <span class="num">0</span>
+    · <span class="kw">simp</span> [p_eq]
+    <span class="kw">simp</span> only [coe_map, mem_preimage, <span class="bi">Function</span>.comp_apply, mem_singleton_iff] <span class="kw">at</span> hx
+    <span class="kw">subst</span> hx
+    <span class="kw">have</span> : r * s x ≠ <span class="num">0</span> := <span class="kw">by</span> rwa [<span class="bi">Ne</span>, ← <span class="bi">ENNReal</span>.coe_eq_zero]
+    <span class="kw">have</span> : s x ≠ <span class="num">0</span> := right_ne_zero_of_mul <span class="kw">this</span>
+    <span class="kw">have</span> : (rs.map c) x &lt; ⨆ n : ℕ, f n x := <span class="kw">by</span>
+      <span class="kw">refine</span> lt_of_lt_of_le (<span class="bi">ENNReal</span>.coe_lt_coe.<span class="num">2</span> ?_) (hsf x)
+      suffices r * s x &lt; <span class="num">1</span> * s x <span class="kw">by</span> simpa
+      gcongr
+    rcases lt_iSup_iff.<span class="num">1</span> <span class="kw">this</span> <span class="kw">with</span> ⟨i, hi⟩
+    <span class="kw">exact</span> mem_iUnion.<span class="num">2</span> ⟨i, le_of_lt hi⟩
+  <span class="kw">have</span> mono : ∀ r : ℝ≥<span class="num">0</span>∞, <span class="bi">Monotone</span> <span class="kw">fun</span> n =&gt; rs.map c ⁻¹' {r} ∩ { a | r ≤ f n a } := <span class="kw">by</span>
+    <span class="kw">intro</span> r i j h
+    <span class="kw">refine</span> inter_subset_inter_right _ ?_
+    simp_rw [subset_def, mem_ofPred]
+    <span class="kw">intro</span> x hx
+    <span class="kw">exact</span> le_trans hx (h_mono h x)
+  <span class="kw">have</span> h_meas : ∀ n, <span class="bi">MeasurableSet</span> {a : α | map c rs a ≤ f n a} := <span class="kw">fun</span> n =&gt;
+    measurableSet_le (<span class="bi">SimpleFunc</span>.measurable _) (hf n)
+  <span class="kw">calc</span>
+    (r : ℝ≥<span class="num">0</span>∞) * (s.map c).lintegral μ = ∑ r ∈ (rs.map c).range, r * μ (rs.map c ⁻¹' {r}) := <span class="kw">by</span>
+      <span class="kw">rw</span> [← const_mul_lintegral, eq_rs, <span class="bi">SimpleFunc</span>.lintegral]
+    _ = ∑ r ∈ (rs.map c).range, r * μ (⋃ n, rs.map c ⁻¹' {r} ∩ { a | r ≤ f n a }) := <span class="kw">by</span>
+      <span class="kw">simp</span> only [(eq _).symm]
+    _ = ∑ r ∈ (rs.map c).range, ⨆ n, r * μ (rs.map c ⁻¹' {r} ∩ { a | r ≤ f n a }) :=
+      <span class="bi">Finset</span>.sum_congr <span class="kw">rfl</span> <span class="kw">fun</span> x _ =&gt; <span class="kw">by</span> <span class="kw">rw</span> [(mono x).measure_iUnion, <span class="bi">ENNReal</span>.mul_iSup]
+    _ = ⨆ n, ∑ r ∈ (rs.map c).range, r * μ (rs.map c ⁻¹' {r} ∩ { a | r ≤ f n a }) := <span class="kw">by</span>
+      <span class="kw">refine</span> <span class="bi">ENNReal</span>.finsetSum_iSup_of_monotone <span class="kw">fun</span> p i j h ↦ ?_
+      gcongr _ * μ ?_
+      <span class="kw">exact</span> mono p h
+    _ ≤ ⨆ n : ℕ, ((rs.map c).restrict { a | (rs.map c) a ≤ f n a }).lintegral μ := <span class="kw">by</span>
+      gcongr <span class="kw">with</span> n
+      <span class="kw">rw</span> [restrict_lintegral _ (h_meas n)]
+      <span class="kw">refine</span> le_of_eq (<span class="bi">Finset</span>.sum_congr <span class="kw">rfl</span> <span class="kw">fun</span> r _ =&gt; ?_)
+      congr <span class="num">2</span> <span class="kw">with</span> a
+      <span class="kw">refine</span> and_congr_right ?_
+      <span class="kw">simp</span> +contextual
+    _ ≤ ⨆ n, ∫⁻ a, f n a ∂μ := <span class="kw">by</span>
+      <span class="kw">simp</span> only [← <span class="bi">SimpleFunc</span>.lintegral_eq_lintegral]
+      gcongr <span class="kw">with</span> n a
+      <span class="kw">simp</span> only [map_apply] <span class="kw">at</span> h_meas
+      <span class="kw">simp</span> only [coe_map, restrict_apply _ (h_meas _), (· ∘ ·)]
+      <span class="kw">exact</span> indicator_apply_le id</code></pre>
+</details>
+
+    <div class="box ex">
+      <div class="hd">例子：$f_n = \mathbf{1}_{[0,n]}$</div>
+      <p>在 $\mathbb{R}$ 上 $f_n \uparrow \mathbf{1}_{[0,\infty)}$，
+      兩邊都是 $\infty$。MCT 允許無窮值，這正是它比支配收斂定理更「一般」的地方。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>8.2 Fatou 與支配收斂 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Fatou 引理）</div>
+      <p>若 $f_n\ge 0$ 可測，則</p>
+      <div class="math-block">$$\int \liminf_n f_n \, d\mu \le \liminf_n \int f_n\,d\mu$$</div>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Fatou 引理的非負形式）</div>
+      <p>若 $f_n\ge0$ 可測，則</p>
+      <div class="math-block">$$\int \liminf_n f_n \,d\mu \le \liminf_n \int f_n\,d\mu,
+      \quad\text{且}\quad \int\limsup_n f_n \,d\mu \ge \limsup_n \int f_n\,d\mu$$</div>
+    </div>
+
+    <details class="lean">
+<summary>對照：支配收斂定理（上積分版本）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Integral/Lebesgue/DominatedConvergence.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Integral/Lebesgue/DominatedConvergence.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">tendsto_lintegral_of_dominated_convergence</span> {<span class="bi">F</span> : ℕ → α → ℝ≥<span class="num">0</span>∞} {f : α → ℝ≥<span class="num">0</span>∞}
+    (bound : α → ℝ≥<span class="num">0</span>∞) (hF_meas : ∀ n, <span class="bi">Measurable</span> (<span class="bi">F</span> n)) (h_bound : ∀ n, <span class="bi">F</span> n ≤ᵐ[μ] bound)
+    (h_fin : ∫⁻ a, bound a ∂μ ≠ ∞) (h_lim : ∀ᵐ a ∂μ, <span class="bi">Tendsto</span> (<span class="kw">fun</span> n =&gt; <span class="bi">F</span> n a) atTop (𝓝 (f a))) :
+    <span class="bi">Tendsto</span> (<span class="kw">fun</span> n =&gt; ∫⁻ a, <span class="bi">F</span> n a ∂μ) atTop (𝓝 (∫⁻ a, f a ∂μ)) :=
+  tendsto_of_le_liminf_of_limsup_le
+    (<span class="kw">calc</span>
+      ∫⁻ a, f a ∂μ = ∫⁻ a, liminf (<span class="kw">fun</span> n : ℕ =&gt; <span class="bi">F</span> n a) atTop ∂μ :=
+        lintegral_congr_ae &lt;| h_lim.mono <span class="kw">fun</span> _ h =&gt; h.liminf_eq.symm
+      _ ≤ liminf (<span class="kw">fun</span> n =&gt; ∫⁻ a, <span class="bi">F</span> n a ∂μ) atTop := lintegral_liminf_le hF_meas)
+    (<span class="kw">calc</span>
+      limsup (<span class="kw">fun</span> n : ℕ =&gt; ∫⁻ a, <span class="bi">F</span> n a ∂μ) atTop ≤ ∫⁻ a, limsup (<span class="kw">fun</span> n =&gt; <span class="bi">F</span> n a) atTop ∂μ :=
+        <span class="bi">limsup_lintegral_le</span> _ hF_meas h_bound h_fin
+      _ = ∫⁻ a, f a ∂μ := lintegral_congr_ae &lt;| h_lim.mono <span class="kw">fun</span> _ h =&gt; h.limsup_eq)</code></pre>
+</details>
+
+    <div class="box thm">
+      <div class="hd">定理（支配收斂定理, DCT）</div>
+      <p>若 $f_n\to f$ a.e. 且存在可積 $g$ 使 $|f_n|\le g$ a.e.，則 $f$ 可積且</p>
+      <div class="math-block">$$\int f \,d\mu = \lim_n \int f_n\,d\mu$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">DCT 需要什麼</div>
+      <ul style="margin:.2rem 0 0">
+        <li>逐點（或 a.e.）收斂；</li>
+        <li>一個<strong>可積的</strong>上界 $g$。</li>
+      </ul>
+      <p>若沒有上界，就得用 Fatou 或 MCT。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>8.3 $L^p$ 空間 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（$L^p$ 空間）</div>
+      <p>對 $0\le p<\infty$：</p>
+      <div class="math-block">$$L^p(X,\mu) = \left\{f : \int|f|^p\,d\mu<\infty\right\}\Big/\text{a.e. 等價}$$</div>
+      <p>對 $p=\infty$：$L^\infty$ 是有界函數（a.e. 等價）。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 中的 $\ell^p$ 空間定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Normed/Lp/lpSpace.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Normed/Lp/lpSpace.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">Mem</span>ℓp (f : ∀ i, <span class="bi">E</span> i) (p : ℝ≥<span class="num">0</span>∞) : Prop :=
+  <span class="kw">if</span> p = <span class="num">0</span> <span class="kw">then</span> <span class="bi">Set</span>.<span class="bi">Finite</span> { i | f i ≠ <span class="num">0</span> }
+  <span class="kw">else</span> <span class="kw">if</span> p = ∞ <span class="kw">then</span> <span class="bi">BddAbove</span> (<span class="bi">Set</span>.range <span class="kw">fun</span> i =&gt; ‖f i‖)
+  <span class="kw">else</span> <span class="bi">Summable</span> <span class="kw">fun</span> i =&gt; ‖f i‖ ^ p.toReal</code></pre>
+</details>
+
+    <div class="box thm">
+      <div class="hd">定理（Hölder 與 Minkowski）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$1\le p\le\infty$ 時 $L^p\subset L^1$（若測度有限）；</li>
+        <li>$\|fg\|_1\le\|f\|_p\|g\|_q$（$1/p+1/q=1$）；</li>
+        <li>$\|f+g\|_p\le\|f\|_p+\|g\|_p$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">$L^2$ 特別重要</div>
+      <p>$L^2$ 是 Hilbert 空間（內積 $\langle f,g\rangle=\int f\bar g$），
+      與第 4 冊《線性代數》的正交化直接相關。
+      量子力學與訊號處理的數學基礎都在 $L^2$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>8.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>MCT：$0\le f_n\uparrow f$ 可交換極限與積分。</li>
+      <li>Fatou：只有 $\le$，除非有額外條件。</li>
+      <li>DCT：a.e. 收斂 + 可積上界 $\Rightarrow$ 交換極限與積分。</li>
+      <li>$L^p$：以 $p$ 次冪可積為準；$L^2$ 是 Hilbert 空間。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch07.html"><span class="lbl">← 第 7 章</span>Lebesgue 積分</a>
+<a class="next" href="ch09.html"><span class="lbl">第 9 章 →</span>乘積測度與 Fubini</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>為什麼要測度</a>
+<a href="ch02.html"><span class="n">02</span>σ-代數</a>
+<a href="ch03.html"><span class="n">03</span>Carathéodory 可測性</a>
+<a href="ch04.html"><span class="n">04</span>Lebesgue 測度</a>
+<a href="ch05.html"><span class="n">05</span>Riemann 與 Lebesgue 積分</a>
+<a href="ch06.html"><span class="n">06</span>可測函數</a>
+<a href="ch07.html"><span class="n">07</span>Lebesgue 積分</a>
+<a href="ch08.html" class="active"><span class="n">08</span>收斂定理與 $L^p$</a>
+<a href="ch09.html"><span class="n">09</span>乘積測度與 Fubini</a>
+<a href="ch10.html"><span class="n">10</span>複測度</a>
+<a href="ch11.html"><span class="n">11</span>Radon–Nikodym 定理</a>
+<a href="ch12.html"><span class="n">12</span>測度與對偶</a>
+<a href="ch13.html"><span class="n">13</span>附錄：機率基礎</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

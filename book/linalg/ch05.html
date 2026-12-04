@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 5 章　行列式 — 線性代數</title>
+<meta name="description" content="由兩條性質唯一決定；體積、伴隨矩陣與 Cramer 公式。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">線性代數</a></h1>
+  <span class="sub">第 5 章　行列式</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch05.html">第 5 章</a>
+  <a class="btn" href="ch04.html">← 上章</a>
+  <a class="btn" href="ch06.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>5.1 唯一性定理：兩條性質足夠 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">行列式是整個線性代數中最「神祕」的構造——直到你知道它其實很簡單。</p>
+
+    <div class="box note">
+      <div class="hd">問題的真正形式</div>
+      <p>我們要一個函數 $\det : M_n(\mathbb{R}) \to \mathbb{R}$，滿足：</p>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>多項式性</strong>：$\det$ 在每個矩陣元上是多項式；</li>
+        <li><strong>歸一性</strong>：$\det I = 1$；</li>
+        <li><strong>積性</strong>：$\det(AB) = \det A \cdot \det B$；</li>
+        <li><strong>不變性</strong>：$\det P = \det Q$ 若 $P$ 是 $Q$ 經列變換所得。</li>
+      </ol>
+      <p>關鍵事實：<strong>(1) + (3) + (4) + $\det I = 1$ 就唯一決定了 $\det$</strong>
+      （多項式性其實是推論）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這個形式好</div>
+      <p>因為它把「計算行列式」變成「驗證一個候選函數是不是行列式」。
+      你不必知道怎麼算，只需要知道算出來的東西必須滿足這幾條。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>5.2 定義 <span class="tag">形式化</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（行列式的公理化）</div>
+      <p>$\det$ 是滿足上述四條的唯一映射。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 中行列式的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/LinearAlgebra/Matrix/Determinant/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/LinearAlgebra/Matrix/Determinant/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">det</span> (<span class="bi">M</span> : <span class="bi">Matrix</span> n n <span class="bi">R</span>) : <span class="bi">R</span> :=
+  <span class="bi">detRowAlternating</span> <span class="bi">M</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：積性定理<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/LinearAlgebra/Matrix/Determinant/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/LinearAlgebra/Matrix/Determinant/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">det_mul</span> (<span class="bi">M</span> <span class="bi">N</span> : <span class="bi">Matrix</span> n n <span class="bi">R</span>) : <span class="bi">det</span> (<span class="bi">M</span> * <span class="bi">N</span>) = <span class="bi">det</span> <span class="bi">M</span> * <span class="bi">det</span> <span class="bi">N</span> :=
+  <span class="kw">calc</span>
+    <span class="bi">det</span> (<span class="bi">M</span> * <span class="bi">N</span>) = ∑ p : n → n, ∑ σ : <span class="bi">Perm</span> n, ε σ * ∏ i, <span class="bi">M</span> (σ i) (p i) * <span class="bi">N</span> (p i) i := <span class="kw">by</span>
+      <span class="kw">simp</span> only [<span class="bi">det_apply'</span>, <span class="bi">Matrix</span>.mul_apply, prod_univ_sum, mul_sum, <span class="bi">Fintype</span>.piFinset_univ]
+      <span class="kw">rw</span> [<span class="bi">Finset</span>.sum_comm]
+    _ = ∑ p : n → n <span class="kw">with</span> <span class="bi">Bijective</span> p, ∑ σ : <span class="bi">Perm</span> n, ε σ * ∏ i, <span class="bi">M</span> (σ i) (p i) * <span class="bi">N</span> (p i) i := <span class="kw">by</span>
+      <span class="kw">refine</span> (sum_subset (filter_subset _ _) <span class="kw">fun</span> f _ hbij ↦ <span class="bi">det_mul_aux</span> ?_).symm
+      simpa only [mem_filter_univ] using hbij
+    _ = ∑ τ : <span class="bi">Perm</span> n, ∑ σ : <span class="bi">Perm</span> n, ε σ * ∏ i, <span class="bi">M</span> (σ i) (τ i) * <span class="bi">N</span> (τ i) i :=
+      sum_bij (<span class="kw">fun</span> p h ↦ <span class="bi">Equiv</span>.ofBijective p (mem_filter.<span class="num">1</span> h).<span class="num">2</span>) (<span class="kw">fun</span> _ _ ↦ mem_univ _)
+        (<span class="kw">fun</span> _ _ _ _ h ↦ <span class="kw">by</span> injection h)
+        (<span class="kw">fun</span> b _ ↦ ⟨b, mem_filter.<span class="num">2</span> ⟨mem_univ _, b.bijective⟩, coe_fn_injective <span class="kw">rfl</span>⟩) <span class="kw">fun</span> _ _ ↦ <span class="kw">rfl</span>
+    _ = ∑ σ : <span class="bi">Perm</span> n, ∑ τ : <span class="bi">Perm</span> n, (∏ i, <span class="bi">N</span> (σ i) i) * ε τ * ∏ j, <span class="bi">M</span> (τ j) (σ j) := <span class="kw">by</span>
+      <span class="kw">simp</span> only [mul_comm, mul_left_comm, prod_mul_distrib, mul_assoc]
+    _ = ∑ σ : <span class="bi">Perm</span> n, ∑ τ : <span class="bi">Perm</span> n, (∏ i, <span class="bi">N</span> (σ i) i) * (ε σ * ε τ) * ∏ i, <span class="bi">M</span> (τ i) i :=
+      (sum_congr <span class="kw">rfl</span> <span class="kw">fun</span> σ _ =&gt;
+        <span class="bi">Fintype</span>.sum_equiv (<span class="bi">Equiv</span>.mulRight σ⁻¹) _ _ <span class="kw">fun</span> τ =&gt; <span class="kw">by</span>
+          <span class="kw">have</span> : (∏ j, <span class="bi">M</span> (τ j) (σ j)) = ∏ j, <span class="bi">M</span> ((τ * σ⁻¹) j) j := <span class="kw">by</span>
+            <span class="kw">rw</span> [← (σ⁻¹ : _ ≃ _).prod_comp]
+            <span class="kw">simp</span>
+          <span class="kw">have</span> h : ε σ * ε (τ * σ⁻¹) = ε τ :=
+            <span class="kw">calc</span>
+              ε σ * ε (τ * σ⁻¹) = ε (τ * σ⁻¹ * σ) := <span class="kw">by</span>
+                <span class="kw">rw</span> [mul_comm, sign_mul (τ * σ⁻¹)]
+                <span class="kw">simp</span> only [Int.cast_mul, <span class="bi">Units</span>.val_mul]
+              _ = ε τ := <span class="kw">by</span> <span class="kw">simp</span> only [inv_mul_cancel_right]
+          simp_rw [<span class="bi">Equiv</span>.coe_mulRight, h]
+          <span class="kw">simp</span> only [<span class="kw">this</span>])
+    _ = <span class="bi">det</span> <span class="bi">M</span> * <span class="bi">det</span> <span class="bi">N</span> := <span class="kw">by</span>
+      <span class="kw">simp</span> only [<span class="bi">det_apply'</span>, <span class="bi">Finset</span>.mul_sum, mul_comm, mul_left_comm, mul_assoc]</code></pre>
+</details>
+
+    <div class="box ex">
+      <div class="hd">例子：$2\times2$ 的情形</div>
+      <p>由不變性與歸一性可以推出</p>
+      <div class="math-block">$$\det\begin{pmatrix} a & b\\ c & d\end{pmatrix} = ad - bc$$</div>
+      <p>推導方式：先用列變換把矩陣化為對角形，再用積性。
+      這說明公理化定義<strong>真的能算</strong>，不是空談。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Lebesgue 測度的類比</div>
+      <p>「唯一性定理」是整本書的哲學：<strong>不要用公式定義，用性質定義</strong>。
+      第 8 冊《測度論》的 Lebesgue 測度也是這樣——
+      用「可數可加性 + 區間長度」定義，再用 Carathéodory 的方法證明唯一性。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>5.3 線性映射的行列式 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">從矩陣到映射</div>
+      <p>既然「可逆」有八種等價說法，行列式也可以直接定義在線性映射上：
+      $\det f$ 是其任意矩陣表示的行列式（由相似不變性，這是良定義的）。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：線性映射的行列式<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/LinearAlgebra/Determinant.lean" target="_blank" rel="noopener">mathlib/Mathlib/LinearAlgebra/Determinant.lean</a></summary>
+<pre class="lean"><code>@[no_expose] <span class="kw">protected</span> <span class="kw">def</span> <span class="bi">det</span> : (<span class="bi">M</span> →ₗ[<span class="bi">A</span>] <span class="bi">M</span>) →* <span class="bi">A</span> :=
+  <span class="kw">if</span> <span class="bi">H</span> : ∃ s : <span class="bi">Finset</span> <span class="bi">M</span>, <span class="bi">Nonempty</span> (<span class="bi">Basis</span> s <span class="bi">A</span> <span class="bi">M</span>) <span class="kw">then</span> <span class="bi">LinearMap</span>.<span class="bi">detAux</span> (<span class="bi">Trunc</span>.mk <span class="bi">H</span>.choose_spec.some)
+  <span class="kw">else</span> <span class="num">1</span></code></pre>
+</details>
+
+    <div class="box thm">
+      <div class="hd">定理（$f$ 可逆 $\iff$ $\det f \ne 0$）</div>
+      <p>對有限維的線性映射，這是八種等價說法之一。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：二維上的兩個例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$A = \begin{pmatrix}1&1\\1&1\end{pmatrix}$：$\det = 0$，不可逆（兩行相同）；</li>
+        <li>$A = \begin{pmatrix}1&2\\3&4\end{pmatrix}$：$\det = -2 \ne 0$，可逆。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>5.4 伴隨矩陣 <span class="tag">應用</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">公式</div>
+      <p>$\operatorname{adj}(A)$ 是把 $A$ 轉置後，把每個元素換成其餘子式。
+      則</p>
+      <div class="math-block">$$A \cdot \operatorname{adj}(A) = \det(A) \cdot I$$</div>
+    </div>
+
+    <details class="lean">
+<summary>對照：伴隨矩陣<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/LinearAlgebra/Matrix/Adjugate.lean" target="_blank" rel="noopener">mathlib/Mathlib/LinearAlgebra/Matrix/Adjugate.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">adjugate</span> (<span class="bi">A</span> : <span class="bi">Matrix</span> n n α) : <span class="bi">Matrix</span> n n α :=
+  of <span class="kw">fun</span> i =&gt; <span class="bi">cramer</span> <span class="bi">A</span>ᵀ (<span class="bi">Pi</span>.single i <span class="num">1</span>)</code></pre>
+</details>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <p>若 $\det A \ne 0$，則 $A^{-1} = \det(A)^{-1}\operatorname{adj}(A)$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">歷史上的重要性</div>
+      <p>Cramer 公式（用行列式解線性方程組）與
+      拉普拉斯展開（按行／列展開行列式）都建立在這個恆等式上。</p>
+      <p>有趣的是：$\det A$ 本身要靠拉普拉斯展開才算，
+      而拉普拉斯展開的證明用的是多項式性——
+      這是一個「用公理化的唯一性把計算技術接回來」的漂亮例子。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">別把伴隨與共軛混淆</div>
+      <p><strong>共軛</strong>（conjugate，複數的）$z \mapsto \bar z$ 是把 $i$ 換成 $-i$；
+      <strong>伴隨</strong>（adjoint）是行列式世界裡的「轉置 + 餘子式」。</p>
+      <p>在內積空間裡，「伴隨算子」$T^*$ 又是一個不同的東西（第 11 章）。
+      三個詞在中文裡都帶「伴」字，需小心。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>5.5 幾何解釋：體積 <span class="tag">直覺</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">$|\det A|$ = 體積的縮放倍率</div>
+      <p>若 $A$ 把單位立方體送到平行多面體，則
+      $|\det A|$ 就是那個平行多面體的體積。</p>
+      <p>$\det A < 0$ 表示「翻轉了定向」（鏡射），
+      $\det A = 0$ 表示「壓扁了」（像的維度小於 $n$）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$2\times2$</div>
+      <p>$A = \begin{pmatrix} 2 & 0\\ 0 & 3\end{pmatrix}$：$\det = 6$，
+      單位正方形變成 $2\times 3$ 的矩形，面積 $6$。✓</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>5.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>行列式由「多項式性 + 歸一 + 積性 + 變換不變性」<strong>唯一</strong>決定。</li>
+      <li>$\det(AB) = \det A\det B$；$f$ 可逆 $\iff$ $\det f \ne 0$。</li>
+      <li>$A\,\operatorname{adj}(A) = \det(A) I$：Cramer 公式與拉普拉斯展開的來源。</li>
+      <li>幾何上 $|\det A|$ 是體積縮放倍率，符號記錄定向。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch04.html"><span class="lbl">← 第 4 章</span>矩陣</a>
+<a class="next" href="ch06.html"><span class="lbl">第 6 章 →</span>秩與線性方程組</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>向量空間與模</a>
+<a href="ch02.html"><span class="n">02</span>線性映射</a>
+<a href="ch03.html"><span class="n">03</span>基與維數</a>
+<a href="ch04.html"><span class="n">04</span>矩陣</a>
+<a href="ch05.html" class="active"><span class="n">05</span>行列式</a>
+<a href="ch06.html"><span class="n">06</span>秩與線性方程組</a>
+<a href="ch07.html"><span class="n">07</span>特徵多項式與特徵值</a>
+<a href="ch08.html"><span class="n">08</span>對角化與最小多項式</a>
+<a href="ch09.html"><span class="n">09</span>內積空間</a>
+<a href="ch10.html"><span class="n">10</span>正交化與分解</a>
+<a href="ch11.html"><span class="n">11</span>雙線性形式與對偶</a>
+<a href="ch12.html"><span class="n">12</span>范數與壓縮算子</a>
+<a href="ch13.html"><span class="n">13</span>Jordan 與奇異值分解</a>
+<a href="ch14.html"><span class="n">14</span>無限維線性代數預覽</a>
+<a href="ch15.html"><span class="n">15</span>附錄：張量與外積</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

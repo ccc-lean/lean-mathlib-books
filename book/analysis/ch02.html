@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 2 章　序與誤差估計 — 分析學</title>
+<meta name="description" content="絕對值、有序域、區間與誤差分析的基本形狀。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">分析學</a></h1>
+  <span class="sub">第 2 章　序與誤差估計</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch02.html">第 2 章</a>
+  <a class="btn" href="ch01.html">← 上章</a>
+  <a class="btn" href="ch03.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>2.1 絕對值 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">誤差分析的基本語言是絕對值。</p>
+
+    <div class="box def">
+      <div class="hd">定義（絕對值）</div>
+      <p>$|x| = \max\{x, -x\}$；即「到 $0$ 的距離」。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 中的絕對值（作為絕對值結構）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Order/AbsoluteValue/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Order/AbsoluteValue/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">protected</span> <span class="kw">def</span> <span class="bi">abs</span> : <span class="bi">AbsoluteValue</span> <span class="bi">S</span> <span class="bi">S</span> <span class="kw">where</span>
+  <span class="bi">toFun</span> := <span class="bi">abs</span>
+  <span class="bi">nonneg'</span> := abs_nonneg
+  <span class="bi">eq_zero'</span> _ := abs_eq_zero
+  <span class="bi">add_le'</span> := abs_add_le
+  <span class="bi">map_mul'</span> := abs_mul</code></pre>
+</details>
+
+    <div class="box thm">
+      <div class="hd">定理（基本性質）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$|x| \ge 0$，且 $|x| = 0 \iff x = 0$；</li>
+        <li>$-|x| \le x \le |x|$，且 $|x| = |{-x}|$；</li>
+        <li><strong>三角不等式</strong> $|x + y| \le |x| + |y|$；</li>
+        <li>$|xy| = |x||y|$；</li>
+        <li>$|x| \le |y| \iff$（在 $\mathbb{R}$ 上）$-|y| \le x \le |y|$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">三角不等式的兩種證明</div>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>絕對值證明</strong>：$x + y \le |x| + |y|$ 且 $-(x+y) \le |x|+|y|$；</li>
+        <li><strong>平方證明</strong>：$(|x|+|y|)^2 - (x+y)^2 = 2(|xy| - xy) \ge 0$。</li>
+      </ol>
+      <p>第二個方法提示：<strong>絕對值是可以被平方「抓住」的</strong>，
+      這在處理收斂性時非常有用。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>2.2 序的代數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（乘法的序）</div>
+      <p>在 $\mathbb{R}$ 上：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$a \le b \Rightarrow a + c \le b + c$（平移保序）；</li>
+        <li>$a \le b$ 且 $c \ge 0 \Rightarrow ac \le bc$（正數乘保序）；
+          若 $c < 0$ 則不等號反向。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">這是「有序域」的公理</div>
+      <p>第 3 冊《代數學》講過：域 + 全序 + 這些序公理 = 有序域。
+      $\mathbb{Q}$、$\mathbb{R}$ 是有序域；但 $\mathbb{C}$ 不是——
+      複數沒有自然的相容全序。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：估計誤差</div>
+      <p>若 $x$ 是 $\sqrt2$ 的近似值（$|x - \sqrt2| < 10^{-6}$），
+      則 $x^2$ 與 $2$ 的差滿足</p>
+      <div class="math-block">$$|x^2 - 2| = |x-\sqrt2||x+\sqrt2| < 10^{-6}\cdot(|x| + \sqrt2)$$</div>
+      <p>只要先控制 $|x|$，就能控制 $|x^2-2|$。
+      <strong>這就是誤差分析的標準形狀</strong>：
+      先把誤差寫成乘積，再逐因子估計。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>2.3 區間 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（各類區間）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>閉區間 $[a,b] = \{x : a \le x \le b\}$；</li>
+        <li>開區間 $(a,b) = \{x : a < x < b\}$；</li>
+        <li>半開 $(a,b]$、$[a,b)$；</li>
+        <li>無界區間 $(-\infty, a)$、$(a,\infty)$、$\mathbb{R}$。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 中的閉區間<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Order/Interval/Set/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Order/Interval/Set/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">Icc</span> (a b : α) := { x | a ≤ x ∧ x ≤ b }
+
+to_dual_insert_cast <span class="bi">Icc</span> := <span class="kw">by</span> <span class="kw">simp</span> only [and_comm]
+
+@[<span class="kw">simp</span>, grind =, push, to_dual none] <span class="kw">theorem</span> <span class="bi">mem_Icc</span> : x ∈ <span class="bi">Icc</span> a b ↔ a ≤ x ∧ x ≤ b := .<span class="kw">rfl</span>
+@[to_dual none] <span class="kw">theorem</span> <span class="bi">Icc_def</span> (a b : α) : { x | a ≤ x ∧ x ≤ b } = <span class="bi">Icc</span> a b := <span class="kw">rfl</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼區間這麼重要</div>
+      <p>因為區間有「連通性」：它不能被拆成兩個有間隙的部分。
+      這個性質讓「連續函數把區間映成區間」成為可能——
+      那是第 6 章介值定理的核心。</p>
+      <p>在 Lean 裡，區間是 <code>Set</code>，所以可以用集合運算
+      組合（<code>Icc a b ∩ Icc c d</code>、<code>Ioo a b ⊆ Icc a b</code> 等），
+      這讓區間的定理可以用自動化簡化。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>$\mathbb{R}$ 上 $x^2 < 1$ 的解集是 $(-1,1)$；
+      $x^2 \le 1$ 的解集是 $[-1,1]$。
+      開閉的差別就是端點能不能取到。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>2.4 平方根 <span class="tag">例子</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">$\sqrt{x}$ 的兩個特點</div>
+      <p>對 $x \ge 0$：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$(\sqrt{x})^2 = x$；</li>
+        <li>$\sqrt{x} \ge 0$。</li>
+      </ul>
+      <p>第二條不可省略：$(-2)^2 = 4$，但 $-2 \ne \sqrt4$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 中的平方根<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Real/Sqrt.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Real/Sqrt.lean</a></summary>
+<pre class="lean"><code>@[irreducible] <span class="kw">noncomputable</span> <span class="kw">def</span> <span class="bi">sqrt</span> (x : ℝ) : ℝ :=
+  <span class="bi">NNReal</span>.<span class="bi">sqrt</span> (<span class="bi">Real</span>.toNNReal x)
+
+<span class="cm">-- TODO: replace this with a typeclass</span>
+@[inherit_doc]</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：平方根的平方等於原數<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Real/Sqrt.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Real/Sqrt.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">sqrt_sq</span> (h : <span class="num">0</span> ≤ x) : √(x ^ <span class="num">2</span>) = x := <span class="kw">by</span> <span class="kw">rw</span> [sq, <span class="bi">sqrt_mul_self</span> h]</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">常見錯誤</div>
+      <p>$\sqrt{x+y} \ne \sqrt x + \sqrt y$（例如 $\sqrt{4} = 2 \ne 1 + 1$）。
+      但 $\sqrt{xy} = \sqrt x\sqrt y$（$x,y\ge0$）成立。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>2.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>絕對值是誤差分析的基本語言；三角不等式是核心。</li>
+      <li>有序域：平移保序、正數乘保序。</li>
+      <li>誤差分析標準形狀：把誤差寫成乘積再逐因子估計。</li>
+      <li><strong>區間</strong>的連通性是介值定理的舞台。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch01.html"><span class="lbl">← 第 1 章</span>實數的兩個面</a>
+<a class="next" href="ch03.html"><span class="lbl">第 3 章 →</span>序列的極限</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>實數的兩個面</a>
+<a href="ch02.html" class="active"><span class="n">02</span>序與誤差估計</a>
+<a href="ch03.html"><span class="n">03</span>序列的極限</a>
+<a href="ch04.html"><span class="n">04</span>子序列與聚點</a>
+<a href="ch05.html"><span class="n">05</span>連續性</a>
+<a href="ch06.html"><span class="n">06</span>極值與介值定理</a>
+<a href="ch07.html"><span class="n">07</span>導數</a>
+<a href="ch08.html"><span class="n">08</span>中值定理族</a>
+<a href="ch09.html"><span class="n">09</span>級數與冪級數</a>
+<a href="ch10.html"><span class="n">10</span>exp 與 log</a>
+<a href="ch11.html"><span class="n">11</span>三角函數</a>
+<a href="ch12.html"><span class="n">12</span>一致收斂</a>
+<a href="ch13.html"><span class="n">13</span>Stone–Weierstrass 與 Arzelà–Ascoli</a>
+<a href="ch14.html"><span class="n">14</span>附錄：Gamma、Bessel、Zeta</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

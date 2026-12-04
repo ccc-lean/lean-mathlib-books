@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>數學電子書</title>
+<meta name="description" content="以數學為主體、Lean 形式化為參照的教科書系列">
+<link rel="stylesheet" href="common.css">
+<style>
+.hero{text-align:center;padding:2.8rem 1.2rem 2rem;border:1px solid var(--line);
+  border-radius:14px;background:var(--panel);margin-bottom:1.8rem}
+.hero h2{margin:0 0 .45rem;font-size:2rem;letter-spacing:.01em}
+.hero .tagline{color:var(--muted);font-size:1.05rem;margin:0 0 1.2rem}
+.hero .row{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:.4rem}
+
+.lead-in{max-width:46em;margin:0 auto 1.8rem;font-size:1.04rem;text-align:center}
+
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1.1rem;
+  max-width:1180px;margin:0 auto}
+a.book{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;
+  background:var(--bg);overflow:hidden;transition:border-color .15s,box-shadow .15s;
+  text-decoration:none;color:inherit}
+a.book:hover{border-color:var(--accent);box-shadow:var(--shadow)}
+.book-head{display:flex;align-items:baseline;gap:.55rem;padding:.7rem .95rem;
+  background:var(--panel);border-bottom:1px solid var(--line)}
+.book-head .n{font-family:"JetBrains Mono",Menlo,monospace;font-size:.72rem;color:var(--muted)}
+.book-head .t{font-weight:700;font-size:1rem;font-family:"Noto Sans TC","PingFang TC",sans-serif}
+.book-body{padding:.8rem .95rem;flex:1;font-size:.89rem;
+  font-family:"Noto Sans TC","PingFang TC",sans-serif;line-height:1.75;color:var(--fg)}
+.book-foot{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;
+  padding:.55rem .95rem;border-top:1px solid var(--line);background:var(--panel);
+  font-family:"Noto Sans TC","PingFang TC",sans-serif;font-size:.76rem;color:var(--muted)}
+.book-foot .tag{border:1px solid var(--line);border-radius:99px;padding:.05rem .5rem}
+.book-foot .go{margin-left:auto;color:var(--accent);font-weight:600}
+a.book:hover .book-foot .go{text-decoration:underline}
+.book-body .todo{color:var(--muted);font-size:.82rem;margin-top:.5rem}
+
+.howto{max-width:54em;margin:2rem auto 0;border:1px solid var(--line);border-radius:12px;
+  background:var(--panel);padding:1.1rem 1.3rem}
+.howto h3{margin:.1rem 0 .6rem;font-size:1rem;font-family:"Noto Sans TC","PingFang TC",sans-serif}
+.howto ul{margin:.3rem 0;padding-left:1.3rem}
+.howto li{margin:.3rem 0;font-size:.93rem}
+@media(max-width:640px){.hero h2{font-size:1.4rem}}
+</style>
+<script src="common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1>數學電子書</h1>
+  <span class="sub">以數學為主體、Lean 形式化為參照</span>
+  <span class="spacer"></span>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="intro">
+  <div class="hero">
+    <h2>數學電子書</h2>
+    <p class="tagline">同一批定理，兩個版本：給人讀的，和給機器檢查的。</p>
+    <div class="row">
+      <a class="btn current" href="#books">看全部書籍</a>
+    </div>
+  </div>
+
+  <p class="lead-in">每一本書的正文都是<strong>純數學</strong>：定義、定理、證明的想法。
+  旁邊附上的 Lean 版本<strong>預設收合</strong>——想確認「這話到底對不對」時才打開。
+  程式碼逐字取自 <code>mathlib</code> 與 Lean 核心原始碼，與原始碼完全一致。</p>
+</section>
+
+<section class="sec" id="books">
+  <h2>書籍 <span class="tag">20 本</span></h2>
+  <div class="body">
+    <div class="books">
+  <a class="book" href="progproof/index.html">
+    <div class="book-head"><span class="n">01</span><span class="t">程式與證明：用 Lean 把數學寫成可以檢查的東西</span></div>
+    <div class="book-body">依賴型別與乘積子型、歸納型與模式匹配、結構遞迴與良基遞迴、型別類與多態、可判定性與建構性、有限型與索引型、有限集合與折疊、等價與雙射、演算法的正確性規格、monad 與副作用、tactic 與互動式證明、複雜度敘述與效能。</div>
+    <div class="book-foot"><span class="tag">數學 · 程式與證明</span><span class="tag">13 章</span>
+      <span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="book" href="mathlib/index.html">
+    <div class="book-head"><span class="n">02</span><span class="t">mathlib：整個數學體系的系統性導覽</span></div>
+    <div class="book-body">系統性介紹 mathlib：類別階層、代數、序與格、邏輯集合論、拓撲、分析、測度論、幾何、範疇論，以及如何閱讀與寫作。</div>
+    <div class="book-foot"><span class="tag">數學 · mathlib</span><span class="tag">14 章</span>
+      <span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="book" href="toc/index.html">
+    <div class="book-head"><span class="n">03</span><span class="t">計算理論：從有限自動機到不可判定性</span></div>
+    <div class="book-body">語言與編碼、有限自動機、泵引理與自動機代數、正則表達式、NFA 與 ε-NFA、Myhill–Nerode 定理、上下文無關文法、圖靈機、可判定與可枚舉、停止問題與 Rice 定理、歸約與圖靈度數、Ackermann 函數、P 與 NP。</div>
+    <div class="book-foot"><span class="tag">數學 · 計算理論</span><span class="tag">13 章</span>
+      <span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="book" href="logic/index.html">
+    <div class="book-head"><span class="n">04</span><span class="t">邏輯學：從命題到形式化</span></div>
+    <div class="book-body">從一個有真值的句子，走到可被機器檢查的系統；並說明這件事的極限在哪裡。</div>
+    <div class="book-foot"><span class="tag">數學 · 邏輯</span><span class="tag">10 章</span>
+      <span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="book" href="sets/index.html">
+    <div class="book-head"><span class="n">05</span><span class="t">集合論：從集合代數到 Cantor 定理</span></div>
+    <div class="book-body">集合是一切數學的共同語言：外延、等價與商，以及 Cantor 的對角線法。</div>
+    <div class="book-foot"><span class="tag">數學 · 集合論</span><span class="tag">12 章</span>
+      <span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="book" href="algebra/index.html">
+    <div class="book-head"><span class="n">06</span><span class="t">代數學：從半群到伽瑪瓦理論</span></div>
+    <div class="book-body">抽象代數：半群、群、環、域、商與 Galois 理論。</div>
+    <div class="book-foot"><span class="tag">數學 · 代數</span><span class="tag">14 章</span>
+      <span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="book" href="galois/index.html">
+    <div class="book-head"><span class="n">07</span><span class="t">伽瑪瓦理論：從根的對稱性到域的對應</span></div>
+    <div class="book-body">專業的伽瑪瓦理論：Artin 定理、基本定理、可解性、Abel–Ruffini、Kummer 理論。</div>
+    <div class="book-foot"><span class="tag">數學 · 伽瑪瓦理論</span><span class="tag">13 章</span>
+      <span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="book" href="diffgeo/index.html">
+    <div class="book-head"><span class="n">08</span><span class="t">微分幾何：從切空間到黎曼曲率</span></div>
+    <div class="book-body">專業的微分幾何：流形、切空間、張量、Lie 群、de Rham 理論、黎曼幾何與曲率。</div>
+    <div class="book-foot"><span class="tag">數學 · 微分幾何</span><span class="tag">12 章</span>
+      <span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="book" href="noneuclid/index.html">
+    <div class="book-head"><span class="n">09</span><span class="t">非歐幾何：平行公理、雙曲平面與獨立性</span></div>
+    <div class="book-body">專業的非歐幾何：中性幾何、平行公理的等價形式、龐加萊模型、球面幾何與獨立性證明。</div>
+    <div class="book-foot"><span class="tag">數學 · 非歐幾何</span><span class="tag">13 章</span>
+      <span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="book" href="linalg/index.html">
+    <div class="book-head"><span class="n">10</span><span class="t">線性代數：從矩陣到特徵值</span></div>
+    <div class="book-body">向量空間、線性映射、行列式、特徵值與分解定理。</div>
+    <div class="book-foot"><span class="tag">數學 · 線性代數</span><span class="tag">15 章</span>
+      <span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="book" href="analysis/index.html">
+    <div class="book-head"><span class="n">11</span><span class="t">分析學：從極限到逼近定理</span></div>
+    <div class="book-body">實數的完備性、極限、連續、導數、級數與逼近定理。</div>
+    <div class="book-foot"><span class="tag">數學 · 分析</span><span class="tag">14 章</span>
+      <span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="book" href="calculus/index.html">
+    <div class="book-head"><span class="n">12</span><span class="t">微積分：從直覺到形式化</span></div>
+    <div class="book-body">導數、積分、微積分基本定理與多元微積分。</div>
+    <div class="book-foot"><span class="tag">數學 · 微積分</span><span class="tag">14 章</span>
+      <span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="book" href="ode/index.html">
+    <div class="book-head"><span class="n">13</span><span class="t">微分方程：從積分曲線到相平面</span></div>
+    <div class="book-body">方向場與積分曲線、可分離與一階線性方程、Picard–Lindelöf 存在唯一性、線性方程組與矩陣指數、常係數高階方程、相平面與平衡點分類、Lyapunov 穩定性、Gronwall 估計、邊值問題與格林函數、Laplace 變換、數值方法。</div>
+    <div class="book-foot"><span class="tag">數學 · 微分方程</span><span class="tag">14 章</span>
+      <span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="book" href="veccalc/index.html">
+    <div class="book-head"><span class="n">14</span><span class="t">向量微積分：從重積分到格林函數</span></div>
+    <div class="book-body">專業的向量微積分：重積分、線面積分、格林／斯托克斯／高斯定理、微分形式、Helmholtz 分解與格林函數。</div>
+    <div class="book-foot"><span class="tag">數學 · 向量微積分</span><span class="tag">13 章</span>
+      <span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="book" href="geometry/index.html">
+    <div class="book-head"><span class="n">15</span><span class="t">幾何學：從座標到定理</span></div>
+    <div class="book-body">歐氏幾何、座標幾何、圓錐曲線、射影與非歐幾何。</div>
+    <div class="book-foot"><span class="tag">數数学 · 幾何</span><span class="tag">12 章</span>
+      <span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="book" href="measure/index.html">
+    <div class="book-head"><span class="n">16</span><span class="t">測度論：從長度到機率</span></div>
+    <div class="book-body">σ-代數、Carathéodory 可測性、Lebesgue 測度、積分、收斂定理、$L^p$ 空間、Fubini 與 Radon–Nikodym。</div>
+    <div class="book-foot"><span class="tag">數學 · 測度論</span><span class="tag">13 章</span>
+      <span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="book" href="probstat/index.html">
+    <div class="book-head"><span class="n">17</span><span class="t">機率統計：從公理到中央極限定理</span></div>
+    <div class="book-body">樣本空間、條件機率、獨立性、期望與矩、大數定律、中央極限定理、收斂模式、抽樣估計與貝氏計算。</div>
+    <div class="book-foot"><span class="tag">數學 · 機率統計</span><span class="tag">15 章</span>
+      <span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="book" href="topology/index.html">
+    <div class="book-head"><span class="n">18</span><span class="t">拓撲學：從開集到基本群</span></div>
+    <div class="book-body">開集與閉集、連續映射、連通性、緊緻性、分離公理、度量空間、Tychonoff 與 Baire 定理、基本群與覆蓋空間。</div>
+    <div class="book-foot"><span class="tag">數學 · 拓撲</span><span class="tag">13 章</span>
+      <span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="book" href="funcana/index.html">
+    <div class="book-head"><span class="n">19</span><span class="t">泛函分析與傅立葉：從測度到頻譜</span></div>
+    <div class="book-body">$L^p$ 空間、範數空間與 Banach 空間、三大定理、Hahn–Banach、對偶與弱收斂、Hilbert 空間、傅立葉分析、譜論與緊算子。</div>
+    <div class="book-foot"><span class="tag">數學 · 泛函分析</span><span class="tag">15 章</span>
+      <span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="book" href="nt/index.html">
+    <div class="book-head"><span class="n">20</span><span class="t">數論：從整除到費馬最後定理</span></div>
+    <div class="book-body">整除與同餘、算術基本定理、中國剩餘定理、費馬小定理、二次剩餘與互反律、原根與指標、二次型、$\zeta$ 與 $L$ 函數、費馬大定理與 $p$-進方法。</div>
+    <div class="book-foot"><span class="tag">數學 · 數論</span><span class="tag">12 章</span>
+      <span class="go">開始閱讀 →</span></div>
+  </a>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="howto">
+  <h2>怎麼用 <span class="tag">說明</span></h2>
+  <div class="body">
+    <div class="howto" style="margin:0">
+      <h3>每一本書都一樣的規則</h3>
+      <ul>
+        <li><strong>數學優先</strong>：正文只有數學，沒有 Lean 語法教學。</li>
+        <li><strong>點選才對照</strong>：每個「▸ 對照：…」區塊預設收合；
+        右上角有「展開／收合本章 Lean 程式碼」的一鍵切換。</li>
+        <li><strong>由淺入深</strong>：每章都有「本章要點」複習。</li>
+        <li><strong>可驗證</strong>：程式碼逐字取自 <code>mathlib</code> 與 Lean 核心，
+        並在頁面上連回 GitHub 的原始檔案。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div>
+</main>
+
+<aside class="side">
+  <h3>本書目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>全部書籍</h3>
+  <nav class="toc" id="chaplist"><a href="progproof/index.html"><span class="n">▤</span>程式與證明：用 Lean 把數學寫成可以檢查的東西</a>
+<a href="mathlib/index.html"><span class="n">▤</span>mathlib：整個數學體系的系統性導覽</a>
+<a href="toc/index.html"><span class="n">▤</span>計算理論：從有限自動機到不可判定性</a>
+<a href="logic/index.html"><span class="n">▤</span>邏輯學：從命題到形式化</a>
+<a href="sets/index.html"><span class="n">▤</span>集合論：從集合代數到 Cantor 定理</a>
+<a href="algebra/index.html"><span class="n">▤</span>代數學：從半群到伽瑪瓦理論</a>
+<a href="galois/index.html"><span class="n">▤</span>伽瑪瓦理論：從根的對稱性到域的對應</a>
+<a href="diffgeo/index.html"><span class="n">▤</span>微分幾何：從切空間到黎曼曲率</a>
+<a href="noneuclid/index.html"><span class="n">▤</span>非歐幾何：平行公理、雙曲平面與獨立性</a>
+<a href="linalg/index.html"><span class="n">▤</span>線性代數：從矩陣到特徵值</a>
+<a href="analysis/index.html"><span class="n">▤</span>分析學：從極限到逼近定理</a>
+<a href="calculus/index.html"><span class="n">▤</span>微積分：從直覺到形式化</a>
+<a href="ode/index.html"><span class="n">▤</span>微分方程：從積分曲線到相平面</a>
+<a href="veccalc/index.html"><span class="n">▤</span>向量微積分：從重積分到格林函數</a>
+<a href="geometry/index.html"><span class="n">▤</span>幾何學：從座標到定理</a>
+<a href="measure/index.html"><span class="n">▤</span>測度論：從長度到機率</a>
+<a href="probstat/index.html"><span class="n">▤</span>機率統計：從公理到中央極限定理</a>
+<a href="topology/index.html"><span class="n">▤</span>拓撲學：從開集到基本群</a>
+<a href="funcana/index.html"><span class="n">▤</span>泛函分析與傅立葉：從測度到頻譜</a>
+<a href="nt/index.html"><span class="n">▤</span>數論：從整除到費馬最後定理</a></nav>
+</aside>
+</div>
+
+</body>
+</html>

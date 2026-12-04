@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 11 章　譜論導論 — 泛函分析與傅立葉</title>
+<meta name="description" content="譜、自伴算子與譜定理。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">泛函分析與傅立葉</a></h1>
+  <span class="sub">第 11 章　譜論導論</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch11.html">第 11 章</a>
+  <a class="btn" href="ch10.html">← 上章</a>
+  <a class="btn" href="ch12.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>11.1 算子的譜 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「哪些 $\lambda$ 使 $T-\lambda I$ 不可逆」定義為譜。</p>
+
+    <div class="box def">
+      <div class="hd">定義（譜）</div>
+      <p>對代數 $A$ 中的元素 $a$：</p>
+      <div class="math-block">$$\sigma(a)=\{\lambda : (a-\lambda)\text{ 在 }A\text{ 中不可逆}\}$$</div>
+    </div>
+
+    <details class="lean">
+<summary>對照：譜的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Algebra/Spectrum/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Algebra/Spectrum/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">spectrum</span> (a : <span class="bi">A</span>) : <span class="bi">Set</span> <span class="bi">R</span> :=
+  (<span class="bi">resolventSet</span> <span class="bi">R</span> a)ᶜ</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">直覺</div>
+      <p>算子 $T$ 作用在 Banach 空間上。$T-\lambda I$ 不可逆，
+      要麼它不滿射（有「漏掉的方向」），要麼它不單射（有「多餘的方向」）。</p>
+      <p>在有限維：不可逆 $\Leftrightarrow$ 行列式為零 $\Leftrightarrow$ 有特徵向量。
+      在無限維，這兩種失敗方式可以分開——
+      這是無限維特有的现象。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>11.2 自伴算子與譜定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（自伴）</div>
+      <p>算子 $T$ 自伴，若 $T^*=T$，其中 $T^*$ 是伴隨算子
+      （在內積空間中：$\langle Tx,y\rangle=\langle x,T^*y\rangle$）。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：自伴的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Star/SelfAdjoint.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Star/SelfAdjoint.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">IsSelfAdjoint</span> [<span class="bi">Star</span> <span class="bi">R</span>] (x : <span class="bi">R</span>) : Prop :=
+  <span class="bi">star</span> x = x</code></pre>
+</details>
+
+    <div class="box thm">
+      <div class="hd">定理（譜定理）</div>
+      <p>若 $T$ 是 Hilbert 空間 $H$ 上的有界自伴算子，
+      則存在正交分解 $H=\bigoplus_\lambda H_\lambda$，
+      且 $T$ 在每個 $H_\lambda$ 上是 $\lambda I$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">對照有限維</div>
+      <p>有限維的對稱矩陣有正交對角化（第 4 冊《線性代數》第 13 章）。
+      譜定理是它的無限維版本——把「特徵值」換成「連續譜」。</p>
+      <p>對連續譜情形，可以寫成積分：
+      $T f=\int_\lambda \lambda\,dE(\lambda)f$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼自伴重要</div>
+      <p>自伴算子有「實的」譜，於是可以像處理實對稱矩陣一樣處理它——
+      這是量子力學中可觀測量算子的數學模型。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>11.3 應用 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box ex">
+      <div class="hd">例子：傅立葉變換</div>
+      <p>傅立葉變換在 $L^2(\mathbb{R})$ 上是自伴且幺正的，
+      其譜是整個單位圓（純點譜）。</p>
+      <p>因此 $L^2(\mathbb{R})\cong L^2(S^1)$——這就是傅立葉級數與
+      傅立葉變換的統一。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">數值分析的視角</div>
+      <p>求逆問題 $Tx=y$ 在 $x$ 接近 $T$ 的譜時會變得不穩定。
+      這解釋了「病態問題」的本質：不是演算法不好，而是問題本身接近奇異。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>11.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>譜 = 不可逆的 $\lambda$；有限維時即特徵值。</li>
+      <li>自伴算子的譜是實的，譜定理給出正交分解。</li>
+      <li>傅立葉變換是 $L^2$ 上的自伴幺正算子。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch10.html"><span class="lbl">← 第 10 章</span>傅立葉變換</a>
+<a class="next" href="ch12.html"><span class="lbl">第 12 章 →</span>緊算子與 Fredholm 理論</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>從 $L^p$ 出發</a>
+<a href="ch02.html"><span class="n">02</span>範數空間</a>
+<a href="ch03.html"><span class="n">03</span>三大定理</a>
+<a href="ch04.html"><span class="n">04</span>弱收斂</a>
+<a href="ch05.html"><span class="n">05</span>Hahn–Banach 定理</a>
+<a href="ch06.html"><span class="n">06</span>對偶空間</a>
+<a href="ch07.html"><span class="n">07</span>Hilbert 空間</a>
+<a href="ch08.html"><span class="n">08</span>正交基與 Parseval</a>
+<a href="ch09.html"><span class="n">09</span>傅立葉級數</a>
+<a href="ch10.html"><span class="n">10</span>傅立葉變換</a>
+<a href="ch11.html" class="active"><span class="n">11</span>譜論導論</a>
+<a href="ch12.html"><span class="n">12</span>緊算子與 Fredholm 理論</a>
+<a href="ch13.html"><span class="n">13</span>附錄 A：分布理論</a>
+<a href="ch14.html"><span class="n">14</span>附錄 B：無界算子</a>
+<a href="ch15.html"><span class="n">15</span>附錄 C：Banach–Alaoglu 與弱* 緊性</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

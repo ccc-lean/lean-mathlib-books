@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 7 章　序數與超限歸納 — 集合論：從集合代數到 Cantor 定理</title>
+<meta name="description" content="把良序分類的語言，以及兩種「大小」的差別">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">集合論：從集合代數到 Cantor 定理</a></h1>
+  <span class="sub">第 7 章　序數與超限歸納</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch07.html">第 7 章</a>
+  <a class="btn" href="ch06.html">← 上章</a>
+  <a class="btn" href="ch08.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>7.1 序數：把所有良序收在一起 <span class="tag">定義</span></h2>
+  <div class="body">
+    <p class="lead">「良序」有很多種；序數是把它們分類的語言。</p>
+
+    <div class="box def">
+      <div class="hd">定義（序數的直觀）</div>
+      <p>一個<strong>序數</strong>（ordinal）粗略地說是「一個良序集合的<strong>型</strong>」：
+      它只記錄「誰排在誰前面」，不記錄元素本身是什麼。</p>
+    </div>
+
+    <p>例如：$\omega$ 是「自然數的順序」；$\omega + 1$ 是「自然數再加一個尾巴」；
+    $\omega \cdot 2$ 是「兩個 $\omega$ 接在一起」；
+    $\omega^\omega$ 是「$\omega$ 的 $\omega$ 次方」。</p>
+
+    <details class="lean">
+<summary>對照：Lean 裡的序數<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/SetTheory/Ordinal/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/SetTheory/Ordinal/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">Ordinal</span> : Type (u + <span class="num">1</span>) :=
+  <span class="bi">Quotient</span> <span class="bi">Ordinal</span>.isEquivalent</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">序數 vs 基数：兩種「大小」</div>
+      <p>這是最容易搞混的地方，值得講清楚：</p>
+      <div class="math-block">$$
+\begin{array}{c|c|c}
+& \text{基數 (cardinal)} & \text{序數 (ordinal)} \\ \hline
+\text{比較什麼} & \text{「有多少個元素」} & \text{「順序長什麼樣」} \\
+\text{記號} & \aleph_0, \aleph_1 & \omega, \omega+1 \\
+\text{運算} & \text{加、乘、冪} & \text{加、乘、冪} \\
+\text{是否全序} & \text{是（用 }\le\text{）} & \text{是（用 }<\text{）}
+\end{array}$$</div>
+      <p>重要的是：<strong>基數不記順序</strong>。
+      $\mathbb{N}$ 與 $\mathbb{Z}$ 的基數相同（都是 $\aleph_0$），
+      但它們的序數不同（$\omega$ 與 $\omega\cdot 2$）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$\mathbb{N}$ 的兩個良序</div>
+      <p>把 $\mathbb{N}$ 排成 $0,1,2,3,\dots$，序數是 $\omega$。
+      排成 $1,2,3,0,4,5,6,\dots$，那是 $\omega + 1$。
+      排成 $\ldots,3,2,1,0$？那不是良序（沒有最小元）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>7.2 良序與良基 <span class="tag">連結</span></h2>
+  <div class="body">
+    <p class="lead">「沒有無限下降鏈」是良序的等價說法，也是可以操作的說法。</p>
+
+    <div class="box def">
+      <div class="hd">定理</div>
+      <p>$(X, <)$ 是良序 $\iff$ 關係 $<$ 是<strong>良基</strong>的
+      （沒有 $x_0 > x_1 > x_2 > \cdots$ 的無窮鏈）。</p>
+    </div>
+
+    <p>在 Lean 裡，「良序」被拆成兩個部分：</p>
+
+    <details class="lean">
+<summary>對照：良序類別<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Order/RelClasses.lean" target="_blank" rel="noopener">mathlib/Mathlib/Order/RelClasses.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">IsWellOrder</span> (α : Type u) (r : α → α → Prop) : Prop
+    extends <span class="bi">Std</span>.<span class="bi">Trichotomous</span> r <span class="kw">where</span>
+  [<span class="bi">wf</span> : <span class="bi">WellFounded</span> r]
+
+<span class="kw">attribute</span> [<span class="kw">instance</span>] <span class="bi">IsWellOrder</span>.<span class="bi">wf</span></code></pre>
+</details>
+
+    <p>注意它繼承了 <code>Std.Trichotomous</code>（三分律：任兩者可比）
+    並且要求 <code>WellFounded</code>（良基）。</p>
+
+    <p>序數上的大小關係恰好是良基的：</p>
+
+    <details class="lean">
+<summary>對照：序數上的序關係是良基的<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/SetTheory/Ordinal/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/SetTheory/Ordinal/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">instance</span> <span class="bi">lt_wf</span> : <span class="bi">WellFoundedLT</span> <span class="bi">Ordinal</span> :=
+  wellFounded_iff_wellFounded_subrel.mpr (·.induction_on <span class="kw">fun</span> ⟨_, _, <span class="bi">wo</span>⟩ ↦
+    <span class="bi">RelHomClass</span>.wellFounded (<span class="bi">enum</span> _) <span class="bi">wo</span>.wf)</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼這件事重要</div>
+      <p>因為良基性讓我們可以做<strong>良基歸納</strong>（第 1 冊《邏輯》第 9.4 節）：
+      對序數做歸納，就是「假設所有更小的序數都對了」。
+      這是所有「對無窮做歸納」的基礎，也是超限遞迴的合法性來源。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>7.3 超限遞迴 <span class="tag">技術</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（超限遞迴）</div>
+      <p>給定一個函數 $F$，若要對序數 $\alpha$ 定義 $f(\alpha)$，
+      規則是：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$\alpha$ 是後繼序數 $\beta + 1$：$f(\alpha) = F(f(\beta))$；</li>
+        <li>$\alpha$ 是極限序數：$f(\alpha) = F(\text{「所有 } f(\beta),\ \beta < \alpha\text{ 的聚合」})$。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$2^\omega$ 是什麼</div>
+      <p>用超限遞迴可以定義：$2^0 = 1$，$2^{\beta+1} = 2 \cdot 2^\beta$，
+      而在極限 $\lambda$ 處，$2^\lambda = \prod_{\beta < \lambda} 2^\beta$。</p>
+      <p>這正是所有函數 $\lambda \to 2$ 的數目——第 8 章 Cantor 對角線法的舞台。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">普通遞迴不夠用</div>
+      <p>一般的（良基的）遞迴已經能處理所有良基結構，
+      包括序數——所以「超限遞迴」其實<strong>就是</strong>良基遞迴。
+      「超限」這個名字強調的是：對像 $\omega$ 這樣的極限序數，
+      遞迴步驟不再是「前一個值」，而是「所有前面值的聚合」。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">在 Lean 裡</div>
+      <p>mathlib 對序數的支援非常完整：<code>Ordinal.rec</code>、
+      <code>Ordinal.limitRec</code>、<code>Ordinal.transRec</code>
+      等等。舉個例子，Ordinal 上的加法就是用 transRec 定義的：
+      $\alpha + \beta$ 從 $\beta$ 的結構出發遞迴。下一節我們會看到，
+      <strong>基數</strong>上的加法則是用「把序數轉成基數再取上确界」來定義的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>7.4 序數的運算 <span class="tag">運算</span></h2>
+  <div class="body">
+    <p class="lead">序數的加法不滿足交換律——這正是它與基數最大的差別。</p>
+
+    <div class="box def">
+      <div class="hd">定義（序數加法）</div>
+      <p>$\alpha + \beta$：把 $\alpha$ 的順序放在 $\beta$ 的順序<strong>前面</strong>
+      （把 $\beta$ 接到 $\alpha$ 的尾巴上）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <div class="math-block">$$\omega + 1 \ne 1 + \omega.$$</div>
+      <p>$\omega + 1$ 是「$0,1,2,\dots$ 然後還有一個」；
+      $1 + \omega$ 是「先一個，然後 $0,1,2,\dots$」——
+      後者其實就等於 $\omega$，因為那個「1」被吞掉了。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">不滿足交換律的代數</div>
+      <p>序數加法滿足<strong>結合律</strong>（可以放心地加括號），
+      但<strong>不</strong>滿足交換律。</p>
+      <p>這在數學裡有實際後果：第 9 冊《數論》會看到，
+      算術的基本定理之所以成立（每個數的質因數分解唯一），
+      正是因為<strong>序數</strong>的乘法滿足某個類似的唯一性性質；
+      若用基數就不成立。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Cantor 正規形</div>
+      <p>每個序數都可以唯一地寫成</p>
+      <div class="math-block">$$\omega^{\beta_1}\cdot c_1 + \omega^{\beta_2}\cdot c_2 + \cdots + \omega^{\beta_k}\cdot c_k$$</div>
+      <p>其中 $\beta_1 > \beta_2 > \cdots$ 是序數，$c_i$ 是正整數。
+      這叫 <strong>Cantor 正規形</strong>，是序數的「標準形」。</p>
+      <p>mathlib 裡有整個 <code>SetTheory/Ordinal/CantorNormalForm.lean</code>
+      檔案在做這件事。它是第 1 冊《邏輯》第 4.5 節「標準形策略」的
+      又一個實例——而且是最漂亮的一個。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>7.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li><strong>序數</strong>記錄順序的「型」；<strong>基數</strong>記錄元素的多寡。</li>
+      <li>同一個集合 $\mathbb{N}$ 有不同的序數：$\omega$、$\omega+1$……</li>
+      <li>良序 $\iff$ 良基（沒有無限下降鏈）；序數上的 $<$ 確實良基。</li>
+      <li><strong>超限遞迴</strong>在極限序數處取「所有前面值的聚合」。</li>
+      <li>序數加法滿足結合律但<strong>不滿足交換律</strong>：$\omega+1 \ne 1+\omega$。</li>
+      <li><strong>Cantor 正規形</strong>給出序數的唯一標準形。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch06.html"><span class="lbl">← 第 6 章</span>選擇公理與 Zorn 引理</a>
+<a class="next" href="ch08.html"><span class="lbl">第 8 章 →</span>基數與 Cantor 對角線法</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>集合與外延公理</a>
+<a href="ch02.html"><span class="n">02</span>集合代數</a>
+<a href="ch03.html"><span class="n">03</span>笛卡兒積與函數</a>
+<a href="ch04.html"><span class="n">04</span>等價關係與商</a>
+<a href="ch05.html"><span class="n">05</span>偏序、全序與格</a>
+<a href="ch06.html"><span class="n">06</span>選擇公理與 Zorn 引理</a>
+<a href="ch07.html" class="active"><span class="n">07</span>序數與超限歸納</a>
+<a href="ch08.html"><span class="n">08</span>基數與 Cantor 對角線法</a>
+<a href="ch09.html"><span class="n">09</span>基數算術</a>
+<a href="ch10.html"><span class="n">10</span>ZF 公理與 rank</a>
+<a href="ch11.html"><span class="n">11</span>連續性假設與獨立性</a>
+<a href="ch12.html"><span class="n">12</span>附錄：從集合到類別</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

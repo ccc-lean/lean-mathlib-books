@@ -1,0 +1,86 @@
+<section class="sec" id="s1">
+  <h2>5.1 延拓定理 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把一個線性泛函從子空間延伸到整個空間。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（Hahn–Banach，實數情形）</div>
+      <p>設 $X$ 是實向量空間，$M\subseteq X$ 是子空間，$f:M\to\mathbb{R}$ 線性且有界
+      （$|f(x)|\le C\|x\|$），則存在線性泛函 $F:X\to\mathbb{R}$ 使
+      $F|_M=f$ 且 $|F(x)|\le C\|x\|$。</p>
+    </div>
+
+    {{lean:hahn_banach|對照：Hahn–Banach 延拓定理的形式化}}
+
+    <div class="box note">
+      <div class="hd">為什麼要有「不增加界」的要求</div>
+      <p>否則任何線性泛函都能延伸到零泛函，毫無用處。
+      「保持界」是這個定理的靈魂：
+      它保證延拓後的泛函仍然是<strong>連續</strong>的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>5.2 分離超平面 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（分離定理）</div>
+      <p>若 $C_1,C_2$ 是 Banach 空間中的不相交凸集，$C_1$ 開，
+      則存在連續線性泛函 $f$ 與 $u\in\mathbb{R}$ 使
+      $f(x)<u\le f(y)$ 對 $x\in C_1$、$y\in C_2$。</p>
+    </div>
+
+    {{lean:separation|對照：連續延拓版 Hahn–Banach}}
+
+    <div class="box note">
+      <div class="hd">凸集分離的意義</div>
+      <p>「凸」是關鍵：非凸集合可能無法被超平面分開
+      （例如圓環本身無法被一條直線分開成兩半而不切到它）。</p>
+      <p>凸分析（convex analysis）是泛函分析的一支，
+      專門研究凸集與凸函數。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：凸函數的支撐超平面</div>
+      <p>凸函數 $f$ 在點 $x_0$ 的圖形之下，存在一個超平面「托住」它。
+      這是凸分析的「一階條件」，在最佳化理論中核心地位。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>5.3 推論 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（分離對偶）</div>
+      <p>若 $X$ 是 Banach 空間，$x\neq0$，則存在連續線性泛函 $f$ 使
+      $f(x)=\|x\|$ 且 $\|f\|=1$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">這說明對偶空間不小</div>
+      <p>每個非零向量都能被某個泛函「偵測到」。
+      這是幾何直覺：從 $x$ 的方向看過去，一定能找到一個「垂直高度」
+      恰好等於 $\|x\|$ 的線性函數。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Hahn–Banach 在數學中的地位</div>
+      <p>它是「從子空間構造整體」的原型：
+      極限、延拓、分離都靠它。
+      在 Bourbaki 的架構中，它與 Zorn 引理同屬「基本工具」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>5.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Hahn–Banach：保持界的線性泛函延拓。</li>
+      <li>分離定理：不相交凸集可被超平面分開。</li>
+      <li>每個非零向量都被某個範數 1 的泛函偵測到。</li>
+    </ul>
+  </div>
+</section>

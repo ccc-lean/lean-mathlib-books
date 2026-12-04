@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 2 章　類別系統：數學的通用語 — mathlib</title>
+<meta name="description" content="typeclass、實例解析、菱形問題，以及 mathlib 如何避免它。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">mathlib</a></h1>
+  <span class="sub">第 2 章　類別系統：數學的通用語</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch02.html">第 2 章</a>
+  <a class="btn" href="ch01.html">← 上章</a>
+  <a class="btn" href="ch03.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>2.1 三種「打包」方式 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">mathlib 的類別系統只有三種零件，但它們的組合方式決定了整個庫的形狀。</p>
+
+    <div class="box def">
+      <div class="hd">三種打包方式</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>結構</strong>（<code>structure</code>）：把資料打包。
+        例：<code>Subgroup G</code> 是「一個子群 + 它的證明」，它是<strong>資料</strong>。</li>
+        <li><strong>類別</strong>（<code>class</code>）：把「結構 + 把它當作前提使用」的權限打包。
+        例：<code>Group G</code>。類別是<strong>帶有推理權限</strong>的結構。</li>
+        <li><strong>定義</strong>（<code>def</code> / <code>abbrev</code>）：普通函數。</li>
+      </ul>
+      <p>類別與結構的差別在 Lean 裡只有一個字，但概念上非常重要：
+      <strong>類別會被「到處搜尋」</strong>，結構不會。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">typeclass 模式</div>
+      <p>Lean 裡「把結構當成前提」有兩種寫法：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>顯式</strong>：<code>theorem foo [Group G] (x : G) : ...</code>；
+          <code>[Group G]</code> 是<strong>類別前提</strong>，調用時必須提供或被推導出。</li>
+        <li><strong>隱式</strong>：<code>theorem foo {G : Type*} [Group G] : ...</code>，
+          結論中的 <code>G</code> 是隱參數。</li>
+      </ul>
+      <p>定理<strong>只</strong>宣告前提，不負責找出例子——
+      這是「定理與實例分離」的關鍵，也是為什麼同一個定理能同時對
+      $\mathbb{N}$、$\mathbb{Z}$、矩陣、群作用…… 成立。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>2.2 實例解析 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">解析順序</div>
+      <p>當 Lean 需要一個 <code>[Group G]</code> 時，它會依序尋找：</p>
+      <ol style="margin:.2rem 0 0">
+        <li>當前上下文中的<strong>區域性</strong>（local）實例（<code>letI</code>、<code>haveI</code>）；</li>
+        <li><strong>全域</strong>實例（<code>instance ... :</code> 宣告）；</li>
+        <li>若類別有 <code>OutParam</code>，則用它的「投影類別」去搜尋。</li>
+      </ol>
+      <p>搜尋是<strong>由新到舊</strong>（後宣告的優先）的。
+      這就是為什麼 mathlib 裡到處有 <code>priority := 100</code>：
+      它用來<strong>降低</strong>某些實例的優先級，避免它們搶在更精確的實例前面。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「忘掉繼承」的做法</div>
+      <p>有時一個類別的繼承會造成麻煩。mathlib 的文件註解裡常見
+      <em>see Note [lower instance priority]</em> 與
+      <em>forgetful inheritance</em> 之類的字樣。
+      例如 <code>Field</code> 的註解說明：它之所以包含 <code>ratCast</code> 與 <code>qsmul</code>，
+      是為了能定義 <code>Algebra ℚ K</code> 這個實例——
+      否則從 <code>DivisionRing</code> 推不出 $\mathbb{Q}$ 的作用。</p>
+      <p>這是「理論上乾淨、實作上需要的妥協」的典型例子：
+      mathlib 選擇<strong>能定義出來</strong>，而不是「繼承關係最漂亮」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>2.3 菱形問題與兩種解法 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">問題</div>
+      <p>若 <code>A</code> 與 <code>B</code> 都繼承 <code>C</code>，而 <code>D</code> 同時繼承 <code>A</code> 與 <code>B</code>，
+      則 <code>D</code> 從兩條路徑各得到一個 <code>C</code> 實例——
+      它們可能不同，於是「哪一個才是對的」變成一個模糊問題。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">解法一：把共同祖先<strong>只繼承一次</strong></div>
+      <p>mathlib 的代數階層刻意讓「實例來源」保持單一。
+      例如 <code>CommRing</code> 繼承 <code>Ring</code> 與 <code>CommMonoid</code>，
+      而 <code>Ring</code> 已經透過 <code>Semiring → AddCommMonoid</code>
+      包含了加法交換群的部分；於是 <code>CommRing.toAddCommMonoid</code> 與
+      <code>Ring.toAddCommMonoid</code> 實際上<strong>來自同一個欄位</strong>，
+      沒有真正的歧義。</p>
+      <p>階層中的中間類別（<code>NonUnitalSemiring</code>、<code>AddCommMonoid</code>、
+      <code>MonoidWithZero</code>…）存在的<strong>主要理由</strong>就是這個：
+      它們讓每個「操作組合」恰好被繼承一次。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">解法二：把「性質」拆成 mixin</div>
+      <p>有些條件不是「資料」而是「性質」，把它們做成
+      <strong>以 <code>Prop</code> 為值的類別</strong>（mixin），就可以自由組合而不產生菱形。
+      例如整環的定義：</p>
+      <div class="math-block">$$\textbf{class IsDomain} (\alpha : \texttt{Type u}) [\texttt{Semiring} \alpha] : \texttt{Prop}
+        \;\textbf{extends}\; \texttt{IsCancelMulZero} \alpha,\; \texttt{Nontrivial} \alpha$$</div>
+      <p>於是「整環」= <code>CommRing</code> + <code>IsDomain</code>，
+      而「域」= <code>Field</code>。兩者不是繼承關係，而是<strong>組合</strong>。</p>
+      <p>這是 Haskell 讀者熟悉的「mixin」模式，在 mathlib 裡無處不在。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>2.4 階層 = 運算的樹 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">一個好用的心智模型</div>
+      <p>把代數階層想成一棵<strong>運算的樹</strong>：
+      每個類別比它的父母多<strong>一種運算</strong>。</p>
+      <ul style="margin:.2rem 0 0">
+        <li><code>AddMonoid</code>：加法 + 零；</li>
+        <li><code>Monoid</code>：乘法 + 一；</li>
+        <li><code>Group</code>：逆元；</li>
+        <li><code>CommGroup</code>：交換性（<strong>不是新運算，是新條件</strong>）；</li>
+        <li><code>Semiring</code>：分配律（<strong>條件</strong>）；</li>
+        <li><code>Ring</code>：負元；</li>
+        <li><code>Field</code>：非零可逆；</li>
+        <li><code>Module R V</code>：把 $R$ 的「純量」作用在 $V$ 上（<strong>新運算</strong>）。</li>
+      </ul>
+      <p>注意「交換性」「分配律」這類是<strong>條件</strong>而不是運算——
+      這就是為什麼它們通常以 mixin 或「 Comm 版類別」的方式出現。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">同態：把結構之間的映射也層層定義</div>
+      <p>mathlib 為每一層都定義了相應的同態類別：
+      <code>MonoidHom</code>、<code>AddMonoidHom</code>、<code>RingHom</code>、
+      <code>AddMonoidHom</code>、<code>LinearMap</code>、<code>AlgHom</code>……
+      每個同態類別都是「保持哪些運算」的記號。</p>
+      <p>好處是：定理可以寫成「對任何 <code>MonoidHom</code>」的形式，
+      於是同時覆蓋群同態、環同態、連續線性映射等。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：<code>Monoid</code>——「乘法 + 一」的最小類別<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Group/Monoid.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Group/Monoid.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Monoid</span> (<span class="bi">M</span> : Type*) extends <span class="bi">One</span> <span class="bi">M</span>, <span class="bi">Mul</span> <span class="bi">M</span>, <span class="bi">Semigroup</span> <span class="bi">M</span>, <span class="bi">MulOneClass</span> <span class="bi">M</span>, <span class="bi">NPow</span> <span class="bi">M</span> <span class="kw">where</span>
+  <span class="bi">npow</span> := <span class="bi">npowRecAuto</span>
+  <span class="cm">/-- Raising to the power `(0 : ℕ)` gives `1`. -/</span>
+  <span class="kw">protected</span> npow_zero (x : <span class="bi">M</span>) : x ^ <span class="num">0</span> = <span class="num">1</span> := <span class="kw">by</span> <span class="kw">intros</span>; <span class="kw">rfl</span>
+  <span class="cm">/-- Raising to the power `(n + 1 : ℕ)` behaves as expected. -/</span>
+  <span class="kw">protected</span> npow_succ (n : ℕ) (x : <span class="bi">M</span>) : x ^ (n + <span class="num">1</span>) = x ^ n * x := <span class="kw">by</span> <span class="kw">intros</span>; <span class="kw">rfl</span></code></pre>
+</details>
+    <details class="lean">
+<summary>對照：<code>MonoidHom</code>——同態類別的第一層<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Group/Hom/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Group/Hom/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">MonoidHom</span> (<span class="bi">M</span> : Type*) (<span class="bi">N</span> : Type*) [<span class="bi">MulOne</span> <span class="bi">M</span>] [<span class="bi">MulOne</span> <span class="bi">N</span>]
+  extends <span class="bi">OneHom</span> <span class="bi">M</span> <span class="bi">N</span>, <span class="bi">M</span> →ₙ* <span class="bi">N</span>
+
+<span class="kw">attribute</span> [nolint docBlame] <span class="bi">MonoidHom</span>.toMulHom
+<span class="kw">attribute</span> [nolint docBlame] <span class="bi">MonoidHom</span>.toOneHom</code></pre>
+</details>
+    <details class="lean">
+<summary>對照：<code>RingHom</code>——同時保持加法與乘法<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Ring/Hom/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Ring/Hom/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">RingHom</span> (α : Type*) (β : Type*) [<span class="bi">NonAssocSemiring</span> α] [<span class="bi">NonAssocSemiring</span> β] extends
+  α →* β, α →+ β, α →ₙ+* β, α →*₀ β
+
+<span class="cm">/-- `α →+* β` denotes the type of ring homomorphisms from `α` to `β`. -/</span>
+infixr:<span class="num">25</span> <span class="str">" →+* "</span> =&gt; <span class="bi">RingHom</span>
+
+<span class="cm">/-- Reinterpret a ring homomorphism `f : α →+* β` as a monoid with zero homomorphism `α →*₀ β`.</span>
+<span class="bi">The</span> `<span class="kw">simp</span>`-normal form is `(f : α →*₀ β)`. -/
+add_decl_doc <span class="bi">RingHom</span>.toMonoidWithZeroHom
+
+<span class="cm">/-- Reinterpret a ring homomorphism `f : α →+* β` as a monoid homomorphism `α →* β`.</span>
+<span class="bi">The</span> `<span class="kw">simp</span>`-normal form is `(f : α →* β)`. -/
+add_decl_doc <span class="bi">RingHom</span>.toMonoidHom
+
+<span class="cm">/-- Reinterpret a ring homomorphism `f : α →+* β` as an additive monoid homomorphism `α →+ β`.</span>
+<span class="bi">The</span> `<span class="kw">simp</span>`-normal form is `(f : α →+ β)`. -/
+add_decl_doc <span class="bi">RingHom</span>.toAddMonoidHom
+
+<span class="cm">/-- Reinterpret a ring homomorphism `f : α →+* β` as a non-unital ring homomorphism `α →ₙ+* β`. The</span>
+`<span class="kw">simp</span>`-normal form is `(f : α →ₙ+* β)`. -/
+add_decl_doc <span class="bi">RingHom</span>.toNonUnitalRingHom</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>2.5 陷阱 <span class="tag">注意</span></h2>
+  <div class="body">
+    <div class="box warn">
+      <div class="hd">陷阱一：把資料塞進 typeclass</div>
+      <p>typeclass 適合「結構」與「性質」，不適合「隨便一點的資料」。
+      如果一個類別的實例需要一個具體的參數（例如某個特定的映射），
+      那它多半應該是普通函數的參數，或是 <code>OutParam</code> 的場合。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱二：過度一般化</div>
+      <p>把定理寫成「對任意 <code>Semiring</code>」聽起來很棒，
+      但如果 <code>Semiring</code> 沒有 <code>0 ≠ 1</code>，很多敘述會變成假命題
+      （<code>Nat</code> 就是 <code>0 = 1</code> 的例子！）。
+      正確做法是：先用 mixin 假設「非平凡」，例如
+      <code>[CommRing R] [IsDomain R]</code> 表示整環。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱三：實例搜索的效能</div>
+      <p>typeclass 搜索是<strong>編譯期</strong>的，而且可能很慢。
+      mathlib 裡有些檔案以 <code>set_option maxHeartbeats</code> 開頭，
+      有些則用 <code>attribute [local instance]</code> 縮小搜索範圍。
+      當你發現編譯變慢時，先檢查是不是不小心加了太多實例。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱四：以為「繼承」有數學意義</div>
+      <p><code>Field</code> 繼承 <code>CommRing</code> 只是<strong>實作</strong>上的方便；
+      數學上「域」並不是「交換環」的某種擴張方式，而是另一個概念。
+      閱讀數學時不要把 Lean 的繼承鏈當成數學的分類學。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>2.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>結構 = 資料；類別 = 帶推理權限的結構；定理宣告前提，實例另行搜尋。</li>
+        <li>實例解析順序：區域 → 全域 → <code>OutParam</code>；<code>priority</code> 控制順序。</li>
+        <li>菱形問題的兩種解法：祖先只繼承一次；把性質拆成 <code>Prop</code> 類別（mixin）。</li>
+        <li>階層 = 運算的樹：每層多一種運算；條件（交換、分配）用 mixin。</li>
+        <li>每一層都有對應的同態類別，這是定理能「一次說很多」的關鍵。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch01.html"><span class="lbl">← 第 1 章</span>全景：mathlib 是什麼</a>
+<a class="next" href="ch03.html"><span class="lbl">第 3 章 →</span>代數階層 I：群、環、域</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>全景：mathlib 是什麼</a>
+<a href="ch02.html" class="active"><span class="n">02</span>類別系統：數學的通用語</a>
+<a href="ch03.html"><span class="n">03</span>代數階層 I：群、環、域</a>
+<a href="ch04.html"><span class="n">04</span>代數階層 II：模、向量空間、序與格</a>
+<a href="ch05.html"><span class="n">05</span>邏輯與集合論：地基</a>
+<a href="ch06.html"><span class="n">06</span>拓撲的兩種語言</a>
+<a href="ch07.html"><span class="n">07</span>分析 I：范數空間與微積分</a>
+<a href="ch08.html"><span class="n">08</span>分析 II：測度論與積分</a>
+<a href="ch09.html"><span class="n">09</span>幾何：歐氏空間與流形</a>
+<a href="ch10.html"><span class="n">10</span>代數的深水區</a>
+<a href="ch11.html"><span class="n">11</span>資料、有限與組合</a>
+<a href="ch12.html"><span class="n">12</span>範疇論與策略</a>
+<a href="appA.html"><span class="n">A</span>mathlib 檔案地圖</a>
+<a href="appB.html"><span class="n">B</span>速查與陷阱</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

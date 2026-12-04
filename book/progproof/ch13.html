@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 13 章　附錄：資源與練習 — 程式與證明</title>
+<meta name="description" content="mathlib 導覽、實戰建議與由易到難的練習。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">程式與證明</a></h1>
+  <span class="sub">第 13 章　附錄：資源與練習</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch13.html">第 13 章</a>
+  <a class="btn" href="ch12.html">← 上章</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>13.1 值得讀的東西 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">從「怎麼寫 Lean」到「怎麼寫證明」。</p>
+
+    <div class="box note">
+      <div class="hd">mathlib 的入口</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>Mathlib/Basic/</code>：核心語言的擴充；</li>
+        <li><code>Mathlib/Data/</code>：列表、集合、有限型等資料結構；</li>
+        <li><code>Mathlib/Tactic/</code>：常用策略的說明與範例；</li>
+        <li><code>Mathlib/Logic/</code>：邏輯與等價；</li>
+        <li><code>Mathlib/Order/</code>：序結構與類別的典範。</li>
+      </ul>
+      <p>閱讀建議：從 <code>Mathlib/Tactic/Basic.lean</code> 的範例開始，
+      再挑一個你熟悉領域的檔案（例如 <code>Mathlib/Data/List/Sort.lean</code>）
+      從頭讀到尾。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">學習路線</div>
+      <ol style="margin:.2rem 0 0">
+        <li>熟悉項模式與 tactic 模式（第 11 章）；</li>
+        <li>掌握歸納、cases、以及常見引理形狀（第 2、9 章）；</li>
+        <li>讀一個領域檔案的註解與定理敘述；</li>
+        <li>動手改寫一個既有定理，看 <code>simp</code> 與 <code>omega</code> 能做多少。</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>13.2 數學家的實戰建議 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">先寫命題的純數學版本</div>
+      <p>用第 1 冊《邏輯學》的語言把陳述寫準：
+      量化子順序、假設、結論。
+      這一步能省下大量後續折騰，因為 Lean 會嚴格檢查量詞。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">用 <code>show</code> 溝通</div>
+      <p>當你知道正確陳述但不知如何開始時，
+      先 <code>show</code> 出目標的中文／數學形式，
+      讓自己確認要證的是同一件事，再想 tactic。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">常見的語法雷區</div>
+      <ul style="margin:.2rem 0 0">
+        <li>隱含引理：<code>hm</code> 的參數有時需要 <code>hm (x := a)</code> 指定；</li>
+        <li>記號方向：<code>a = b</code> 與 <code>b = a</code> 在重寫時不等價；</li>
+        <li>子型與集合：<code>{x // p x}</code> 與 <code>{x | p x}</code> 不可互換。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>13.3 練習題 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">由易到難</div>
+      <ol style="margin:.2rem 0 0">
+        <li>定義 <code>List.map'</code>（把兩個列表逐元素結合）並證明其長度等於輸入長度；</li>
+        <li>證明 <code>List.reverse</code> 是對合的（反轉兩次回到原樣）；</li>
+        <li>證明任何長度為奇數的 <code>List (Fin n)</code> 有某個元素出現奇數次；</li>
+        <li>用歸納法證明插入排序的輸出是輸入的排列；</li>
+        <li>把第 9 冊《泛函分析與傅立葉》中「傅立葉級數的唯一性」
+          寫成 Lean 的命題陳述（不求證明，只求陳述精確）。</li>
+      </ol>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一句話</div>
+      <p>把數學寫成 Lean，最大的收穫不是「證明了新東西」，
+      而是<strong>被迫把每一步的隱含假設攤開來看</strong>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>13.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>讀 mathlib 從註解與範例入手。</li>
+      <li>先寫準確命詞，再想 tactic；用 <code>show</code> 溝通。</li>
+      <li>形式化的收穫是把隱含假設攤開。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch12.html"><span class="lbl">← 第 12 章</span>複雜度與效能</a>
+<a class="next" href="index.html"><span class="lbl">讀完了 →</span>回到本書目錄</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>型別是契約</a>
+<a href="ch02.html"><span class="n">02</span>歸納型與模式匹配</a>
+<a href="ch03.html"><span class="n">03</span>函數、遞迴與終止</a>
+<a href="ch04.html"><span class="n">04</span>型別類與多態</a>
+<a href="ch05.html"><span class="n">05</span>可判定性與執行</a>
+<a href="ch06.html"><span class="n">06</span>有限型與索引型</a>
+<a href="ch07.html"><span class="n">07</span>有限集合與多重集</a>
+<a href="ch08.html"><span class="n">08</span>等價與雙射</a>
+<a href="ch09.html"><span class="n">09</span>演算法與正確性證明</a>
+<a href="ch10.html"><span class="n">10</span>狀態、錯誤與副作用</a>
+<a href="ch11.html"><span class="n">11</span>證明風格與策略</a>
+<a href="ch12.html"><span class="n">12</span>複雜度與效能</a>
+<a href="ch13.html" class="active"><span class="n">13</span>附錄：資源與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

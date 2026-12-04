@@ -1,0 +1,86 @@
+<section class="sec" id="s1">
+  <h2>2.1 條件機率的定義 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">知道$B$發生了，會如何改變對$A$的判斷？</p>
+
+    <div class="box def">
+      <div class="hd">定義（條件機率）</div>
+      <p>若 $\mathbb{P}(B)>0$，定義</p>
+      <div class="math-block">$$\mathbb{P}(A\mid B) = \frac{\mathbb{P}(A\cap B)}{\mathbb{P}(B)}$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">公理化的理解</div>
+      <p>固定 $B$（$\mathbb{P}(B)>0$）後，
+      $\mathbb{P}(\cdot\mid B)$ 本身就是一個機率測度：
+      它的總質量是 $\mathbb{P}(B\mid B)=1$，
+      並且滿足可加性。</p>
+    </div>
+
+    {{lean:cond|對照：條件測度的定義}}
+
+    {{lean:cond_apply|對照：條件測度在可測集合上的取值}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>2.2 乘法公式與 Bayes <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（乘法公式）</div>
+      <p>對任意 $A,B$（不要求 $\mathbb{P}(B)>0$）：</p>
+      <div class="math-block">$$\mathbb{P}(A\cap B) = \mathbb{P}(A)\mathbb{P}(B\mid A) = \mathbb{P}(B)\mathbb{P}(A\mid B)$$</div>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Bayes 公式）</div>
+      <p>若 $B_1,\dots,B_n$ 構成樣本空間的一個分割，則</p>
+      <div class="math-block">$$\mathbb{P}(B_i\mid A) = \frac{\mathbb{P}(A\mid B_i)\mathbb{P}(B_i)}{\sum_j \mathbb{P}(A\mid B_j)\mathbb{P}(B_j)}$$</div>
+    </div>
+
+    {{lean:cond_inter|對照：條件機率與乘積公式}}
+
+    <div class="box ex">
+      <div class="hd">例子：疾病檢測</div>
+      <p>患病率 $1\%$，檢測敏感度 $99\%$，特異度 $95\%$。
+      若檢測為陽性，患病機率是多少？</p>
+      <p>$\dfrac{0.99\times0.01}{0.99\times0.01+0.05\times0.99}\approx 0.167$——
+      只有約 $16.7\%$。這就是「基率謬誤」：忽略先驗機率會嚴重誤判。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>2.3 條件機率的鏈 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（鏈式公式）</div>
+      <p>對事件 $A_1,\dots,A_n$：</p>
+      <div class="math-block">$$\mathbb{P}(A_1\cap\cdots\cap A_n) = \prod_{i=1}^n \mathbb{P}(A_i \mid A_1\cap\cdots\cap A_{i-1})$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">資訊量與對數機率</div>
+      <p>由 $p\mapsto-\log p$ 把機率變成「意外程度」：
+      $\mathbb{P}(A\mid B)$ 與 $\mathbb{P}(A)$ 的比值，
+      取對數後就是<strong>對數似然比</strong>，這是第 13 章假設檢定的自然語言。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">兩種「依賴」方向</div>
+      <p>$\mathbb{P}(A\mid B)$ 與 $\mathbb{P}(B\mid A)$ 一般不同！
+      混淆這兩者是初學最常見的錯誤。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>2.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>條件機率 = 重新正規化的測度。</li>
+      <li>乘法公式、鏈式公式、Bayes 公式互相可推。</li>
+      <li>基率謬誤：先驗機率不可忽略。</li>
+    </ul>
+  </div>
+</section>

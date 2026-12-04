@@ -1,0 +1,109 @@
+<section class="sec" id="s1">
+  <h2>1.1 割線變切線 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">微積分的第一個圖像：割線越來越短，最後變成切線。</p>
+
+    <div class="box ex">
+      <div class="hd">數值實驗：$f(x)=x^2$ 在 $x=3$</div>
+      <p>割線斜率：</p>
+      <div class="math-block">$$\frac{(3+h)^2 - 3^2}{h} = \frac{6h+h^2}{h} = 6 + h$$</div>
+      <p>取 $h=1,\,0.1,\,0.01,\,0.001$：斜率分別是
+      $7,\ 6.1,\ 6.01,\ 6.001$——愈靠近 $6$。</p>
+      <p>所以切線是 $y = 6(x-3)+9 = 6x - 9$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「瞬時變化率」的物理意義</div>
+      <p>速度是「單位時間內位移的變化」，加速度是「單位時間內速度的變化」。
+      當時間間隔越縮越短，變化率就越接近「瞬間的」變化率。</p>
+      <p>但這裡有個陷阱：$\frac{\Delta x}{\Delta t} \to 0$ 時，
+      $\frac{\Delta v}{\Delta t}$ 的極限未必存在（見第 2 章的無窮小討論）。
+      物理上「速度存在」其實是一個假設，不是自動成立的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>1.2 切線的方程 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（切線）</div>
+      <p>若割線斜率有極限 $L$，則切線為
+      $y = f(a) + L(x-a)$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$f(x)=x^2$ 在 $x=3$</div>
+      <p>切線 $y = 6x - 9$。驗證：$f(3)=9$ ✓，
+      斜率 $6$ ✓。</p>
+      <p>幾何上，切線在 $(3,9)$ 與拋物線只交於一點（相切）——
+      這是「切」的另一個判準。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">切線作為「最佳線性近似」</div>
+      <p>切線的斜率 $L$ 滿足：對 $x$ 靠近 $a$，
+      $f(x) = f(a) + L(x-a) + o(|x-a|)$。</p>
+      <p>這就是「微分」的核心意義：
+      <strong>函數在局部被它的切線取代</strong>。
+      第 5 章會把它推廣成 Taylor 展開（多項式近似）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>1.3 局部 vs 全域 <span class="tag">觀念</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">微分是局部的事</div>
+      <p>導數只告訴你「在某個點附近，函數像一條直線」。
+      它不保證函數在整個區間上像直線。</p>
+      <p>例：$f(x)=\sin x$ 在每個點都「像直線」，但它是週期曲線。
+      要描述全域行為，需要積分（第 9 章）與微分方程（第 7 章）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$x^3$ 在 $0$ 的切線</div>
+      <p>$\frac{h^3 - 0}{h} = h^2 \to 0$，所以切線是水平的 $y=0$。</p>
+      <p>但 $x^3$ 在整個實數上是嚴格遞增的——
+      水平的切線不代表「附近不變」，因為變化率本身在變（$3x^2$）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>1.4 本書的路线 <span class="tag">路線圖</span></h2>
+  <div class="body">
+    <pre class="mermaid">
+flowchart TD
+  D["導數<br/>第 4 章"] --> MV["中值定理<br/>第 5 章"]
+  MV --> EX["極值與拐點<br/>第 6 章"]
+  D --> TR["超越函數<br/>第 7 章"]
+  TR --> TS["泰勒級數<br/>第 8 章"]
+  TS --> RI["黎曼積分<br/>第 9 章"]
+  RI --> FTC["微積分基本定理<br/>第 11 章"]
+  FTC --> MV2["多元微積<br/>第 12 章"]
+  FTC --> MI["多重積分<br/>第 13 章"]
+  MI --> GS["格林與 Stokes<br/>第 14 章"]
+    </pre>
+
+    <div class="box note">
+      <div class="hd">核心問題</div>
+      <p>第 11 章的<strong>微積分基本定理</strong>是全書的樞紐：
+      它說明「微分」與「積分」是<strong>互逆</strong>的兩個操作。</p>
+      <p>第 5 冊《分析學》已經建立了所需的嚴格基礎；
+      本書的重點是「怎麼用」，以及「怎麼算」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>1.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>導數 = 割線斜率的極限；切線是最佳線性近似。</li>
+      <li>微分是<strong>局部</strong>的資訊，不決定全域行為。</li>
+      <li>全書的主線：導數 → 中值定理 → 積分 → 基本定理 → 多元推廣。</li>
+    </ul>
+  </div>
+</section>

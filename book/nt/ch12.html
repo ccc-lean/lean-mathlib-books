@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 12 章　附錄：$p$-進數與局部方法 — 數論</title>
+<meta name="description" content="$p$-進整數、Hensel 引理與局部—全域原則。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">數論</a></h1>
+  <span class="sub">第 12 章　附錄：$p$-進數與局部方法</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch12.html">第 12 章</a>
+  <a class="btn" href="ch11.html">← 上章</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>12.1 $p$-進整數 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「無限多位的十進位」也當作數。</p>
+
+    <div class="box def">
+      <div class="hd">定義（$p$-進整數）</div>
+      <p>$\mathbb{Z}_p$ 是 $p$-進 Cauchy 序列 $\{a_n\}$ 的完备化，
+      其中每個 $a_n$ 與前一個相差 $p^{k_n}$ 次的 $p$-進整除性。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：$p$-進整數環的定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/NumberTheory/Padics/PadicIntegers.lean" target="_blank" rel="noopener">mathlib/Mathlib/NumberTheory/Padics/PadicIntegers.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">PadicInt</span> : Type := <span class="bi">PadicInt</span>.subring p
+deriving <span class="bi">CommRing</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">兩種「無限」</div>
+      <p>實數用無窮位小數 $\{a_0.a_1a_2\dots\}$；
+      $p$-進整數用「基 $p$」的<strong>低位優先</strong>展開
+      $a_0+a_1p+a_2p^2+\dots$。</p>
+      <p>差別在於：$p$-進中 $|p|_p=p^{-1}<1$，所以 $p$ 是「小的」——
+      這讓 $p$-進數對「被 $p$ 整除」特別敏感。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>12.2 Hensel 引理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（Hensel 引理）</div>
+      <p>設 $f\in\mathbb{Z}_p[x]$，$a_0$ 滿足 $f(a_0)\equiv0\pmod p$，
+      且 $f'(a_0)\not\equiv0\pmod p$。則存在唯一的 $a\in\mathbb{Z}_p$ 使
+      $f(a)=0$ 且 $a\equiv a_0\pmod p$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Hensel 引理的形式化<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/NumberTheory/Padics/Hensel.lean" target="_blank" rel="noopener">mathlib/Mathlib/NumberTheory/Padics/Hensel.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">hensels_lemma</span> :
+    ∃ z : ℤ_[p],
+      <span class="bi">F</span>.aeval z = <span class="num">0</span> ∧
+        ‖z - a‖ &lt; ‖<span class="bi">F</span>.derivative.aeval a‖ ∧
+          ‖<span class="bi">F</span>.derivative.aeval z‖ = ‖<span class="bi">F</span>.derivative.aeval a‖ ∧
+            ∀ z', <span class="bi">F</span>.aeval z' = <span class="num">0</span> → ‖z' - a‖ &lt; ‖<span class="bi">F</span>.derivative.aeval a‖ → z' = z := <span class="kw">by</span>
+  classical
+  <span class="kw">exact</span> <span class="kw">if</span> ha : <span class="bi">F</span>.aeval a = <span class="num">0</span> <span class="kw">then</span> ⟨a, <span class="bi">a_is_soln</span> hnorm ha⟩
+  <span class="kw">else</span> <span class="kw">by</span>
+    <span class="kw">exact</span> ⟨<span class="bi">soln_gen</span> hnorm, <span class="bi">eval_soln</span> hnorm,
+      <span class="bi">soln_dist_to_a_lt_deriv</span> hnorm ha, <span class="bi">soln_deriv_norm</span> hnorm, <span class="kw">fun</span> z =&gt; <span class="bi">soln_unique</span> hnorm ha z⟩</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">逐次逼近</div>
+      <p>構造過程：已知 $a_n$ 使 $f(a_n)\equiv0\pmod{p^n}$，
+      設 $a_{n+1}=a_n+t p^n$，展開</p>
+      <div class="math-block">$$f(a_{n+1})\equiv f(a_n)+t p^nf'(a_n)\pmod{p^{n+1}}$$</div>
+      <p>因 $f'(a_n)$ 可逆，可唯一選擇 $t$ 使同餘成立。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$x^2\equiv2\pmod{7}$ 提升</div>
+      <p>模 7 的解 $x\equiv3$；因 $f'(3)=6\not\equiv0$，可唯一提升到模 $7^2$、$7^3$……
+      最終得到 $\mathbb{Z}_7$ 中的平方根 $\sqrt2$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>12.3 局部方法的威力 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">局部 $\Rightarrow$ 全域</div>
+      <p>Hasse 原理說：對很多類型的方程，
+      「在每個 $p$-進 place 有解」$\Rightarrow$「在 $\mathbb{Q}$ 有解」。</p>
+      <p>這讓我們能用各個局部證明拼接出全域結果——
+      這是 20 世紀數論的重大方法論變革。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">與前文的呼應</div>
+      <ul style="margin:.2rem 0 0">
+        <li>互反律（第 6 章）是局部方法的早期先驱；</li>
+        <li>類域論把每個域的資訊「分解」到各個局部完成；</li>
+        <li>第 11 章的 Frey 曲線方法也是「把全域問題推到某個具體的曲線上」。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">附錄要點</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\mathbb{Z}_p$：基 $p$ 的低位優先展開，完备化 Cauchy 序列；</li>
+        <li>Hensel 引理：簡單模 $p$ 的解可唯一提升到 $\mathbb{Z}_p$；</li>
+        <li>局部—全域原則是現代數論的核心策略之一。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>12.5 全書回顧 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>路線：整除 → 質數 → CRT → 費馬小定理 → 二次剩餘 → 互反律 →
+        原根 → 二次型 → 解析方法 → FLT → 局部方法。</li>
+      <li>貫穿全書的兩條線：<strong>群論</strong>（單位群、類群、Galois 群）
+        與<strong>解析</strong>（$\zeta$ 函數、$L$ 函數、模形式）。</li>
+      <li>數學史上的三個高光：互反律（Gauss 1801）、$L$ 函數方法（Dirichlet 1837）、
+        FLT（Wiles 1994）。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch11.html"><span class="lbl">← 第 11 章</span>費馬大定理與 Wiles</a>
+<a class="next" href="index.html"><span class="lbl">讀完了 →</span>回到本書目錄</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>整除與同餘</a>
+<a href="ch02.html"><span class="n">02</span>算術基本定理</a>
+<a href="ch03.html"><span class="n">03</span>中國剩餘定理</a>
+<a href="ch04.html"><span class="n">04</span>費馬小定理與乘法階</a>
+<a href="ch05.html"><span class="n">05</span>二次剩餘</a>
+<a href="ch06.html"><span class="n">06</span>二次互反律</a>
+<a href="ch07.html"><span class="n">07</span>原根與指標</a>
+<a href="ch08.html"><span class="n">08</span>二次型與類數</a>
+<a href="ch09.html"><span class="n">09</span>解析數論工具</a>
+<a href="ch10.html"><span class="n">10</span>Dirichlet 定理與解析方法</a>
+<a href="ch11.html"><span class="n">11</span>費馬大定理與 Wiles</a>
+<a href="ch12.html" class="active"><span class="n">12</span>附錄：$p$-進數與局部方法</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

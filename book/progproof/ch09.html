@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 9 章　演算法與正確性證明 — 程式與證明</title>
+<meta name="description" content="排序規格、歸納證明與 Curry–Howard 對應。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">程式與證明</a></h1>
+  <span class="sub">第 9 章　演算法與正確性證明</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch09.html">第 9 章</a>
+  <a class="btn" href="ch08.html">← 上章</a>
+  <a class="btn" href="ch10.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>9.1 程式與其規格 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">先寫「它應該做什麼」，再寫「它做什麼」。</p>
+
+    <details class="lean">
+<summary>對照：插入排序——以有序插入為核心的排序<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/List/Sort.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/List/Sort.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">insertionSort</span> : List α → List α := foldr (<span class="bi">orderedInsert</span> r) []
+
+@[<span class="kw">simp</span>, grind =]</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">規格的三段式</div>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>後置條件</strong>：結果滿足什麼（已排序、元素個數不變）；</li>
+        <li><strong>前置條件</strong>：輸入需要滿足什麼；</li>
+        <li><strong>正確性</strong>：程式滿足後置條件。</li>
+      </ol>
+      <p>在 Lean 裡三者都是命題，正確性就是一個定理。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">排序的正確性</div>
+      <p>通常拆成三條：
+      <strong>有序</strong>（兩兩比較正確）、
+      <strong>排列</strong>（元素多重集不變）、
+      <strong>終止</strong>（長度遞減）。</p>
+      <p>第一條關乎「順序」，第二條關乎「內容」——
+      這個區分在第 9 冊《泛函分析與傅立葉》中以「等價類」出現。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>9.2 證明排序的正確性 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：有序插入在元素較大時的引理<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/List/Sort.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/List/Sort.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">orderedInsert_of_not_le</span> {a b : α} (l : List α) (h : ¬ a ≼ b) :
+    <span class="bi">orderedInsert</span> r a (b :: l) = b :: <span class="bi">orderedInsert</span> r a l := dite_eq_right h</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：空列表排序的引理<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/List/Sort.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/List/Sort.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">insertionSort_nil</span> : [].<span class="bi">insertionSort</span> r = [] := .refl _
+
+@[<span class="kw">simp</span>, grind =] <span class="kw">theorem</span> <span class="bi">insertionSort_cons</span> (a : α) (l : List α) :
+    (a :: l).<span class="bi">insertionSort</span> r = <span class="bi">orderedInsert</span> r a (<span class="bi">insertionSort</span> r l) := .refl _
+
+<span class="cm">-- A quick check that insertionSort is stable:</span>
+<span class="kw">example</span> :
+    <span class="bi">insertionSort</span> (<span class="kw">fun</span> m n =&gt; m / <span class="num">10</span> ≤ n / <span class="num">10</span>) [<span class="num">5</span>, <span class="num">27</span>, <span class="num">221</span>, <span class="num">95</span>, <span class="num">17</span>, <span class="num">43</span>, <span class="num">7</span>, <span class="num">2</span>, <span class="num">98</span>, <span class="num">567</span>, <span class="num">23</span>, <span class="num">12</span>] =
+      [<span class="num">5</span>, <span class="num">7</span>, <span class="num">2</span>, <span class="num">17</span>, <span class="num">12</span>, <span class="num">27</span>, <span class="num">23</span>, <span class="num">43</span>, <span class="num">95</span>, <span class="num">98</span>, <span class="num">221</span>, <span class="num">567</span>] := <span class="kw">rfl</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：反轉的結構引理——遞迴證明的第一步<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/List/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/List/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">reverse_cons'</span> (a : α) (l : List α) : reverse (a :: l) = concat (reverse l) a := <span class="kw">by</span>
+  <span class="kw">simp</span> only [reverse_cons, concat_eq_append]</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">結構遞迴 = 歸納證明</div>
+      <p>對列表的命題用歸納法：
+      先處理空列表，再假設尾部的結論、處理頭部。
+      這在 Lean 裡寫成 <code>induction l with</code>。</p>
+      <p>注意術語的巧合不是巧合：
+      「列表上的歸納」與「自然數上的歸納」是同一個原理的兩個實例。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">常見錯誤</div>
+      <p>只證明「有序」而忘了「是排列」——
+      那麼 <code>sort [3,1] = [1,3]</code> 與 <code>sort [3,1] = [1,1]</code>
+      都「有序」，但後者顯然是錯的排序。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>9.3 從證明抽出程式 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">Curry–Howard 對應</div>
+      <p>在 Curry–Howard 對應下：
+      型別是命題，值是證明，函數是蘊含，
+      <code>→</code> 是邏輯蘊含。</p>
+      <p>因此「一個函數 $\alpha\to\beta$」同時是
+      「一個把 $\alpha$ 證明變成 $\beta$ 證明的程序」——
+      也就是「一個接受 $\alpha$ 型輸入、輸出 $\beta$ 型結果的程式」。</p>
+      <p>第 13 冊《邏輯學》的自然演算法系統正是這件事的邏輯側。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">在 Lean 中如何運用</div>
+      <p>先寫型別（簽章），讓編譯器引導實作；
+      證明正確性時，把命題寫成可被引理拆解的形式。
+      這是「型別先行」的開發流程。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>9.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>正確性 = 前置條件 + 後置條件的命題。</li>
+      <li>排序需證明有序、排列、終止三件事。</li>
+      <li>Curry–Howard：型別是命題，函數是蘊含，程式與證明同構。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch08.html"><span class="lbl">← 第 8 章</span>等價與雙射</a>
+<a class="next" href="ch10.html"><span class="lbl">第 10 章 →</span>狀態、錯誤與副作用</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>型別是契約</a>
+<a href="ch02.html"><span class="n">02</span>歸納型與模式匹配</a>
+<a href="ch03.html"><span class="n">03</span>函數、遞迴與終止</a>
+<a href="ch04.html"><span class="n">04</span>型別類與多態</a>
+<a href="ch05.html"><span class="n">05</span>可判定性與執行</a>
+<a href="ch06.html"><span class="n">06</span>有限型與索引型</a>
+<a href="ch07.html"><span class="n">07</span>有限集合與多重集</a>
+<a href="ch08.html"><span class="n">08</span>等價與雙射</a>
+<a href="ch09.html" class="active"><span class="n">09</span>演算法與正確性證明</a>
+<a href="ch10.html"><span class="n">10</span>狀態、錯誤與副作用</a>
+<a href="ch11.html"><span class="n">11</span>證明風格與策略</a>
+<a href="ch12.html"><span class="n">12</span>複雜度與效能</a>
+<a href="ch13.html"><span class="n">13</span>附錄：資源與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

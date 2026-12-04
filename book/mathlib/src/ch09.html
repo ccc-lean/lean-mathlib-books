@@ -1,0 +1,154 @@
+<section class="sec" id="s1">
+  <h2>9.1 內積空間 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="lead">幾何的第一個「真實」對象不是點集，而是「帶內積的向量空間」。</p>
+
+    <div class="box def">
+      <div class="hd">定義（<code>InnerProductSpace</code>）</div>
+      <p>內積空間是實內積空間 $\langle -, - \rangle$，
+      其範數定義為 $\|x\| = \sqrt{\langle x,x\rangle}$。
+      於是內積空間自動是范數空間，並且</p>
+      <div class="math-block">$$\langle x, y\rangle = \frac{\|x+y\|^2-\|x\|^2-\|y\|^2}{2},$$</div>
+      <p>即<strong>範數決定內積</strong>（平行四邊形恆等式）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">mathlib 提供的幾何 API</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>InnerProductSpace.angle</code>：兩向量夾角（用餘弦定義，值在 $[0,\pi]$）；</li>
+        <li><code>InnerProductSpace.orthogonal</code>：正交；</li>
+        <li><code>OrthonormalBasis</code>、<code>Module.orthonormalBasis</code>：標準正交基；</li>
+        <li><code>LinearMap.proj</code>：投影；</li>
+        <li><code>EuclideanSpace ℝ n</code>：$\mathbb{R}^n$ 的標準模型。</li>
+      </ul>
+      <p>注意 mathlib 用「餘弦」而不是「弧度角」來定義夾角——
+      這使得夾角可以延伸到任意內積空間，也讓三角函數的恆等式容易處理
+      （本系列《微分幾何》第 8 章用到過）。</p>
+    </div>
+
+    {{lean:inner_product_space|對照：<code>InnerProductSpace</code>——內積給出範數}}
+    {{lean:euclidean_space|對照：<code>EuclideanSpace</code>——$\mathbb{R}^n$ 的標準模型}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>9.2 球面：最簡單的非平凡幾何體 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（<code>Sphere</code>）</div>
+      <p><code>EuclideanGeometry.Sphere P</code> 是一個結構：
+      中心 <code>center</code> 與半徑 <code>radius</code>，
+      它的元素是 <code>p</code> 滿足 <code>dist p center = radius</code> 的點。</p>
+      <p>相關的：<code>Cospherical</code>（共球性）、
+      <code>Sphere.Ptolemy</code>（共球四點的 Ptolemy 定理）、
+      <code>Sphere.IsTangentAt</code>（相切）、
+      <code>Sphere.pole</code>（極點）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼球面值得單獨建模</div>
+      <p>因為它是<strong>第一個</strong>不能用「仿射描述」的幾何體：
+      它不能用參數化的多項式映射從 $\mathbb{R}^{n-1}$ 得到。
+      這個「不能」的失敗開啟了一整條研究路線：
+      立體投影（把它變成座標）、微分幾何（給它切空間與曲率）、
+      以及非歐幾何裡的球面模型。</p>
+    </div>
+
+    {{lean:sphere|對照：<code>Sphere</code>——以中心與半徑描述的球面}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>9.3 流形：把「局部像歐氏」做成類別 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">兩個類別的分工</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>ChartedSpace H M</code>：$M$ 上有到模型空間 $H$ 的座標圖，
+          且過渡映射是<strong>同胚</strong>。這是「拓撲流形」。</li>
+        <li><code>IsManifold I n M</code>：再加上「過渡映射是光滑的」。
+          這是「光滑流形」。</li>
+      </ul>
+      <p>分成兩層的好處：拓撲流形的研究（如 compactness 假設）
+      不必捲入光滑性的技術細節。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「模型」與「維度」是參數</div>
+      <p>mathlib 的流形是<strong>多參數</strong>的：
+      <code>IsManifold I n M</code> 中 $I$ 是模型（$\mathcal{I}n$ 或 $\mathcal{R}n$ 等），
+      $n$ 是維度。
+      這樣同一套程式碼能同時處理：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>純流形（$I = \mathcal{I}n$）；</li>
+        <li>帶邊界的流形（$I = \mathcal{R}n$）；</li>
+        <li>帶角的流形（corners）；</li>
+        <li>無窮維流形（$n = \omega$）。</li>
+      </ul>
+      <p>維度作為參數（而不是寫死成 $\mathbb{R}^n$）也讓
+      「維度 $n$ 的流形」與「$n=0$ 的流形」（離散空間）統一處理。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">座標無關性</div>
+      <p><code>ContMDiff</code>（光滑映射）、<code>mfderiv</code>（微分）、
+      <code>TangentSpace</code>（切空間）等都在
+      <code>Mathlib/Geometry/Manifold/</code> 裡，
+      並且都是<strong>座標無關</strong>的定義
+      （用 <code>extChartAt</code> 這類擴張座標圖來表述）。</p>
+    </div>
+
+    {{lean:manifold_class|對照：<code>IsManifold</code>——帶模型與維度的光滑流形}}
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>9.4 幾何的檔案地圖 <span class="tag">導覽</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd"><code>Mathlib/Geometry/</code></div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>Euclidean/</code>：歐氏幾何（角、三角形、全等、相似、球面、體積、
+          圓錐曲線、多面體）；</li>
+        <li><code>Manifold/</code>：流形與向量叢（切叢、協變微分、黎曼幾何、
+          Lie 群、積分曲線）；</li>
+        <li><code>Group/</code>：等距群、<code>IsometryGroup</code>；</li>
+        <li><code>Convex/</code>：凸集、凸幾何；</li>
+        <li><code>Polygon/</code>：多邊形；</li>
+        <li><code>RingedSpace/</code>、<code>Diffeology/</code>：環化空間與微分學。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>9.5 陷阱與要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box warn">
+      <div class="hd">陷阱：寫出「座標依賴」的陳述</div>
+      <p>在流形上，「$f$ 的第 $i$ 個偏導數」這種說法必須寫清楚座標：
+      mathlib 用 <code>fderivWithin</code>、
+      <code>mfderivWithin</code> 這類「在某個開集內」的版本來處理，
+      就是為了避免這個陷阱。
+      真正座標無關的量是 <code>mfderiv</code>（微分映射）。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱：以為切空間是全域的向量空間</div>
+      <p><code>TangentSpace I (x : M)</code> 是<strong>每個點一個</strong>的向量空間；
+      它們合起來是<strong>切叢</strong> <code>TM</code>。
+      把它寫成 <code>TM : M → Type</code>（纖維叢）是第 3 章「向量場」的基礎。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li><code>InnerProductSpace</code>：範數由內積決定；角度用餘弦定義。</li>
+        <li><code>Sphere</code>：第一個不能仿射描述的幾何體。</li>
+        <li><code>ChartedSpace</code>（拓撲）與 <code>IsManifold</code>（光滑）分層；
+          模型與維度都是參數。</li>
+        <li>切空間是逐點的；合起來是切叢。</li>
+      </ul>
+    </div>
+  </div>
+</section>

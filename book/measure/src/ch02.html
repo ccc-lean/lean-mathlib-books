@@ -1,0 +1,99 @@
+<section class="sec" id="s1">
+  <h2>2.1 集合族 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">我們要挑出一族「可以討論大小」的集合。</p>
+
+    <div class="box def">
+      <div class="hd">定義（$\sigma$-代數）</div>
+      <p>$\mathcal{M}\subseteq \mathcal{P}(X)$ 是 $\sigma$-代數，若：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$X\in\mathcal{M}$；</li>
+        <li>$A\in\mathcal{M} \Rightarrow A^c\in\mathcal{M}$；</li>
+        <li>$A_n\in\mathcal{M} \Rightarrow \bigcup_n A_n\in\mathcal{M}$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">最小性</div>
+      <p>$\sigma$-代數對上述三種運算封閉。
+      所以「包含某族集合的最小 $\sigma$-代數」是有意義的：
+      它記作 $\sigma(A_1,A_2,\dots)$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$X$ 的所有子集</div>
+      <p>$\mathcal{P}(X)$ 本身是 $\sigma$-代數——最大的那個。
+      它的問題是：測度在它上面通常無法定義得有趣。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：可數集與餘集</div>
+      <p>$\mathcal{M} = \{A \subseteq X : A \text{ 可數或 } A^c \text{ 可數}\}$ 是 $\sigma$-代數。</p>
+      <p>驗證：可數集的並仍可數（可數個可數集的並可數，第 2 冊《集合論》）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>2.2 Borel $\sigma$-代數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（Borel $\sigma$-代數）</div>
+      <p>$X$ 有拓撲時，$\mathcal{B}(X)$ 是包含所有開集的最小 $\sigma$-代數。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼開集特別重要</div>
+      <p>因為連續函數把開集映成開集（這是同胚的定義）。
+      所以「可測函數」與「連續函數」能好好相處：
+      可測函數的極限仍可測，連續函數一定可測。</p>
+      <p>這就是為什麼機率理論（第 9 冊）在 $\mathbb{R}$ 上預設用 Borel $\sigma$-代數。</p>
+    </div>
+
+    {{lean:measurable_set|對照：可測集合的定義}}
+
+    <div class="box note">
+      <div class="hd">可測空間</div>
+      <p>「可測空間」$(X,\mathcal{M})$ 只是把 $\sigma$-代數放在一起；
+      拓撲空間 $(X,\tau)$ 對應 Borel $\sigma$-代數 $\mathcal{B}(X)$。</p>
+    </div>
+
+    {{lean:measurable_space|對照：可測空間的結構}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>2.3 生成的 $\sigma$-代數 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">如何描述 $\sigma(A_1,\dots)$</div>
+      <p>用「生成元」的語言：$\mathcal{M}$ 由 $A_i$ 生成，
+      若每個成員都能用可數次操作（並、補）從 $A_i$ 得到。</p>
+      <p>在 Lean 裡有 <code>MeasurableSpace.closure</code> 之類的結構，
+      表示「最小的生成 $\sigma$-代數」。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$(0,1)$ 生成的 $\sigma$-代數</div>
+      <p>它就是 $\mathcal{B}((0,1))$：因為單點集可以用可數次開集操作得到，
+      進而所有 Borel 集都在其中。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">「可數生成」很重要</div>
+      <p>在標準 Borel 空間上，可測函數是由可數個生成元決定的，
+      這使得「所有可測函數」有適當的大小，不會大到不可處理。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>2.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>$\sigma$-代數：含 $X$、對補與可數並封閉。</li>
+      <li>Borel $\sigma$-代數 = 包含所有開集的最小者；與連續函數相容。</li>
+      <li>$\sigma(A_1,\dots)$ 是「最小的生成 $\sigma$-代數」。</li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 2 章　重積分與換元 — 向量微積分</title>
+<meta name="description" content="Fubini 與 Tonelli、Jacobian 與換元定理、極座標的由來。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">向量微積分</a></h1>
+  <span class="sub">第 2 章　重積分與換元</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch02.html">第 2 章</a>
+  <a class="btn" href="ch01.html">← 上章</a>
+  <a class="btn" href="ch03.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>2.1 兩次積分與 Fubini <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">「先對 $y$ 積分再對 $x$ 積分」等於「對平面上的區域積分」——這不是顯而易見的。</p>
+
+    <div class="box def">
+      <div class="hd">定義（迭代積分）</div>
+      <p>設 $f : A\times B \to \mathbb{R}$，$A,B\subseteq\mathbb{R}$ 可測。
+      定義</p>
+      <div class="math-block">$$\int_A\left(\int_B f(x,y)\,dy\right)dx
+        \;:=\; \int_A \Bigl(y \mapsto \int_B f(x,y)\,dy\Bigr)\,dx .$$</div>
+      <p>若 $f\ge 0$，內層函數 $x\mapsto\int_B f(x,y)dy$ 恆定義且可測，這個式子總是存在（值可能是 $+\infty$）。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（Fubini 與 Tonelli）</div>
+      <p>設 $f$ 在 $A\times B$ 上可測。</p>
+      <ul style="margin:.2rem 0 0">
+        <li>(Tonelli) 若 $f\ge 0$，則兩種迭代積分都存在且相等，
+          且等於 $\int_{A\times B} f\,d(\mu_A\times\mu_B)$；</li>
+        <li>(Fubini) 若 $f$ 可積（$\int|f|<\infty$），則兩種迭代積分都存在且相等，
+          且等於 $\int_{A\times B}f\,d(\mu_A\times\mu_B)$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼「可積」是必要的</div>
+      <p>若 $f$ 只是可測而不可積，兩種迭代積分可能<strong>不相等</strong>，
+      甚至其中一個不存在。教科書上常見的例子是
+      $f(x,y) = \frac{x^2-y^2}{(x^2+y^2)^2}$ 在 $\mathbb{R}^2\setminus\{0\}$ 上：
+      沿不同方向累積會得到不同的值。</p>
+      <p>這提醒我們：向量微積分裡的每個「交換積分順序」都要付可積性的代價。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：mathlib 的 Fubini 定理（Bochner 積分版）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Integral/Prod.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Integral/Prod.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">integral_prod</span> (f : α × β → <span class="bi">E</span>) (hf : <span class="bi">Integrable</span> f (μ.prod ν)) :
+    ∫ z, f z ∂μ.prod ν = ∫ x, ∫ y, f (x, y) ∂ν ∂μ := <span class="kw">by</span>
+  by_cases hE : <span class="bi">CompleteSpace</span> <span class="bi">E</span>; swap; · <span class="kw">simp</span> only [integral_of_not_completeSpace hE]
+  revert f
+  <span class="kw">apply</span> <span class="bi">Integrable</span>.<span class="kw">induction</span>
+  · <span class="kw">intro</span> c s hs h2s
+    simp_rw [integral_indicator hs, ← indicator_comp_right, <span class="bi">Function</span>.comp_def,
+      integral_indicator (measurable_prodMk_left hs), setIntegral_const, integral_smul_const,
+      measureReal_def,
+      integral_toReal (measurable_measure_prodMk_left hs).aemeasurable
+        (ae_measure_lt_top hs h2s.ne)]
+    <span class="kw">rw</span> [<span class="bi">Measure</span>.prod_apply hs]
+  · rintro f g - i_f i_g hf hg
+    simp_rw [integral_add' i_f i_g, <span class="bi">integral_integral_add'</span> i_f i_g, hf, hg]
+  · <span class="kw">exact</span> isClosed_eq continuous_integral <span class="bi">continuous_integral_integral</span>
+  · rintro f g hfg - hf; convert hf using <span class="num">1</span>
+    · <span class="kw">exact</span> integral_congr_ae hfg.symm
+    · <span class="kw">apply</span> integral_congr_ae
+      filter_upwards [ae_ae_of_ae_prod hfg] <span class="kw">with</span> x hfgx using integral_congr_ae (ae_eq_symm hfgx)</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>2.2 換元定理與 Jacobian <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（Jacobian 行列式）</div>
+      <p>設 $\Phi : \Omega\subseteq\mathbb{R}^n \to \mathbb{R}^n$ 可微，
+      $D\Phi(x)$ 是其導數矩陣。定義 <strong>Jacobian 行列式</strong></p>
+      <div class="math-block">$$J_\Phi(x) := \det D\Phi(x) .$$</div>
+      <p>$J_\Phi(x) \ne 0$ 稱為 $\Phi$ 在 $x$ 處是<strong>局部微分同胚</strong>。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（換元定理）</div>
+      <p>設 $\Phi : \Omega \to \mathbb{R}^n$ 是 $C^1$ 的單射且 $J_\Phi \neq 0$，
+      $\Omega$ 可測，$f$ 在 $\Phi(\Omega)$ 上可測。則</p>
+      <div class="math-block">$$\int_{\Phi(\Omega)} f(y)\,dy
+        = \int_{\Omega} f(\Phi(x))\,|J_\Phi(x)|\,dx .$$</div>
+      <p>若 $f$ 可積，兩邊都有限；若 $f\ge0$，兩邊都可能是 $+\infty$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的核心：局部線性化</div>
+      <p>把 $\Omega$ 分割成足夠小的立方體 $Q$。
+      在每個 $Q$ 上，$\Phi$ 幾乎是線性的：$\Phi(x) \approx D\Phi(x_0)(x-x_0)+\Phi(x_0)$。
+      線性映射 $A$ 把立方體變成平行六面體，
+      其<strong>體積</strong>是 $|det A|$ 倍——
+      這是行列式的幾何意義（把基底變換成標準基後體積的縮放因子）。
+      把各小塊的貢獻加起來，取極限即得定理。</p>
+      <p>關鍵是：<strong>體積的縮放因子是 $|\det D\Phi|$</strong>，
+      而不是 $\det D\Phi$。絕對值不可省：因為 $\det$ 可能為負
+      （此時映射反轉定向），但體積永遠非負。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一個重要特例：體積的變換</div>
+      <p>取 $f\equiv 1$，得</p>
+      <div class="math-block">$$\mathrm{vol}(\Phi(\Omega)) = \int_\Omega |J_\Phi(x)|\,dx .$$</div>
+      <p>這是「變分」思想的第一個例子：把一個區域的體積，
+      表達成對原區域的積分。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Jacobian 的行列式（mathlib 的 det）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/LinearAlgebra/Matrix/Determinant/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/LinearAlgebra/Matrix/Determinant/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">det</span> (<span class="bi">M</span> : <span class="bi">Matrix</span> n n <span class="bi">R</span>) : <span class="bi">R</span> :=
+  <span class="bi">detRowAlternating</span> <span class="bi">M</span></code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>2.3 極座標：從換元定理看過來 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（極座標與球坐標）</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>極座標</strong>（$n=2$）：$x = r\cos\theta$，$y = r\sin\theta$，$r>0$；</li>
+        <li><strong>柱坐標</strong>（$n=3$）：$x = \rho\cos\varphi$，$y=\rho\sin\varphi$，$z=z$；</li>
+        <li><strong>球坐標</strong>（$n=3$）：$x = r\sin\phi\cos\theta$，$y=r\sin\phi\sin\theta$，$z=r\cos\phi$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Jacobian 的計算</div>
+      <p>極座標的 Jacobian 矩陣是</p>
+      <div class="math-block">$$D\Phi = \begin{pmatrix}\cos\theta & -r\sin\theta\\ \sin\theta & r\cos\theta\end{pmatrix},
+        \qquad \det D\Phi = r .$$</div>
+      <p>所以</p>
+      <div class="math-block">$$dx\,dy = r\,dr\,d\theta .$$</div>
+      <p>球坐標的 Jacobian 是 $r^2\sin\phi$，故</p>
+      <div class="math-block">$$dx\,dy\,dz = r^2\sin\phi\,dr\,d\phi\,d\theta .$$</div>
+      <p><strong>為什麼會多出 $r$（或 $r^2\sin\phi$）？</strong>
+      因為徑向方向的「一格」長度是 $r$，角度方向的「一格」長度是 $r$，
+      兩者相乘就是面積的放大倍率。
+      這個「$r$」是<strong>弧長</strong>與<strong>角度</strong>的區別：
+      在圓周上走一步，實際移動的是 $r\,d\theta$，不是 $d\theta$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：圓盤上的積分</div>
+      <p>計算 $\iint_{x^2+y^2\le R^2} x^2\,dx\,dy$。</p>
+      <p>極座標下 $x^2 = r^2\cos^2\theta$，$dx\,dy = r\,dr\,d\theta$，
+      故</p>
+      <div class="math-block">$$\int_0^R\int_0^{2\pi} r^2\cos^2\theta\cdot r\,d\theta\,dr
+        = \left(\int_0^R r^3\,dr\right)\left(\int_0^{2\pi}\cos^2\theta\,d\theta\right)
+        = \frac{R^4}{4}\cdot\pi .$$</div>
+      <p>（$\int_0^{2\pi}\cos^2\theta\,d\theta = \pi$。）
+      作為對照，直接用對稱性：$\iint x^2 = \iint y^2$ 且
+      $x^2+y^2$ 的積分是 $\frac{\pi R^4}{2}$，故各佔一半 = $\frac{\pi R^4}{4}$ ✓。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：球體的體積（$\Gamma$ 函數的值）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Measure/Lebesgue/VolumeOfBalls.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Measure/Lebesgue/VolumeOfBalls.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">volume_ball</span> (x : <span class="bi">EuclideanSpace</span> ℝ ι) (r : ℝ) :
+    volume (<span class="bi">Metric</span>.ball x r) = (.ofReal r) ^ card ι *
+      .ofReal (√π ^ card ι / <span class="bi">Gamma</span> (card ι / <span class="num">2</span> + <span class="num">1</span>)) := <span class="kw">by</span>
+  obtain hr | hr := le_total r <span class="num">0</span>
+  · <span class="kw">rw</span> [<span class="bi">Metric</span>.ball_eq_empty.mpr hr, measure_empty, ← zero_eq_ofReal.mpr hr, zero_pow card_ne_zero,
+      zero_mul]
+  · suffices volume (<span class="bi">Metric</span>.ball (<span class="num">0</span> : <span class="bi">EuclideanSpace</span> ℝ ι) <span class="num">1</span>) =
+        .ofReal (√π ^ card ι / <span class="bi">Gamma</span> (card ι / <span class="num">2</span> + <span class="num">1</span>)) <span class="kw">by</span>
+      <span class="kw">rw</span> [<span class="bi">Measure</span>.addHaar_ball _ _ hr, <span class="kw">this</span>, ofReal_pow hr, finrank_euclideanSpace]
+    <span class="kw">rw</span> [← (<span class="bi">PiLp</span>.volume_preserving_toLp ι).measure_preimage
+      measurableSet_ball.nullMeasurableSet]
+    <span class="kw">simp</span> only [<span class="bi">Set</span>.preimage, ball_zero_eq _ zero_le_one, one_pow, <span class="bi">Set</span>.mem_ofPred_eq]
+    convert! volume_sum_rpow_lt_one ι one_le_two using <span class="num">4</span>
+    · <span class="kw">simp</span> [sq_abs]
+    · <span class="kw">rw</span> [<span class="bi">Gamma_add_one</span> (<span class="kw">by</span> <span class="kw">simp</span>), <span class="bi">Gamma_one_half_eq</span>, ← mul_assoc, mul_div_cancel₀ _
+        two_ne_zero, one_mul]</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>2.4 陷阱 <span class="tag">注意</span></h2>
+  <div class="body">
+    <div class="box warn">
+      <div class="hd">陷阱：忘記換元時的 Jacobian</div>
+      <p>把 $\iint_D f\,dx\,dy$ 換到極座標時，
+      必須寫成 $\int f(r\cos\theta, r\sin\theta)\,r\,dr\,d\theta$。
+      漏掉 $r$ 是最常見的錯誤。
+      檢查方法：面積元素必須與「小塊的面積」一致——
+      徑向寬 $dr$、切向寬 $r\,d\theta$，乘積 $r\,dr\,d\theta$。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱：以為換元定理永遠成立</div>
+      <p>需要 $\Phi$ 是<strong>單射</strong>且 $J_\Phi\neq0$。
+      若 $\Phi$ 不是單射（例如極座標中 $(r,\theta)$ 與 $(-r,\theta+\pi)$ 的問題），
+      就要把區域分割成互不重疊的部分分別處理，
+      或者直接改用 $(-\pi,\pi]\times[0,\infty)$ 這種半開區間作為參數域。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>2.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>Fubini（可積）與 Tonelli（非負）：迭代積分 = 乘積測度上的積分。</li>
+        <li>換元定理：$\int_{\Phi(\Omega)}f = \int_\Omega f(\Phi)|J_\Phi|$，$J_\Phi=\det D\Phi$。</li>
+        <li>證明的核心：局部線性化 + 行列式是體積縮放因子。</li>
+        <li>極座標 $r\,dr\,d\theta$、球坐標 $r^2\sin\phi\,dr\,d\phi\,d\theta$ 的由來。</li>
+        <li>陷阱：漏 Jacobian；換元定理需要單射。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch01.html"><span class="lbl">← 第 1 章</span>向量與向量場</a>
+<a class="next" href="ch03.html"><span class="lbl">第 3 章 →</span>曲線與曲面</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>向量與向量場</a>
+<a href="ch02.html" class="active"><span class="n">02</span>重積分與換元</a>
+<a href="ch03.html"><span class="n">03</span>曲線與曲面</a>
+<a href="ch04.html"><span class="n">04</span>線積分與面積分</a>
+<a href="ch05.html"><span class="n">05</span>三大定理</a>
+<a href="ch06.html"><span class="n">06</span>微分形式的統一</a>
+<a href="ch07.html"><span class="n">07</span>Helmholtz 分解</a>
+<a href="ch08.html"><span class="n">08</span>格林函數與基本解</a>
+<a href="ch09.html"><span class="n">09</span>曲線坐標系</a>
+<a href="ch10.html"><span class="n">10</span>物理應用</a>
+<a href="ch11.html"><span class="n">11</span>張量記號</a>
+<a href="appA.html"><span class="n">A</span>mathlib 向量微積分 API 導覽</a>
+<a href="appB.html"><span class="n">B</span>進階主題與文獻</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

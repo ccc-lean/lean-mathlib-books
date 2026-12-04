@@ -1,0 +1,149 @@
+<section class="sec" id="s1">
+  <h2>6.1 多項式環 <span class="tag">定義</span></h2>
+  <div class="body">
+    <p class="lead">多項式是「有限個係數的序列」，乘法是卷積。</p>
+
+    <div class="box def">
+      <div class="hd">定義（多項式）</div>
+      <p>環 $R$ 上的多項式是有限支援的函數 $\mathbb{N} \to R$，
+      記作 $R[X]$；運算逐點相加，乘法是卷積。</p>
+    </div>
+
+    {{lean:polynomial|對照：多項式的型別}}
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>$3 + 2X + X^3$ 在 $\mathbb{Z}[X]$ 裡是
+      「$0 \mapsto 3$、$1 \mapsto 2$、$2 \mapsto 0$、$3 \mapsto 1$、其餘為 $0$」。</p>
+      <p>乘法：$(1 + X)(1 + X) = 1 + 2X + X^2$，
+      對應到係數：$0\mapsto1$、$1\mapsto2$、$2\mapsto1$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼用「有限支援函數」這個定義</div>
+      <p>因為它把多項式的<strong>運算</strong>變得完全機械：
+      加法是逐點加，乘法是卷積，沒有任何需要「整理」的步驟。</p>
+      <p>Lean 裡它是 <code>AddMonoidAlgebra R ℕ</code> 的一個實例
+      （更一般地，<code>AddMonoidAlgebra R M</code> 是「以 $M$ 為指標的函數」，
+      這是處理群環、圖的代數等構造的通用工具）。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（多項式環是自由代數）</div>
+      <p>$R[X]$ 是由 $R$ 與單元 $X$ <strong>自由</strong>生成的交換環：
+      每個元素唯一地寫成 $\sum a_i X^i$。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">「自由」的意思</div>
+      <p>「自由」是指：沒有任何額外的關係。
+      $R[X]$ 裡唯一的事實就是分配律與交換律。</p>
+      <p>對比：群代數 $R[G]$ 是自由<strong>群</strong>環，
+      所以它的基底元素是 $g \in G$ 而不是 $X^i$；
+      兩者的差別在第 10 冊《數論》談冪級數與形式冪級數時會再出現。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>6.2 多項式的次數 <span class="tag">基本性質</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>若 $R$ 是整環，則 $\deg(pq) = \deg p + \deg q$；</li>
+        <li>若 $R$ 是域，則 $\deg(p \pm q) \le \max(\deg p, \deg q)$；</li>
+        <li>域上的非零多項式只有有限個根（$\le \deg$ 個）。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>「域上非零多項式只有有限個根」是第 8 章 Galois 理論的基礎：
+      我們要研究「把所有根都列出來」這件事，
+      而根的個數不超過次數保證了這是有限的操作。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼「域」這個條件重要</div>
+      <p>在整環裡（例如 $\mathbb{Z}$），$\deg(pq) = \deg p + \deg q$ 仍然成立
+      （因為沒有零因子）；
+      但在有零因子的環裡就不成立了：
+      在 $\mathbb{Z}/6\mathbb{Z}$ 中，$[2X]\cdot[3X] = [0]$，
+      次數從 $1+1$ 變成 $-\infty$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>6.3 商環與多項式環的組合 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（商環上的多項式）</div>
+      <p>若 $I \trianglelefteq R$ 是理想，則 $I[X] \trianglelefteq R[X]$，
+      且 $(R/I)[X] \cong R[X]/I[X]$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：有限域的構造</div>
+      <p>取 $R = \mathbb{F}_p$（$p$ 質數）與理想 $(f)$，其中
+      $f$ 是 $k$ 次不可約多項式，則</p>
+      <div class="math-block">$$\mathbb{F}_p[X]/(f)$$</div>
+      <p>是個有 $p^k$ 個元素的域——因為每個剩餘類有唯一的
+      $a_0 + a_1X + \cdots + a_{k-1}X^{k-1}$ 形式。</p>
+      <p>這就是第 14 章要證的有限域存在性。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">同餘與多項式</div>
+      <p>「$f \equiv g \pmod h$」正是「$f - g \in (h)$」，
+      而「$h \mid f$」正是「$(h) \supseteq (f)$」。
+      所以多項式的整除性與理想的包含關係是同一件事的兩種說法。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>6.4 評估與同態 <span class="tag">連結</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（評估同態）</div>
+      <p>給定 $a \in R$，映射 $\mathrm{ev}_a : R[X] \to R$，
+      $\sum c_i X^i \mapsto \sum c_i a^i$ 是環同態。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（因式定理）</div>
+      <p>$f(a) = 0 \iff (X - a) \mid f$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>$f = X^2 - 1$ 在 $\mathbb{R}$ 上：$f(1) = 0$、$f(-1) = 0$，
+      所以 $X - 1$ 與 $X + 1$ 都整除 $f$，因此 $(X^2-1) \mid (X^2-1)$（平凡）。</p>
+      <p>更有用的是：<strong>不可約多項式</strong>沒有根，
+      而「求根」與「分解為一次因式之積」是 Galois 理論的起點。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">在 Lean 裡</div>
+      <p>mathlib 有 <code>Polynomial.eval₂</code>（二元評估：代入數值與代數元素）
+      與 <code>Polynomial.eval</code>（一元評估），
+      以及 <code>Polynomial.roots</code>（用一個「分裂域」來記錄所有根）。</p>
+      <p>第 8 章會看到，這些工具在 Galois 理論的形式化裡被大量使用。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>6.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>多項式 = 有限支援的函數 $\mathbb{N} \to R$；運算完全機械。</li>
+      <li>$R[X]$ 是<strong>自由</strong>交換環：除了分配律與交換律，沒有別的關係。</li>
+      <li>整環上 $\deg(pq) = \deg p + \deg q$；域上非零多項式根數 $\le \deg$。</li>
+      <li>$(R/I)[X] \cong R[X]/I[X]$：這是構造有限域的機器。</li>
+      <li><strong>因式定理</strong> $f(a)=0 \iff (X-a)\mid f$ 是「求根 ↔ 分解」的橋。</li>
+    </ul>
+  </div>
+</section>

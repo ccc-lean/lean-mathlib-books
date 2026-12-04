@@ -1,0 +1,165 @@
+<section class="sec" id="s1">
+  <h2>10.1 質量守恆 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">向量微積分的第一個物理用途：把「守恆」寫成一個偏微分方程。</p>
+
+    <div class="box def">
+      <div class="hd">定義（連續性方程）</div>
+      <p>設 $\rho(x,t)$ 是密度，$v(x,t)$ 是速度場。質量守恆表現為</p>
+      <div class="math-block">$$\frac{\partial \rho}{\partial t} + \nabla\cdot(\rho v) = 0 .$$</div>
+      <p>若密度為常數（不可壓流），則化為</p>
+      <div class="math-block">$$\nabla\cdot v = 0 .$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">用高斯定理推出連續性方程</div>
+      <p>取一個固定的控制體 $V$，其邊界為 $\partial V$。
+      區域內的質量為 $M(t)=\iiint_V\rho\,dV$，故</p>
+      <div class="math-block">$$\frac{dM}{dt} = \iiint_V\frac{\partial\rho}{\partial t}\,dV .$$</div>
+      <p>另一方面，通過 $\partial V$ 流出的質量為
+      $\iint_{\partial V}\rho v\cdot n\,dS$，由守恆律（流出 = 減少）：</p>
+      <div class="math-block">$$\frac{dM}{dt} = -\iint_{\partial V}\rho v\cdot n\,dS
+        = -\iiint_V\nabla\cdot(\rho v)\,dV$$</div>
+      <p>（最後一步是高斯定理。）比較兩式得
+      $\iiint_V\left(\frac{\partial\rho}{\partial t}+\nabla\cdot(\rho v)\right)dV = 0$，
+      對任意 $V$ 成立，故方括號恆為零 ✓。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">不可壓流的流函數</div>
+      <p>在二維，若 $\nabla\cdot v = 0$，則存在<strong>流函數</strong> $\psi$ 使
+      $$v = \left(\frac{\partial\psi}{\partial y}, -\frac{\partial\psi}{\partial x}\right).$$</div>
+      <p>驗證：$\nabla\cdot v = \partial_x\partial_y\psi - \partial_y\partial_x\psi = 0$ ✓。
+      流函數的等值線就是流線（$v$ 沿等值線切向），這是二維不可壓流動的標準工具。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>10.2 旋度、環量與格林定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（旋度、環量）</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>旋度</strong>：$\omega := \nabla\times v$（描述局部旋轉傾向）；</li>
+        <li><strong>環量</strong>：$\Gamma(C) := \oint_C v\cdot dr$（描述繞一圈的累積）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">格林定理的流體力學版本</div>
+      <p>在平面上，若 $D$ 是區域、$\omega = \nabla\times v$ 是常數，
+      則由格林定理（取 $P=-v_y$、$Q=v_x$）：</p>
+      <div class="math-block">$$\oint_{\partial D}v\cdot dr = \iint_D\left(\frac{\partial v_x}{\partial x}+\frac{\partial v_y}{\partial y}\right)dx\,dy
+        = 2\omega\,\mathrm{Area}(D) .$$</div>
+      <p>這就是「**雙重面積定理**」（circulation = 2 × vorticity × area），
+      是達朗貝爾渦、卡門渦街等經典現象的定量基礎。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">格林定理的另一個應用：圓柱渦</div>
+      <p>取 $v = (-y, x, 0)$（剛體旋轉），則 $\nabla\times v = (0,0,2)$，
+      環量 $= 2\cdot\mathrm{Area}(D)$ ✓ 與上式一致。
+      若流體繞著一個半徑為 $a$ 的核旋轉
+      （$v = (-y,x,0)/a$ 在核外），則在包含核的區域上，
+      格林定理不再適用（因為核處不是 $C^1$），
+      但用斯托克斯定理（把圓柱面挖去一個小圓柱）仍可算出環量 = $4\pi$ ✓。</p>
+      <p>這是「奇點的貢獻」的典型例子，也是第 8 章格林函數「$delta$ 函數」想法的流體版本。</p>
+    </div>
+
+    {{lean:leibniz_rule|對照：Leibniz 規則（控制體的質量變化率）}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>10.3 馬克斯威方程 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（馬克斯威方程，向量形式）</div>
+      <p>在真空中（或含源的區域），
+      電場 $E$、磁場 $B$、電荷密度 $\rho$、電流密度 $J$ 滿足</p>
+      <div class="math-block">$$\nabla\cdot E = \frac{\rho}{\varepsilon_0}, \qquad
+        \nabla\times E = -\frac{\partial B}{\partial t},$$
+      $$\nabla\cdot B = 0, \qquad
+        \nabla\times B = \mu_0 J + \mu_0\varepsilon_0\frac{\partial E}{\partial t}.$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">用微分形式寫：更整齊</div>
+      <p>把 $E$、$B$ 視為 ℝ³ 上的 $1$-形式。則前兩式變成</p>
+      <div class="math-block">$$dE = 0 \quad(\text{對應 }\nabla\times E = 0),\qquad
+        dB = 0 \quad(\text{對應 }\nabla\cdot B = 0),$$</div>
+      <p>而另外兩式需要配上體積形式與「星算子」（把 $k$-形式變成 $(3-k)$-形式的 Hodge 星算子）：
+      $$d(*E) = \rho\,\mathrm{vol}/\varepsilon_0,\qquad
+        d(*B) = \mu_0 J^\flat\wedge\mathrm{vol}+\mu_0\varepsilon_0\,\partial_t(*E).$$</div>
+      <p>形式語言的好處是：<strong>「$d$ 一次就為零」</strong>這件事
+      （$d^2=0$）立刻給出「磁場無來源、感應電動勢來自時間變化」
+      這類結構性陳述，而不需要逐條計算。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">兩個守恆律</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>電荷守恆</strong>：把 $\nabla\cdot E = \rho/\varepsilon_0$
+        代入連續性方程的結構，得到
+        $$\frac{\partial\rho}{\partial t} + \nabla\cdot J = 0 ,$$
+        這正是「電流 + 電荷」的守恆形式 ✓。</li>
+        <li><strong>能量守恆</strong>：定義 Poynting 向量
+        $$S = \frac{1}{\mu_0}E\times B,$$
+        則 Maxwell 方程推出
+        $$\frac{\partial}{\partial t}\left(\frac{\varepsilon_0E^2}{2}+\frac{B^2}{2\mu_0}\right)
+          + \nabla\cdot S = -E\cdot J ,$$
+        即「能量守恆 = 連續性方程的電磁版本」✓。</li>
+      </ul>
+      <p>這兩個恆等式的證明都要用到高斯定理與向量恆等式（第 1.4 節）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>10.4 靜電場與 Poisson 方程 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">從場到位勢</div>
+      <p>在靜止情形（$\partial_t B = 0$），由 $\nabla\times E = 0$ 及單連通性，
+      存在電位 $\varphi$ 使 $E = -\nabla\varphi$。
+      代入 $\nabla\cdot E = \rho/\varepsilon_0$ 得</p>
+      <div class="math-block">$$-\Delta\varphi = \frac{\rho}{\varepsilon_0}
+        \qquad\Longleftrightarrow\qquad \Delta\varphi = -\frac{\rho}{\varepsilon_0},$$</div>
+      <p>即 <strong>Poisson 方程</strong>。這正是第 8 章格林函數所解的那個方程！</p>
+      <p>由格林函數的表示公式（第 8.1 節），</p>
+      <div class="math-block">$$\varphi(x) = \frac{1}{\varepsilon_0}\int_\Omega G(x,y)\,\rho(y)\,dy .$$</div>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：均勻帶電球</div>
+      <p>半徑為 $R$ 的球體，電荷密度 $\rho_0$。
+      由對稱性 $E = f(r)\mathbf{e}_r$，且 $f$ 滿足</p>
+      <div class="math-block">$$\frac{1}{r^2}\frac{d}{dr}(r^2f(r)) = \frac{\rho_0}{\varepsilon_0}\quad (r<R),
+        \qquad =0\quad (r>R).$$</div>
+      <p>解得 $f(r) = \dfrac{\rho_0 r}{3\varepsilon_0}$（內）與
+      $f(r) = \dfrac{\rho_0 R^3}{3\varepsilon_0 r^2}$（外）✓。
+      這裡「外部場像一個集中在球心的點電荷」是直接從高斯定理來的：
+      $\iint_{S_r}E\cdot n\,dS = 4\pi r^2f(r) = \frac{1}{\varepsilon_0}\cdot\frac{4}{3}\pi R^3\rho_0$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>10.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li>連續性方程 $\partial_t\rho+\nabla\cdot(\rho v)=0$ 由高斯定理推出。</li>
+        <li>不可壓流 $\nabla\cdot v=0$；二維有流函數。</li>
+        <li>格林定理 = 環量 = $2\times$旋度$\times$面積（雙重面積定理）。</li>
+        <li>Maxwell 方程；形式語言把 $\nabla\times$ 與 $\nabla\cdot$ 統一成 $d$。</li>
+        <li>靜電位滿足 Poisson 方程 $\Delta\varphi=-\rho/\varepsilon_0$，
+          由格林函數積分表示（第 8 章）。</li>
+      </ul>
+    </div>
+
+    {{lean:divergence_2d|對照：二維散度定理（流體力學的守恆律）}}
+  </div>
+</section>

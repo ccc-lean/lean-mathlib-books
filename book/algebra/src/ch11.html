@@ -1,0 +1,148 @@
+<section class="sec" id="s1">
+  <h2>11.1 置換 <span class="tag">定義</span></h2>
+  <div class="body">
+    <p class="lead">置換是集合 $X$ 到自身的雙射，也是最「具體」的群元素。</p>
+
+    <div class="box def">
+      <div class="hd">定義（置換）</div>
+      <p>$\sigma : X \to X$ 是雙射時稱為<strong>置換</strong>；
+      以複合為運算的置換群記作 $\mathrm{Sym}(X)$ 或 $S_n$（$|X| = n$）。</p>
+    </div>
+
+    {{lean:perm|對照：置換的型別}}
+
+    <div class="box ex">
+      <div class="hd">例子：循環記號</div>
+      <p>$(1\,2\,3)$ 表示「$1 \mapsto 2$、$2 \mapsto 3$、$3 \mapsto 1$」；
+      不在括號中的元素固定不動。</p>
+      <p>$(1\,2\,3)(3\,4)$：先算 $(3\,4)$ 再算 $(1\,2\,3)$，得
+      $1\mapsto2$、$2\mapsto3$、$3\mapsto4$、$4\mapsto1$，即 $(1\,2\,3\,4)$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">循環記號與複合順序</div>
+      <p>注意上面的例子：$(1\,2\,3)(3\,4) = (1\,2\,3\,4)$。
+      這是因為 $(1\,2\,3)$ 作用在 $(3\,4)$ 的結果上。
+      不同書本對「複合順序」的慣例相反，
+      閱讀時務必確認。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>11.2 置換群 $S_n$ <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（$S_n$ 的基本性質）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$|S_n| = n!$；</li>
+        <li>每個置換可唯一分解為<strong>互不相交的循環</strong>之積；</li>
+        <li>一個 $k$-循環可寫成 $k-1$ 個對換之積；</li>
+        <li>$S_n$ 的中心（與所有元素可交換的元素）當 $n \ge 3$ 時是平凡的。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>$(1\,2\,3\,4)(5\,6) = (1\,4\,3\,2)(5\,6)$，其中 $(1\,4\,3\,2)$ 與 $(5\,6)$
+      支集不交，故<strong>可交換</strong>。</p>
+      <p>不交循環的個數 = $S_n$ 的<strong>循環型</strong>，例如 $(2,2,1)$ 類型在 $S_5$ 中的個數是
+      $\frac{5!}{2^2 \cdot 2! \cdot 1!} = 15$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">循環型的計數公式</div>
+      <p>若類型為 $(1^{m_1} 2^{m_2} \cdots)$，則個數為</p>
+      <div class="math-block">$$\frac{n!}{1^{m_1} m_1! \, 2^{m_2} m_2! \cdots}$$</div>
+      <p>這就是「用類型分類 $S_n$ 的元素」的公式，
+      在第 10 冊《數論》計算二次剩餘個數時也會用到。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>11.3 交錯群 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（交錯群）</div>
+      <p>$A_n = \{\sigma \in S_n \mid \mathrm{sgn}(\sigma) = +1\}$ 是 $S_n$ 的<strong>指標 2</strong> 的正規子群。</p>
+    </div>
+
+    {{lean:monoid_hom|對照：符號同態是一個群同態}}
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$|A_n| = n!/2$；</li>
+        <li>$A_3 \cong \mathbb{Z}/3\mathbb{Z}$；</li>
+        <li>$A_4 \cong \mathbb{Z}/2 \times \mathbb{Z}/2$（Klein 四元群）；</li>
+        <li>$A_5 \cong \mathrm{PSL}(2,4) \cong \mathrm{PSL}(2,5)$，是<strong>單群</strong>。</li>
+      </ul>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$A_n$ 是 $S_n$ 的正規子群（$n \ge 2$）；</li>
+        <li>$n \ge 3$ 時 $A_n$ 是非交換群；</li>
+        <li>$n \ge 5$ 時 $A_n$ 是<strong>單群</strong>。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼 $A_5$ 這麼重要</div>
+      <p>$A_5$ 是最小的非交換單群，階為 $60$。
+      它有兩種「表現」：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>作為旋轉群：正二十面體的 $60$ 個旋轉；</li>
+        <li>作為群論對象：不可解（因此 $S_5$ 不可解，五次方程無根式解）。</li>
+      </ul>
+      <p>第 7 冊《幾何學》會從幾何角度回到它。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>11.4 對稱與多面體 <span class="tag">連結</span></h2>
+  <div class="body">
+    <p class="lead">幾何對稱群 $S_n$ 是「所有置換」；多面體的對稱群是它的<strong>子群</strong>。</p>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>正方體的旋轉群 $\cong S_4$（$24$ 個元素）；</li>
+        <li>正四面體的旋轉群 $\cong A_4$（$12$ 個元素）；</li>
+        <li>正二十面體的旋轉群 $\cong A_5$（$60$ 個元素）；</li>
+        <li>正八面體的旋轉群 $\cong S_4$（與正方體對偶）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼有立方體就會有 $S_4$</div>
+      <p>因為正方體的 4 條<strong>對角線</strong>給出 4 個「對角線對」，
+      任一旋轉都會對這 4 個對做一個置換，而這個置換唯一決定旋轉。
+      於是正方體的旋轉群 $\cong S_4$。</p>
+      <p>同樣地，正二十面體有 20 個面、但只有 6 對「對面的軸」，
+      於是其旋轉群嵌入 $S_6$；更精確地是 $A_5 \subset S_5 \subset S_6$。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">小心 $A_5 \subset S_6$ 的方式</div>
+      <p>$A_5$ 嵌入 $S_6$ 有兩種方式：作用在 6 個對立軸上（保持原樣），
+      或作用在 6 個「正五角形截面」上（多出一個符號）。
+      前者給出 $A_5 \subset S_6$ 的<strong>標準</strong>嵌入。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>11.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>置換 = 集合上的雙射；$S_n$ 有 $n!$ 個元素。</li>
+      <li>唯一分解為<strong>互不相交的循環</strong>；循環型給出分類。</li>
+      <li>$A_n$：$S_n$ 的指標 2 正規子群；$n \ge 5$ 時是單群。</li>
+      <li>多面體旋轉群：四面體 $\cong A_4$、立方體 $\cong S_4$、二十面體 $\cong A_5$。</li>
+    </ul>
+  </div>
+</section>

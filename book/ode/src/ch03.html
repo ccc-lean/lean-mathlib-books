@@ -1,0 +1,106 @@
+<section class="sec" id="s1">
+  <h2>3.1 齊次方程 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把 $t$ 與 $y$ 的「比例」當成新變數。</p>
+
+    <div class="box def">
+      <div class="hd">定義（齊次）</div>
+      <p>$y'=F(y/t)$ 稱為齊次方程。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">代換 $y=vt$</div>
+      <p>$y'=v+tv'$，方程變成 $v+tv'=F(v)$，即</p>
+      <div class="math-block">$$tv'=F(v)-v$$</div>
+      <p>這是可分離方程（把 $t$ 與 $v$ 分開）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$y'=1+y/t$</div>
+      <p>令 $v=y/t$：$tv'=1$，故 $v=\ln|t|+C$，
+      從而 $y=t(\ln|t|+C)$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>3.2 伯努利方程 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（伯努利）</div>
+      <p>$y'+p(t)y=q(t)y^n$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">代換 $z=y^{1-n}$</div>
+      <p>乘上 $(1-n)y^{-n}$ 後，方程變成一階線性：</p>
+      <div class="math-block">$$z'+(1-n)p(t)z=(1-n)q(t)$$</div>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：邏輯斯方程也是伯努利</div>
+      <p>$y'=y(1-y)$ 即 $n=1$ 的伯努利方程；
+      令 $z=y^{0}=1$ 雖無意義，但 $n=1$ 的伯努利方程其實是
+      Riccati 方程（下一節）的特例，可用另一個代換處理。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2b">
+  <h2>3.3 Riccati 方程 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（Riccati）</div>
+      <p>$y'=q_0(t)+q_1(t)y+q_2(t)y^2$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">知道一個解就能解全部</div>
+      <p>若已知特解 $y_1$，令 $y=y_1+1/u$，代入後 $u$ 滿足
+      <strong>一階線性</strong>方程。</p>
+      <p>這是「降階」的一般原理：已知一個解，解方程就降一階。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Riccati 方程為何特別</div>
+      <p>它與線性方程組的關係：令 $y_1=u_1/u_2$，其中
+      $u_1,u_2$ 滿足二階線性方程
+      $u_2''-q_1u_2'-(q_0'+q_2'q_0)u_2=0$。</p>
+      <p>所以 Riccati 方程本質上是線性的——這是第 7 章的內容。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>3.4 精確方程 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（精確）</div>
+      <p>$M(t,y)\,dt+N(t,y)\,dy=0$ 精確，若存在 $F$ 使
+      $F_t=M$、$F_y=N$；等價於 $\partial_y M=\partial_t N$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">解法</div>
+      <p>沿解曲線 $dF=0$，故 $F(t,y(t))=C$——解就是等值線。</p>
+      <p>這是「首次積分」的觀念：微分方程的解可以寫成某個函數為常數。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">非精確時</div>
+      <p>若 $\partial_yM\neq\partial_tN$，可尋找乘子 $\mu(t,y)$
+      使 $\mu M\,dt+\mu N\,dy$ 精確。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>3.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>齊次：$y=vt$；伯努利：$z=y^{1-n}$；Riccati：已知一解即降為線性。</li>
+      <li>精確方程：解是 $F$ 的等值線。</li>
+      <li>這些代換的共同原理：把方程「化為已知可解的類型」。</li>
+    </ul>
+  </div>
+</section>

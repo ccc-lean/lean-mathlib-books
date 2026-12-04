@@ -1,0 +1,84 @@
+<section class="sec" id="s1">
+  <h2>10.1 唯一性的量化 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「解存在且唯一」變成可估計的數字。</p>
+
+    <div class="box note">
+      <div class="hd">Gronwall 不等式的想法</div>
+      <p>若 $u'\le Ku$ 且 $u(0)=0$，則 $u\le0$；
+      更一般地，若 $u'\le Ku+b$，則 $u$ 被一個明確公式控制。</p>
+      <p>它是「差一點就爆炸」的估計工具：
+      從初值的偏差直接控制解的偏差。</p>
+    </div>
+
+    {{lean:gronwall_bound|對照：Gronwall 界的定義}}
+
+    {{lean:gronwall_exp|對照：最簡情形下 Gronwall 界的閉式解}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>10.2 連續型 Gronwall <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:gronwall_norm|對照：微分版本的 Gronwall 定理}}
+
+    <div class="box note">
+      <div class="hd">推論</div>
+      <p>若 $\|f'\|\le K\|f\|+b$、$\|f(a)\|\le\delta$，
+      則 $\|f(x)\|\le \delta e^{K(x-a)}+b(e^{K(x-a)}-1)/K$。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：估計兩個解的距離</div>
+      <p>設 $x,y$ 是同一方程的兩個解，則
+      $d(t)=\|x(t)-y(t)\|$ 滿足
+      $d'\le Ld$（$L$ 為 Lipschitz 常數），故
+      $d(t)\le d(0)e^{Lt}$。</p>
+      <p>這就是「唯一性」的定量版，也是數值誤差估計的基礎（第 13 章）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">延拓的應用</div>
+      <p>用 Gronwall 可證：若解在有限時間內「要爆炸」（$\|x(t)\|\to\infty$），
+      必與向量場增長速率矛盾——這是非線性延拓定理的關鍵步驟。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>10.3 離散型 Gronwall <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:discrete_gronwall|對照：離散版本的 Gronwall 不等式}}
+
+    <div class="box note">
+      <div class="hd">為什麼需要離散版</div>
+      <p>數值方法裡狀態是離散的：
+      $u_{n+1}\le c_nu_n+b_n$ 型遞迴正是 Euler 法誤差的形狀。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">常見形式</div>
+      <div class="math-block">$$u_{n+1}\le (1+K\Delta t)u_n+\Delta t\,b$$</div>
+      <p>迭代後得 $u_n\le e^{Kn}\left(u_0+\frac bK\right)$——
+      說明「步長 $\Delta t$ 乘上 Lipschitz 常數」必須小於 1，
+      這是 Euler 法穩定性條件的由來。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">步長限制</div>
+      <p>$\Delta t\cdot L<2$（Euler）才是穩定的；忽略這點，
+      數值解會在計算機上「爆炸」而連續模型依然正常。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>10.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Gronwall：把微分不等式變成閉式上界。</li>
+      <li>解的距離 $\le$ 初值距離 $\times e^{Lt}$：唯一性的定量版。</li>
+      <li>離散 Gronwall 給出數值方法的步長限制。</li>
+    </ul>
+  </div>
+</section>

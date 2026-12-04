@@ -1,0 +1,87 @@
+<section class="sec" id="s1">
+  <h2>1.1 隨機實驗的模型 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「不確定」翻譯成集合論語言，只需要三樣東西。</p>
+
+    <div class="box def">
+      <div class="hd">定義（機率空間）</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>樣本空間</strong> $\Omega$：所有可能結果的集合；</li>
+        <li><strong>事件</strong>：$\Omega$ 的某些子集，構成 $\sigma$-代數 $\mathcal{F}$；</li>
+        <li><strong>機率</strong> $\mathbb{P}:\mathcal{F}\to[0,1]$，滿足
+          $\mathbb{P}(\Omega)=1$ 與可數可加性。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">公理化是為了避免循環</div>
+      <p>Kolmogorov（1933）的公理化定義把「機率」從物理直覺中乾淨地切出來，
+      換來的是整個理論能被一致地推導：期望、極限定理、隨機過程全都只是定理。</p>
+      <p>本書的每一章都在回答同一個問題：
+      <strong>這件事能從五條公理推出來嗎？</strong></p>
+    </div>
+
+    {{lean:measure|對照：機率不過是總質量為 1 的測度}}
+
+    {{lean:finite_measure|對照：有限測度的結構}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>1.2 公理的直接後果 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（由公理立刻得到）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$\mathbb{P}(\varnothing)=0$；</li>
+        <li>若 $A\subseteq B$ 則 $\mathbb{P}(A)\le\mathbb{P}(B)$；</li>
+        <li>$\mathbb{P}(A^c)=1-\mathbb{P}(A)$；</li>
+        <li>不交事件的概率可加；</li>
+        <li>連續性：$A_n\uparrow A\Rightarrow\mathbb{P}(A_n)\to\mathbb{P}(A)$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">有限樣本空間</div>
+      <p>若 $\Omega$ 有限，則每個機率都由一個 PMF 決定：
+      對每個 $\omega$ 指定 $\mathbb{P}(\{\omega\})=p_\omega\ge0$，
+      且 $\sum_\omega p_\omega=1$。</p>
+    </div>
+
+    {{lean:pmf|對照：機率質量函數的結構}}
+
+    {{lean:pmf_tsum|對照：PMF 的總和為 1}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>1.3 隨機變數與分布 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（隨機變數）</div>
+      <p>$X:\Omega\to\mathbb{R}$ 是隨機變數，若它 $\mathbb{P}$-可測。</p>
+      <p>「$X$ 的分布」是 $\mathbb{R}$ 上的測度 $\mu_X$，定義為
+      $\mu_X(B)=\mathbb{P}(X\in B)$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼隨機變數是「測量」</div>
+      <p>$X$ 把結果空間 $\Omega$ 映到數字空間 $\mathbb{R}$。
+      事件「$X\le3$」就是 $X^{-1}((-\infty,3])$——用第 8 冊《測度論》的語言，
+      隨機變數就是可測函數。</p>
+    </div>
+
+    {{lean:has_law|對照：「具有分布 $\mu$」的正式表述}}
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>1.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>機率空間 = $\Omega$ + $\sigma$-代數 + 總和為 1 的測度。</li>
+      <li>隨機變數 = 可測函數；分布 = 推前測度。</li>
+      <li>有限空間上的機率由 PMF 決定。</li>
+    </ul>
+  </div>
+</section>

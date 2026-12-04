@@ -1,0 +1,194 @@
+<section class="sec" id="s1">
+  <h2>2.1 否定：唯一的二元運算 <span class="tag">定義</span></h2>
+  <div class="body">
+    <p class="lead">否定是「把真值翻過來」，它自己沒得選，但和別人配合時產生了許多推論。</p>
+
+    <div class="box def">
+      <div class="hd">定義（否定）</div>
+      <p>$\neg p$ 為真當且僅當 $p$ 為假。寫成真值表：</p>
+      <div class="math-block">$$
+\begin{array}{c|c}
+p & \neg p \\ \hline
+T & F \\
+F & T
+\end{array}$$</div>
+    </div>
+
+    <p>否定是<strong>一元</strong>運算，也是我們唯一需要的「反過來」裝置。
+    值得注意的是：否定把 $p$ 送到它的對手，而對手只有一個——不存在「第三種真值」。
+    這不是理所当然的：有些邏輯（例如直覺主義邏輯）<strong>不</strong>承認
+    「非真即假」，第 4 章會正式碰到這件事。</p>
+
+    <div class="box warn">
+      <div class="hd">常見誤解：否定不是「相反的說法」</div>
+      <p>「$p$ 的否定」是邏輯運算，不是「換一個說法」。
+      例如「所有數都是偶數」的否定是「<strong>存在</strong>一個數不是偶數」，
+      而不是「有些數是奇數」——這兩件事在無限集合上恰好等價，
+      但在一般集合上不等價（空集合就是反例）。第 5 章會把這件事講清楚，
+      因為它是初学者最常犯的邏輯錯誤之一。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>2.2 雙重否定 <span class="tag">定理</span></h2>
+  <div class="body">
+    <p class="lead">$\neg \neg p \to p$ 是邏輯裡最「不直覺」的一條：它居然不需要假設。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（雙重否定）</div>
+      <p>對任何命題 $p$：$\neg \neg p \to p$。等價地，$\neg p \to \neg \neg p$。</p>
+    </div>
+
+    <p>用真值表驗證：三種情形 $(T,T)$、$(T,F)$、$(F,F)$ 中，
+    $\neg\neg p \to p$ 全部為真。沒有一行是「前提真而結論假」，所以蘊含成立。</p>
+
+    <p>但這個「機械驗證」掩蓋了一個哲學問題：<strong>「證明 $p$ 不成立」
+    真的能推出「$p$ 成立」嗎？</strong></p>
+
+    <div class="box note">
+      <div class="hd">直覺主義的挑戰</div>
+      <p>在直覺主義邏輯裡，從「$p$ 不成立」到「$p$ 成立」需要多一步：
+      你得<strong>構造</strong>一個 $p$ 的證明，只知道「沒有反證」是不夠的。
+      於是「$\neg\neg p \to p$」在直覺主義裡<strong>不成立</strong>，
+      它是一條需要額外假設的定理。</p>
+      <p>這不是吹毛求疵：這條差別正是<strong>構造主義數學</strong>與古典數學的分水嶺。
+      我們在本書採用古典邏輯（第 4 章會正式宣告），但知道代價在哪裡，
+      是成熟的表現。</p>
+    </div>
+
+    {{lean:not_not_intro|對照：雙重否定引入}}
+
+    <p>Lean 裡的寫法值得注意：它不是假設「$\neg\neg p$」，
+    而是直接接受一個 $p$ 的證明 $h$，然後把 $h$ 塞進「$\neg\neg p$」裡。
+    換句話說，在 Lean 裡「$\neg\neg p$」<em>就是</em>「$p$ 的一個證明」——
+    這個觀察會在第 8 章展開成 Curry–Howard 對應。</p>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>2.3 德摩根律：否定如何與其他運算交換 <span class="tag">定理</span></h2>
+  <div class="body">
+    <p class="lead">德摩根律告訴我們：否定「穿過」合取與析取時，兩者互換。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（德摩根律）</div>
+      <div class="math-block">$$\neg(p \wedge q) \;\iff\; \neg p \vee \neg q$$</div>
+      <div class="math-block">$$\neg(p \vee q) \;\iff\; \neg p \wedge \neg q$$</div>
+    </div>
+
+    <p>直覺很好懂：</p>
+    <ul>
+      <li>「$p$ 和 $q$ 都不是真的」意思是「$p$ 不真<em>或</em> $q$ 不真」——
+        至少有一個不真；</li>
+      <li>「$p$ 或 $q$ 都不真」意思是「兩者都不真」——所以是合取。</li>
+    </ul>
+
+    <p>這條定理的用處在實務上非常直接：<strong>把否定推到最裡面</strong>。
+    當你拿到一個「否定了一大團」的命題，德摩根律就是拆解它的標準工具。</p>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>「並非（$x$ 是偶數<strong>且</strong> $y$ 是奇數）」等價於</p>
+      <div class="math-block">$$\text{「}x \text{ 不是偶數」}\;\vee\;\text{「}y \text{ 不是奇數」}.$$</div>
+      <p>注意這兩件事是<strong>不等價</strong>的：「都不是」比「至少一個不是」強。
+      德摩根律告訴我們的是：<em>否定</em>整個合取，等於把兩邊都否定後<em>析取</em>，
+      而不是「其中一個不成立」。</p>
+    </div>
+
+    {{lean:not_and_iff_not_or_not|對照：德摩根律（合取）}}
+
+    {{lean:not_or|對照：德摩根律（析取）}}
+
+    <div class="box note">
+      <div class="hd">為什麼 Lean 的版本長得不太一樣</div>
+      <p>Lean 的定理敘述裡掛著 <code>Decidable</code>：
+      那是因為「$\neg p$」在 Lean 裡不是一個運算，而是
+      「存在一個從 $p$ 到 <code>False</code> 的函數」。
+      要把它變成可判斷的等價定理，就需要能判斷 $p$ 與 $q$。
+      這不是本質差別：第 4 章會看到，
+      在有排中律的情況下我們可以永遠「判斷」任何命題。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>2.4 合取的定律 <span class="tag">定理</span></h2>
+  <div class="body">
+    <p class="lead">$\wedge$ 是一個交換、結合的運算，這讓我們可以放心地重排命題。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（合取的交換律與結合律）</div>
+      <div class="math-block">$$p \wedge q \;\iff\; q \wedge p$$</div>
+      <div class="math-block">$$(p \wedge q) \wedge r \;\iff\; p \wedge (q \wedge r)$$</div>
+    </div>
+
+    <p>這兩條加上「交換律、結合律」就足以讓我們把任意長度的合取
+    <strong>重新排列</strong>而不改變真值。同樣的話對 $\vee$ 也成立
+    （我們把它留到第 4 章與範式一起談，那裡會用到）。</p>
+
+    <p>這個「可以自由重排」的性質在實際證明裡非常關鍵：
+    當你手上一堆前提 $h_1, h_2, \dots, h_n$ 要「打包」成一個合取時，
+    你可以按照任何順序排列它們，不必擔心括號。</p>
+
+    {{lean:and_comm|對照：合取的交換律}}
+
+    {{lean:and_assoc|對照：合取的結合律}}
+
+    <div class="box note">
+      <div class="hd">一點歷史</div>
+      <p>「合取」與「析取」在布林代數裡分別對應邏輯積與邏輯和，
+      在集合論裡分別對應交集與聯集，在布林代數中它們還可以互相「對偶」
+      （德摩根律就是對偶性的表現）。第 2 章的這些定律會在第 3 冊
+      《集合論》裡以集合代數的形式再次出現——這不是巧合，
+      而是同一件事的三種穿衣服方式。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>2.5 從矛盾出發 <span class="tag">原理</span></h2>
+  <div class="body">
+    <p class="lead">$\bot$ 有個獨特的本領：從它出發，可以推出任何命題。</p>
+
+    <div class="box thm">
+      <div class="hd">定理（爆炸原理，ex falso quodlibet）</div>
+      <p>若 $\bot$ 為真（或者說，若你能給出 $\bot$ 的一個證明），
+      則任何命題 $p$ 都為真。更形式地說：$\bot \to p$ 對任何 $p$ 成立。</p>
+    </div>
+
+    <p>真值表只有一行需要檢查：$p = \bot$ 時 $\bot \to p$ 為真；
+    $p = \top$ 時前提為假，蘊含也真。完畢。</p>
+
+    <p>直覺上：一旦你手上有矛盾，整個世界都可以重寫。
+    在實際的數學裡這意味著——如果你的假設集合不自洽，
+    你可以從任何假設推出任何結論。這是<strong>反證法</strong>的邏輯骨架，
+    第 3 章會詳細談。</p>
+
+    <div class="box warn">
+      <div class="hd">反證法的風險</div>
+      <p>因為爆炸原理太好用，反證法有個常見的失敗模式：
+      你想反證 $p$，於是假設 $\neg p$，然後推出矛盾——
+      但那個矛盾可能來自你<strong>順手多假設了一件事</strong>，
+      而不是來自 $\neg p$ 本身。</p>
+      <p>實務上的建議：寫反證法時，清楚列出你用了哪些假設。
+      在 Lean 裡這是強制的——所有用到的假設都必須出現在上下文裡，
+      而且你可以用滑鼠看見它們。這是形式化的一項實用好處：
+      <strong>它把「我用了什麼」變成可以檢查的事實</strong>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>2.6 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>否定是唯一的二元運算；「非真即假」本身是一個假設（排中律），第 4 章會正式處理。</li>
+      <li><strong>雙重否定</strong>：$\neg\neg p \to p$ 在古典邏輯成立，在直覺主義裡不成立。</li>
+      <li><strong>德摩根律</strong>：否定穿過 $\wedge$ 變成 $\vee$，穿過 $\vee$ 變成 $\wedge$。</li>
+      <li>$\wedge$ 與 $\vee$ 都滿足交換律與結合律，所以長串的合取／析取可以自由重排。</li>
+      <li><strong>爆炸原理</strong>：$\bot \to p$ 恆成立；這是反證法的骨架，也是它最容易出錯的地方。</li>
+      <li>實務建議：反證法要明確列出用到的每一個假設——形式化會強迫你這麼做。</li>
+    </ul>
+  </div>
+</section>

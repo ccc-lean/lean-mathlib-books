@@ -1,0 +1,188 @@
+<section class="sec" id="s1">
+  <h2>3.1 有序對與笛卡兒積 <span class="tag">定義</span></h2>
+  <div class="body">
+    <p class="lead">要談「關係」，先要能把兩個東西放在一起。</p>
+
+    <div class="box def">
+      <div class="hd">定義（有序對、笛卡兒積）</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>有序對</strong> $(a,b)$：一個「第一是 $a$、第二是 $b$」的東西；
+          注意 $(a,b) \ne (b,a)$（除非 $a = b$）；</li>
+        <li><strong>笛卡兒積</strong> $A \times B = \{(a,b) \mid a \in A,\ b \in B\}$。</li>
+      </ul>
+    </div>
+
+    {{lean:set_prod|對照：笛卡兒積（集合形式）}}
+
+    <div class="box note">
+      <div class="hd">為什麼需要「有序」？</div>
+      <p>因為我們要表達<strong>依賴關係</strong>：$y$ 是 $x$ 的函數值，
+      這件事本身不對稱。$(1,2)$ 與 $(2,1)$ 是不同的東西。</p>
+      <p>集合論裡有個漂亮的技術：把有序對定義成
+      $\{\{a\},\{a,b\}\}$，然後證明 Kuratowski 的配對定理——
+      從 $(a,b)$ 可以唯一地還原 $a$ 與 $b$。這在第 10 章會正式出現。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>若 $A = \{1,2\}$、$B = \{x,y\}$，則
+      $A \times B = \{(1,x),(1,y),(2,x),(2,y)\}$，共 $4$ 個元素——
+      正是 $|A| \times |B|$ 個。這是第 9 章基數乘法的那個定理。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>3.2 函數就是集合 <span class="tag">核心觀點</span></h2>
+  <div class="body">
+    <p class="lead">「函數」這個詞在初等數學裡讓人想到「對應的規則」；
+    在集合論裡，它是<strong>一個集合</strong>。</p>
+
+    <div class="box def">
+      <div class="hd">定義（函數的圖像式定義）</div>
+      <p>$f$ 稱為從 $A$ 到 $B$ 的函數，若 $f$ 是 $A \times B$ 的子集，
+      且對每個 $a \in A$ 恰有一個 $b \in B$ 使得 $(a,b) \in f$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「恰好一個」是關鍵</div>
+      <p>「至少一個」給出的是<strong>多值函數</strong>（關係）；
+      「至多一個」給出的是<strong>偏函數</strong>（部分定義的函數）；
+      「恰好一個」才是函數。</p>
+      <p>這個區分在第 4 章會直接變成「等價關係」與「商」的差別。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">「函數由公式決定」是錯的</div>
+      <p>常見的誤解：$f(x) = x^2$ 這個式子<strong>定義</strong>了函數 $f$。
+      不對——那個式子定義的是一個<strong>值</strong>；</p>
+      <p>真正的函數 $f : \mathbb{R} \to \mathbb{R}$ 是一個集合，
+      它的元素是所有有序對 $(x, x^2)$。當我們談「$f$ 是 $g$ 的平方」
+      或「$f = g$」時，我們談的是這兩個集合相等。</p>
+      <p>這不是吹毛求疵：第 8 章談基數時，
+      「兩個集合等勢」正是靠「存在一個函數是雙射」來表達的；
+      而「$\mathbb{R}$ 與 $\mathbb{Q}$ 等勢」這個驚人的事實，
+      就是要展示某個函數是雙射。</p>
+    </div>
+
+    <h3>像與原像</h3>
+
+    <div class="box def">
+      <div class="hd">定義（像、原像）</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>像</strong> $f[A] = \{b \mid \exists a \in A,\ f(a) = b\}$；</li>
+        <li><strong>原像</strong> $f^{-1}[B] = \{a \mid f(a) \in B\}$。</li>
+      </ul>
+    </div>
+
+    {{lean:set_image|對照：函數的像}}
+
+    <p>像的定義寫成「$\exists a$」——這是<strong>存在量詞</strong>。
+    原像寫成「$f(a) \in B$」——這是<strong>代入</strong>，沒有量詞。
+    這個差別很重要：</p>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$f^{-1}[B \cup C] = f^{-1}[B] \cup f^{-1}[C]$（原像保持並）；</li>
+        <li>$f^{-1}[B \cap C] = f^{-1}[B] \cap f^{-1}[C]$（原像保持交）；</li>
+        <li>$f^{-1}[B^c] = f^{-1}[B]^c$（原像保持補）；</li>
+        <li>但像<strong>不</strong>保持交：$f[A \cap B] \subseteq f[A] \cap f[B]$，
+          只有包含關係。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：像為什麼不保持交</div>
+      <p>取常數函數 $f(x) = 0$，以及 $A = \{1\}$、$B = \{2\}$。</p>
+      <p>則 $f[A] = \{0\} = f[B]$，所以 $f[A] \cap f[B] = \{0\}$。
+      但 $A \cap B = \varnothing$，因此
+      $f[A \cap B] = f[\varnothing] = \varnothing \subsetneq \{0\}$。</p>
+      <p>差別的來源很清楚：$f$ 把不同的輸入壓成同一個輸出，
+      所以「交集裡的元素」在取像之後會跑出交集之外。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>3.3 從函數到像集 <span class="tag">定義</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（原像集合）</div>
+      <p>$\text{range}(f) = \{f(x) \mid x \in X\}$，即 $f$ 的值域。</p>
+    </div>
+
+    {{lean:set_range|對照：函數的原像集合}}
+
+    {{lean:mem_range|對照：屬於原像集合的判準}}
+
+    <div class="box note">
+      <div class="hd">「原像」這個詞有兩個意思</div>
+      <p>中文裡「原像集合」（range）指值域；但英文的 <code>range</code>
+      有時被用來指「值域」，有時指「原像」。在 Lean 裡
+      <code>Set.range f</code> 指的是<strong>值域</strong>：</p>
+      <div class="math-block">$$x \in \text{range}\ f \iff \exists y,\ f(y) = x$$</div>
+      <p>而 <code>f ⁻¹' B</code> 才是「$B$ 的原像」。</p>
+    </div>
+
+    <p>「像」與「原像」這對概念之所以重要，是因為它們是<strong>函數之間的橋</strong>：</p>
+
+    <div class="box thm">
+      <div class="hd">定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$f$ 是單射 $\iff$ 對所有 $A$，$f^{-1}[f[A]] = A$；</li>
+        <li>$f$ 是滿射 $\iff$ 對所有 $B$，$f[f^{-1}[B]] = B$。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子</div>
+      <p>取 $f : \mathbb{R} \to \mathbb{R}$，$f(x) = x^2$。
+      $f$ 不是單射（因為 $f(1) = f(-1)$），對應地
+      $f^{-1}[f[\{1,-1\}]] = f^{-1}[\{1\}] = \{-1,1\} \ne \{1,-1\}$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>3.4 雙射：集合之間的「完美對應」 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（單射、滿射、雙射）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$f$ <strong>單射</strong>（injective）：不同的輸入給出不同的輸出；</li>
+        <li>$f$ <strong>滿射</strong>（surjective）：每個輸出都被某個輸入打到；</li>
+        <li>$f$ <strong>雙射</strong>（bijective）：兩者皆是。</li>
+      </ul>
+    </div>
+
+    <p>雙射是「兩個集合一樣大」的精確說法。它也是第 8 章的舞台：
+    Cantor–Bernstein 定理說，$A$ 能雙射到 $B$ 且 $B$ 能雙射到 $A$，
+    就保證 $A$ 與 $B$ 之間存在雙射。</p>
+
+    <div class="box note">
+      <div class="hd">三個等價的說法</div>
+      <p>在 Lean 裡，雙射有兩個等價的呈現：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><code>Function.Bijective f</code>：一個結構，包含 <code>injective</code> 與 <code>surjective</code>；</li>
+        <li><code>Equiv α β</code>：一個<strong>可逆</strong>的函數——
+          第 1 冊《邏輯》第 8.4 節說過，同構比單向函數多了一個逆。</li>
+      </ul>
+      <p>在集合論裡談「等勢」時用雙射比較自然；
+      在 Lean 裡談「型別同構」時用 <code>Equiv</code> 比較自然。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>3.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li><strong>有序對</strong>不對稱；笛卡兒積是關係的舞臺。</li>
+      <li><strong>函數 = 一個集合</strong>（其圖像），不是一個公式。</li>
+      <li>原像保持並、交、補；<strong>像不保持交</strong>（只有包含關係）。</li>
+      <li>「恰好一個」是函數的關鍵：至多是偏函數，至少是關係。</li>
+      <li><strong>雙射</strong>是「一樣大」的精確說法；Lean 裡有雙射與同構兩種說法。</li>
+    </ul>
+  </div>
+</section>

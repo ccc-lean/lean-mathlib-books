@@ -1,0 +1,82 @@
+<section class="sec" id="s1">
+  <h2>2.1 有限自動機 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">有限個狀態的機器，讀完一個字串後決定接受或拒絕。</p>
+
+    <div class="box def">
+      <div class="hd">定義（DFA）</div>
+      <p>五元組 $(Q,\Sigma,\delta,q_0,F)$：狀態集、字母表、轉移函數、
+      起始狀態、接受狀態集。</p>
+    </div>
+
+    {{lean:dfa|對照：DFA 的結構定義}}
+
+    <div class="box note">
+      <div class="hd">計算方式</div>
+      <p>從 $q_0$ 出發，逐字讀入，每讀一個字就跳一次；
+      讀完後停在 $F$ 裡就接受。</p>
+      <p>這就是「記憶體只有 $n$ 個格」的計算——
+      也就是正則表達式的匹配程式（第 4 章）。</p>
+    </div>
+
+    {{lean:dfa_eval|對照：DFA 的運行——從起始狀態讀完整個字串}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>2.2 接受 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:dfa_accepts|對照：接受的定義——運行結束落在接受狀態}}
+
+    <div class="box ex">
+      <div class="hd">例子：$L=\{w\in\{a,b\}^* : w\text{ 中 }a\text{ 的個數為偶數}\}$</div>
+      <p>兩個狀態：$q_0$（偶數個 $a$，接受）與 $q_1$（奇數個 $a$）。
+      讀 $a$ 切換狀態，讀 $b$ 不動。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">有限自動機的關鍵性質</div>
+      <ul style="margin:.2rem 0 0">
+        <li>每步只需 O(1) 時間，故判斷一個長度 $n$ 的字串只需 O(n) 步；</li>
+        <li>「記憶」有上限：狀態數固定；</li>
+        <li>因此它只能做「局部計數」這類事情——無法數到任意大的數。</li>
+      </ul>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">不能表達的例子</div>
+      <p>$\{a^n b^n : n\ge0\}$（$a$ 與 $b$ 個數相同）
+      不正則：需要記住 $n$，但自動機只有有限個狀態。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>2.3 為什麼要有自動機 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">它把「正則性」變成可檢查的性質</div>
+      <p>「這個語言正則嗎？」若只給一個 DFA，答案是顯然的；
+      但我們想知道的是「有沒有一個 DFA 能接受它」——
+      這需要第 6 章的 Myhill–Nerode 定理給出判準。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">與真實計算的關係</div>
+      <p>DFA 是文字搜尋、詞法分析、硬體狀態機的模型。
+      現代編譯器的詞法分析器基本上就是確定性自動機
+      （或它的推廣：正則表達式引擎）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>2.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>DFA：有限狀態、逐步轉移、最後看是否停在接受狀態。</li>
+      <li>判斷時間 O(n)；正則語言的最小模型。</li>
+      <li>有限記憶 → 只能做局部計數。</li>
+    </ul>
+  </div>
+</section>

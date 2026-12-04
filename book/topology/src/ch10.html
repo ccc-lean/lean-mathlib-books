@@ -1,0 +1,87 @@
+<section class="sec" id="s1">
+  <h2>10.1 局部基 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把整體性質拆成「每個點附近的性質」。</p>
+
+    <div class="box def">
+      <div class="hd">定義（局部基）</div>
+      <p>$\{U_x\}$ 是局部基，若每個開集是某些 $U_x$ 的並。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">局部性原理</div>
+      <p>很多性質是「局部」的：只要每個點有個鄰域使性質成立，全域就成立。</p>
+      <p>典型例子：連通開集的局部連通性 $\Rightarrow$ 全域局部連通；
+      局部度量性 $\Rightarrow$ 可分情形下全局可度量化。</p>
+    </div>
+
+    {{lean:locally_connected|對照：局部連通空間}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>10.2 覆蓋引理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box thm">
+      <div class="hd">定理（覆蓋引理）</div>
+      <p>若 $X$ 有局部基 $\{U_\alpha\}$，且 $\{V_\beta\}$ 是開覆蓋，
+      則存在對每個 $\alpha$ 細分的開集 $W_\alpha\supseteq U_\alpha$，
+      使 $\{W_\alpha\}$ 仍是 $\{V_\beta\}$ 的細分。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">覆蓋引理的用途</div>
+      <p>它是「把局部資訊拼成整體」的標準工具。
+      在證明「$\mathbb{R}^n$ 上的某個函數是連續」時，
+      我們常在各點的小鄰域上做估計，再用覆蓋引理拼起來。</p>
+    </div>
+
+    <div class="box thm">
+      <div class="hd">定理（連通性覆蓋引理）</div>
+      <p>若 $X$ 連通且被互不相交的開集族 $\{U_i\}$ 覆蓋，
+      則只有一個 $U_i$ 非空。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「連通」的覆蓋版本</div>
+      <p>這正是「連通 = 不能被分成兩塊」的形式化版本。
+      在證明連通性時，它是最常用的武器。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>10.3 局部緊緻 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（局部緊緻）</div>
+      <p>每個點有一個相對緊緻的開鄰域。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">局部緊緻的用處</div>
+      <ul style="margin:.2rem 0 0">
+        <li>局部緊緻 Hausdorff 空間是正規的（第 7 章）；</li>
+        <li>局部緊緻空間上可定義「緊支函數」，是第 8 冊《測度論》第 12 章
+          Riesz–Markov 定理的舞台；</li>
+        <li>在局部緊緻空間上可建立「一點緊化」理論（Alexandrov 緊化）。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$\mathbb{R}^n$ 是局部緊緻</div>
+      <p>每個點有個小閉球包含於其鄰域，閉球在 $\mathbb{R}^n$ 中緊緻。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>10.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>局部基把全域問題拆成逐點問題。</li>
+      <li>覆蓋引理：把局部構造拼成全域細分。</li>
+      <li>局部緊緻帶來正則性與緊支函數。</li>
+    </ul>
+  </div>
+</section>

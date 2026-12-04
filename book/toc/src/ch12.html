@@ -1,0 +1,77 @@
+<section class="sec" id="s1">
+  <h2>12.1 Ackermann 函數 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">一個比任何多項式、任何 $2^n$ 都快的函數。</p>
+
+    {{lean:ack|對照：Ackermann 函數的定義}}
+
+    <div class="box note">
+      <div class="hd">遞迴的三層</div>
+      <div class="math-block">$$A(0,n)=n+1,\quad A(m+1,0)=A(m,1),\quad A(m+1,n+1)=A(m,A(m+1,n))$$</div>
+      <p>$A(1,n)=n+2$，$A(2,n)=2n+3$，$A(3,n)=2^{n+3}-3$——
+      已經是指數級；$A(4,\cdot)$ 是迭代指數級，$A(5,\cdot)$ 更是塔級。</p>
+    </div>
+
+    {{lean:ack_three|對照：$A(3,\cdot)$ 的閉式——指數級}}
+
+    <div class="box note">
+      <div class="hd">它仍然可計算</div>
+      <p>Ackermann 函數是<strong>原始遞迴</strong>函數，
+      也就是可由圖靈機計算的。
+      它只是「慢」得沒有任何實用價值。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>12.2 不可原始遞迴的函數 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:not_primrec_ack|對照：對角線函數 $n\mapsto A(n,n)$ 不是原始遞迴的}}
+
+    <div class="box note">
+      <div class="hd">分界線在哪裡</div>
+      <p>原始遞迴函數（primrec）允許「基本函數、有限次代入與原始遞迴」。
+      在此之上加入「用自己作為原語」就得到部分遞迴（partrec），
+      也就是所有圖靈可計算函數。</p>
+      <p>Ackermann 函數是<strong>每個</strong>原始遞迴類別都算不到的——
+      這說明「可計算函數」形成一個嚴格遞增的層級。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要有「類別分層」</div>
+      <p>因為這樣才能對「哪種程式語言能力更強」給出精確答案：
+      語言 $L_1$ 比 $L_2$ 強，若且唯若 $L_1$ 能表達 $L_2$ 的每個函數。
+      這是計算理論裡少數「能力比較」有精確定義的地方。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>12.3 計算階級的階梯 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">階梯</div>
+      <div class="math-block">$$\text{原始遞迴}\ \subsetneq\ \text{部分遞迴（圖靈可計算）}\ \subsetneq\ \text{超圖靈可計算}$$</div>
+      <p>最後一層包含超級計算機才能算的函數（如 Busy Beaver）。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">Busy Beaver 與不可判定性</div>
+      <p>Busy Beaver 函數 $BB(n)$ = 會在輸入 $n$ 上停機的程式中，
+      最長執行時間的最大值。它增長得比任何可計算函數都快——
+      否則我們就能用它判定停止問題。</p>
+      <p>這是「不可判定性」在增長率上的另一面。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>12.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Ackermann 函數原始遞迴但增長極快。</li>
+      <li>對角線函數 $A(n,n)$ 不是原始遞迴：原始遞迴有嚴格上界。</li>
+      <li>計算能力形成嚴格層級；Busy Beaver 是最戲劇性的一層。</li>
+    </ul>
+  </div>
+</section>

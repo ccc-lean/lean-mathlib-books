@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 5 章　邏輯與集合論：地基 — mathlib</title>
+<meta name="description" content="Prop 與 Type、三條公理、Classical、Set 與 Cardinal。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">mathlib</a></h1>
+  <span class="sub">第 5 章　邏輯與集合論：地基</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch05.html">第 5 章</a>
+  <a class="btn" href="ch04.html">← 上章</a>
+  <a class="btn" href="ch06.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>5.1 兩種宇宙 <span class="tag">核心</span></h2>
+  <div class="body">
+    <p class="lead">Lean 的整個邏輯基礎只有兩種東西：<code>Prop</code>（命題）與 <code>Type</code>（資料）。</p>
+
+    <div class="box def">
+      <div class="hd">定義（兩個宇宙）</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>Prop</code>：命題的世界。每個命題有至多一個證明（<strong>-proof irrelevance</strong>）。</li>
+        <li><code>Type u</code>：資料的世界。同一個命題可以有<strong>多個</strong>證明，
+          證明本身也是資料，可以被計算、被傳遞。</li>
+        <li><code>Sort u</code>：把兩者統一：<code>Prop = Sort 0</code>，<code>Type u = Sort (u+1)</code>。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這個區分重要</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>可以省略證明</strong>：寫 <code>Nonempty α</code> 而非「存在一個元素」；
+          它的證明通常不需要被寫出來。</li>
+        <li><strong>可以丟棄證明</strong>：<code>Nonempty.elim</code>、
+          <code>Classical.choice</code> 把證明丟掉，只留資料。</li>
+        <li><strong>命題是可以被「消去」的</strong>：<code>h : p</code> 與 <code>hp : p → q</code>
+          可以合成 <code>q</code>；而 <code>Type</code> 上的資料不能這樣被消去——
+          這是「$Prop$ 是 proof irrelevant 的」的直接後果。</li>
+      </ul>
+      <p>數學上這對應「命題 vs 資料」的區別：
+      「$n>0$」是一個命題（不需要知道是誰證明的），
+      而「$n$ 這個自然數」是資料。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>5.2 三條公理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">Lean 的公理只有三條</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>propext</code>：命題的等價 $\iff$ 兩邊命題本身相等（邏輯等價律）；</li>
+        <li><code>Classical.choice</code>：從「$\exists$」中選出一個元素（選擇公理）；</li>
+        <li><code>Quot.sound</code>：把等價類之間的等關係「化為」相等。</li>
+      </ul>
+      <p>加上核心的歸納原理與邏輯公理（邏輯本身是建構的），
+      這就是整個系統的「信任基礎」。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要說明這三條</div>
+      <p>因為它們界定了「什麼是可計算的」與「什麼是經典的」：
+      沒有 <code>Classical.choice</code>，你就不能從「$\exists$」得到資料；
+      沒有 <code>Quot.sound</code>，你就不能把等價類當成元素使用
+      （例如「用 Cauchy 數列构造 $\mathbb{R}$」這類經典構造就做不出來）。</p>
+      <p>這是數學與計算的分界線：<strong>數學家用到選擇公理，
+      程式設計師通常希望避免它</strong>。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：<code>propext</code>——命題等價律（Lean 核心的公理之一）<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
+<pre class="lean"><code><span class="kw">axiom</span> propext {a b : Prop} : (a ↔ b) → a = b</code></pre>
+</details>
+    <details class="lean">
+<summary>對照：選擇公理（Lean 核心）<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<pre class="lean"><code><span class="kw">axiom</span> <span class="bi">Classical</span>.choice {α : Sort u} : <span class="bi">Nonempty</span> α → α</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>5.3 經典邏輯與可判定性 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（<code>Decidable</code>）</div>
+      <p>一個命題 <code>p</code> 是<strong>可判定的</strong>，若存在資料
+      <code>d : Decidable p</code>——也就是一個「是或否」的判斷程式。</p>
+      <p>注意：這是比「$\exists$ 證明」<strong>更強</strong>的東西。
+      許多命題在數學上是可證的，但不可判定（例如 $\mathbb{N}$ 上的一般 halting problem）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd"><code>Classical</code> 的作用</div>
+      <p><code>Classical.em</code> 提供「對任何命題 $p$，要麼有 $p$ 的證明，要麼有 $\neg p$ 的證明」。
+      它由 <code>Classical.choice</code> 得到。</p>
+      <p>用處：<code>byContradiction</code> 戰術、<code>by_cases</code>、
+      以及把「不可判定」的命題暫時當成可判定來推理。
+      代價是<strong>失去可計算性</strong>：用了 <code>Classical</code> 的定理
+      通常無法被編譯成程式。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">mathlib 的兩種風格</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>可計算的</strong>：定理只對有 <code>Decidable</code> 實例的類型成立
+          （例如「$\mathbb{N}$ 上的算術」幾乎所有定理都是可計算的，
+          所以 mathlib 裡有 <code>decide</code>、<code>native_decide</code> 這些戰術）。</li>
+        <li><strong>經典的</strong>：定理涉及任意集合／任意命題時，通常需要 <code>Classical</code>。</li>
+      </ul>
+      <p>這個區分在 mathlib 裡到處可見：例如集合論的定理幾乎總是
+      <code>open Classical</code> 開頭。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>5.4 集合：<code>Set</code> 與它的雙重身份 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（<code>Set α</code>）</div>
+      <p><code>Set α</code> 是「$\alpha$ 的子集」的類型，定義為</p>
+      <div class="math-block">$$\textbf{def Set} (\alpha : \texttt{Type u}) : \texttt{Type u} := \alpha \to \texttt{Prop}$$</div>
+      <p>也就是：<strong>一個集合就是一個「判定哪些元素屬於它」的命題函數</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">這個定義的後果</div>
+      <ul style="margin:.2rem 0 0">
+        <li>集合可以像函數一樣被合成、被映射：<code>Set.preimage</code>、
+          <code>Set.image</code>；</li>
+        <li>子集關係 <code>s ⊆ t</code> 就是 <code>∀ x, x ∈ s → x ∈ t</code>，
+          與 <code>∀</code> 的邏輯完全一致——這正是「子集論證明」的基礎；</li>
+        <li>集合上的格運算（並、交）就是命題的邏輯：
+          $s\cap t$ 對應「且」，$s\cup t$ 對應「或」，補集對應「非」✓；
+          因此 <code>Set α</code> 自動是 <code>CompleteLattice</code>；</li>
+        <li>「$s\subseteq t$」的證明可以用 <code>fun x hx => hx</code> 這種
+          <strong>函數式</strong>的寫法，非常自然。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：<code>Set</code> 的定義——集合就是「是否屬於」的函數<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/Set/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/Set/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Set</span> (α : Type u) <span class="kw">where</span>
+  <span class="cm">/-- Turn a predicate `p : α → Prop` into a set, also written as `{x | p x}` -/</span>
+  <span class="bi">ofPred</span> ::
+  <span class="cm">/-- Membership in a set. Use the `∈` notation instead. -/</span>
+  <span class="kw">protected</span> <span class="bi">Mem</span> : α → Prop</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>5.5 基数與不可數 <span class="tag">進階</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（<code>Cardinal</code>）</div>
+      <p>基数用來度量「集合有多大」，且只比較到<strong>雙射</strong>的層次
+      （而非元素個數）。<code>Cardinal.mk α</code> 是 $\alpha$ 的基数。</p>
+      <p>相關的定義層次：<code>Cardinal.lt</code>（嚴格小於）、
+      <code>Cardinal.mk_le_of_injective</code>（單射蘊含基數不等）、
+      以及 <code>Cardinal.mk_prod</code>（乘法基数）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要用「基数」而不是「個數」</div>
+      <p>因為「個數」需要一個自然的數作為標準，而集合論裡沒有這樣的東西
+      （$\omega$ 是最小的無窮基數，但「比 $\omega$ 小的集合」只有有限個，
+      所以 $\omega$ 確實是最小的；但「集合的個數」本身不是一個自然數）。
+      基数用「與何者等勢」來定義大小，這是 Cantor 的做法。</p>
+      <p>相關檔案：<code>Mathlib/SetTheory/Cardinal/</code>、
+      <code>Mathlib/SetTheory/ZFC/</code>（基本集合論公理）、
+      <code>Mathlib/SetTheory/Ordinal/</code>（序數）。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：<code>Cardinal</code>——用雙射度量大小的類別<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/SetTheory/Cardinal/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/SetTheory/Cardinal/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">Cardinal</span> : Type (u + <span class="num">1</span>) :=
+  <span class="bi">Quotient</span> <span class="bi">Cardinal</span>.isEquivalent</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>5.6 陷阱與要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <div class="box warn">
+      <div class="hd">陷阱：把 <code>Set α</code> 當成「$\alpha$ 的某個子集物件」</div>
+      <p>在 Lean 裡 <code>Set α</code> 是一個<strong>類型</strong>，
+      而「$\alpha$ 的子集」是這個類型的一個元素。
+      所以 <code>s : Set α</code> 裡 <code>s</code> 是一個函數 <code>α → Prop</code>。
+      很多程式錯誤都來自忘記這一點。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱：以為 <code>Decidable</code> 會自動存在</div>
+      <p>對 $\mathbb{N}$ 的相等判斷，Lean 給出實例（所以 <code>decide</code> 可用）；
+      但對一般的 $\alpha$，<code>DecidableEq α</code> 需要額外假設。
+      「$\exists$ 證明」不給你 <code>Decidable</code>，反之亦然。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">本章要點</div>
+      <ul>
+        <li><code>Prop</code>（命題，證明無關紧要）與 <code>Type</code>（資料）。</li>
+        <li>Lean 只有三條公理：<code>propext</code>、<code>Classical.choice</code>、<code>Quot.sound</code>。</li>
+        <li><code>Decidable p</code> 比「$\exists$ 證明」強；<code>Classical</code> 提供經典推理但失去可計算性。</li>
+        <li><code>Set α = α → Prop</code>：集合論與邏輯在型別上同一件事。</li>
+        <li><code>Cardinal</code> 用雙射度量大小；集合論公理在 <code>SetTheory/</code>。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch04.html"><span class="lbl">← 第 4 章</span>代數階層 II：模、向量空間、序與格</a>
+<a class="next" href="ch06.html"><span class="lbl">第 6 章 →</span>拓撲的兩種語言</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>全景：mathlib 是什麼</a>
+<a href="ch02.html"><span class="n">02</span>類別系統：數學的通用語</a>
+<a href="ch03.html"><span class="n">03</span>代數階層 I：群、環、域</a>
+<a href="ch04.html"><span class="n">04</span>代數階層 II：模、向量空間、序與格</a>
+<a href="ch05.html" class="active"><span class="n">05</span>邏輯與集合論：地基</a>
+<a href="ch06.html"><span class="n">06</span>拓撲的兩種語言</a>
+<a href="ch07.html"><span class="n">07</span>分析 I：范數空間與微積分</a>
+<a href="ch08.html"><span class="n">08</span>分析 II：測度論與積分</a>
+<a href="ch09.html"><span class="n">09</span>幾何：歐氏空間與流形</a>
+<a href="ch10.html"><span class="n">10</span>代數的深水區</a>
+<a href="ch11.html"><span class="n">11</span>資料、有限與組合</a>
+<a href="ch12.html"><span class="n">12</span>範疇論與策略</a>
+<a href="appA.html"><span class="n">A</span>mathlib 檔案地圖</a>
+<a href="appB.html"><span class="n">B</span>速查與陷阱</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>
