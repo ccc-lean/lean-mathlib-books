@@ -1,0 +1,165 @@
+<section class="sec" id="s1">
+  <h2>5.1 拓撲公理：開集是一個「族」</h2>
+  <div class="body">
+    <p class="lead">把「連續」說清楚，最省力的方式是換個視角：先說哪些集合是開的。</p>
+
+    <div class="box def">
+      <div class="hd">拓撲空間的公理</div>
+      <p>一個集合 $X$ 上的一族子集 $\mathcal{T}\subseteq\mathcal{P}(X)$ 是<strong>開集族</strong>，若：</p>
+      <ol style="margin:.2rem 0 0">
+        <li>$\emptyset\in\mathcal{T}$，$X\in\mathcal{T}$；</li>
+        <li>任意<strong>並集</strong>屬於 $\mathcal{T}$；</li>
+        <li>任意<strong>有限交</strong>屬於 $\mathcal{T}$。</li>
+      </ol>
+      <p>$(X,\mathcal{T})$ 叫<strong>拓撲空間</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼公理是這樣的</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>無限並</strong>要開，但<strong>無限交</strong>不必開。
+        這是整個拓撲學最核心的非對稱性。</li>
+        <li>為什麼？因為「開集」的直覺是「在每個點附近都留有餘裕」。
+        無限多個開集各自留一點餘裕，合起來仍然到處留餘裕；
+        但無限多個餘裕<strong>加起來可能趨近於零</strong>——
+        交就可能把點「夾死」。</li>
+        <li>例如 $\mathbb{R}$ 上 $(-1/n, 1/n)$ 的交是 $\{0\}$，
+        而 $\{0\}$ 不是開集。</li>
+      </ul>
+    </div>
+
+    {{lean:ax05_topspace|對照：拓撲空間的公理}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：不要把「開集」和「閉集」搞混</div>
+      <p>閉集的公理是<strong>完全對偶</strong>的：包含全體與空集、有限並、任意交。
+      一個常見錯誤是用「開集的補集是開集」來定義閉集——
+      那樣得到的會是 <strong>Boolean 代數</strong>，不是拓撲。</p>
+      <p>拓撲與 Boolean 代數的差別正是<strong>無限交</strong>那一條。
+      這個差別是實數直線和有限離散空間的根本區別。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>5.2 分離公理：從 T0 到 T4 的階梯</h2>
+  <div class="body">
+    <p class="lead">「能不能把兩點分開」有很多種程度，數學家把它們排成一條階梯。</p>
+
+    <div class="box def">
+      <div class="hd">分離公理</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>$T_0$</strong>（Kolmogorov）：任兩點至少有一個開集只含其中之一。</li>
+        <li><strong>$T_1$</strong>：任兩點各有一個開集不含另一點。</li>
+        <li><strong>$T_2$</strong>（Hausdorff）：任兩點有<strong>不相交</strong>的開集各含其一。</li>
+        <li><strong>$T_3$</strong>：$T_1$ + 每點有開鄰域，其邊界閉。</li>
+        <li><strong>$T_4$</strong>（正規）：$T_1$ + 閉集可用不相交開鄰域分離。</li>
+      </ul>
+    </div>
+
+    {{lean:ax05_t2|對照：Hausdorff（$T_2$）公理}}
+
+    <div class="box note">
+      <div class="hd">歷史沿革</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>1906 年，Fréchet。</strong>
+        最先把「連續」用「開集的逆像」定義，並研究 $T_1$ 空間。</li>
+        <li><strong>1914 年，Hausdorff。</strong>
+        《集合論基礎》裡定義了「點集空間」並要求 $T_2$。
+        這是拓撲學作為獨立學科的起點。</li>
+        <li><strong>1920–1930 年代，Tychonoff、Stone、Čech。</strong>
+        推廣了各種分離公理與 Stone–Čech 緊緻化。
+        Tychonoff 定理（乘積空間的緊緻性）是當時最戲劇性的結果之一，
+        而且證明需要<strong>選擇公理</strong>。</li>
+        <li><strong>1930 年代，Stone。</strong>
+        把 Boolean 代數的<strong> Stone 定理</strong>建立：每個 Boolean 代數都同構於某個集合的子集代數。
+        這與 Birkhoff 的格定理並列，是抽象化的兩大經典。</li>
+        <li><strong>1950–1960 年代，Dieudonné、Samuel。</strong>
+        開始系統研究<strong>哪些公理是「可省」的</strong>，
+        也就是本章第 3 節的主題。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>5.3 緊緻公理：連續函數把緊緻集映成緊緻集</h2>
+  <div class="body">
+    <p class="lead">「緊緻」有好幾種等價說法，但其中一種是公理式的。</p>
+
+    <div class="box def">
+      <div class="hd">三種說法</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>開覆公理</strong>（Heine–Borel）：任何開集覆蓋都有一個<strong>有限</strong>子覆蓋。</li>
+        <li><strong>序列公理</strong>：任何序列都有收斂子序列。</li>
+        <li><strong>極限點公理</strong>：任何無限子集有累積點。</li>
+      </ul>
+      <p>在 <strong>度量空間</strong>裡這三者等價（Bolzano–Weierstrass 定理）。
+      在一般拓撲空間裡<strong>不等價</strong>——這正是公理選擇的戰場。</p>
+    </div>
+
+    {{lean:ax05_iscompact|對照：開覆形式的緊緻性}}
+
+    {{lean:ax05_compact|對照：緊緻空間（緊緻性是全域性質）}}
+
+    <div class="box note">
+      <div class="hd">反例：序數空間 $[0,\omega_1]$</div>
+      <p>這是「序列緊緻但不是緊緻」的標準反例。</p>
+      <p>在序數空間 $[0,\omega_1]$ 中，任何<strong>可數</strong>子集都有上界，
+      所以任何序列都有收斂子序列——它<strong>序列緊緻</strong>。</p>
+      <p>但整個 $[0,\omega_1]$ <strong>不是緊緻</strong>：
+      用開區間 $[0,\alpha)$ 覆蓋它，沒有任何有限子覆能覆蓋到 $\omega_1$。</p>
+      <p>這個反例揭示：<strong>「可數」這個概念偷偷跑了進來</strong>。
+      在 ZFC 裡它跑得進來，因為我們有實數、有序列；
+      在沒有可數選擇公理的設定裡，「序列緊緻」與「緊緻」的差距會更明顯。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>5.4 公理的進化：從度量到一致空間</h2>
+  <div class="body">
+    <p class="lead">度量太強了。放棄「距離是數」，我們得到更一般的結構。</p>
+
+    <div class="box def">
+      <div class="hd">一致結構</div>
+      <p><strong>一致空間</strong>把「度量」的兩個部分拆開：
+      <strong>拓撲</strong>（哪些是開集）與<strong>一致性</strong>（哪些「 entourage」
+      說明兩點靠得多近）。</p>
+      <p>好處是它能描述「<strong>沒有距離函數</strong>，但仍然有收斂概念」的空間，
+      例如<strong>群的左不變一致結構</strong>——
+      這正是拓撲群的基礎。</p>
+    </div>
+
+    {{lean:ax05_uniform|對照：一致空間}}
+
+    {{lean:ax05_complete|對照：完全性——每個 Cauchy 濾子收斂}}
+
+    {{lean:ax05_metric|對照：度量空間——一致結構的一個特例}}
+
+    <div class="box note">
+      <div class="hd">為什麼「完全性」是公理而不是定理</div>
+      <p>「每個 Cauchy 序列收斂」在 $\mathbb{Q}$ 裡是<strong>假的</strong>——
+      $\mathbb{Q}$ 不完全。所以完全性必須是<strong>假設</strong>。</p>
+      <p>而「在一致空間裡 Cauchy 濾子收斂」是正確的一般版本：
+      <code>CompleteSpace</code> 就是這個公理。
+      它同時解釋了為什麼 $\mathbb{R}$ 的存在<strong>需要</strong>構造：
+      有理數不夠，必須擴充出一個完全的有序域。</p>
+    </div>
+
+    {{lean:ax05_filter|對照：濾子——「趨近」的公理化描述}}
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>5.5 本章要點</h2>
+  <div class="body">
+    <ul>
+      <li>開集公理的核心非對稱性：<strong>任意並開放，有限交才必須開</strong>。</li>
+      <li>分離公理 $T_0 \to T_1 \to T_2 \to T_3 \to T_4$ 是一條階梯，每一級換來一些性質。</li>
+      <li>緊緻性有開覆、序列、極限點三種說法；在度量空間等價，在一般拓撲空間<strong>不等價</strong>（序數空間反例）。</li>
+      <li>一致空間把度量拆成「拓撲」與「收斂」，是拓撲群的基礎。</li>
+      <li>完全性必須是公理，因為 $\mathbb{Q}$ 就不滿足它。</li>
+    </ul>
+  </div>
+</section>

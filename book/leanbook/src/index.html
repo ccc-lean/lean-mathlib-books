@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<meta name="description" content="__SUBTITLE__">
+<link rel="stylesheet" href="__CSS__">
+<script src="__JS__" defer></script>
+</head>
+<body>
+
+<header>
+  <h1>__TITLE__</h1>
+  <span class="sub">__SUBTITLE__</span>
+  <span class="spacer"></span>
+  __NAVBUTTONS__
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="intro">
+  <div class="hero">
+    <h2>Lean 4 詳解</h2>
+    <p class="tagline">命題即型別，證明即程式。</p>
+    <div class="math">$$\texttt{Prop}\quad\text{與}\quad\texttt{Type}\qquad
+      P\to Q\ \equiv\ \texttt{Prop}\to\texttt{Prop}$$</div>
+    <div class="row">
+      <a class="btn current" href="ch01.html">從第 1 章開始</a>
+      <a class="btn" href="#chapters">直接看章節</a>
+    </div>
+  </div>
+
+  <p class="lead-in">這是一本<strong>以數學為主體</strong>的 Lean 4 教科書。每一章先講清楚
+  「這個概念是什麼、為什麼這樣定義、定理怎麼來的」，然後在旁邊附上
+  <strong>同一件事的 Lean 原始碼</strong>——那些片段逐字取自 Lean 核心與 mathlib，
+  <strong>預設收合起來，點一下才會出現</strong>。</p>
+
+  <div class="box note">
+    <div class="hd">這本書的三個特點</div>
+    <ol style="margin:.2rem 0 0">
+      <li><strong>先直覺，後公理。</strong>每一個新概念都先給「為什麼會需要它」的動機，再給形式定義，然後才是例子與陷阱。</li>
+      <li><strong>四條線一次打通。</strong>語言（第 1–7 章）、一般程式（第 8–12、20 章）、數學證明（第 13–16、22 章）、meta 程式設計（第 17–19 章）。</li>
+      <li><strong>可驗證。</strong>所有 Lean 片段逐字取自 Lean 核心（<code>Init/</code>）與 mathlib（<code>Mathlib/Data/</code>、<code>Mathlib/Tactic/</code>、<code>Mathlib/Logic/</code>），並連回 GitHub 原始碼。</li>
+    </ol>
+  </div>
+
+  <div class="howto">
+    <h3>怎麼用這份文件</h3>
+    <ul>
+      <li>每章開頭都有<strong>「本章要點」</strong>，讀完可以自己問自己：這些我會了嗎？</li>
+      <li>正文中的<strong>藍色框</strong>是重點提醒，<strong>綠色框</strong>是定義，
+      <strong>紫色框</strong>是定理，<strong>黃色框</strong>是例子，<strong>粉紅框</strong>是警告。</li>
+      <li>每個「▸ 對照：…」區塊都是<strong>收合</strong>的。
+      用右上角的「展開本章 Lean 程式碼」可以一次全開。</li>
+      <li>右側欄是本章目錄；捲動時會自動標示目前位置。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="chapters">
+  <h2>章節 23 章</h2>
+  <div class="body">
+    <p>建議從第 1 章一路讀下來；如果只想快速看過全貌，第 3 章、第 13 章、第 18 章。</p>
+    <div class="cards">
+__CARDS__
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="stack">
+  <h2>這本書站在什麼基礎上 形式化</h2>
+  <div class="body">
+<p>本書需要第 1 冊《邏輯學》的命題邏輯、蘊含與歸納原理。</p><p>第 2 冊《集合論》的外延性與等價類，第 3 冊《代數學》的類別與幺半群，是理解型別類與泛化的基礎；第 14 冊《程式與證明》提供更細的程式設計與 tactic 視角，可視為本書的先修或並行讀物。</p>
+  </div>
+</section>
+
+</div>
+</main>
+
+<aside class="side">
+  <h3>本書目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist">__CHAPLIST__</nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

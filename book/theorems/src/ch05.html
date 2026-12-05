@@ -1,0 +1,240 @@
+<section class="sec" id="s1">
+  <h2>5.1 黎曼映射定理 <span class="tag">#89</span></h2>
+  <div class="body">
+    <p class="lead">任何單連通區域都能變形到單位圓盤——保角地。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>設 $\Omega\subset\mathbb{C}$ 是非空、單連通、$\ne\mathbb{C}$ 的開集。
+      則存在雙全純映射 $\varphi:\Omega\to\mathbb{D}$，
+      且 $\varphi$ 是一一對應的（單葉）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">三個定理的接力</div>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>Schwarz 引理</strong>：把 $\mathbb{D}$ 映到 $\mathbb{D}$ 的全純映射，
+        若 $f(0)=0$ 則 $|f(z)|\le|z|$；</li>
+        <li><strong>Schwarz–Pick 引理</strong>：給出保角映射的精確距離估計；</li>
+        <li><strong>Schwarz 反演原理</strong>：構造把 $\Omega$ 映到半平面的映射。</li>
+      </ol>
+      <p>核心策略：先找一個 $\Omega$ 上的全純函數 $f$，它把 $\Omega$
+      映到<strong>真半平面</strong>且是單射（用平方根構造），
+      再用 Möbius 變換把半平面送到圓盤。</p>
+    </div>
+
+    {{lean:t89_riemann_mapping|對照：Liouville 定理——有界全純函數為常數（黎曼映射定理的推論）}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：$\mathbb{C}$ 本身不行</div>
+      <p>整個 $\mathbb{C}$ 是單連通開集，但沒有到 $\mathbb{D}$ 的雙全純映射——
+      因為 $\mathbb{D}$ 有界，而全純映射把有界域映到有界域需要緊緻性邊界條件。
+      這就是敘述裡「$\ne\mathbb{C}$」與「有界」的必要性。</p>
+      <p>另外「保角」意味著導數不為零——
+      在單葉映射下這自動成立，但複映射的導數為零是常見陷阱。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>5.2 皮卡大定理 <span class="tag">#90</span></h2>
+  <div class="body">
+    <p class="lead">本性奇點附近的函數「瘋狂取值」——幾乎取遍所有值。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>若 $f$ 在本性的奇點 $a$ 附近全純，則在任意去心鄰域內，
+      $f$ 取遍 $\mathbb{C}$ 中的所有值，至多有一個例外。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「至多一個例外」的深度</div>
+      <p>用 Casorati–Weierstrass 定理只能得到「像稠密」；
+      皮卡大定理把它加強成「幾乎取遍」——
+      這是一個<strong>定量</strong>的差別。</p>
+      <p>大 Picard 定理與小 Picard 定理相關：
+      小 Picard 說「非常數全純函數在整個 $\mathbb{C}$ 上至多取一個值」，
+      其證明正是用大 Picard 在無窮遠的特例。</p>
+      <p>Hurwitz 定理則給出更強的結論：
+      若 $f_n$ 是全純函數列且局部一致收斂到 $f$，
+      則 $f$ 是常數或取遍所有值。</p>
+    </div>
+
+    {{lean:t90_picard_great|對照：Liouville 定理——有界全純函數必為常數（Picard 定理的弱化版對照）}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：不是每個奇點都如此</div>
+      <p>只有<strong>本性</strong>奇點才有這個性質。
+      可去奇點（$f$ 有界）與極點（$f\to\infty$）都不會取遍所有值。
+      例如 $e^{1/z}$ 在 $z=0$ 是本性奇點——
+      這正是 Picard 定理的經典例子。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>5.3 貝爾綱定理 <span class="tag">#91</span></h2>
+  <div class="body">
+    <p class="lead">完备度量空間不能被可數個「稀疏集」吃掉。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>若 $X$ 是完备度量空間，$(F_n)$ 是閉集序列且每個 $F_n$ 內部為空，
+      則 $\bigcup_n F_n\ne X$。
+      等價地，可數個無處稠密集的聯集不可能是整個空間。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它是「典型性」的定理</div>
+      <p>貝爾綱定理說明：典型連續函數<strong>處處不可微</strong>。
+      因為可微函數在某個子集上是可數個零內點閉集的並，
+      而可微函數全體是 $C[0,1]$ 裡的零測度集。</p>
+      <p>它也是「存在性」的引擎：
+      <ul style="margin:.2rem 0 0">
+        <li>開映射定理；</li>
+        <li>一致有界原理（Baire 類）；</li>
+        <li>Banach–Steinhaus 定理；</li>
+        <li>線性方程的解的存在性。</li>
+      </ul>
+      共同模式：把問題寫成「某個可數個閉集的並是空的」，
+      然後用反證法。</p>
+    </div>
+
+    {{lean:t91_baire|對照：Baire 空間的刻画——不可數個開集的交集有非空內部}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：完备性不可省</div>
+      <p>$\mathbb{Q}$ 是可數的，所以它是可數個單點的聯集；
+      每個單點在 $\mathbb{Q}$ 中處處稠密（因為 $\mathbb{Q}$ 沒有孤立點）。
+      於是 $\mathbb{Q}$ 違反貝爾綱定理——因為它不完备。</p>
+      <p>另一個陷阱：貝爾綱定理的結論是「聯集<strong>不</strong>等於整個空間」，
+      不是「聯集是空集」。這兩者差一個稠密性。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>5.4 克萊因–米爾曼定理 <span class="tag">#92</span></h2>
+  <div class="body">
+    <p class="lead">緊緻凸集由它的「極端點」決定。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>若 $K$ 是局部凸 Hausdorff 拓撲向量空間中的緊緻凸集，
+      則 $K$ 等於其極端點集合 $\mathrm{ext}(K)$ 的閉凸包。</p>
+      <p>其中 $x$ 是極端點，若 $x=\lambda a+(1-\lambda)b$（$0<\lambda<1$，
+      $a,b\in K$）則 $a=b=x$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼極點如此特別</div>
+      <p>在有限維，緊緻凸多面體是由它的頂點完全決定的——
+      這是線性規劃裡「單純形法」的幾何基礎：
+      最優解必可在某個頂點（極端點）上找到。</p>
+      <p>克萊因–米爾曼定理是這件事的無窮維版本。
+      它的另一個後果是 Milman 定理：
+      若 $K$ 是緊緬凸集，則 $K$ 中每個<strong>重心</strong>都在
+      某個極端點的凸包中——於是「平均」保留了極端點的資訊。</p>
+    </div>
+
+    {{lean:t92_krein_milman|對照：Krein–Milman 定理——緊緻凸集是極端點集合的閉凸包}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：需要 Hausdorff 與局部凸</div>
+      <p>去掉 Hausdorff 或局部凸性，結論可能失敗。
+      另外在非有限維空間中，$K$ 可能是<strong>全</strong>由極端點組成
+      （例如 Hilbert 空間的單位球面沒有非極端點？不對——
+      單位球面本身每個點都是極端點，但閉凸包是整個球）。
+      重點是：說明你<strong>不必</strong>知道整個 $K$，
+      只要知道極端點就夠了。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>5.5 普朗歇爾定理 <span class="tag">#93</span></h2>
+  <div class="body">
+    <p class="lead">傅立葉變換保持總能量。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>Fourier 變換可擴充為 $L^2(\mathbb{R}^n)$ 上的等距（么正）算子，
+      且</p>
+      <p>$$\|\hat f\|_2=\|f\|_2,$$</p>
+      <p>逆變換就是它的共軛算子。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「幺正」三個字很重要</div>
+      <p>Fourier 變換不是保持範數，而是<strong>幺正</strong>——
+      乘上一個常數因子使範數不變。
+      這個常數必須與 $n$ 有關（$2^{-n/2}$ 或類似的），
+      與慣例相關。</p>
+      <p>在有限維的類比中，這就是<strong>Parseval 恆等式</strong>：
+      $\sum_k |\hat f_k|^2 = \sum_k|f_k|^2$。
+      它的物理意義是能量守恆：
+      時域的能量等於頻域的能量。</p>
+      <p>推廣到 $L^p$（Hausdorff–Young 定理）與
+      $L^\infty$（被控於 $L^1$ 範數），
+      構成 Fourier 分析的三個基本定理。</p>
+    </div>
+
+    {{lean:t93_plancherel|對照：資料處理不等式——KL 散度在通道下不增（能量守恆的對照）}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：$L^1$ 上不成立</div>
+      <p>Fourier 變換在 $L^1$ 上一般<strong>不</strong>是 $L^2$ 算子，
+      而且一個 $L^1\cap L^2$ 函數的 Fourier 變換未必在 $L^2$。
+      「$\|\hat f\|_2=\|f\|_2$」只在 $L^2$ 上（或作近似極限）才對。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>5.6 伯克霍夫遍歷定理 <span class="tag">#94</span></h2>
+  <div class="body">
+    <p class="lead">時間平均會記住空間平均。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>設 $(X,\mu,T)$ 是保測度系統，$f\in L^1$。則</p>
+      <p>$$\frac1n\sum_{k=0}^{n-1}f(T^k x)\longrightarrow \int f\,d\mu$$</p>
+      <p>幾乎處處成立。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">物理直覺</div>
+      <p>如果系統是「混合」的（ergodic），長期觀測到的平均
+      就是整個空間的平均——無論你從哪個出發點開始。</p>
+      <p>這解釋了統計物理中的「平衡態」：
+      微觀動力學的細節被時間平均抹去，只留下宏觀的相空間平均值。</p>
+      <p>數學上，Birkhoff 平均
+      $\frac1n\sum_{k<n}f\circ T^k$ 是 $L^1$ 中的強收斂，
+      而在遍歷系統上收斂到不變函數。
+      這是「von Neumann 平均遍歷定理」的加強版本。</p>
+    </div>
+
+    {{lean:t94_birkhoff_ergodic|對照：Birkhoff 平均的定義——沿軌道迭代的時間平均}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：遍歷性是額外假設</div>
+      <p>Birkhoff 定理本身<strong>不要求</strong>遍歷性——
+      極限是某個 $T$-不變函數。只有當系統遍歷時，這個極限才是
+      常數 $\int f\,d\mu$。</p>
+      <p>把「Birkhoff 定理」直接說成「極限是 $\int f$」是常見的表述錯誤。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s7">
+  <h2>5.7 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>黎曼映射定理是保角映射的頂峰；Picard 大定理刻畫本性奇點的極端行為。</li>
+      <li>貝爾綱定理是「典型性」的來源：典型連續函數處處不可微。</li>
+      <li>Krein–Milman 定理把凸體的資訊壓縮到極端點，是線性規劃的幾何根基。</li>
+      <li>Plancherel 定理說 Fourier 變換在 $L^2$ 上幺正——能量守恆的數學表達。</li>
+      <li>Birkhoff 遍歷定理把微觀軌道與宏觀平均連結起來。</li>
+    </ul>
+  </div>
+</section>

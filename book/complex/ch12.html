@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 12 章　附錄：學習路線與練習 — 複分析</title>
+<meta name="description" content="四階段路線、讀 mathlib 的方式與練習題。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">複分析</a></h1>
+  <span class="sub">第 12 章　附錄：學習路線與練習</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch12.html">第 12 章</a>
+  <a class="btn" href="ch11.html">← 上章</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>12.1 學習路線 <span class="tag">導論</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">四個階段</div>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>對象與函數</strong>（第 1–4 章）：複數、指數、對數、可微與解析；</li>
+        <li><strong>核心定理</strong>（第 5–7 章）：Cauchy 積分定理與公式、留數、最大模與 Liouville、Schwarz；</li>
+        <li><strong>幾何</strong>（第 8 章）：保角映射與 Möbius 變換；</li>
+        <li><strong>應用</strong>（第 9–11 章）：多項式根、調和函數、極限與值分布。</li>
+      </ol>
+      <p>每階段配一個小目標：例如第 5 章證明
+      「$\int_0^{2\pi}e^{z\cos\theta}\cos(z\sin\theta)d\theta=2\pi$」。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">數學背景需求</div>
+      <p>本書需要第 7 冊《分析學》的極限與連續性、
+      第 8 冊《微積分》的微分與積分、
+      第 9 冊《向量微積分》的格林公式（用於理解 Cauchy 積分定理與 Green 公式的關係）、
+      第 10 冊《測度論》的 Lebesgue 積分（用於 Poisson 與 Jensen 公式）。</p>
+      <p>第 4 冊《線性代數》的行列式在多項式根的計數中會用到。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>12.2 讀 mathlib 的方式 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">目錄就是地圖</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>Analysis/Complex/Basic.lean</code>：複數的拓撲與結構；</li>
+        <li><code>Exponential.lean</code>、<code>SpecialFunctions/Complex/Log.lean</code>：指數與對數；</li>
+        <li><code>CauchyIntegral.lean</code>：Cauchy 積分定理與公式的核心；</li>
+        <li><code>Schwarz.lean</code>、<code>Liouville.lean</code>、<code>OpenMapping.lean</code>：三大定理；</li>
+        <li><code>Harmonic/</code>、<code>Poisson.lean</code>、<code>JensenFormula.lean</code>：調和分析。</li>
+      </ul>
+      <p>每個檔案開頭都有模組說明，說明它在整體架構中的角色。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">命名的兩個世界</div>
+      <p>mathlib 的複分析大量使用「實分析的名稱 + 複的限定」：
+      <code>DiffContOnCl.circleAverage_smul_div</code>、
+      <code>AnalyticOnNhd.circleAverage_log_norm</code>。</p>
+      <p>看到 <code>circleAverage</code> 就知道是圓周平均；
+      看到 <code>off_countable</code> 就知道定理用到
+      「例外點可數」這個技術假設（用來處理奇點）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>12.3 練習題 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">由易到難</div>
+      <ol style="margin:.2rem 0 0">
+        <li>證明：$e^{z+w}=e^ze^w$ 蕴含 $|e^z|=e^{\mathrm{Re}z}$；</li>
+        <li>計算 $\oint_{|z|=1}\frac{dz}{z}$ 與 $\oint_{|z|=1}\frac{dz}{z-a}$（$|a|\ne1$）；</li>
+        <li>用留數定理計算 $\int_{-\infty}^{\infty}\frac{dx}{x^2+1}$；</li>
+        <li>證明：若 $f$ 全純且 $|f|$ 有界，則 $f$ 為常數（Liouville）；</li>
+        <li>證明 Schwarz 引理，並用它刻畫 $\mathbb D$ 的自同構；</li>
+        <li>用代數基本定理證明「多項式的根在凸包內」（Gauss–Lucas）；</li>
+        <li>證明 Poisson 公式，並用它導出上半平面有界調和函數為常數。</li>
+      </ol>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一句話</div>
+      <p>複分析的核心技術只有一個：
+      <strong>把區域內的訊息搬到邊界上，再用邊界上的代數或估計解決問題</strong>。
+      幾乎所有定理都是這句話的不同版本。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>12.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>四階段路線，每階段配一個小目標。</li>
+      <li>mathlib 的複分析檔名即地圖。</li>
+      <li>核心技術：把內部訊息搬到邊界。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch11.html"><span class="lbl">← 第 11 章</span>積分形式與極限</a>
+<a class="next" href="index.html"><span class="lbl">讀完了 →</span>回到本書目錄</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>複數的結構</a>
+<a href="ch02.html"><span class="n">02</span>複指數</a>
+<a href="ch03.html"><span class="n">03</span>輻角與複對數</a>
+<a href="ch04.html"><span class="n">04</span>可微與解析</a>
+<a href="ch05.html"><span class="n">05</span>Cauchy 積分定理與公式</a>
+<a href="ch06.html"><span class="n">06</span>奇點與留數</a>
+<a href="ch07.html"><span class="n">07</span>最大模、Liouville 與 Schwarz</a>
+<a href="ch08.html"><span class="n">08</span>保角映射與 Möbius 變換</a>
+<a href="ch09.html"><span class="n">09</span>多項式與根</a>
+<a href="ch10.html"><span class="n">10</span>調和函數</a>
+<a href="ch11.html"><span class="n">11</span>積分形式與極限</a>
+<a href="ch12.html" class="active"><span class="n">12</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

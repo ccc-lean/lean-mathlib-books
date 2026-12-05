@@ -184,3 +184,52 @@ figcaption{font-size:.8rem;color:var(--muted);margin-top:.4rem}
 .chapnav a.next{text-align:right}
 .chapnav a:hover{border-color:var(--accent);background:var(--accent-soft)}
 .chapnav .lbl{display:block;color:var(--muted);font-size:.75rem}
+
+/* ============================================================================
+ * 首頁（各書首頁 + 總目錄）共用樣式
+ *   所有書的首頁都用同一組 class（.hero / .cards / .card / .howto），
+ *   樣式只在此處定義一次，index.html 不再各自內嵌 <style>。
+ * ==========================================================================*/
+
+/* 首頁 hero */
+.hero{text-align:center;padding:2.6rem 1.2rem 1.8rem;border:1px solid var(--line);
+  border-radius:14px;background:var(--panel);margin-bottom:1.6rem}
+.hero h2{margin:0 0 .45rem;font-size:1.9rem;letter-spacing:.01em}
+.hero .tagline{color:var(--muted);font-size:1.02rem;margin:0 0 1.1rem}
+.hero .math{font-size:1.05rem;color:var(--accent);margin:.6rem 0 1.1rem}
+.hero .row{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:.4rem}
+
+/* 首頁導言段 */
+.lead-in{max-width:44em;margin:0 auto 1.6rem;font-size:1.04rem}
+.prose .lead-in{text-align:center}
+
+/* 卡片網格（章節卡片 .card / 書籍卡片 .book 共用同一套外觀） */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:1rem;
+  max-width:1180px;margin:0 auto}
+a.card,a.book{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;
+  background:var(--bg);overflow:hidden;transition:border-color .15s,box-shadow .15s;
+  text-decoration:none;color:inherit}
+a.card:hover,a.book:hover{border-color:var(--accent);box-shadow:var(--shadow)}
+.card-head,.book-head{display:flex;align-items:baseline;gap:.55rem;padding:.65rem .9rem;
+  background:var(--panel);border-bottom:1px solid var(--line)}
+.card-head .n,.book-head .n{font-family:"JetBrains Mono",Menlo,monospace;font-size:.72rem;color:var(--muted)}
+.card-head .t,.book-head .t{font-weight:700;font-size:.98rem;font-family:"Noto Sans TC","PingFang TC",sans-serif}
+.card-body,.book-body{padding:.75rem .9rem;flex:1;font-size:.88rem;
+  font-family:"Noto Sans TC","PingFang TC",sans-serif;line-height:1.7}
+.card-body p,.book-body p{margin:0}
+.card-foot,.book-foot{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;
+  padding:.5rem .9rem;border-top:1px solid var(--line);background:var(--panel);
+  font-family:"JetBrains Mono",Menlo,monospace;font-size:.76rem;color:var(--muted)}
+.card-foot .go,.book-foot .go{margin-left:auto;color:var(--accent)}
+a.card:hover .card-foot .go,a.book:hover .book-foot .go{text-decoration:underline}
+.book-foot .tag{border:1px solid var(--line);border-radius:99px;padding:.05rem .5rem}
+.book-body .todo{color:var(--muted);font-size:.82rem;margin-top:.5rem}
+
+/* 首頁說明框 */
+.howto{max-width:52em;margin:2rem auto 0;border:1px solid var(--line);border-radius:12px;
+  background:var(--panel);padding:1.1rem 1.3rem}
+.howto h3{margin:.1rem 0 .6rem;font-size:1rem;font-family:"Noto Sans TC","PingFang TC",sans-serif}
+.howto ul{margin:.3rem 0;padding-left:1.3rem}
+.howto li{margin:.3rem 0;font-size:.93rem}
+
+@media(max-width:640px){.hero h2{font-size:1.35rem}}

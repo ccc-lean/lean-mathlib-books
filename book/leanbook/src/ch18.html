@@ -1,0 +1,87 @@
+<section class="sec" id="s1">
+  <h2>18.1 什麼是 elaborator <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把表面語法變成核心項的那個程式。</p>
+
+    <div class="box note">
+      <div class="hd">elaborator 做的事</div>
+      <ol style="margin:.2rem 0 0">
+        <li>把語法（Syntax）解析成一個「未確定的項」；</li>
+        <li>推斷型別：把隱式參數補上、把 metavariable 實例化；</li>
+        <li>呼叫 instance 搜尋；</li>
+        <li>套用重寫（simp、rw 等）；</li>
+        <li>最後核對兩邊型別一致。</li>
+      </ol>
+      <p>所有「自動補上」的東西都發生在這裡——
+      所以當自動補錯時，錯的是 elaborator 的推斷。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">macro vs elab</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>macro</strong>：把語法換成另一段語法／項，之後照常推斷；</li>
+        <li><strong>elab</strong>：接管整個過程，可以做任意複雜的推斷與檢查。</li>
+      </ul>
+      <p>能用 macro 就用 macro；需要「根據型別決定行為」時才用 elab。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>18.2 定義一個指令 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:elab_check|對照：elab——定義一個新的指令，並在推導中呼叫 meta 程式}}
+
+    <div class="box note">
+      <div class="hd">指令的三段式</div>
+      <div class="math-block">$$\texttt{elab}\ \text{語法}\ :\ \texttt{類別}\ \Rightarrow\ \texttt{do}\ \{\ \dots\ \}$$</div>
+      <p>語法部分決定「怎麼解析」；
+      類別決定「在哪裡執行」（<code>command</code>／<code>tactic</code>／
+      <code>term</code>）；<code>do</code> 區塊則是實際的 meta 程式。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>meta 程式裡的錯誤訊息對使用者不友善，
+      因為他們看到的是「內部錯誤」。
+      好的擴充應該用 <code>throwError</code> 給出可讀的訊息。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>18.3 一個策略指令 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:elab_generalize|對照：自訂 tactic——把等式兩邊一般化}}
+
+    {{lean:elab_basify|對照：另一個自訂 tactic——把目標化為基底形式}}
+
+    <div class="box note">
+      <div class="hd">寫 tactic 的骨架</div>
+      <div class="math-block">$$\texttt{elab "myTac" : tactic => \texttt{focus do}\ \{\ \dots\ \}$$</div>
+      <p>典型流程：
+      取得目標 (<code>liftMetaTactic</code>、<code>getMainGoal</code>)、
+      檢查目標形狀 (<code>whnf</code>、<code>isDefEq</code>)、
+      產生新目標 (<code>apply</code>、<code>mkLambdaFVars</code>)、
+      或直接關閉 (<code>closeMainGoalUsing</code>)。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">與 mathlib 的關係</div>
+      <p>mathlib 的所有 tactic 都是這樣寫的。
+      讀 <code>Mathlib/Tactic/</code> 下的原始碼，
+      是學習 meta 程式設計最好的途徑。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>18.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>elaborator 負責推斷、搜尋 instance、套用重寫。</li>
+      <li><code>elab</code> 定義新指令；能macro就macro。</li>
+      <li>tactic = 取得目標、檢查形狀、產生或關閉目標。</li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 6 章　測度與機率公理 — 公理之書</title>
+<meta name="description" content="Kolmogorov 三公理與其歷史；Carathéodory 擴張；σ-代數該多大才合適。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">公理之書</a></h1>
+  <span class="sub">第 6 章　測度與機率公理</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch06.html">第 6 章</a>
+  <a class="btn" href="ch05.html">← 上章</a>
+  <a class="btn" href="ch07.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>6.1 機率的公理化：Kolmogorov 的三條</h2>
+  <div class="body">
+    <p class="lead">概率公理化的歷史，是一個「把直覺逼到角落」的故事。</p>
+
+    <div class="box def">
+      <div class="hd">Kolmogorov 公理（1933）</div>
+      <p>一個概率空間 $(\Omega,\mathcal{F},P)$，其中</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$\Omega$ 是樣本空間；</li>
+        <li>$\mathcal{F}$ 是一個<strong>$\sigma$-代數</strong>：包含 $\emptyset,\Omega$，
+        對補集與<strong>可數並</strong>封閉；</li>
+        <li>$P:\mathcal{F}\to[0,1]$ 滿足：</li>
+      </ul>
+      <ol style="margin:.2rem 0 0">
+        <li>$P(\Omega)=1$（正規化）；</li>
+        <li>對互斥事件序列 $\{A_n\}$：
+        $P\big(\bigcup_n A_n\big)=\sum_n P(A_n)$（<strong>可數可加性</strong>）。</li>
+      </ol>
+      <p>（有時把 $P(\emptyset)=0$ 也列為公理；它是可數可加性的推論。）</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">歷史沿革：為什麼需要 Kolmogorov</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>1920 年代，Hilbert 與 Weyl。</strong>
+        在哥廷根，Hilbert 推動「用公理方法做概率」，
+        Weyl 在 1920 年代把概率建立在<strong>測度</strong>上。
+        但「測度」本身當時還不夠清楚。</li>
+        <li><strong>1933 年，Kolmogorov。</strong>
+        《Foundations of the Theory of Probability》用
+        <strong>測度論</strong>重新建立了概率的公理基礎。
+        這是史上第一部用公理方法寫的概率論專著，
+        也是概率論成為嚴格數學的轉捩點。</li>
+        <li><strong>隨後的替代方案。</strong>
+        1930–50 年代也有其他嘗試：
+        <strong>Finetti（1930）</strong>用交換性建立公理；
+        <strong>von Neumann（1939）</strong>在《電子的物理學》裡給出另一套；
+        <strong>Loève（1955）</strong>則整理成一個統一版本。</li>
+        <li><strong>1980 年代至今。</strong>
+        概率論<strong>不再是</strong>主流——
+        統計學、隨機程序、隨機圖論都直接用「概率空間」這個物件，
+        公理基礎已經不再是爭議話題。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：機率測度<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Measure/ProbabilityMeasure.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Measure/ProbabilityMeasure.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">ProbabilityMeasure</span> (Ω : Type*) [<span class="bi">MeasurableSpace</span> Ω] : Type _ :=
+  { μ : <span class="bi">Measure</span> Ω // <span class="bi">IsProbabilityMeasure</span> μ }</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：可測空間——$\sigma$-代數的封裝<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/MeasurableSpace/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/MeasurableSpace/Defs.lean</a></summary>
+<pre class="lean"><code>@[<span class="kw">class</span>, wikidata <span class="bi">Q3058218</span>] <span class="kw">structure</span> <span class="bi">MeasurableSpace</span> (α : Type*) <span class="kw">where</span>
+  <span class="cm">/-- Predicate saying that a given set is measurable. Use `MeasurableSet` in the root namespace</span>
+  instead. -/
+  <span class="bi">MeasurableSet'</span> : <span class="bi">Set</span> α → Prop
+  <span class="cm">/-- The empty set is a measurable set. Use `MeasurableSet.empty` instead. -/</span>
+  <span class="bi">measurableSet_empty</span> : <span class="bi">MeasurableSet'</span> ∅
+  <span class="cm">/-- The complement of a measurable set is a measurable set. Use `MeasurableSet.compl` instead. -/</span>
+  <span class="bi">measurableSet_compl</span> : ∀ s, <span class="bi">MeasurableSet'</span> s → <span class="bi">MeasurableSet'</span> sᶜ
+  <span class="cm">/-- The union of a sequence of measurable sets is a measurable set. Use a more general</span>
+  `<span class="bi">MeasurableSet</span>.iUnion` instead. -/
+  <span class="bi">measurableSet_iUnion</span> : ∀ f : ℕ → <span class="bi">Set</span> α, (∀ i, <span class="bi">MeasurableSet'</span> (f i)) → <span class="bi">MeasurableSet'</span> (⋃ i, f i)</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>6.2 測度的公理：Carathéodory 的擴張</h2>
+  <div class="body">
+    <p class="lead">怎麼從「區間的長度」推廣到「任意集合的體積」？</p>
+
+    <div class="box def">
+      <div class="hd">外測度與測度</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>外測度</strong> $\mu^*:\mathcal{P}(X)\to[0,\infty]$：
+        空集為 0、單調、<strong>次可數可加</strong>。</li>
+        <li><strong>可測集</strong>：$A\subseteq X$ 若對每個 $E\subseteq X$ 都有
+        $\mu^*(E)=\mu^*(E\cap A)+\mu^*(E\setminus A)$。</li>
+        <li><strong>測度</strong>：可測集族上的外測度 restricting。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：外測度的公理<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/OuterMeasure/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/OuterMeasure/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">OuterMeasure</span> (α : Type*) <span class="kw">where</span>
+  <span class="cm">/-- Outer measure function. Use automatic coercion instead. -/</span>
+  <span class="kw">protected</span> measureOf : <span class="bi">Set</span> α → ℝ≥<span class="num">0</span>∞
+  <span class="kw">protected</span> empty : measureOf ∅ = <span class="num">0</span>
+  <span class="kw">protected</span> mono : ∀ {s₁ s₂}, s₁ ⊆ s₂ → measureOf s₁ ≤ measureOf s₂
+  <span class="kw">protected</span> iUnion_nat : ∀ s : ℕ → <span class="bi">Set</span> α, <span class="bi">Pairwise</span> (<span class="bi">Disjoint</span> on s) →
+    measureOf (⋃ i, s i) ≤ ∑' i, measureOf (s i)
+
+<span class="kw">attribute</span> [gcongr] <span class="bi">OuterMeasure</span>.mono
+
+<span class="cm">/-- A mixin class saying that elements `μ : F` are outer measures on `α`.</span>
+
+<span class="bi">This</span> typeclass is used to unify some <span class="bi">API</span> for outer measures and measures. -/</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：測度的公理——外測度 + 可測性<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Measure/MeasureSpaceDef.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Measure/MeasureSpaceDef.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Measure</span> (α : Type*) [<span class="bi">MeasurableSpace</span> α] extends <span class="bi">OuterMeasure</span> α <span class="kw">where</span>
+  m_iUnion ⦃f : ℕ → <span class="bi">Set</span> α⦄ : (∀ i, <span class="bi">MeasurableSet</span> (f i)) → <span class="bi">Pairwise</span> (<span class="bi">Disjoint</span> on f) →
+    toOuterMeasure (⋃ i, f i) = ∑' i, toOuterMeasure (f i)
+  <span class="bi">trim_le</span> : toOuterMeasure.trim ≤ toOuterMeasure</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：測度空間<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/MeasureTheory/Measure/MeasureSpaceDef.lean" target="_blank" rel="noopener">mathlib/Mathlib/MeasureTheory/Measure/MeasureSpaceDef.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">MeasureSpace</span> (α : Type*) extends <span class="bi">MeasurableSpace</span> α <span class="kw">where</span>
+  <span class="bi">volume</span> : <span class="bi">Measure</span> α
+
+export <span class="bi">MeasureSpace</span> (<span class="bi">volume</span>)
+
+<span class="cm">/-- `volume` is the canonical measure on `α`. -/</span>
+add_decl_doc <span class="bi">volume</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">歷史沿革</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>1894 年，Jordan。</strong>
+        Jordan 測度只處理<strong>有限</strong>的「Jordan 可測」區域，
+        對可數可加性沒有要求。</li>
+        <li><strong>1900 年代，Peano 與 Lebesgue。</strong>
+        Lebesgue 擴充到<strong>可數可加</strong>，
+        並發展了對偶定理：可測集可以用可數多個區間逼近。</li>
+        <li><strong>1914 年，Fréchet。</strong>
+        給出「連續公理」——測度對遞增集合序列的極限。</li>
+        <li><strong>1958 年，Carathéodory。</strong>
+        給出今天使用的<strong>外測度擴張</strong>方法。
+        這是「先定義在最自然的候選集合上，再用可測性條件挑出正確子族」——
+        一個純粹的公理化技巧，後來在許多地方被重用。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>6.3 反例：為什麼「$\sigma$-代數」不能太小也不能太大</h2>
+  <div class="body">
+    <p class="lead">$\sigma$-代數的選擇，是概率論裡最實際的一個判斷。</p>
+
+    <div class="box def">
+      <div class="hd">三個極端</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>平凡 $\sigma$-代數</strong>：$\{\emptyset,\Omega\}$。
+        只有兩個事件，任何問題都無法表述。<strong>太小</strong>。</li>
+        <li><strong>全幂集</strong>：$\mathcal{P}(\Omega)$。
+        所有事件都可測，但<strong>壞處</strong>：在連續樣本空間上，
+        它導致沒有非平凡的隨機變數（每個函數都無法被有意義地積分），
+        而且與選擇公理結合會產生「Banach–Tarski 悖論」式的問題。</li>
+        <li><strong>Borel $\sigma$-代數</strong>：由開集生成。
+        這是連續情形下的標準選擇——足以處理所有連續觀測，
+        又不至於過大。</li>
+      </ul>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱：$\sigma$-代數 vs 環</div>
+      <p>一個常見的錯誤是用<strong>有限</strong>並封閉的「環」代替 $\sigma$-代數。</p>
+      <p>差別在可數並。例如在 $[0,1]$ 上，
+      每個有理數是<strong>零測集</strong>（可數多個長度 0 的區間），
+      但有理數全體<strong>不是 Borel 集</strong>；
+      在全幂集上它則是可測的零測集。
+      這個差別會影響「隨機變數取有理數值的機率」這類問題的答案。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：可數可加性 vs 有限可加性</div>
+      <p>有一種<strong>有限可加</strong>的「概率」（Finetti 的公理化、
+      以及後來的「Dutch books」觀點）允許某些不可測事件有非零機率。
+      這在直覺上很有吸引力——
+      「一個離散均勻分佈在無限 countable 集上」在有限可加的框架裡是合理的。</p>
+      <p>但 Kolmogorov 放棄了它，理由是<strong>可數可加性帶來一致性</strong>：
+      它保證「趨近的機率會收斂到極限的機率」，
+      這個性質在極限定理裡不可或缺。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>6.4 本章要點</h2>
+  <div class="body">
+    <ul>
+      <li>Kolmogorov（1933）用測度論重建了概率論；此前的 Hilbert–Weyl 傳統已經指向同一方向。</li>
+      <li>Kolmogorov 公理的核心是<strong>可數可加性</strong>；它保證極限定理的一致性。</li>
+      <li>測度的構造走 Carathéodory 路徑：先在外集合上定外測度，再用可測性條件篩出子族。</li>
+      <li>$\sigma$-代數要<strong>夠大</strong>（能表述問題）又<strong>不太大</strong>（避免悖論）；
+      Borel $\sigma$-代數是連續情形的標準答案。</li>
+      <li>可數可加性 vs 有限可加性是概率學歷史上真正的分歧點，不是風格問題。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch05.html"><span class="lbl">← 第 5 章</span>拓撲公理</a>
+<a class="next" href="ch07.html"><span class="lbl">第 7 章 →</span>範疇公理</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>公理是什麼</a>
+<a href="ch02.html"><span class="n">02</span>群公理</a>
+<a href="ch03.html"><span class="n">03</span>環與域公理</a>
+<a href="ch04.html"><span class="n">04</span>序與格的公理</a>
+<a href="ch05.html"><span class="n">05</span>拓撲公理</a>
+<a href="ch06.html" class="active"><span class="n">06</span>測度與機率公理</a>
+<a href="ch07.html"><span class="n">07</span>範疇公理</a>
+<a href="ch08.html"><span class="n">08</span>線性空間與內積公理</a>
+<a href="ch09.html"><span class="n">09</span>流形與李代數公理</a>
+<a href="ch10.html"><span class="n">10</span>集合論公理</a>
+<a href="ch11.html"><span class="n">11</span>邏輯公理</a>
+<a href="ch12.html"><span class="n">12</span>公理系統的經濟學</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

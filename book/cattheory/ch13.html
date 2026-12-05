@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 13 章　Yoneda 引理 — 範疇論</title>
+<meta name="description" content="表示、萬能性質與「一切都是相對的」。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">範疇論</a></h1>
+  <span class="sub">第 13 章　Yoneda 引理</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch13.html">第 13 章</a>
+  <a class="btn" href="ch12.html">← 上章</a>
+  <a class="btn" href="ch14.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>13.1 萬能性質 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">用「和所有東西都有自然映射」來刻畫一個對象。</p>
+
+    <div class="box note">
+      <div class="hd">兩種風格</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>元素式</strong>：給定一個具體的 $X$，描述它能做什麼；</li>
+        <li><strong>萬能式</strong>：給定一個形狀的圖式，描述能裝進去的「容器」。</li>
+      </ul>
+      <p>範疇論偏愛萬能式：因為它與具體元素無關，
+      只依賴範疇的結構。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（表示）</div>
+      <p>一個函子 $F:\mathcal C\to\mathbf{Set}$ 稱為由 $A$ <strong>表示</strong>，
+      若 $F$ 自然同構於 $\mathcal C(A,-)$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼用 $\mathcal C(A,-)$</div>
+      <p>因為 $\mathcal C(A,-)(X)=\mathcal C(A,X)$ 正是
+      「從 $A$ 出發的所有映射」——$A$ 的「元素」在集合論中的表現。</p>
+      <p>所以「$F$ 被 $A$ 表示」意思是：
+      $F$ 只不過是 $A$ 的元素在換個方式看。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>13.2 Yoneda 引理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：Yoneda 函子——把物件變成「從它出發的所有映射」<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Yoneda.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Yoneda.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">yoneda</span> : <span class="bi">C</span> ⥤ <span class="bi">C</span>ᵒᵖ ⥤ Type v₁ <span class="kw">where</span>
+  obj <span class="bi">X</span> :=
+    { obj <span class="bi">Y</span> := (unop <span class="bi">Y</span>) ⟶ <span class="bi">X</span>
+      map f := ↾<span class="kw">fun</span> g ↦ f.unop ≫ g }
+  map f :=
+    { app _ := ↾<span class="kw">fun</span> g ↦ g ≫ f }
+
+<span class="cm">/-- Unification hint for `(yoneda.obj X).obj (op Y) = Y ⟶ X`. -/</span>
+unif_hint yoneda_obj_obj_eq_hom (<span class="bi">X</span> <span class="bi">X'</span> <span class="bi">Y</span> <span class="bi">Y'</span> : <span class="bi">C</span>) <span class="kw">where</span>
+  <span class="bi">X</span> ≟ <span class="bi">X'</span>
+  <span class="bi">Y</span> ≟ <span class="bi">Y'</span> ⊢
+  (<span class="bi">yoneda</span>.obj <span class="bi">X</span>).obj (op <span class="bi">Y</span>) ≟ <span class="bi">Y'</span> ⟶ <span class="bi">X'</span>
+
+<span class="cm">/-- Unification hint for `(yoneda.obj X).obj Y = unop Y ⟶ X`. -/</span>
+unif_hint yoneda_obj_obj_eq_hom' (<span class="bi">X</span> <span class="bi">X'</span> : <span class="bi">C</span>) (<span class="bi">Y</span> <span class="bi">Y'</span> : <span class="bi">C</span>ᵒᵖ) <span class="kw">where</span>
+  <span class="bi">X</span> ≟ <span class="bi">X'</span>
+  <span class="bi">Y</span> ≟ <span class="bi">Y'</span> ⊢
+  (<span class="bi">yoneda</span>.obj <span class="bi">X</span>).obj <span class="bi">Y</span> ≟ unop <span class="bi">Y'</span> ⟶ <span class="bi">X'</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：餘 Yoneda 函子——對偶版本<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Yoneda.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Yoneda.lean</a></summary>
+<pre class="lean"><code><span class="kw">abbrev</span> <span class="bi">coyoneda</span> : <span class="bi">C</span>ᵒᵖ ⥤ <span class="bi">C</span> ⥤ Type v₁ := <span class="bi">yoneda</span>.flip
+
+<span class="cm">/-- Unification hint for `(coyoneda.obj (op X)).obj Y = X ⟶ Y`. -/</span>
+unif_hint coyoneda_obj_obj_eq_hom (<span class="bi">X</span> <span class="bi">X'</span> <span class="bi">Y</span> <span class="bi">Y'</span> : <span class="bi">C</span>) <span class="kw">where</span>
+  <span class="bi">X</span> ≟ <span class="bi">X'</span>
+  <span class="bi">Y</span> ≟ <span class="bi">Y'</span> ⊢
+  (<span class="bi">coyoneda</span>.obj (op <span class="bi">X</span>)).obj <span class="bi">Y</span> ≟ <span class="bi">X'</span> ⟶ <span class="bi">Y'</span>
+
+<span class="cm">/-- Unification hint for `(coyoneda.obj Y).obj X = unop Y ⟶ X`. -/</span>
+unif_hint coyoneda_obj_obj_eq_hom' (<span class="bi">X</span> <span class="bi">X'</span> : <span class="bi">C</span>) (<span class="bi">Y</span> <span class="bi">Y'</span> : <span class="bi">C</span>ᵒᵖ) <span class="kw">where</span>
+  <span class="bi">X</span> ≟ <span class="bi">X'</span>
+  <span class="bi">Y</span> ≟ <span class="bi">Y'</span> ⊢
+  (<span class="bi">coyoneda</span>.obj <span class="bi">Y</span>).obj <span class="bi">X</span> ≟ unop <span class="bi">Y'</span> ⟶ <span class="bi">X'</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：Yoneda 引理——表示函子與其表示元的自然同構<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Yoneda.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Yoneda.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">yonedaLemma</span> : <span class="bi">yonedaPairing</span> <span class="bi">C</span> ≅ <span class="bi">yonedaEvaluation</span> <span class="bi">C</span> :=
+  <span class="bi">NatIso</span>.ofComponents
+    (<span class="kw">fun</span> _ ↦ <span class="bi">Equiv</span>.toIso (<span class="bi">yonedaEquiv</span>.trans <span class="bi">Equiv</span>.ulift.symm))
+    (<span class="kw">by</span> <span class="kw">intro</span> (<span class="bi">X</span>, <span class="bi">F</span>) (<span class="bi">Y</span>, <span class="bi">G</span>) f
+        <span class="bi">ext</span> (a : <span class="bi">yoneda</span>.obj <span class="bi">X</span>.unop ⟶ <span class="bi">F</span>)
+        <span class="kw">apply</span> <span class="bi">ULift</span>.<span class="bi">ext</span>
+        dsimp [<span class="bi">yonedaEvaluation</span>, <span class="bi">yonedaEquiv</span>]
+        <span class="kw">simp</span> [← <span class="bi">NatTrans</span>.naturality_apply])</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：RepresentableBy——「由某個物件表示」這個條件本身<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Yoneda.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Yoneda.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">RepresentableBy</span> (<span class="bi">F</span> : <span class="bi">C</span>ᵒᵖ ⥤ Type v) (<span class="bi">Y</span> : <span class="bi">C</span>) <span class="kw">where</span>
+  <span class="cm">/-- the natural bijection `(X ⟶ Y) ≃ F.obj (op X)`. -/</span>
+  homEquiv {<span class="bi">X</span> : <span class="bi">C</span>} : (<span class="bi">X</span> ⟶ <span class="bi">Y</span>) ≃ <span class="bi">F</span>.obj (op <span class="bi">X</span>)
+  <span class="bi">homEquiv_comp</span> {<span class="bi">X</span> <span class="bi">X'</span> : <span class="bi">C</span>} (f : <span class="bi">X</span> ⟶ <span class="bi">X'</span>) (g : <span class="bi">X'</span> ⟶ <span class="bi">Y</span>) :
+    homEquiv (f ≫ g) = <span class="bi">F</span>.map f.op (homEquiv g) := <span class="kw">by</span> cat_disch</code></pre>
+</details>
+
+    <div class="box def">
+      <div class="hd">Yoneda 引理</div>
+      <p>對任意 $F:\mathcal C\to\mathbf{Set}$，自然變換
+      $\mathcal C(A,-)\Rightarrow F$ 與 $F(A)$ 的元素一一對應，
+      且這個對應是自然的。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Yoneda 引理為什麼重要</div>
+      <ul style="margin:.2rem 0 0">
+        <li>它證明 <strong>自然同構</strong>只由自然變換決定——
+          兩個函子若對所有 $A$ 都有自然同構 $\mathcal C(A,-)\cong F$，
+          那它們就自然同構；</li>
+        <li>它證明「表示」是<strong>唯一到同構</strong>的：
+          若 $A$ 與 $A'$ 都表示 $F$，則 $A\cong A'$；</li>
+        <li>它說明范畴可以完全由它的「測試」決定——
+          這是范畴論「沒有元素」的哲學核心。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「一切都是相對的」</div>
+      <p>Yoneda 嵌入 $A\mapsto\mathcal C(A,-)$ 是完全忠實的：
+      若 $\mathcal C(A,-)\cong\mathcal C(B,-)$，則 $A\cong B$。</p>
+      <p>因此在範疇論中，「$A$ 是什麼」可以完全由
+      「別人如何看待 $A$」來回答——
+      這與集合論的根本分歧所在。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>13.3 陪範疇與 Yoneda <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">陪範疇的萬能性質</div>
+      <p>對 $F:\mathcal C\to\mathcal D$，陪範疇
+      $\mathcal C\downarrow\mathcal D$ 有投影 $p_1$，
+      而 $p_1$ 是<strong>左伴隨</strong>：</p>
+      <div class="math-block">$$\mathcal C(A,-)\;\cong\;\mathcal C\downarrow\mathcal D(A,p_1-)$$</div>
+      <p>這個等價就是「用陪範疇來檢驗」的具體形式。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">直積的萬能性質</div>
+      <p>同理，$\mathbf{Set}$ 中的直積由
+      $\mathbf{Set}(X\times Y,Z)\cong\mathbf{Set}(X,Z)\times\mathbf{Set}(Y,Z)$
+      刻畫——這是「乘積是萬有的」的範疇論版本。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>Yoneda 引理要求 $F$ 取值在 $\mathbf{Set}$；
+      對 $\mathbf{Ab}$ 之類的範疇，
+      對應的版本是「Yoneda 對偶」而不是同一個陳述。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>13.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>萬能性質用「與所有測試的自然映射」刻畫對象。</li>
+      <li>Yoneda 引理：表示函子的自然變換由元素決定；表示元唯一到同構。</li>
+      <li>Yoneda 嵌入完全忠實：對象由「他人如何看待它」決定。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch12.html"><span class="lbl">← 第 12 章</span>預加性與阿貝爾範疇</a>
+<a class="next" href="ch14.html"><span class="lbl">第 14 章 →</span>雙範疇與偽範疇</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>範疇是什麼</a>
+<a href="ch02.html"><span class="n">02</span>第一批判例</a>
+<a href="ch03.html"><span class="n">03</span>函子</a>
+<a href="ch04.html"><span class="n">04</span>自然變換與卡瑞化</a>
+<a href="ch05.html"><span class="n">05</span>同構與範疇等價</a>
+<a href="ch06.html"><span class="n">06</span>範疇的範疇與對偶</a>
+<a href="ch07.html"><span class="n">07</span>極限與餘極限</a>
+<a href="ch08.html"><span class="n">08</span>具體範疇與陪範疇</a>
+<a href="ch09.html"><span class="n">09</span>伴隨</a>
+<a href="ch10.html"><span class="n">10</span>幺半範疇</a>
+<a href="ch11.html"><span class="n">11</span>編織與閉範疇</a>
+<a href="ch12.html"><span class="n">12</span>預加性與阿貝爾範疇</a>
+<a href="ch13.html" class="active"><span class="n">13</span>Yoneda 引理</a>
+<a href="ch14.html"><span class="n">14</span>雙範疇與偽範疇</a>
+<a href="ch15.html"><span class="n">15</span>導出函子</a>
+<a href="ch16.html"><span class="n">16</span>局部化與提升</a>
+<a href="ch17.html"><span class="n">17</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

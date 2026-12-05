@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 1 章　認識 Lean 4 — Lean 4 詳解</title>
+<meta name="description" content="Lean 是什麼、互動流程與工具鏈。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">Lean 4 詳解</a></h1>
+  <span class="sub">第 1 章　認識 Lean 4</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch01.html">第 1 章</a>
+  <a class="btn" href="ch02.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>1.1 Lean 是什麼 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">一個既是程式語言、又是定理證明器的東西。</p>
+
+    <div class="box note">
+      <div class="hd">兩種用法</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>寫程式</strong>：像 Haskell 一樣的函式式語言，帶型別類、monad、垃圾回收；</li>
+        <li><strong>寫證明</strong>：每個定理都是一個型別為 <code>Prop</code> 的項。</li>
+      </ul>
+      <p>兩者不是兩套東西：<strong>命題即型別，證明即程式</strong>
+      （Curry–Howard 對應）。這是理解 Lean 的唯一入口。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（命題與證明）</div>
+      <p>命題是 <code>Prop</code> 裡的型別；證明是該型別的一個值。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：每個命題都可判定——這是 Lean 的預設假設<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Decidable</span> (p : Prop) <span class="kw">where</span>
+  <span class="cm">/--</span>
+  <span class="bi">Introduces</span> `<span class="bi">Decidable</span> p` using a boolean `<span class="kw">decide</span>` <span class="bi">and</span> a proof of `¬p` <span class="kw">if</span> `<span class="kw">decide</span>` is `false`
+  <span class="bi">or</span> `p` <span class="kw">if</span> `<span class="kw">decide</span>` is `true`.
+  -/
+  <span class="kw">intro</span> ::
+  <span class="cm">/--</span>
+  <span class="bi">Converts</span> a decidable proposition into a `<span class="bi">Bool</span>`.
+
+  <span class="bi">If</span> `p : Prop` is decidable, <span class="kw">then</span> `<span class="kw">decide</span> p : <span class="bi">Bool</span>` is the <span class="bi">Boolean</span> value
+  that is `true` <span class="kw">if</span> `p` is true <span class="bi">and</span> `false` <span class="kw">if</span> `p` is false.
+  -/
+  <span class="kw">decide</span> : <span class="bi">Bool</span>
+  <span class="cm">/--</span>
+  `<span class="kw">decide</span> p` reflects `p`, i.e. `<span class="kw">decide</span> p` is equivalent to `p`. <span class="bi">Reduces</span> to a proof of `p` <span class="bi">or</span> `¬p`
+  depending on the value of `<span class="kw">decide</span> p`.
+  -/
+  <span class="bi">reflects_decide</span> (p) : <span class="kw">decide</span>.<span class="bi">Reflects</span> p
+
+<span class="kw">attribute</span> [implicit_reducible] <span class="bi">Decidable</span>.<span class="kw">decide</span>
+
+<span class="cm">/-- Proves that `p` is decidable by supplying a proof of `¬p` -/</span>
+@[match_pattern] <span class="kw">abbrev</span> <span class="bi">Decidable</span>.isFalse (h : <span class="bi">Not</span> p) : <span class="bi">Decidable</span> p := ⟨false, h⟩
+
+<span class="cm">/-- Proves that `p` is decidable by supplying a proof of `p` -/</span>
+@[match_pattern] <span class="kw">abbrev</span> <span class="bi">Decidable</span>.isTrue (h : p) : <span class="bi">Decidable</span> p := ⟨true, h⟩</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：等式是歸納命題的一個實例<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<pre class="lean"><code><span class="bi">inductive</span> <span class="bi">Eq</span> : α → α → Prop <span class="kw">where</span>
+  <span class="cm">/-- `Eq.refl a : a = a` is reflexivity, the unique constructor of the</span>
+  equality type. <span class="bi">See</span> also `<span class="kw">rfl</span>`, which is usually used instead. -/
+  | refl (a : α) : <span class="bi">Eq</span> a a
+
+
+<span class="cm">/-- Non-dependent recursor for the equality type. -/</span>
+@[<span class="kw">simp</span>] <span class="kw">abbrev</span> <span class="bi">Eq</span>.ndrec.{u1, u2} {α : Sort u2} {a : α} {motive : α → Sort u1} (m : motive a) {b : α} (h : <span class="bi">Eq</span> a b) : motive b :=
+  h.rec m
+
+<span class="cm">/--</span>
+<span class="bi">Heterogeneous</span> equality. `a ≍ b` asserts that `a` <span class="bi">and</span> `b` <span class="kw">have</span> the same
+type, <span class="bi">and</span> casting `a` across the equality yields `b`, <span class="bi">and</span> vice versa.
+
+<span class="bi">You</span> should avoid using <span class="kw">this</span> type <span class="kw">if</span> you can. <span class="bi">Heterogeneous</span> equality does not
+<span class="kw">have</span> all the same properties as `<span class="bi">Eq</span>`, because the assumption that the types of
+`a` <span class="bi">and</span> `b` are equal is often too weak to prove theorems of interest. <span class="bi">One</span>
+public important non-<span class="kw">theorem</span> is the analogue of `<span class="bi">congr</span>`: <span class="bi">If</span> `f ≍ g` <span class="bi">and</span> `x ≍ y`
+<span class="bi">and</span> `f x` <span class="bi">and</span> `g y` are well typed it does not follow that `f x ≍ g y`.
+(<span class="bi">This</span> does follow <span class="kw">if</span> you <span class="kw">have</span> `f = g` instead.) <span class="bi">However</span> <span class="kw">if</span> `a` <span class="bi">and</span> `b` <span class="kw">have</span>
+the same type <span class="kw">then</span> `a = b` <span class="bi">and</span> `a ≍ b` are equivalent.
+-/
+<span class="bi">inductive</span> <span class="bi">HEq</span> : {α : Sort u} → α → {β : Sort u} → β → Prop <span class="kw">where</span>
+  <span class="cm">/-- Reflexivity of heterogeneous equality. -/</span>
+  | refl (a : α) : <span class="bi">HEq</span> a a
+
+<span class="cm">/--</span>
+<span class="bi">The</span> <span class="bi">Boolean</span> values, `true` <span class="bi">and</span> `false`.
+
+<span class="bi">Logically</span> speaking, <span class="kw">this</span> is equivalent to `Prop` (the type of propositions). <span class="bi">The</span> distinction is
+public important for programming: both propositions <span class="bi">and</span> their proofs are erased <span class="kw">in</span> the code generator,
+while `<span class="bi">Bool</span>` corresponds to the <span class="bi">Boolean</span> type <span class="kw">in</span> most programming languages <span class="bi">and</span> carries precisely <span class="bi">one</span>
+bit of <span class="bi">run</span>-time information.
+-/
+<span class="bi">inductive</span> <span class="bi">Bool</span> : Type <span class="kw">where</span>
+  <span class="cm">/-- The Boolean value `false`, not to be confused with the proposition `False`. -/</span>
+  | false : <span class="bi">Bool</span>
+  <span class="cm">/-- The Boolean value `true`, not to be confused with the proposition `True`. -/</span>
+  | true : <span class="bi">Bool</span>
+
+export <span class="bi">Bool</span> (false true)
+
+<span class="cm">/-- Compute whether `x` is a tagged pointer or not. -/</span>
+@[extern <span class="str">"lean_is_scalar"</span>]
+<span class="kw">unsafe</span> <span class="kw">axiom</span> isScalarObj {α : Type u} (x : α) : <span class="bi">Bool</span>
+
+<span class="cm">/--</span>
+<span class="bi">The</span> identity function. `<span class="bi">id</span>` takes an implicit argument `α : Sort u`
+(a type <span class="kw">in</span> any <span class="kw">universe</span>), <span class="bi">and</span> an argument `a : α`, <span class="bi">and</span> returns `a`.
+
+<span class="bi">Although</span> <span class="kw">this</span> may look like a useless function, <span class="bi">one</span> application of the identity
+function is to explicitly put a type on an expression. <span class="bi">If</span> `e` has type `<span class="bi">T</span>`,
+<span class="bi">and</span> `<span class="bi">T'</span>` is definitionally equal to `<span class="bi">T</span>`, <span class="kw">then</span> `@<span class="bi">id</span> <span class="bi">T'</span> e` typechecks, <span class="bi">and</span> <span class="bi">Lean</span>
+knows that <span class="kw">this</span> expression has type `<span class="bi">T'</span>` rather than `<span class="bi">T</span>`. <span class="bi">This</span> can make a
+difference for typeclass inference, since `<span class="bi">T</span>` <span class="bi">and</span> `<span class="bi">T'</span>` may <span class="kw">have</span> different
+typeclass instances on them. `<span class="kw">show</span> <span class="bi">T'</span> <span class="kw">from</span> e` is sugar for an `@<span class="bi">id</span> <span class="bi">T'</span> e`
+expression.
+-/
+@[inline, implicit_reducible] <span class="kw">def</span> <span class="bi">id</span> {α : Sort u} (a : α) : α := a
+
+<span class="cm">/--</span>
+<span class="bi">Function</span> composition, usually written <span class="kw">with</span> the infix operator `∘`. <span class="bi">A</span> new function is created <span class="kw">from</span>
+two existing functions, <span class="kw">where</span> <span class="bi">one</span> function's output is used as input to the other.
+
+<span class="bi">Examples</span>:
+ * `<span class="bi">Function</span>.comp <span class="bi">List</span>.reverse (<span class="bi">List</span>.drop <span class="num">2</span>) [<span class="num">3</span>, <span class="num">2</span>, <span class="num">4</span>, <span class="num">1</span>] = [<span class="num">1</span>, <span class="num">4</span>]`
+ * `(<span class="bi">List</span>.reverse ∘ <span class="bi">List</span>.drop <span class="num">2</span>) [<span class="num">3</span>, <span class="num">2</span>, <span class="num">4</span>, <span class="num">1</span>] = [<span class="num">1</span>, <span class="num">4</span>]`
+-/
+@[inline, implicit_reducible] <span class="kw">def</span> <span class="bi">Function</span>.comp {α : Sort u} {β : Sort v} {δ : Sort w} (f : β → δ) (g : α → β) : α → δ :=
+  <span class="kw">fun</span> x =&gt; f (g x)
+
+<span class="cm">/--</span>
+<span class="bi">The</span> constant function that ignores its argument.
+
+<span class="bi">If</span> `a : α`, <span class="kw">then</span> `<span class="bi">Function</span>.const β a : β → α` is the “constant function <span class="kw">with</span> value `a`”. <span class="bi">For</span> all
+arguments `b : β`, `<span class="bi">Function</span>.const β a b = a`. <span class="bi">It</span> is often written directly as `<span class="kw">fun</span> _ =&gt; a`.
+
+<span class="bi">Examples</span>:
+ * `<span class="bi">Function</span>.const <span class="bi">Bool</span> <span class="num">10</span> true = <span class="num">10</span>`
+ * `<span class="bi">Function</span>.const <span class="bi">Bool</span> <span class="num">10</span> false = <span class="num">10</span>`
+ * `<span class="bi">Function</span>.const <span class="bi">String</span> <span class="num">10</span> <span class="str">"any string"</span> = <span class="num">10</span>`
+-/
+@[inline] <span class="kw">def</span> <span class="bi">Function</span>.const {α : Sort u} (β : Sort v) (a : α) : β → α :=
+  <span class="kw">fun</span> _ =&gt; a</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼要有「可判定」這個預設</div>
+      <p>因為它讓「寫程式算出一個答案」與「寫出一個證明」可以互相轉換：
+      有了 <code>Decidable p</code>，就有程式 <code>decide</code>；
+      有了 <code>decide p = true</code>，就有 <code>p</code> 的建構性證明。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>1.2 互動流程 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">四個必備指令</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>#check e</code>：查一個名稱的型別；</li>
+        <li><code>#eval e</code>：執行並顯示結果；</li>
+        <li><code>#print e</code>：顯示定義（展開成項）；</li>
+        <li><code>#reduce e</code>：把項歸約到底。</li>
+      </ul>
+      <p>它們是 Lean 的「顯微鏡」：寫任何程式之前先用 <code>#check</code> 看型別。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：依可判定性拆成兩種情形——證明與程式的共同橋樑<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
+<pre class="lean"><code>@[macro_inline] <span class="kw">def</span> <span class="bi">byCases</span> {q : Sort u} [dec : <span class="bi">Decidable</span> p] (h1 : p → q) (h2 : ¬p → q) : q :=
+  <span class="kw">match</span> dec <span class="kw">with</span>
+  | isTrue h  =&gt; h1 h
+  | isFalse h =&gt; h2 h</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">常見誤解</div>
+      <p><code>#eval</code> 是在解譯器裡執行；正式程式要
+      <code>def main : IO Unit := ...</code> 再編譯。
+      而證明的「執行」由 <code>decide</code> 與編譯器共同完成。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>1.3 從哪裡開始 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">官方資源地圖</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>FPIL</strong>（Functional Programming in Lean）：給會寫程式的人；</li>
+        <li><strong>TPIL</strong>（Theorem Proving in Lean）：給想學證明的人；</li>
+        <li><strong>MIL</strong>（Mathematics in Lean）：給數學家的形式化入門；</li>
+        <li><strong>Language Reference</strong>：語言的權威規格。</li>
+      </ul>
+      <p>本書的定位：把這四條線合成一本中文的、可逐段對照原始碼的完整導覽。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">工具鏈</div>
+      <p>編譯器 <code>lean</code>、專案管理 <code>lake</code>、
+      編輯器外掛（VS Code / emacs）、符號搜尋 Loogle、
+      數學資料庫 mathlib。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>1.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Lean = 函式式語言 + 定理證明器，命題即型別。</li>
+      <li>可判定性是預設假設，也是「算」與「證」的橋。</li>
+      <li>先用 <code>#check</code>／<code>#eval</code>／<code>#print</code> 觀察，再動手寫。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="index.html"><span class="lbl">← 回到</span>本書目錄</a>
+<a class="next" href="ch02.html"><span class="lbl">第 2 章 →</span>語法與註解</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html" class="active"><span class="n">01</span>認識 Lean 4</a>
+<a href="ch02.html"><span class="n">02</span>語法與註解</a>
+<a href="ch03.html"><span class="n">03</span>型別、universe 與依賴型別</a>
+<a href="ch04.html"><span class="n">04</span>函式與引數</a>
+<a href="ch05.html"><span class="n">05</span>定義、命名空間與型別類</a>
+<a href="ch06.html"><span class="n">06</span>歸納型與模式匹配</a>
+<a href="ch07.html"><span class="n">07</span>型別類與 instance</a>
+<a href="ch08.html"><span class="n">08</span>高階函式與組合子</a>
+<a href="ch09.html"><span class="n">09</span>Option、Except 與錯誤處理</a>
+<a href="ch10.html"><span class="n">10</span>容器：List、Array、Finset</a>
+<a href="ch11.html"><span class="n">11</span>索引型別：Fin 與 Vector</a>
+<a href="ch12.html"><span class="n">12</span>Monad、IO 與狀態</a>
+<a href="ch13.html"><span class="n">13</span>命題與邏輯</a>
+<a href="ch14.html"><span class="n">14</span>互動式證明與 tactic</a>
+<a href="ch15.html"><span class="n">15</span>結構歸納與良基遞迴</a>
+<a href="ch16.html"><span class="n">16</span>自動化與反射</a>
+<a href="ch17.html"><span class="n">17</span>記號與宏</a>
+<a href="ch18.html"><span class="n">18</span>客製化 elaborator</a>
+<a href="ch19.html"><span class="n">19</span>Meta 程式設計</a>
+<a href="ch20.html"><span class="n">20</span>演算法與複雜度</a>
+<a href="ch21.html"><span class="n">21</span>專案結構與 Lake</a>
+<a href="ch22.html"><span class="n">22</span>速查表</a>
+<a href="ch23.html"><span class="n">23</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

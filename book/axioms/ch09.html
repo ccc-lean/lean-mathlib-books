@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 9 章　流形與李代數公理 — 公理之書</title>
+<meta name="description" content="Hausdorff 與第二可數為何必需；切空間的內在定義；李群與李代數。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">公理之書</a></h1>
+  <span class="sub">第 9 章　流形與李代數公理</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch09.html">第 9 章</a>
+  <a class="btn" href="ch08.html">← 上章</a>
+  <a class="btn" href="ch10.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>9.1 流形公理：局部像歐氏空間，全域不是</h2>
+  <div class="body">
+    <p class="lead">流形的公理設計只有一個目標：讓局部計算可以像在歐氏空間裡一樣做。</p>
+
+    <div class="box def">
+      <div class="hd">流形公理</div>
+      <p>一個流形 $M$ 是一個<strong>第二可數 Hausdorff 空間</strong>，
+      帶一族<strong>圖冊</strong>（charts）$\{(U_\alpha,\varphi_\alpha)\}$，滿足：</p>
+      <ol style="margin:.2rem 0 0">
+        <li>$U_\alpha$ 開，且 $\bigcup_\alpha U_\alpha=M$；</li>
+        <li>$\varphi_\alpha:U_\alpha\to\varphi_\alpha(U_\alpha)\subseteq\mathbb{R}^n$
+        是同胚；</li>
+        <li>過渡映射
+        $\varphi_\beta\circ\varphi_\alpha^{-1}$ 在重疊部分上<strong>光滑</strong>。</li>
+      </ol>
+    </div>
+
+    <details class="lean">
+<summary>對照：流形結構的公理<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Geometry/Manifold/IsManifold/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Geometry/Manifold/IsManifold/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">IsManifold</span> {𝕜 : Type*} [<span class="bi">NontriviallyNormedField</span> 𝕜] {<span class="bi">E</span> : Type*}
+    [<span class="bi">NormedAddCommGroup</span> <span class="bi">E</span>] [<span class="bi">NormedSpace</span> 𝕜 <span class="bi">E</span>] {<span class="bi">H</span> : Type*} [<span class="bi">TopologicalSpace</span> <span class="bi">H</span>]
+    (<span class="bi">I</span> : <span class="bi">ModelWithCorners</span> 𝕜 <span class="bi">E</span> <span class="bi">H</span>) (n : ℕ∞ω) (<span class="bi">M</span> : Type*)
+    [<span class="bi">TopologicalSpace</span> <span class="bi">M</span>] [<span class="bi">ChartedSpace</span> <span class="bi">H</span> <span class="bi">M</span>] : Prop
+    extends <span class="bi">HasGroupoid</span> <span class="bi">M</span> (<span class="bi">contDiffGroupoid</span> n <span class="bi">I</span>)</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼要有「第二可數」和「Hausdorff」</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>Hausdorff</strong>：排除「兩點無法分開」的怪異空間。
+        沒有它，局部計算沒有意義。</li>
+        <li><strong>第二可數</strong>：排除「太多開集」的空間。
+        沒有它，可以造出「不可數多個分支黏在一起」的流形，
+        局部像歐氏空間但全域是病態的。第二可數保證了圖冊<strong>可以數</strong>。</li>
+      </ul>
+      <p>這兩條是 <strong>manifold 這個詞在 20 世紀定型時的標準配備</strong>——
+      沒有它們，「流形」會包含大量無用的退化例子。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">歷史沿革</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>1850 年代，Riemann。</strong>
+        Riemann 在「幾何學的基礎假設」演講中描述了流形的想法，
+        並給出用<strong>曲率</strong>分類流形的藍圖。</li>
+        <li><strong>1913 年，Weyl。</strong>
+        《黎曼幾何的公理化基礎》把「黎曼流形」正式定義為
+        帶有度量結構的流形，並給出<strong>坐標無關</strong>的微分幾何。</li>
+        <li><strong>1930 年代，Cartan。</strong>
+        Cartan 的<strong>移動框架</strong>方法把微分幾何變成「沿曲線移動的正交標架」，
+        這種局部描述後來成了標準語言。</li>
+        <li><strong>1950–1960 年代，Killing、Spencer 等。</strong>
+        推廣到<strong>偽微分幾何</strong>（pseudo-geometry），
+        把流形概念推廣到帶退化度量或不定度量的情形。</li>
+        <li><strong>1960 年代，Milnor、Kuiper、Stallings。</strong>
+        分別獨立發現<strong>「每個閉 $n$ 維流形分類」</strong>的基礎，
+        開啟了微分拓撲的分類理論。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>9.2 切空間：微分幾何的第一個「公理化物件」</h2>
+  <div class="body">
+    <p class="lead">「導數」在流形上是什麼？</p>
+
+    <div class="box def">
+      <div class="hd">切空間的兩種說法</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>方向導數說法</strong>：$T_pM$ 是所有「在 $p$ 點的一階導數」的集合。</li>
+        <li><strong>曲線說法</strong>：$T_pM$ 是所有通過 $p$ 的曲線的速度向量集合，
+        等價地是所有「一階速度」的等價類。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：切空間<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Geometry/Manifold/IsManifold/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Geometry/Manifold/IsManifold/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">TangentSpace</span> {𝕜 : Type*} [<span class="bi">NontriviallyNormedField</span> 𝕜]
+    {<span class="bi">E</span> : Type u} [<span class="bi">NormedAddCommGroup</span> <span class="bi">E</span>] [<span class="bi">NormedSpace</span> 𝕜 <span class="bi">E</span>]
+    {<span class="bi">H</span> : Type*} [<span class="bi">TopologicalSpace</span> <span class="bi">H</span>] (<span class="bi">I</span> : <span class="bi">ModelWithCorners</span> 𝕜 <span class="bi">E</span> <span class="bi">H</span>)
+    {<span class="bi">M</span> : Type*} [<span class="bi">TopologicalSpace</span> <span class="bi">M</span>] [<span class="bi">ChartedSpace</span> <span class="bi">H</span> <span class="bi">M</span>] (_x : <span class="bi">M</span>) : Type u := <span class="bi">E</span>
+deriving
+  <span class="bi">TopologicalSpace</span>, <span class="bi">AddCommGroup</span>, <span class="bi">IsTopologicalAddGroup</span>, <span class="bi">Module</span> 𝕜,
+  <span class="bi">ContinuousSMul</span> 𝕜,
+  <span class="cm">-- the following instance derives from the previous one, but through an instance with priority 100</span>
+  <span class="cm">-- which takes a long time to be found. We register a shortcut instance instead</span>
+  <span class="bi">ContinuousConstSMul</span> 𝕜, <span class="bi">IsNormableSpace</span> 𝕜</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">公理化的關鍵：坐標無關</div>
+      <p>「切向量」不能用「三個分量」來定義——因為座標會變。
+      所以它的定義必須是<strong>內在的</strong>：
+      先定義「一階算子」（作用於函數），
+      或先定義「曲線的等價類」（兩條曲線若速度相同則等價）。</p>
+      <p>這是「坐標無關性」這個詞第一次有實際內容的地方，
+      也是整個微分幾何能成立的技術基礎。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>9.3 李群與李代數：把群公理「微分」掉</h2>
+  <div class="body">
+    <p class="lead">李群是「群公理 + 流形公理」的交會處。</p>
+
+    <div class="box def">
+      <div class="hd">李群</div>
+      <p>一個群 $G$，其乘積 $G\times G\to G$ 與逆映射 $G\to G$ 都是<strong>光滑</strong>的，
+      且 $G$ 是流形。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：李群的公理<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Geometry/Manifold/Algebra/LieGroup.lean" target="_blank" rel="noopener">mathlib/Mathlib/Geometry/Manifold/Algebra/LieGroup.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">LieGroup</span> {𝕜 : Type*} [<span class="bi">NontriviallyNormedField</span> 𝕜] {<span class="bi">H</span> : Type*} [<span class="bi">TopologicalSpace</span> <span class="bi">H</span>]
+    {<span class="bi">E</span> : Type*} [<span class="bi">NormedAddCommGroup</span> <span class="bi">E</span>] [<span class="bi">NormedSpace</span> 𝕜 <span class="bi">E</span>] (<span class="bi">I</span> : <span class="bi">ModelWithCorners</span> 𝕜 <span class="bi">E</span> <span class="bi">H</span>)
+    (n : ℕ∞ω) (<span class="bi">G</span> : Type*)
+    [<span class="bi">Group</span> <span class="bi">G</span>] [<span class="bi">TopologicalSpace</span> <span class="bi">G</span>] [<span class="bi">ChartedSpace</span> <span class="bi">H</span> <span class="bi">G</span>] : Prop extends <span class="bi">ContMDiffMul</span> <span class="bi">I</span> n <span class="bi">G</span> <span class="kw">where</span>
+  <span class="cm">/-- Inversion is smooth in a Lie group. -/</span>
+  <span class="bi">contMDiff_inv</span> : <span class="bi">CMDiff</span> n <span class="kw">fun</span> a : <span class="bi">G</span> ↦ a⁻¹</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：李環——只有「反符號」的部分<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Lie/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Lie/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">LieRing</span> (<span class="bi">L</span> : Type v) extends <span class="bi">AddCommGroup</span> <span class="bi">L</span>, <span class="bi">Bracket</span> <span class="bi">L</span> <span class="bi">L</span> <span class="kw">where</span>
+  <span class="cm">/-- A Lie ring bracket is additive in its first component. -/</span>
+  <span class="kw">protected</span> <span class="bi">add_lie</span> : ∀ x y z : <span class="bi">L</span>, ⁅x + y, z⁆ = ⁅x, z⁆ + ⁅y, z⁆
+  <span class="cm">/-- A Lie ring bracket is additive in its second component. -/</span>
+  <span class="kw">protected</span> <span class="bi">lie_add</span> : ∀ x y z : <span class="bi">L</span>, ⁅x, y + z⁆ = ⁅x, y⁆ + ⁅x, z⁆
+  <span class="cm">/-- A Lie ring bracket vanishes on the diagonal in L × L. -/</span>
+  <span class="kw">protected</span> <span class="bi">lie_self</span> : ∀ x : <span class="bi">L</span>, ⁅x, x⁆ = <span class="num">0</span>
+  <span class="cm">/-- A Lie ring bracket satisfies a Leibniz / Jacobi identity. -/</span>
+  <span class="kw">protected</span> <span class="bi">leibniz_lie</span> : ∀ x y z : <span class="bi">L</span>, ⁅x, ⁅y, z⁆⁆ = ⁅⁅x, y⁆, z⁆ + ⁅y, ⁅x, z⁆⁆
+
+<span class="cm">/-- A Lie algebra is a module with compatible product, known as the bracket, satisfying the Jacobi</span>
+identity. <span class="bi">Forgetting</span> the scalar multiplication, every <span class="bi">Lie</span> algebra is a <span class="bi">Lie</span> ring. -/
+@[<span class="bi">ext</span>] <span class="kw">class</span> <span class="bi">LieAlgebra</span> (<span class="bi">R</span> : Type u) (<span class="bi">L</span> : Type v) [<span class="bi">CommRing</span> <span class="bi">R</span>] [<span class="bi">LieRing</span> <span class="bi">L</span>] extends <span class="bi">Module</span> <span class="bi">R</span> <span class="bi">L</span> <span class="kw">where</span>
+  <span class="cm">/-- A Lie algebra bracket is compatible with scalar multiplication in its second argument.</span>
+
+  <span class="bi">The</span> compatibility <span class="kw">in</span> the first argument is not a <span class="kw">class</span> property, but follows since every
+  <span class="bi">Lie</span> algebra has a natural <span class="bi">Lie</span> module action on itself, see `<span class="bi">LieModule</span>`. -/
+  <span class="kw">protected</span> <span class="bi">lie_smul</span> : ∀ (t : <span class="bi">R</span>) (x y : <span class="bi">L</span>), ⁅x, t • y⁆ = t • ⁅x, y⁆</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：李代數<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Lie/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Lie/Basic.lean</a></summary>
+<pre class="lean"><code>@[<span class="bi">ext</span>] <span class="kw">class</span> <span class="bi">LieAlgebra</span> (<span class="bi">R</span> : Type u) (<span class="bi">L</span> : Type v) [<span class="bi">CommRing</span> <span class="bi">R</span>] [<span class="bi">LieRing</span> <span class="bi">L</span>] extends <span class="bi">Module</span> <span class="bi">R</span> <span class="bi">L</span> <span class="kw">where</span>
+  <span class="cm">/-- A Lie algebra bracket is compatible with scalar multiplication in its second argument.</span>
+
+  <span class="bi">The</span> compatibility <span class="kw">in</span> the first argument is not a <span class="kw">class</span> property, but follows since every
+  <span class="bi">Lie</span> algebra has a natural <span class="bi">Lie</span> module action on itself, see `<span class="bi">LieModule</span>`. -/
+  <span class="kw">protected</span> <span class="bi">lie_smul</span> : ∀ (t : <span class="bi">R</span>) (x y : <span class="bi">L</span>), ⁅x, t • y⁆ = t • ⁅x, y⁆</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">李代數：把群「線性化」</div>
+      <p>李群 $G$ 有一個李代數 $\mathfrak{g}=T_eG$（單位元處的切空間），
+      帶一個雙線性反對稱乘積 $[X,Y]$（Lie 括號），滿足 Jacobi 恆等式：</p>
+      <div class="math-block">$$[X,[Y,Z]]+[Y,[Z,X]]+[Z,[X,Y]]=0$$</div>
+      <p><strong>Lie 第三定理</strong>說：每個有限維李代數都唯一地（模中心）來自
+      某個連通李群。於是李代數成為研究李群的「線性版本」。</p>
+      <p>歷史：<strong>Lie 與 Engel</strong>在 1870–1880 年代發展；
+      <strong>Cartan</strong>在 1890 年代算出半單李代數的分類；
+      <strong>Killing</strong>與 <strong>Cartan</strong>各自獨立發展了
+      李代數的表示理論。1970 年代的
+      <strong>Kostant–Kostant 定理</strong>與
+      <strong>Kac–Moody 代數</strong>把這套理論推廣到無限維。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱：不要把「李群」和「Lie 群」混為一談</div>
+      <p>中文與英文的對應不完全整齊：英文的 <em>Lie group</em> 對應「李群」，
+      <em>Lie algebra</em> 對應「李代數」，
+      但 <em>Lie ring</em>（李環）與 <em>Lie algebra</em>（李代數）
+      在英文裡是兩個不同的東西——前者是環，後者是向量空間上的反對稱雙線性形式。</p>
+      <p>在 Lean 裡它們是分開的類別：<code>LieRing</code> 與 <code>LieAlgebra</code>。
+      <code>LieAlgebra</code> 繼承自 <code>LieRing</code> 並加上
+      <strong>模 <code>R</code> 的向量空間結構</strong>。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：辛群——另一個「李群 + 保持形式」的例子<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/LinearAlgebra/SymplecticGroup.lean" target="_blank" rel="noopener">mathlib/Mathlib/LinearAlgebra/SymplecticGroup.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">symplecticGroup</span> : <span class="bi">Submonoid</span> (<span class="bi">Matrix</span> (l ⊕ l) (l ⊕ l) <span class="bi">R</span>) <span class="kw">where</span>
+  <span class="bi">carrier</span> := { <span class="bi">A</span> | <span class="bi">A</span> * <span class="bi">J</span> l <span class="bi">R</span> * <span class="bi">A</span>ᵀ = <span class="bi">J</span> l <span class="bi">R</span> }
+  mul_mem' {a b} ha hb := <span class="kw">by</span>
+    <span class="kw">simp</span> only [<span class="bi">Set</span>.mem_ofPred_eq, transpose_mul] <span class="kw">at</span> *
+    <span class="kw">rw</span> [← <span class="bi">Matrix</span>.mul_assoc, a.mul_assoc, a.mul_assoc, hb]
+    <span class="kw">exact</span> ha
+  <span class="bi">one_mem'</span> := <span class="kw">by</span> <span class="kw">simp</span></code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>9.4 本章要點</h2>
+  <div class="body">
+    <ul>
+      <li>流形公理 = Hausdorff + 第二可數 + 圖冊 + 光滑過渡；後兩條是為了排除退化例子。</li>
+      <li>切空間必須用<strong>內在</strong>方式定義（曲線速度 / 一階算子），才能坐標無關。</li>
+      <li>李代數是李群的線性化；Lie 第三定理說明資訊幾乎沒有損失。</li>
+      <li>「李環」與「李代數」在 Lean 裡是不同類別，差別在於有沒有模結構。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch08.html"><span class="lbl">← 第 8 章</span>線性空間與內積公理</a>
+<a class="next" href="ch10.html"><span class="lbl">第 10 章 →</span>集合論公理</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>公理是什麼</a>
+<a href="ch02.html"><span class="n">02</span>群公理</a>
+<a href="ch03.html"><span class="n">03</span>環與域公理</a>
+<a href="ch04.html"><span class="n">04</span>序與格的公理</a>
+<a href="ch05.html"><span class="n">05</span>拓撲公理</a>
+<a href="ch06.html"><span class="n">06</span>測度與機率公理</a>
+<a href="ch07.html"><span class="n">07</span>範疇公理</a>
+<a href="ch08.html"><span class="n">08</span>線性空間與內積公理</a>
+<a href="ch09.html" class="active"><span class="n">09</span>流形與李代數公理</a>
+<a href="ch10.html"><span class="n">10</span>集合論公理</a>
+<a href="ch11.html"><span class="n">11</span>邏輯公理</a>
+<a href="ch12.html"><span class="n">12</span>公理系統的經濟學</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

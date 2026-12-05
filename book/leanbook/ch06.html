@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 6 章　歸納型與模式匹配 — Lean 4 詳解</title>
+<meta name="description" content="構造子、窮盡性與結構分析。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">Lean 4 詳解</a></h1>
+  <span class="sub">第 6 章　歸納型與模式匹配</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch06.html">第 6 章</a>
+  <a class="btn" href="ch05.html">← 上章</a>
+  <a class="btn" href="ch07.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>6.1 歸納型 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">用「有哪些情況」定義資料。</p>
+
+    <div class="box def">
+      <div class="hd">定義（歸納型）</div>
+      <p>一個型別由有限個構造子定義；每個值必是某個構造子的結果。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Option——最簡單的歸納型<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<pre class="lean"><code><span class="bi">inductive</span> <span class="bi">Option</span> (α : Type u) <span class="kw">where</span>
+  <span class="cm">/-- No value. -/</span>
+  | none : <span class="bi">Option</span> α
+  <span class="cm">/-- Some value of type `α`. -/</span>
+  | some (<span class="bi">val</span> : α) : <span class="bi">Option</span> α
+
+<span class="kw">attribute</span> [unbox] <span class="bi">Option</span>
+
+export <span class="bi">Option</span> (none some)</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼用歸納型</div>
+      <p>因為它同時提供兩種能力：
+      <strong>建構</strong>（構造子造值）與
+      <strong>分析</strong>（<code>cases</code> 拆值）。
+      這兩者對應「演算法」與「歸納證明」，是同一件事的兩面。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Inhabited 類——「這個型別至少有一個值」的假設<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Inhabited</span> (α : Sort u) <span class="kw">where</span>
+  <span class="cm">/-- `default` is a function that produces a "default" element of any</span>
+  `<span class="bi">Inhabited</span>` type. <span class="bi">This</span> element does not <span class="kw">have</span> any particular specified
+  properties, but it is often an all-zeroes value. -/
+  <span class="bi">default</span> : α
+
+export <span class="bi">Inhabited</span> (<span class="bi">default</span>)</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>6.2 模式匹配 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">兩種模式</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>無匹配</strong>：<code>match x with | pat => e</code>，</li>
+        <li><strong>有匹配</strong>：<code>fun | pat => e</code>（匿名函式）。</li>
+      </ul>
+      <p>兩者都要<strong>窮盡</strong>所有構造子，否則編譯錯誤。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：以模式匹配定義的綁定——把 <code>Option</code> 串起來<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Data/Option/Basic.lean" target="_blank" rel="noopener">lean/Init/Data/Option/Basic.lean</a></summary>
+<pre class="lean"><code>@[inline, implicit_reducible] <span class="kw">protected</span> <span class="kw">def</span> <span class="bi">bind</span> : <span class="bi">Option</span> α → (α → <span class="bi">Option</span> β) → <span class="bi">Option</span> β
+  | none,   _ =&gt; none
+  | some a, f =&gt; f a
+
+@[<span class="kw">simp</span>, grind =] <span class="kw">theorem</span> <span class="bi">bind_none</span> (f : α → <span class="bi">Option</span> β) : none.<span class="bi">bind</span> f = none := <span class="kw">rfl</span>
+@[<span class="kw">simp</span>, grind =] <span class="kw">theorem</span> <span class="bi">bind_some</span> (a) (f : α → <span class="bi">Option</span> β) : (some a).<span class="bi">bind</span> f = f a := <span class="kw">rfl</span>
+
+<span class="cm">/--</span>
+<span class="bi">Runs</span> the monadic action `f` on `o`'s value, <span class="kw">if</span> <span class="bi">any</span>, and returns the result, <span class="bi">or</span>  `none` <span class="kw">if</span> there is
+no value.
+
+<span class="bi">From</span> the perspective of `<span class="bi">Option</span>` as a collection <span class="kw">with</span> <span class="kw">at</span> most one element, the monadic the function
+is applied to the element <span class="kw">if</span> present, and the final result is empty <span class="kw">if</span> either the initial <span class="bi">or</span> the
+resulting collections are empty.
+-/
+@[inline] <span class="kw">protected</span> <span class="kw">def</span> <span class="bi">bindM</span> [<span class="bi">Pure</span> m] (f : α → m (<span class="bi">Option</span> β)) : <span class="bi">Option</span> α → m (<span class="bi">Option</span> β)
+  | none =&gt; <span class="bi">pure</span> none
+  | some a =&gt; f a
+
+<span class="cm">/--</span>
+<span class="bi">Applies</span> a function <span class="kw">in</span> some applicative functor to an optional value, returning `none` <span class="kw">with</span> no
+effects <span class="kw">if</span> the value is missing.
+
+<span class="bi">Runs</span> a monadic function `f` on an optional value, returning the result. <span class="bi">If</span> the optional value is
+`none`, the function is not called and the result is also `none`.
+
+<span class="bi">From</span> the perspective of `<span class="bi">Option</span>` as a container <span class="kw">with</span> <span class="kw">at</span> most one element, <span class="kw">this</span> is analogous to
+`List.<span class="bi">mapM</span>`, returning the result of running the monadic function on <span class="bi">all</span> elements of the container.
+
+<span class="bi">This</span> function only requires `m` to be an applicative functor. <span class="bi">An</span> alias `<span class="bi">Option</span>.<span class="bi">mapA</span>` is provided.
+-/
+@[inline] <span class="kw">protected</span> <span class="kw">def</span> <span class="bi">mapM</span> [<span class="bi">Applicative</span> m] (f : α → m β) : <span class="bi">Option</span> α → m (<span class="bi">Option</span> β)
+  | none =&gt; <span class="bi">pure</span> none
+  | some x =&gt; some &lt;$&gt; f x
+
+@[<span class="kw">simp</span>, grind =] <span class="kw">theorem</span> <span class="bi">mapM_none</span> [<span class="bi">Applicative</span> m] (f : α → m β) : none.<span class="bi">mapM</span> f = <span class="bi">pure</span> none := <span class="kw">rfl</span>
+@[<span class="kw">simp</span>, grind =] <span class="kw">theorem</span> <span class="bi">mapM_some</span> [<span class="bi">Applicative</span> m] (x) (f : α → m β) : (some x).<span class="bi">mapM</span> f = some &lt;$&gt; f x := <span class="kw">rfl</span>
+
+<span class="cm">/--</span>
+<span class="bi">Applies</span> a function <span class="kw">in</span> some applicative functor to an optional value, returning `none` <span class="kw">with</span> no
+effects <span class="kw">if</span> the value is missing.
+
+<span class="bi">This</span> is an alias for `<span class="bi">Option</span>.<span class="bi">mapM</span>`, which already works for applicative functors.
+-/
+@[inline] <span class="kw">protected</span> <span class="kw">def</span> <span class="bi">mapA</span> [<span class="bi">Applicative</span> m] (f : α → m β) : <span class="bi">Option</span> α → m (<span class="bi">Option</span> β) :=
+  <span class="bi">Option</span>.<span class="bi">mapM</span> f
+
+<span class="cm">/-- For verification purposes, we replace `mapA` with `mapM`. -/</span>
+@[<span class="kw">simp</span>, grind =] <span class="kw">theorem</span> <span class="bi">mapA_eq_mapM</span> [<span class="bi">Applicative</span> m] {f : α → m β} : <span class="bi">Option</span>.<span class="bi">mapA</span> f o = <span class="bi">Option</span>.<span class="bi">mapM</span> f o := <span class="kw">rfl</span>
+
+@[<span class="kw">simp</span>, grind =]</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">常見模式</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>Option</code>：<code>none</code> / <code>some x</code>；</li>
+        <li><code>Prod</code>：<code>(a, b)</code>；</li>
+        <li><code>Sigma</code>：<code>⟨x, h⟩</code>；</li>
+        <li><code>Exists</code>：<code>⟨x, hx⟩</code>（用 <code>rcases</code> 取得）；</li>
+        <li>相等性模式：<code>h : a = b</code> 會自動把 <code>b</code> 換成 <code>a</code>。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：經典的結構遞迴——對列表逐元素套用函式<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Data/List/Pairwise.lean" target="_blank" rel="noopener">lean/Init/Data/List/Pairwise.lean</a></summary>
+<pre class="lean"><code>@[grind &lt;=] <span class="kw">theorem</span> <span class="bi">Pairwise</span>.map {<span class="bi">S</span> : β → β → Prop} (f : α → β) (<span class="bi">H</span> : ∀ a b : α, <span class="bi">R</span> a b → <span class="bi">S</span> (f a) (f b))
+    (p : <span class="bi">Pairwise</span> <span class="bi">R</span> l) : <span class="bi">Pairwise</span> <span class="bi">S</span> (map f l) :=
+  <span class="bi">pairwise_map</span>.<span class="num">2</span> &lt;| p.imp (<span class="bi">H</span> _ _)
+
+@[grind =] <span class="kw">theorem</span> <span class="bi">pairwise_filterMap</span> {f : β → Option α} {l : List β} :
+    <span class="bi">Pairwise</span> <span class="bi">R</span> (filterMap f l) ↔ <span class="bi">Pairwise</span> (<span class="kw">fun</span> a a' : β =&gt; ∀ b, f a = some b → ∀ b', f a' = some b' → <span class="bi">R</span> b b') l := <span class="kw">by</span>
+  <span class="kw">let</span> _S (a a' : β) := ∀ b, f a = some b → ∀ b', f a' = some b' → <span class="bi">R</span> b b'
+  <span class="kw">induction</span> l <span class="kw">with</span>
+  | nil =&gt; <span class="kw">simp</span> only [filterMap, <span class="bi">Pairwise</span>.nil]
+  | cons a l <span class="bi">IH</span> =&gt; ?_
+  <span class="kw">match</span> e : f a <span class="kw">with</span>
+  | none =&gt;
+    <span class="kw">rw</span> [filterMap_cons_none e, pairwise_cons]
+    <span class="kw">simp</span> only [e, false_implies, implies_true, true_and, <span class="bi">IH</span>, reduceCtorEq]
+  | some b =&gt;
+    <span class="kw">rw</span> [filterMap_cons_some e]
+    simpa [<span class="bi">IH</span>, e] using <span class="kw">fun</span> _ =&gt;
+      ⟨<span class="kw">fun</span> h a ha b hab =&gt; h _ _ ha hab, <span class="kw">fun</span> h a b ha hab =&gt; h _ ha _ hab⟩
+
+@[grind &lt;=] <span class="kw">theorem</span> <span class="bi">Pairwise</span>.filterMap {<span class="bi">S</span> : β → β → Prop} (f : α → Option β)
+    (<span class="bi">H</span> : ∀ a a' : α, <span class="bi">R</span> a a' → ∀ b, f a = some b → ∀ b', f a' = some b' → <span class="bi">S</span> b b') {l : List α} (p : <span class="bi">Pairwise</span> <span class="bi">R</span> l) :
+    <span class="bi">Pairwise</span> <span class="bi">S</span> (filterMap f l) :=
+  <span class="bi">pairwise_filterMap</span>.<span class="num">2</span> &lt;| p.imp (<span class="bi">H</span> _ _)
+
+@[grind =] <span class="kw">theorem</span> <span class="bi">pairwise_filter</span> {p : α → Bool} {l : List α} :
+    <span class="bi">Pairwise</span> <span class="bi">R</span> (filter p l) ↔ <span class="bi">Pairwise</span> (<span class="kw">fun</span> x y =&gt; p x → p y → <span class="bi">R</span> x y) l := <span class="kw">by</span>
+  <span class="kw">rw</span> [← filterMap_eq_filter, <span class="bi">pairwise_filterMap</span>]
+  <span class="kw">simp</span>
+
+@[grind ←] <span class="kw">theorem</span> <span class="bi">Pairwise</span>.filter (p : α → Bool) : <span class="bi">Pairwise</span> <span class="bi">R</span> l → <span class="bi">Pairwise</span> <span class="bi">R</span> (filter p l) :=
+  <span class="bi">Pairwise</span>.sublist filter_sublist
+
+@[grind =] <span class="kw">theorem</span> <span class="bi">pairwise_append</span> {l₁ l₂ : List α} :
+    (l₁ ++ l₂).<span class="bi">Pairwise</span> <span class="bi">R</span> ↔ l₁.<span class="bi">Pairwise</span> <span class="bi">R</span> ∧ l₂.<span class="bi">Pairwise</span> <span class="bi">R</span> ∧ ∀ a ∈ l₁, ∀ b ∈ l₂, <span class="bi">R</span> a b := <span class="kw">by</span>
+  <span class="kw">induction</span> l₁ &lt;;&gt; <span class="kw">simp</span> [*, or_imp, forall_and, and_assoc, and_left_comm]</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>6.3 窮盡性與結構 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：過濾——模式匹配在資料處理中的典型用法<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Data/List/Basic.lean" target="_blank" rel="noopener">lean/Init/Data/List/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">filter</span> (p : α → Bool) : (l : List α) → List α
+  | [] =&gt; []
+  | a::as =&gt; <span class="kw">match</span> p a <span class="kw">with</span>
+    | true =&gt; a :: <span class="bi">filter</span> p as
+    | false =&gt; <span class="bi">filter</span> p as
+
+@[<span class="kw">simp</span>, grind =] <span class="kw">theorem</span> <span class="bi">filter_nil</span> {p : α → Bool} : <span class="bi">filter</span> p [] = [] := <span class="kw">rfl</span></code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>「窮盡性檢查」是依<strong>當下的</strong>建構子集合做的。
+      若之後擴充了型別（例如加入新的 <code>Option</code> 情形），
+      所有相關的模式匹配都會重新編譯失敗——這是好事：型別系統替你追蹤。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">相關性 <code>Bool</code> 與命題</div>
+      <p>函式回傳 <code>Bool</code> 還是 <code>Prop</code>？
+      在 Lean 裡兩者都可，但它們進入世界的方式不同：
+      <code>Bool</code> 可被 <code>decide</code> 計算，
+      <code>Prop</code> 才是可以證明的對象。
+      實務上：需要計算時用 <code>Bool</code>，需要推理時用 <code>Prop</code>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>6.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>歸納型 = 構造子的集合；建構與分析互補。</li>
+      <li>模式匹配必須窮盡，這是編譯期保證。</li>
+      <li><code>Bool</code> 與 <code>Prop</code> 分工：計算與推理。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch05.html"><span class="lbl">← 第 5 章</span>定義、命名空間與型別類</a>
+<a class="next" href="ch07.html"><span class="lbl">第 7 章 →</span>型別類與 instance</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>認識 Lean 4</a>
+<a href="ch02.html"><span class="n">02</span>語法與註解</a>
+<a href="ch03.html"><span class="n">03</span>型別、universe 與依賴型別</a>
+<a href="ch04.html"><span class="n">04</span>函式與引數</a>
+<a href="ch05.html"><span class="n">05</span>定義、命名空間與型別類</a>
+<a href="ch06.html" class="active"><span class="n">06</span>歸納型與模式匹配</a>
+<a href="ch07.html"><span class="n">07</span>型別類與 instance</a>
+<a href="ch08.html"><span class="n">08</span>高階函式與組合子</a>
+<a href="ch09.html"><span class="n">09</span>Option、Except 與錯誤處理</a>
+<a href="ch10.html"><span class="n">10</span>容器：List、Array、Finset</a>
+<a href="ch11.html"><span class="n">11</span>索引型別：Fin 與 Vector</a>
+<a href="ch12.html"><span class="n">12</span>Monad、IO 與狀態</a>
+<a href="ch13.html"><span class="n">13</span>命題與邏輯</a>
+<a href="ch14.html"><span class="n">14</span>互動式證明與 tactic</a>
+<a href="ch15.html"><span class="n">15</span>結構歸納與良基遞迴</a>
+<a href="ch16.html"><span class="n">16</span>自動化與反射</a>
+<a href="ch17.html"><span class="n">17</span>記號與宏</a>
+<a href="ch18.html"><span class="n">18</span>客製化 elaborator</a>
+<a href="ch19.html"><span class="n">19</span>Meta 程式設計</a>
+<a href="ch20.html"><span class="n">20</span>演算法與複雜度</a>
+<a href="ch21.html"><span class="n">21</span>專案結構與 Lake</a>
+<a href="ch22.html"><span class="n">22</span>速查表</a>
+<a href="ch23.html"><span class="n">23</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

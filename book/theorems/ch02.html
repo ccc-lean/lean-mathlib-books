@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 2 章　代數 — 定理之書</title>
+<meta name="description" content="代數基本定理、秩–零度、譜定理、SVD、凱萊–哈密頓、拉格朗日、同構基本定理、伽羅瓦、希爾伯特基、西羅、莫德爾–韋伊。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">定理之書</a></h1>
+  <span class="sub">第 2 章　代數</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch02.html">第 2 章</a>
+  <a class="btn" href="ch01.html">← 上章</a>
+  <a class="btn" href="ch03.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>2.1 代數基本定理 <span class="tag">#27</span></h2>
+  <div class="body">
+    <p class="lead">複數是代數閉的——這句話的威力直到你看見它的後果才會明白。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>每個非常數的複係數多項式在 $\mathbb{C}$ 中至少有一個根。
+      等價地，$\mathbb{C}$ 是代數閉域。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它真正說的是什麼</div>
+      <p>代數基本定理（FTA）有一個更強的版本：
+      $n$ 次多項式在 $\mathbb{C}$ 中恰有 $n$ 個根（計重數）。
+      這個版本把「根」與「因式分解」接起來：
+      每個多項式都能<strong>完全分解</strong>成一次因式的乘積。</p>
+      <p>於是 $\mathbb{C}$ 上的多項式理論變得極度簡單：
+      所有資訊都在根與重數裡。
+      這是「代數閉」這個概念的原型意義——
+      一個域裡的每個多項式都在其中完全分解。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：複數域是代數閉的——代數基本定理的核心表述<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Polynomial/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Polynomial/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">instance</span> <span class="bi">isAlgClosed</span> : <span class="bi">IsAlgClosed</span> ℂ :=
+  <span class="bi">IsAlgClosed</span>.of_exists_root _ <span class="kw">fun</span> _p _ hp =&gt; <span class="bi">Complex</span>.<span class="bi">exists_root</span> &lt;| degree_pos_of_irreducible hp</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：多項式的根數等於非零重根的個數——「恰有 n 個根」那一半<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Polynomial/Roots.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Polynomial/Roots.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">card_roots</span> (hp0 : p ≠ <span class="num">0</span>) : (<span class="bi">Multiset</span>.card (<span class="bi">roots</span> p) : <span class="bi">WithBot</span> ℕ) ≤ degree p := <span class="kw">by</span>
+  classical
+  unfold <span class="bi">roots</span>
+  <span class="kw">rw</span> [dite_eq_right hp0]
+  <span class="kw">exact</span> (<span class="bi">Classical</span>.choose_spec (exists_multiset_roots hp0)).<span class="num">1</span></code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：不是「構造性」的</div>
+      <p>FTA 的證明（Gauss 的方法）需要<strong>緊緻性</strong>：
+      考慮模平方最小的那個根，用极小存在性把它揪出來。
+      這個證明完全是非構造性的——
+      它告訴你根存在，卻不給出如何求根的演算法。</p>
+      <p>順帶一提：$\mathbb{R}$ <strong>不是</strong>代數閉的
+      （$x^2+1$ 沒有實根），這正是「實數夠用但不夠」的根源。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>2.2 秩–零度定理 <span class="tag">#28</span></h2>
+  <div class="body">
+    <p class="lead">線性映射的「輸入維度」必須分配給「像」與「核」。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>設 $f : V \to W$ 是有限維線性映射，則</p>
+      <p>$$\mathrm{rank}(f) + \mathrm{nullity}(f) = \dim V,$$</p>
+      <p>其中 $\mathrm{rank}(f)=\dim(\mathrm{im}\,f)$，
+      $\mathrm{nullity}(f)=\dim(\ker f)$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這個定義方式重要</div>
+      <p>在 mathlib 裡，秩–零度定理不是一個「$(V,W)$ 上」的命題，
+      而是做成<strong>類</strong> <code>HasRankNullity</code>：
+      某些環（如除環、交換域）滿足「對所有有限自由模都成立」，
+      這個類型類假設就能自動提供秩–零度定理。</p>
+      <p>這是 mathlib 的一個典型風格：
+      把「在什麼條件下成立」做成結構，
+      讓後續的每個定理都能用同一個介面。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：秩–零度定理——像的秩加上核的秩等於定義域的秩<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/LinearAlgebra/Dimension/RankNullity.lean" target="_blank" rel="noopener">mathlib/Mathlib/LinearAlgebra/Dimension/RankNullity.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">LinearMap</span>.rank_range_add_rank_ker (f : <span class="bi">M</span> →ₗ[<span class="bi">R</span>] <span class="bi">M</span>₁) :
+    <span class="bi">Module</span>.rank <span class="bi">R</span> (<span class="bi">LinearMap</span>.range f) + <span class="bi">Module</span>.rank <span class="bi">R</span> (<span class="bi">LinearMap</span>.ker f) = <span class="bi">Module</span>.rank <span class="bi">R</span> <span class="bi">M</span> := <span class="kw">by</span>
+  <span class="kw">have</span> := <span class="kw">fun</span> p : <span class="bi">Submodule</span> <span class="bi">R</span> <span class="bi">M</span> =&gt; <span class="bi">Classical</span>.decEq (<span class="bi">M</span> ⧸ p)
+  <span class="kw">rw</span> [← f.quotKerEquivRange.rank_eq, <span class="bi">rank_quotient_add_rank</span>]</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：無限維</div>
+      <p>在無限維向量空間上，「秩 + 零度 = 維數」這句話是
+      <strong>無意義的</strong>（維數是無窮基數，加法會吸收掉許多項）。
+      而且它其實是<strong>假的</strong>：
+      恆等映射 $\mathrm{id} : \prod_n \mathbb{R} \to \prod_n \mathbb{R}$
+      的秩與零度都是 $\aleph_0$，但 $\aleph_0 + \aleph_0 = \aleph_0$ 看起來對，
+      真正失敗的例子是維數不同的情形。
+      有限維是定理的必要條件。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>2.3 譜定理 <span class="tag">#29</span></h2>
+  <div class="body">
+    <p class="lead">實對稱矩陣可以被正交對角化——而且特徵向量構成正交基。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>若 $A$ 是實對稱矩陣，則存在正交矩陣 $Q$ 與對角矩陣 $D$ 使
+      $A = Q D Q^T$。複版本（埃爾米特）用么正矩陣 $U$ 與 $A = U D U^*$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼「對稱」這個條件如此關鍵</div>
+      <p>一般的矩陣也可以對角化（Schur 分解），
+      但特徵向量<strong>不會</strong>互相正交。</p>
+      <p>對稱性保證了：
+      <strong>(a)</strong> 所有特徵值都是實數；
+      <strong>(b)</strong> 不同特徵值的特徵向量互相正交；
+      <strong>(c)</strong> 特徵向量可以擴成完整的正交基。</p>
+      <p>「對稱 $\Rightarrow$ 實特徵值」的 slick 證明：
+      $Av=\lambda v$ 且 $v\ne 0$，取共軛轉置得 $v^*A=\bar\lambda v^*$，
+      兩邊內積相乘得 $\bar\lambda\|v\|^2 = \lambda\|v\|^2$，故 $\lambda$ 實。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：譜定理——存在由特徵向量構成的基<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/InnerProductSpace/Spectrum.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/InnerProductSpace/Spectrum.lean</a></summary>
+<pre class="lean"><code><span class="kw">noncomputable</span> <span class="kw">def</span> <span class="bi">eigenvectorBasis</span> (hT : <span class="bi">T</span>.<span class="bi">IsSymmetric</span>) (hn : <span class="bi">Module</span>.finrank 𝕜 <span class="bi">E</span> = n) :
+    <span class="bi">OrthonormalBasis</span> (Fin n) 𝕜 <span class="bi">E</span> :=
+  (hT.<span class="bi">direct_sum_isInternal</span>.subordinateOrthonormalBasis
+    hn hT.<span class="bi">orthogonalFamily_eigenspaces'</span>).reindex
+      (<span class="bi">Tuple</span>.sortDesc (hT.<span class="bi">unsortedEigenvalues</span> hn)).symm</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：行列式等於特徵值之積——對角化後立刻得到的推論<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/InnerProductSpace/Spectrum.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/InnerProductSpace/Spectrum.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">det_eq_prod_eigenvalues</span> (hT : <span class="bi">T</span>.<span class="bi">IsSymmetric</span>) (hn : <span class="bi">Module</span>.finrank 𝕜 <span class="bi">E</span> = n) :
+    <span class="bi">T</span>.det = ∏ i, (hT.<span class="bi">eigenvalues</span> hn i : 𝕜) := <span class="kw">by</span>
+  <span class="kw">simp</span> [det_eq_prod_roots_charpoly_of_splits hT.<span class="bi">splits_charpoly</span>,
+    hT.<span class="bi">roots_charpoly_eq_eigenvalues</span> hn, List.prod_ofFn]</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：實對稱 vs. 一般實矩陣</div>
+      <p>一般的實矩陣可能有<strong>複</strong>特徵值（例如旋轉矩陣），
+      這時「實正交對角化」根本不可能。
+      複對稱（非埃爾米特）矩陣也不對稱於共軛，
+      仍可能不可么正對角化。
+      譜定理的條件必須精確。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>2.4 奇異值分解定理 <span class="tag">#30</span></h2>
+  <div class="body">
+    <p class="lead">SVD 對任何矩陣都成立，是線性代數中最通用的分解。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>任何實矩陣 $A\in\mathbb{R}^{m\times n}$ 可寫成</p>
+      <p>$$A = U\Sigma V^T,$$</p>
+      <p>其中 $U,V$ 正交、$\Sigma$ 是對角矩陣（奇異值 $\sigma_1\ge\cdots\ge\sigma_r\ge 0$）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">與譜定理的關係</div>
+      <p>對任意 $A$（不需要對稱），我們有
+      $A A^T$ 與 $A^T A$ 都是<strong>對稱</strong>的。
+      把它們的譜分解組合起來就得到 SVD。</p>
+      <p>所以 SVD 的存在性完全依賴譜定理——
+      這是「用對稱問題處理非對稱問題」的典型策略。</p>
+      <p>數值上，SVD 給出最佳低秩逼近：
+      $\sigma_{k+1}$ 就是截斷誤差的精確界。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：奇異值的定義——$A^*A$ 的特徵值開平方根<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/InnerProductSpace/SingularValues.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/InnerProductSpace/SingularValues.lean</a></summary>
+<pre class="lean"><code><span class="kw">noncomputable</span> <span class="kw">def</span> <span class="bi">singularValues</span> : ℕ →₀ ℝ :=
+  <span class="bi">Finsupp</span>.embDomain Fin.valEmbedding &lt;|
+    <span class="bi">Finsupp</span>.ofSupportFinite
+      (<span class="kw">fun</span> i ↦ √(<span class="bi">T</span>.isSymmetric_adjoint_comp_self.eigenvalues <span class="kw">rfl</span> i))
+      (<span class="bi">Set</span>.toFinite _)</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：奇異值 vs. 特徵值</div>
+      <p>奇異值永遠<strong>非負</strong>，而特徵值可以是負或複。
+      對正定矩陣兩者才一致。
+      另外 $A$ 的奇異值個數等於 $\mathrm{rank}(A)$，
+      零奇異值對應核方向——這是 SVD 處理「秩虧」矩陣時的核心。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>2.5 凱萊–哈密頓定理 <span class="tag">#31</span></h2>
+  <div class="body">
+    <p class="lead">每個矩陣都被自己的特徵多項式「殺死」。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>設 $p_A(t)=\det(tI-A)$ 是 $A$ 的特徵多項式，則</p>
+      <p>$$p_A(A)=0.$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼它這麼有用</div>
+      <p>它是<strong>降維</strong>的工具。
+      要算 $A^{1000}$，直接乘會很慢；
+      但 $A^{1000}$ 可以用 $p_A$ 的係數寫成
+      $c_0 I + c_1 A + \cdots + c_{n-1}A^{n-1}$——
+      只要做 $n-1$ 次矩陣乘法。</p>
+      <p>在控制理論裡，這讓 $e^{At}$ 的計算變成有限維代數；
+      在組合數學裡，它是「矩陣的行列式展開」的推廣；
+      在數論裡，它是 Frobenius benius 定理與有限域上乘法階計算的基礎。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：凱萊–哈密頓定理——矩陣是它自己特徵多項式的根<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/LinearAlgebra/Charpoly/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/LinearAlgebra/Charpoly/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">aeval_self_charpoly</span> : aeval f f.<span class="bi">charpoly</span> = <span class="num">0</span> := <span class="kw">by</span>
+  <span class="kw">apply</span> (<span class="bi">LinearEquiv</span>.map_eq_zero_iff (algEquivMatrix (chooseBasis <span class="bi">R</span> <span class="bi">M</span>)).toLinearEquiv).<span class="num">1</span>
+  <span class="kw">rw</span> [<span class="bi">AlgEquiv</span>.toLinearEquiv_apply, ← <span class="bi">AlgEquiv</span>.coe_toAlgHom, ← <span class="bi">Polynomial</span>.aeval_algHom_apply _ _ _,
+    <span class="bi">charpoly_def</span>]
+  <span class="kw">exact</span> <span class="bi">Matrix</span>.<span class="bi">aeval_self_charpoly</span> _</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：不是「特徵值代入」</div>
+      <p>常見的誤解是「$p_A(A)$ 等於把 $A$ 換成特徵值」。
+      那是錯的：$p_A(A)$ 是一個<strong>矩陣</strong>，等於零矩陣。
+      只有當 $A$ 可對角化時，才能寫成
+      $p_A(A) = Q\,\mathrm{diag}(p_A(\lambda_i))\,Q^{-1}$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>2.6 拉格朗日定理 <span class="tag">#32</span></h2>
+  <div class="body">
+    <p class="lead">有限群的結構被一個整除關係完全約束。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>若 $H\le G$ 且 $G$ 有限，則 $|H|$ 整除 $|G|$，且</p>
+      <p>$$[G:H] = \frac{|G|}{|H|}.$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證法的核心：陪集分割</div>
+      <p>陪集 $gH$ 有 $|H|$ 個元素（映射 $h\mapsto gh$ 是雙射）。
+      陪集彼此不交，且等價類的數目是 $[G:H]$。
+      所以 $|G| = [G:H]\cdot|H|$。</p>
+      <p>這是一個<strong>完全初等</strong>的計數論證，
+      卻是有限群理論的第一块磚。
+      費馬小定理是它的直接後果：
+      循環群 $\mathbb{Z}/p\mathbb{Z}$ 中 $a\ne 0$ 生成一個 $p-1$ 階子群，
+      故 $a^{p-1}\equiv 1$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：拉格朗日定理——子群的階整除母群的階<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/GroupTheory/Coset/Card.lean" target="_blank" rel="noopener">mathlib/Mathlib/GroupTheory/Coset/Card.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">card_subgroup_dvd_card</span> (s : <span class="bi">Subgroup</span> α) : Nat.card s ∣ Nat.card α := <span class="kw">by</span>
+  <span class="kw">simp</span> [<span class="bi">card_eq_card_quotient_mul_card_subgroup</span> s, @dvd_mul_left ℕ]
+
+@[to_additive]</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：整除方向的錯誤</div>
+      <p>是 $|H|$ 整除 $|G|$，<strong>不是</strong>反過來。
+      而且要求 <strong>$G$ 有限</strong>。
+      對無限群，$H\le G$ 完全不蘊含任何整除關係
+      （例如 $\mathbb{Z}\le \mathbb{Q}$，但 $\mathbb{Z}$ 不是 $\mathbb{Q}$ 的子群——
+      這反例說明「子群必蘊含於母群」蘊含了 $H$ 是 $G$ 的<strong>子集</strong>，
+      故 $H$ 有限時 $G$ 必有限；無限情形則根本無從比較）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s7">
+  <h2>2.7 同構基本定理 <span class="tag">#33</span></h2>
+  <div class="body">
+    <p class="lead">一個同態能「看見」的，就是像；看不見的，就是核。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>對同態 $\phi:G\to H$，存在同構</p>
+      <p>$$G/\ker\phi \;\cong\; \mathrm{im}\,\phi.$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一個定理，四個世界</div>
+      <p>幾乎所有代數結構都有「商掉核」的同構基本定理：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>群</strong>：$G/\ker\phi \cong \mathrm{im}\phi$；</li>
+        <li><strong>環</strong>：$R/\ker\phi \cong \mathrm{im}\phi$；</li>
+        <li><strong>模</strong>：$M/\ker\phi \cong \mathrm{im}\phi$；</li>
+        <li><strong>向量空間</strong>：$V/\ker\phi \cong \mathrm{im}\phi$。</li>
+      </ul>
+      <p>它的直覺是：「把核收縮成一點」，
+      剩下的就是像本身這個結構。
+      這是所有「第一同構定理」的原型。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：諾特環的多項式環仍是諾特環——希爾伯特基定理的形式<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/RingTheory/Polynomial/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/RingTheory/Polynomial/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">instance</span> <span class="bi">isNoetherianRing</span> [<span class="bi">Finite</span> σ] [<span class="bi">IsNoetherianRing</span> <span class="bi">R</span>] :
+    <span class="bi">IsNoetherianRing</span> (<span class="bi">MvPolynomial</span> σ <span class="bi">R</span>) := <span class="kw">by</span>
+  <span class="kw">cases</span> nonempty_fintype σ
+  <span class="kw">exact</span>
+    @isNoetherianRing_of_ringEquiv (<span class="bi">MvPolynomial</span> (Fin (<span class="bi">Fintype</span>.card σ)) <span class="bi">R</span>) _ _ _
+      (renameEquiv <span class="bi">R</span> (<span class="bi">Fintype</span>.equivFin σ).symm).toRingEquiv <span class="bi">isNoetherianRing_fin</span></code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：$G/\ker\phi$ 要有結構</div>
+      <p>只有當 $\ker\phi$ 是<strong>正規子群</strong>時，
+      商群 $G/\ker\phi$ 才有意義（否則只能取陪集集合，沒有群運算）。
+      對一般同態（不是自同態），核<strong>自動</strong>是正規的——
+      但如果只考慮「$H\le G$ 的子群」情形，必須記得 $\ker\phi\lhd G$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s8">
+  <h2>2.8 伽羅瓦基本定理 <span class="tag">#34</span></h2>
+  <div class="body">
+    <p class="lead">域擴張的中間域與伽羅瓦群的子群一一對應（反序）。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>設 $E/F$ 是有限伽羅瓦擴張，$H=\mathrm{Gal}(E/F)$。
+      則中間域 $\{K : F\subseteq K\subseteq E\}$ 與子群 $\{L\le H\}$
+      反序一一對應：</p>
+      <p>$$K \longmapsto \mathrm{Gal}(E/K),\qquad
+      L \longmapsto E^L \ \ (\text{被 } L \text{ 固定的元素}).$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它解決了什麼</div>
+      <p>「求五次以上多項式的根式解」被轉化為
+      「找 $S_5$ 的子群並計算其不動域」——
+      而 $S_5$ 沒有足夠的子群，所以一般五次方程無根式解。</p>
+      <p>另一個用法：把 $\mathbb{Q}(\sqrt{d})$ 這類二次擴張分類。
+      二次擴張的分歧類由 $d$ 的模 $8$ 剩餘類決定，
+      這個分類表正是二次互反律的產物。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：固定域與固定子群的互逆——伽羅瓦對應的核心等式<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/FieldTheory/Galois/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/FieldTheory/Galois/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">fixedField_fixingSubgroup</span> [<span class="bi">FiniteDimensional</span> <span class="bi">F</span> <span class="bi">E</span>] [h : <span class="bi">IsGalois</span> <span class="bi">F</span> <span class="bi">E</span>] :
+    <span class="bi">IntermediateField</span>.<span class="bi">fixedField</span> (<span class="bi">IntermediateField</span>.fixingSubgroup <span class="bi">K</span>) = <span class="bi">K</span> := <span class="kw">by</span>
+  <span class="kw">have</span> <span class="bi">K_le</span> : <span class="bi">K</span> ≤ <span class="bi">IntermediateField</span>.<span class="bi">fixedField</span> (<span class="bi">IntermediateField</span>.fixingSubgroup <span class="bi">K</span>) :=
+    (<span class="bi">IntermediateField</span>.<span class="bi">le_fixedField_iff_le_fixingSubgroup</span> _ _).mpr le_rfl
+  suffices
+    finrank <span class="bi">K</span> <span class="bi">E</span> = finrank (<span class="bi">IntermediateField</span>.<span class="bi">fixedField</span> (<span class="bi">IntermediateField</span>.fixingSubgroup <span class="bi">K</span>)) <span class="bi">E</span> <span class="kw">by</span>
+    <span class="kw">exact</span> (<span class="bi">IntermediateField</span>.eq_of_le_of_finrank_eq' <span class="bi">K_le</span> <span class="kw">this</span>).symm
+  <span class="kw">rw</span> [<span class="bi">IntermediateField</span>.<span class="bi">finrank_fixedField_eq_card</span>,
+    Nat.card_congr (<span class="bi">IntermediateField</span>.<span class="bi">fixingSubgroupEquiv</span> <span class="bi">K</span>).toEquiv]
+  <span class="kw">exact</span> (<span class="bi">card_aut_eq_finrank</span> <span class="bi">K</span> <span class="bi">E</span>).symm
+
+<span class="cm">/-- See `InfiniteGalois.fixedField_bot` for the infinite case,</span>
+i.e. without the `[<span class="bi">FiniteDimensional</span> <span class="bi">F</span> <span class="bi">E</span>]` assumption. -/
+@[<span class="kw">simp</span>] lemma fixedField_top [<span class="bi">IsGalois</span> <span class="bi">F</span> <span class="bi">E</span>] [<span class="bi">FiniteDimensional</span> <span class="bi">F</span> <span class="bi">E</span>] :
+    <span class="bi">fixedField</span> (⊤ : <span class="bi">Subgroup</span> <span class="bi">Gal</span>(<span class="bi">E</span>/<span class="bi">F</span>)) = ⊥ := <span class="kw">by</span>
+  <span class="kw">rw</span> [← fixingSubgroup_bot, <span class="bi">fixedField_fixingSubgroup</span>]</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：反序</div>
+      <p>對應是<strong>反序</strong>的：
+      $K\subseteq K'$ 對應到 $\mathrm{Gal}(E/K')\subseteq\mathrm{Gal}(E/K)$。
+      方向搞反是最常見的錯誤。
+      另外只有在<strong>伽羅瓦擴張</strong>（分離且正規）時才是雙射；
+      一般擴張只得到單射的不等式 $[E:F]=[\mathrm{Gal}(E/F):H]\cdot[E^H:F]$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s9">
+  <h2>2.9 希爾伯特基定理 <span class="tag">#63</span></h2>
+  <div class="body">
+    <p class="lead">「有限生成」在多項式環裡是遺傳的。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>若 $R$ 是諾特環（每個理想有限生成），則 $R[x_1,\dots,x_n]$ 也是諾特環。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這對演算法重要</div>
+      <p>諾特環的每個理想都由有限個元素生成，這意味著
+      「理想上的運算過程一定會終止」——
+      因為每一步都在縮減一個良基有序的複雜度。</p>
+      <p>具體地：多項式方程組 $\{f_1=0,\dots,f_m=0\}$ 的解集
+      對應於理想 $I=(f_1,\dots,f_m)$，而諾特性保證
+      $I$ 可由有限個元素生成（雖然原來的 $f_i$ 可能很多）。
+      這是 Gröbner 基理論能終止的根本原因。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：多項式環上的多項式環仍是諾特環——希爾伯特基定理的標準表述<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/RingTheory/Polynomial/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/RingTheory/Polynomial/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">instance</span> <span class="bi">isNoetherianRing</span> [<span class="bi">Finite</span> σ] [<span class="bi">IsNoetherianRing</span> <span class="bi">R</span>] :
+    <span class="bi">IsNoetherianRing</span> (<span class="bi">MvPolynomial</span> σ <span class="bi">R</span>) := <span class="kw">by</span>
+  <span class="kw">cases</span> nonempty_fintype σ
+  <span class="kw">exact</span>
+    @isNoetherianRing_of_ringEquiv (<span class="bi">MvPolynomial</span> (Fin (<span class="bi">Fintype</span>.card σ)) <span class="bi">R</span>) _ _ _
+      (renameEquiv <span class="bi">R</span> (<span class="bi">Fintype</span>.equivFin σ).symm).toRingEquiv <span class="bi">isNoetherianRing_fin</span></code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：必須是交換環</div>
+      <p>希爾伯特基定理要求 $R$ 是<strong>交換</strong>環。
+      對非交換環，結論可能失敗。
+      另外在 mathlib 裡，「諾特」分兩個層次：
+      <code>IsNoetherianRing</code>（理想有限生成）與
+      <code>IsNoetherian</code>（子模有限生成）。
+      讀程式碼時要分清楚。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s10">
+  <h2>2.10 西羅定理 <span class="tag">#64</span></h2>
+  <div class="body">
+    <p class="lead">有限群可以用「質數冪階子群」拆解。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>設 $G$ 有限，$p$ 為質數，$p^k$ 是 $|G|$ 中 $p$ 的最高冪。
+      則：</p>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>存在性</strong>：存在 $p^k$ 階子群（西羅子群）；</li>
+        <li><strong>共軛性</strong>：任何兩個西羅子群共軛；</li>
+        <li><strong>計數</strong>：西羅子群的個數 $n_p$ 整除 $|G|/p^k$，且 $n_p\equiv 1 \pmod p$。</li>
+      </ol>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它如何拆解有限群</div>
+      <p>西羅定理讓我們可以做<strong>歸納</strong>：
+      先取一個最大質數冪的西羅子群（它是正規的，用第二部分），
+      然後降到商群 $G/P$ 上繼續。</p>
+      <p>這是有限群分類的第一步：
+      先處理所有 $p$-冪群（結構相對簡單，因為每個中心元素都產生非平凡中心），
+      再組合回去。</p>
+      <p>在 mathlib 裡，<code>Sylow p G</code> 是一個<strong>結構體</strong>，
+      帶有 <code>IsPGroup</code> 等性質；
+      <code>IsPGroup.exists_le_sylow</code> 給出「每個 $p$-群都包含在某個西羅子群中」，
+      是用得最多的引理之一。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：子群階整除母群階——西羅定理的整除部分與拉格朗日定理同源<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/GroupTheory/Coset/Card.lean" target="_blank" rel="noopener">mathlib/Mathlib/GroupTheory/Coset/Card.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">card_subgroup_dvd_card</span> (s : <span class="bi">Subgroup</span> α) : Nat.card s ∣ Nat.card α := <span class="kw">by</span>
+  <span class="kw">simp</span> [<span class="bi">card_eq_card_quotient_mul_card_subgroup</span> s, @dvd_mul_left ℕ]
+
+@[to_additive]</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：共同性</div>
+      <p>西羅子群<strong>一般不唯一</strong>，只有在特定情形（例如 $p$ 是最大質數冪且指數唯一）才唯一。
+      而且西羅子群只有在<strong>指數唯一</strong>時才正規。
+      說「西羅定理給出唯一的 $p$-子群」是常見錯誤。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s11">
+  <h2>2.11 莫德爾–韋伊定理 <span class="tag">#95</span></h2>
+  <div class="body">
+    <p class="lead">橢圓曲線上的有理點，是有限生成的。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>設 $E/k$ 是數域 $k$ 上的橢圓曲線，
+      則 $E(k)$（有理點群）是<strong>有限生成阿貝爾群</strong>：</p>
+      <p>$$E(k)\cong \mathbb{Z}^r \oplus T,\qquad T \text{ 有限}.$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">結構定理的深意</div>
+      <p>有限生成阿貝爾群的分類給出：$E(k)$ 由有限多個點生成。
+      這些生成元（通常記作「基點」）的秩 $r$ 稱為<strong> Mordell–Weil 秩</strong>。</p>
+      <p>這意味著：橢圓曲線的算術問題，可以歸結為
+      「找這些生成元」——一個有限但可能極難的問題。
+      這是「將無窮的解歸結為有限個基本解」的第一個例子，
+      也是 BSD 猜測的舞台。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：代數基本定理——複數域的代數閉性，橢圓曲線理論的算術對照<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Polynomial/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Polynomial/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">instance</span> <span class="bi">isAlgClosed</span> : <span class="bi">IsAlgClosed</span> ℂ :=
+  <span class="bi">IsAlgClosed</span>.of_exists_root _ <span class="kw">fun</span> _p _ hp =&gt; <span class="bi">Complex</span>.<span class="bi">exists_root</span> &lt;| degree_pos_of_irreducible hp</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：mathlib 的現況</div>
+      <p>莫德爾–韋伊定理<strong>尚未形式化</strong>。
+      mathlib 有相當完整的橢圓曲線基礎設施
+      （<code>AlgebraicGeometry/EllipticCurve/</code>，
+      含 Weierstrass 形式、Jacobian、群運算），
+      但「有理點群有限生成」這個核心斷言尚未被證明。
+      本書選用代數基本定理作為對照。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s12">
+  <h2>2.12 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>代數基本定理說 $\mathbb{C}$ 代數閉；秩–零度定理是維度的守恆律。</li>
+      <li>譜定理、SVD、凱萊–哈密頓是矩陣的三把主力工具，分別對應「對角化」「通用分解」「降階」。</li>
+      <li>拉格朗日定理、同構基本定理、西羅定理構成有限群理論的骨架。</li>
+      <li>伽羅瓦基本定理、希爾伯特基定理把橋樑架在域論與環論之間。</li>
+      <li>莫德爾–韋伊定理尚未形式化；它是「幾何量控制算術量」的典型。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch01.html"><span class="lbl">← 第 1 章</span>幾何</a>
+<a class="next" href="ch03.html"><span class="lbl">第 3 章 →</span>分析的微積分核心</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>幾何</a>
+<a href="ch02.html" class="active"><span class="n">02</span>代數</a>
+<a href="ch03.html"><span class="n">03</span>分析的微積分核心</a>
+<a href="ch04.html"><span class="n">04</span>泛函分析與變分</a>
+<a href="ch05.html"><span class="n">05</span>解析性、緊緻性與遍歷</a>
+<a href="ch06.html"><span class="n">06</span>數論</a>
+<a href="ch07.html"><span class="n">07</span>拓撲</a>
+<a href="ch08.html"><span class="n">08</span>邏輯與集合論</a>
+<a href="ch09.html"><span class="n">09</span>機率論</a>
+<a href="ch10.html"><span class="n">10</span>組合、計算與資訊</a>
+<a href="ch11.html"><span class="n">11</span>索引、形式化現況與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

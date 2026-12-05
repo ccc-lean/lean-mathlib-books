@@ -1,0 +1,181 @@
+<section class="sec" id="s1">
+  <h2>10.1 集合論公理：從 Russell 悖論到 ZFC</h2>
+  <div class="body">
+    <p class="lead">20 世紀數學最嚴重的一次危機，直接催生了現代公理化。</p>
+
+    <div class="box def">
+      <div class="hd">ZF 的公理</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>外延公理</strong>：兩集合相等當且僅當它們有相同的元素。</li>
+        <li><strong>空集公理</strong>、<strong>配對公理</strong>、<strong>聯集公理</strong>、
+        <strong>冪集公理</strong>、<strong>無窮公理</strong>。</li>
+        <li><strong>分離公理</strong>：任何性質都定義一個集合
+        $\{x\in A : P(x)\}$（注意：$P$ 只准引用 $A$ 裡已有的參數）。</li>
+        <li><strong>替換公理</strong>：一個函數把集合映成集合。</li>
+        <li><strong>無窮公理</strong>：存在包含 $\emptyset$ 且含 $\omega$ 的集合。</li>
+        <li><strong>基礎公理</strong>：每個非空集合有元素（這條可以不獨立假設）。</li>
+        <li><strong>正則公理</strong>（ZF－）：每個集合有基底。</li>
+      </ul>
+      <p><strong>ZFC</strong> = ZF + <strong>選擇公理</strong>。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">Russell 悖論：分離公理為什麼必須「相對」</div>
+      <p>1901 年，Russell 構造：令 $R=\{x : x\notin x\}$。
+      由分離公理，$R$ 是個集合。那麼 $R\in R$ 嗎？</p>
+      <ul style="margin:.2rem 0 0">
+        <li>若 $R\in R$，則依定義 $R\notin R$；</li>
+        <li>若 $R\notin R$，則依定義 $R\in R$。</li>
+      </ul>
+      <p>矛盾。</p>
+      <p><strong>教訓</strong>：分離公理不能說「任何性質定義一個集合」，
+      只能說「<strong>相對於已有集合</strong>的任何性質定義一個子集」。
+      這個修正不是技術細節，而是公理化方法的第一次嚴格修正。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">歷史沿革</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>1900 年，Hilbert 的 23 個問題。</strong>
+        第 1 題就是「證明算術的公理是一致的」。
+        這啟動了整個基礎研究計劃。</li>
+        <li><strong>1908 年，Zermelo。</strong>
+        第一個無 Russell 悖論的集合論公理系統。
+        他也提出了<strong>選擇公理</strong>（用於證明每個集合可良序化）。</li>
+        <li><strong>1924 年，Fraenkel 與 Skolem。</strong>
+        加入<strong>替換公理</strong>，並把 Zermelo 的系統修正得更對稱。</li>
+        <li><strong>1930 年代，von Neumann 與 Bernays。</strong>
+        建立<strong>類理論</strong>（NB），處理「所有集合的類」這個更大的框架。</li>
+        <li><strong>1938 年，Gödel。</strong>
+        證明 <strong>ZFC 一致</strong>（相對一致性：若 ZFC 一致，則 ZFC+AC 一致），
+        並證明 <strong>CH 與 ZFC 相對獨立</strong>。</li>
+        <li><strong>1940 年代，Choquet、Scott、Tarski。</strong>
+        證明 <strong>AC 與 ZF 相對獨立</strong>，並開始研究非 ZFC 的集合論。</li>
+      </ul>
+    </div>
+
+    {{lean:ax10_zfset|對照：ZF 集合——一個 pretrom 的「集合」模型}}
+
+    {{lean:ax10_pset|對照：預集合（pre-set）——用來構造 ZF 模型}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>10.2 選擇公理：一條被誤解了一百年的公理</h2>
+  <div class="body">
+    <p class="lead">「從一堆非空集合裡各挑一個」——為什麼這需要假設？</p>
+
+    <div class="box def">
+      <div class="hd">形式陳述</div>
+      <p><strong>選擇公理</strong>（AC）：對任意一族非空集合 $\{A_i\}_{i\in I}$，
+      存在函數 $f:I\to\bigcup_i A_i$ 使 $f(i)\in A_i$。</p>
+      <p>等價形式：<strong>良序定理</strong>（每個集合可良序化）、
+      <strong>Zorn 引理</strong>（每個偏序集有極大元，只要每個鏈都有上界）、
+      <strong>乘積非空定理</strong>（$\prod_i A_i\neq\emptyset$）。</p>
+    </div>
+
+    {{lean:ax10_acs|對照：ZF 集合上的選擇操作}}
+
+    <div class="box note">
+      <div class="hd">為什麼它不是明顯的</div>
+      <p>因為對<strong>有限</strong>的一族集合，「各挑一個」可以用歸納法做出來，
+      不需要任何假設。困難在於<strong>無限</strong>：</p>
+      <p>要從每個 $A_i$ 挑一個，需要先知道「所有 $A_i$ 的資訊」，
+      才能做出「一個個決定」的一致選擇。
+      直覺上似乎「隨便挑」就行，但「隨便」在無限情況下<strong>需要一個無窮程序</strong>，
+      而這正是公理要保證的東西。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">反例：沒有 AC 會壞掉什麼</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>可數選擇原理</strong>：從一族可數非空集合各挑一個。
+        在 ZF 裡它<strong>不</strong>總成立。</li>
+        <li><strong>實數集的性質</strong>：「每個非零實數都有平方根」
+        在 ZF 裡<strong>可能失敗</strong>——因為「選哪個正平方根」需要可數選擇。</li>
+        <li><strong>Banach–Tarski 悖論</strong>：在 ZFC 裡，
+        球可以分割成不可數塊再重組成兩個同大小的球。
+        這個悖論的證明<strong>依賴 AC</strong>；
+        在 ZF 裡它可以被證明是錯的。</li>
+        <li><strong>每個向量空間有基</strong>（Zorn 引理）：ZF 裡不一定。</li>
+      </ul>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱：「選擇公理是錯的」是誤傳</div>
+      <p>ZFC 是<strong>一致的</strong>（相對 ZF 的無矛盾性），
+      而 ZF+¬AC 也是一致的。兩者都是「對的」，
+      只是<strong>回答不同的問題</strong>。</p>
+      <p>在 ZF 裡，$\mathbb{R}$ 裡的每個非空<strong>有界</strong>子集有上确界
+      <strong>仍然成立</strong>——因為那只需要有限選擇。
+      真正壞掉的是需要<strong>可數</strong>選擇的結論。</p>
+      <p>所以正確的說法是：「不用 AC 我們也能做很多事，但某些具體的結論需要它」，
+      而不是「AC 是錯的」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>10.3 連續統假設：公理決定「不可判定」的邊界</h2>
+  <div class="body">
+    <p class="lead">哥德爾與科恩證明了：有些問題永遠不會有答案。</p>
+
+    <div class="box def">
+      <div class="hd">連續統假設（CH）</div>
+      <p>沒有介於可數集與實數集之間的<strong>不可數</strong>集合：
+      $$2^{\aleph_0}=\aleph_1.$$</p>
+    </div>
+
+    {{lean:ax10_continuum|對照：連續統的基數定義}}
+
+    {{lean:ax10_mkreal|對照：實數集的基數等於 $2^{\aleph_0}$}}
+
+    {{lean:ax10_aleph0_cont|對照：實數集不可數（$\aleph_0 < 2^{\aleph_0}$）}}
+
+    <div class="box note">
+      <div class="hd">歷史沿革</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>1900 年，Hilbert。</strong>
+        在第 23 個問題中，Hilbert 問「CH 對嗎」——
+        他相信有一個明確答案。</li>
+        <li><strong>1940 年，Gödel。</strong>
+        證明 <strong>CH 與 ZFC 相對獨立</strong>：
+        若 ZFC 一致，則 ZFC+CH 也一致。</li>
+        <li><strong>1963 年，Cohen。</strong>
+        證明 <strong>¬CH 與 ZFC 相對獨立</strong>，
+        用的方法是<strong> forcing</strong>——一種全新的公理擴張技術。
+        1964 年他因此得到 Fields 獎。</li>
+        <li><strong>此後。</strong>
+        forcing 成了集合論的標準工具，
+        也讓「公理系統的進化」有了具體機制：
+        <strong>從一個模型出發，構造新的模型</strong>。</li>
+      </ul>
+    </div>
+
+    {{lean:ax10_ordinal|對照：Ordinal——良序集的唯一代數表示}}
+
+    <div class="box ex">
+      <div class="hd">這對「選公理」意味著什麼</div>
+      <p>哥德爾的結果在概念上非常清楚：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>ZFC ⊢ ¬CH</strong>（否則 ZFC+CH 就不一致了）；</li>
+        <li><strong>ZFC ⊬ CH</strong>，<strong>ZFC ⊬ ¬CH</strong>。</li>
+      </ul>
+      <p>也就是說：<strong>公理系統不是「對錯」的清單，而是「可證明性」的邊界</strong>。
+      選哪套公理，等於選「哪些問題我們的證明方法能回答」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>10.4 本章要點</h2>
+  <div class="body">
+    <ul>
+      <li>Russell 悖論迫使分離公理改成<strong>相對</strong>形式——這是公理化方法的第一次嚴格修正。</li>
+      <li>ZF + AC = ZFC。選擇公理的難處只在<strong>無限</strong>；它在 ZF 裡不成立。</li>
+      <li>不用 AC 會壞掉具體結論（可數選擇、實數的某些性質、每個向量空間有基），但 ZF 裡仍有大量定理。</li>
+      <li>CH 的獨立性（Gödel + Cohen）證明：公理系統決定的是<strong>可證明性的邊界</strong>，不是真理的清單。</li>
+      <li>Ordinal 與 well-order 是 ZFC 的骨幹；forcing 是「公理進化」的核心機制。</li>
+    </ul>
+  </div>
+</section>

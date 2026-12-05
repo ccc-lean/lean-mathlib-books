@@ -1,0 +1,109 @@
+<section class="sec" id="s1">
+  <h2>9.1 伴隨的直覺 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「左邊的問題」翻譯成「右邊的問題」，而且翻譯得完全 faithful。</p>
+
+    <div class="box note">
+      <div class="hd">集合論的版本</div>
+      <p>在集合論中，伴隨的原型是笛卡兒積：
+      $X\times -$ 是 $-$ 的左伴隨。</p>
+      <p>意思是：要把 $X\times Y\to Z$ 變成 $Y\to Z$，
+      只要指定「把 $X$ 乘進去」這件事。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（伴隨）</div>
+      <p>$\mathcal C$ 與 $\mathcal D$ 的<strong>陪範疇</strong>是
+      $\mathcal C\downarrow\mathcal D$，物件是 $(X,Y)$，
+      箭頭是兩邊相容的箭頭對。</p>
+      <p>$\mathcal C\downarrow\mathcal D$ 有投影
+      $p_1:\mathcal C\downarrow\mathcal D\to\mathcal C$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">伴隨 = 陪範疇的投影有右伴隨</div>
+      <p>$F\dashv G$ 等價於說：
+      對每個 $X$，映射</p>
+      <div class="math-block">$$\mathcal C(X,-)\;\to\;\mathcal D(FX,-)$$</div>
+      <p>（箭頭方向會依慣例調整）是一個自然的等價。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>9.2 Lean 中的定義 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:adjunction|對照：Adjunction——以同型集合的等價來定義伴隨}}
+
+    {{lean:adjunction_hom_equiv|對照：同型集合的等價——伴隨的核心資料}}
+
+    {{lean:left_triangle|對照：左三角形——單位與同型等價的一致性}}
+
+    {{lean:right_triangle|對照：右三角形——餘單位與同型等價的一致性}}
+
+    <div class="box note">
+      <div class="hd">三種等價的定義</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>陪範疇</strong>：$F\dashv G$ 若 $p_1$ 有右伴隨；</li>
+        <li><strong>單位–餘單位</strong>：$\eta:\mathrm{id}\Rightarrow GF$、
+          $\varepsilon:FG\Rightarrow\mathrm{id}$，滿足三角形恆等式；</li>
+        <li><strong>同型等價</strong>：每個 $X$ 有等價
+          $\mathcal C(X,-)\cong\mathcal D(FX,-)$。</li>
+      </ul>
+      <p>它們互相等價；mathlib 以<strong>同型等價</strong>為主，
+      因為它最方便做計算。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼單位–餘單位版本更重要</div>
+      <p>因為它把伴隨表達成「兩個自然變換 + 兩條三角形恆等式」，
+      這使得「函子是否為左/右伴隨」可以用
+      <strong>自然性</strong>來檢查——這是伴隨理論中最有力的工具。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>9.3 伴隨函子定理 <span class="tag">延伸</span></h2>
+  <div class="body">
+    {{lean:galois_adjunction|對照：預序之間的 Galois 連接其實就是伴隨}}
+
+    <div class="box note">
+      <div class="hd">Galois 連接是伴隨的特例</div>
+      <p>在預序範疇中，伴隨 $L\dashv R$ 等價於 Galois 連接：
+      $L(x)\le y\iff x\le R(y)$。</p>
+      <p>這解釋了為什麼 Galois 連接與伴隨是同一件事——
+      前者是後者在預序範疇中的特化。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">伴隨的後果</div>
+      <ul style="margin:.2rem 0 0">
+        <li>左伴隨<strong>保持</strong>極限，右伴隨<strong>保持</strong>餘極限；</li>
+        <li>左伴隨<strong>保持</strong>colimit，右伴隨<strong>保持</strong>limit；</li>
+        <li>自由函子與遺忘函子互為伴隨（自由–遺忘定理）；</li>
+        <li>直積與函子範疇的 Yoneda 嵌入互為伴隨。</li>
+      </ul>
+      <p>這些「保持極限」的結論，都是從三角形恆等式與自然性推出來的，
+      不需要碰任何具體元素。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>「保持極限」指的是<strong>把極限送到極限</strong>，
+      不是「反射極限」。反射（把極限反射回原極限）
+      是更強的性質，通常不成立。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>9.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>伴隨 = 每個點上的同型等價；等價於單位–餘單位與陪範疇版本。</li>
+      <li>Galois 連接是預序範疇中的伴隨。</li>
+      <li>左伴隨保持餘極限、右伴隨保持極限；反射極限則不成立。</li>
+    </ul>
+  </div>
+</section>

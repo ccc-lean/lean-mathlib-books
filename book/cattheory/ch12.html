@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 12 章　預加性與阿貝爾範疇 — 範疇論</title>
+<meta name="description" content="加法、核、餘核與像–餘像分解。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">範疇論</a></h1>
+  <span class="sub">第 12 章　預加性與阿貝爾範疇</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch12.html">第 12 章</a>
+  <a class="btn" href="ch11.html">← 上章</a>
+  <a class="btn" href="ch13.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>12.1 預加性範疇 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把每個同型集合變成阿貝爾群。</p>
+
+    <details class="lean">
+<summary>對照：Preadditive——每個同型集合是阿貝爾群，且複合相容<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Preadditive/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Preadditive/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Preadditive</span> (<span class="bi">C</span> : Type u) [<span class="bi">Category</span>.{v} <span class="bi">C</span>] <span class="kw">where</span>
+  <span class="bi">homGroup</span> : ∀ <span class="bi">P</span> <span class="bi">Q</span> : <span class="bi">C</span>, <span class="bi">AddCommGroup</span> (<span class="bi">P</span> ⟶ <span class="bi">Q</span>) := <span class="kw">by</span> infer_instance
+  <span class="bi">add_comp</span> : ∀ (<span class="bi">P</span> <span class="bi">Q</span> <span class="bi">R</span> : <span class="bi">C</span>) (f f' : <span class="bi">P</span> ⟶ <span class="bi">Q</span>) (g : <span class="bi">Q</span> ⟶ <span class="bi">R</span>), (f + f') ≫ g = f ≫ g + f' ≫ g := <span class="kw">by</span>
+    cat_disch
+  <span class="bi">comp_add</span> : ∀ (<span class="bi">P</span> <span class="bi">Q</span> <span class="bi">R</span> : <span class="bi">C</span>) (f : <span class="bi">P</span> ⟶ <span class="bi">Q</span>) (g g' : <span class="bi">Q</span> ⟶ <span class="bi">R</span>), f ≫ (g + g') = f ≫ g + f ≫ g' := <span class="kw">by</span>
+    cat_disch
+
+<span class="kw">attribute</span> [inherit_doc <span class="bi">Preadditive</span>] <span class="bi">Preadditive</span>.<span class="bi">homGroup</span> <span class="bi">Preadditive</span>.<span class="bi">add_comp</span> <span class="bi">Preadditive</span>.<span class="bi">comp_add</span>
+
+<span class="kw">attribute</span> [instance_reducible, <span class="kw">instance</span>] <span class="bi">Preadditive</span>.<span class="bi">homGroup</span>
+
+<span class="cm">-- simp can already prove reassoc version</span>
+<span class="kw">attribute</span> [reassoc, <span class="kw">simp</span>] <span class="bi">Preadditive</span>.<span class="bi">add_comp</span> <span class="bi">Preadditive</span>.<span class="bi">comp_add</span>
+
+<span class="kw">attribute</span> [to_dual self] <span class="bi">Preadditive</span>.<span class="bi">homGroup</span>
+<span class="kw">attribute</span> [to_dual existing <span class="bi">comp_add</span>] <span class="bi">Preadditive</span>.<span class="bi">add_comp</span>
+<span class="kw">attribute</span> [to_dual self (reorder :=
+  <span class="bi">homGroup</span> (<span class="bi">P</span> <span class="bi">Q</span>), <span class="bi">add_comp</span> <span class="bi">comp_add</span>, <span class="bi">add_comp</span> (<span class="bi">P</span> <span class="bi">R</span>, f f' g), <span class="bi">comp_add</span> (<span class="bi">P</span> <span class="bi">R</span>, f g' g))] <span class="bi">Preadditive</span>.mk</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：加法與同型集合的等價<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Preadditive/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Preadditive/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">addEquiv</span> {<span class="bi">X</span> : <span class="bi">C</span>} : <span class="bi">End</span> <span class="bi">X</span> ≃+ (<span class="bi">X</span> ⟶ <span class="bi">X</span>) <span class="kw">where</span>
+  <span class="bi">toEquiv</span> := homEquiv
+  <span class="bi">map_add'</span> := <span class="kw">by</span> cat_disch
+
+@[<span class="kw">simp</span>]</code></pre>
+</details>
+
+    <div class="box def">
+      <div class="hd">定義（預加性範疇）</div>
+      <p>一個範疇若每個同型集合 $\mathcal C(X,Y)$ 都是阿貝爾群，
+      且複合對加法是雙線性的，則稱為<strong>預加性範疇</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要有「加法」</div>
+      <p>有了加法，才能談「核」（$f$ 的核是
+      $\{x\mid f(x)=0\}$）與「像」，
+      也就是線性代數的核心操作。</p>
+      <p>預加性範疇裡，箭頭可以相加（逐點相加），
+      這使得「短正合序列」等概念有了意義。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>12.2 阿貝爾範疇 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：Abelian——預加性 + 每個箭頭都有核與餘核 + 像與餘像相容<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Abelian/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Abelian/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Abelian</span> extends <span class="bi">Preadditive</span> <span class="bi">C</span>, <span class="bi">IsNormalMonoCategory</span> <span class="bi">C</span>, <span class="bi">IsNormalEpiCategory</span> <span class="bi">C</span> <span class="kw">where</span>
+  [has_finite_products : <span class="bi">HasFiniteProducts</span> <span class="bi">C</span>]
+  [<span class="bi">has_kernels</span> : <span class="bi">HasKernels</span> <span class="bi">C</span>]
+  [<span class="bi">has_cokernels</span> : <span class="bi">HasCokernels</span> <span class="bi">C</span>]
+
+<span class="cm">-- These instances should have a lower priority, or typeclass search times out.</span>
+<span class="kw">attribute</span> [<span class="kw">instance</span> <span class="num">100</span>] <span class="bi">Abelian</span>.has_finite_products
+<span class="kw">attribute</span> [<span class="kw">instance</span> <span class="num">100</span>] <span class="bi">Abelian</span>.<span class="bi">has_kernels</span> <span class="bi">Abelian</span>.<span class="bi">has_cokernels</span></code></pre>
+</details>
+
+    <div class="box def">
+      <div class="hd">定義（阿貝爾範疇）</div>
+      <p>阿貝爾範疇是預加性範疇，且：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>每個單射有核，每個滿射有餘核；</li>
+        <li>核是滿射、餘核是單射；</li>
+        <li>像與餘像自然同構。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">最樸素的例子</div>
+      <p>阿貝爾群範疇就是阿貝爾範疇；
+      模範疇也是；而 $\mathbf{Ab}$ 本身是最小的非平凡例子。</p>
+      <p>阿貝爾範疇是同調代數的舞台：
+      導出函數、Ext 函數、推前都在此定義。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">抽象與具體</div>
+      <p>Freyd–Mitchell 定理說：任何阿貝爾範疇都同構於某個
+      $R$-模範疇（$R$ 是某個環）。</p>
+      <p>所以阿貝爾範疇理論「看起來很一般」，
+      實際上完全由線性代數控制。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>12.3 導出與分解 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">為什麼需要「分解」</div>
+      <p>在阿貝爾範疇裡，每個箭頭 $f$ 分解成
+      滿射 $\to$ 核 $\to$ 單射（像–餘像分解），
+      或等價地分成「核–像」分解。</p>
+      <p>導出函數 $L^n$ 就是「先取核 $n$ 次」再取餘像——
+      這個過程在一般的阿貝爾範疇裡是良定義的，
+      這正是「加法」的功勞。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>「核」在預加性範疇裡已經存在（不必有阿貝爾性），
+      但「餘核」需要阿貝爾範疇。
+      寫代數時要分清楚哪個假設提供了哪個概念。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>12.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>預加性：同型集合是阿貝爾群，複合雙線性。</li>
+      <li>阿貝爾範疇再加上核、餘核與像–餘像相容。</li>
+      <li>Freyd–Mitchell：阿貝爾範疇其實都是模範疇。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch11.html"><span class="lbl">← 第 11 章</span>編織與閉範疇</a>
+<a class="next" href="ch13.html"><span class="lbl">第 13 章 →</span>Yoneda 引理</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>範疇是什麼</a>
+<a href="ch02.html"><span class="n">02</span>第一批判例</a>
+<a href="ch03.html"><span class="n">03</span>函子</a>
+<a href="ch04.html"><span class="n">04</span>自然變換與卡瑞化</a>
+<a href="ch05.html"><span class="n">05</span>同構與範疇等價</a>
+<a href="ch06.html"><span class="n">06</span>範疇的範疇與對偶</a>
+<a href="ch07.html"><span class="n">07</span>極限與餘極限</a>
+<a href="ch08.html"><span class="n">08</span>具體範疇與陪範疇</a>
+<a href="ch09.html"><span class="n">09</span>伴隨</a>
+<a href="ch10.html"><span class="n">10</span>幺半範疇</a>
+<a href="ch11.html"><span class="n">11</span>編織與閉範疇</a>
+<a href="ch12.html" class="active"><span class="n">12</span>預加性與阿貝爾範疇</a>
+<a href="ch13.html"><span class="n">13</span>Yoneda 引理</a>
+<a href="ch14.html"><span class="n">14</span>雙範疇與偽範疇</a>
+<a href="ch15.html"><span class="n">15</span>導出函子</a>
+<a href="ch16.html"><span class="n">16</span>局部化與提升</a>
+<a href="ch17.html"><span class="n">17</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

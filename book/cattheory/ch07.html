@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 7 章　極限與餘極限 — 範疇論</title>
+<meta name="description" content="錐、萬能性質與「存在」和「是」的區分。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">範疇論</a></h1>
+  <span class="sub">第 7 章　極限與餘極限</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch07.html">第 7 章</a>
+  <a class="btn" href="ch06.html">← 上章</a>
+  <a class="btn" href="ch08.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>7.1 錐與餘錐 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「一堆東西一起看」變成一個範疇的物件。</p>
+
+    <div class="box note">
+      <div class="hd">形狀（shape）</div>
+      <p>一個範疇 $J$（形狀）用來描述「索引的形狀」。
+      一個 $J$-形狀的圖式（diagram）是函子 $F:J\to\mathcal C$。</p>
+      <p>最簡單的例子：離散範疇給出「一族物件」；
+      一條鏈給出「一個序列」。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（錐）</div>
+      <p>對圖式 $F:J\to\mathcal C$，一個錐是
+      一個物件 $P$ 與一族箭頭 $P\to F(j)$，對每個 $j\to j'$ 相容。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">極限的直覺</div>
+      <p>極限是「把所有 $F(j)$ 一起裝進去的最小容器」：
+      任何其他容器都有一個唯一的箭頭指向它。</p>
+      <p>在集合論中：交（對集合）、最大下界（對預序）、
+      等化子（對 $f,g$）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>7.2 極限的形式定義 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：IsLimit——任何錐都有唯一的箭頭指向它<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Limits/IsLimit.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Limits/IsLimit.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">IsLimit</span> (t : <span class="bi">Cone</span> <span class="bi">F</span>) <span class="kw">where</span>
+  <span class="cm">/-- There is a morphism from any cone point to `t.pt` -/</span>
+  <span class="bi">lift</span> : ∀ s : <span class="bi">Cone</span> <span class="bi">F</span>, s.<span class="bi">pt</span> ⟶ t.<span class="bi">pt</span>
+  <span class="cm">/-- The map makes the triangle with the two natural transformations commute -/</span>
+  <span class="bi">fac</span> : ∀ (s : <span class="bi">Cone</span> <span class="bi">F</span>) (j : <span class="bi">J</span>), <span class="bi">lift</span> s ≫ t.π.app j = s.π.app j := <span class="kw">by</span> cat_disch
+  <span class="cm">/-- It is the unique such map to do this -/</span>
+  <span class="bi">uniq</span> : ∀ (s : <span class="bi">Cone</span> <span class="bi">F</span>) (m : s.<span class="bi">pt</span> ⟶ t.<span class="bi">pt</span>) (_ : ∀ j : <span class="bi">J</span>, m ≫ t.π.app j = s.π.app j), m = <span class="bi">lift</span> s := <span class="kw">by</span>
+    cat_disch</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：IsColimit——任何餘錐都有唯一的箭頭從它指出<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Limits/IsLimit.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Limits/IsLimit.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">IsColimit</span> (t : <span class="bi">Cocone</span> <span class="bi">F</span>) <span class="kw">where</span>
+  <span class="cm">/-- `t.pt` maps to all other cocone covertices -/</span>
+  <span class="bi">desc</span> : ∀ s : <span class="bi">Cocone</span> <span class="bi">F</span>, t.<span class="bi">pt</span> ⟶ s.<span class="bi">pt</span>
+  <span class="cm">/-- The map `desc` makes the diagram with the natural transformations commute -/</span>
+  <span class="bi">fac</span> : ∀ (s : <span class="bi">Cocone</span> <span class="bi">F</span>) (j : <span class="bi">J</span>), dsimp% t.ι.app j ≫ <span class="bi">desc</span> s = s.ι.app j := <span class="kw">by</span> cat_disch
+  <span class="cm">/-- `desc` is the unique such map -/</span>
+  <span class="bi">uniq</span> : dsimp%
+    ∀ (s : <span class="bi">Cocone</span> <span class="bi">F</span>) (m : t.<span class="bi">pt</span> ⟶ s.<span class="bi">pt</span>) (_ : ∀ j : <span class="bi">J</span>, t.ι.app j ≫ m = s.ι.app j), m = <span class="bi">desc</span> s := <span class="kw">by</span>
+    cat_disch
+
+<span class="kw">attribute</span> [reassoc (attr := <span class="kw">simp</span>)] <span class="bi">IsLimit</span>.<span class="bi">fac</span> <span class="bi">IsColimit</span>.<span class="bi">fac</span>
+
+to_dual_name_hint <span class="bi">Lift</span> <span class="bi">Desc</span>, <span class="bi">Left</span> <span class="bi">Right</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：HasLimit——極限存在<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Limits/HasLimits.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Limits/HasLimits.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">HasLimit</span> (<span class="bi">F</span> : <span class="bi">J</span> ⥤ <span class="bi">C</span>) : Prop <span class="kw">where</span> mk' ::
+  <span class="cm">/-- There is some limit cone for `F` -/</span>
+  <span class="bi">exists_limit</span> : <span class="bi">Nonempty</span> (<span class="bi">LimitCone</span> <span class="bi">F</span>)</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：HasColimit——餘極限存在<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Limits/HasLimits.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Limits/HasLimits.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">HasColimit</span> (<span class="bi">F</span> : <span class="bi">J</span> ⥤ <span class="bi">C</span>) : Prop <span class="kw">where</span> mk' ::
+  <span class="cm">/-- There exists a colimit for `F` -/</span>
+  <span class="bi">exists_colimit</span> : <span class="bi">Nonempty</span> (<span class="bi">ColimitCocone</span> <span class="bi">F</span>)
+
+@[to_dual]</code></pre>
+</details>
+
+    <div class="box def">
+      <div class="hd">定義（極限）</div>
+      <p>一個錐 $t$ 是 $F$ 的極限，若對每個錐 $s$ 存在唯一箭頭
+      $s\to t$（且該箭頭滿足相容性條件）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「存在」與「是」的分離</div>
+      <p>mathlib 把兩件事分開：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><code>IsLimit F t</code>：某個具體的錐 $t$ 是極限；</li>
+        <li><code>HasLimit F</code>：存在某個極限。</li>
+      </ul>
+      <p>好處是「極限存在」與「極限唯一到同構」可以分別使用；
+      壞處是使用時要多寫一層 <code>Classical.choice</code>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">極限唯一到同構</div>
+      <p>若 $t$ 與 $t'$ 都是極限，它們之間有唯一的同構。
+      這是「極限存在」的<strong>結果</strong>，不是定義——
+      所以 mathlib 提供了 <code>limit.conePointUniqueUpToIso</code> 之類的引理。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>7.3 常見的極限 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">一覽</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>積</strong>：兩元族 $X,Y$ 的共同「容器」（集合的直積）；</li>
+        <li><strong>等化子</strong>：$f,g:X\to Y$ 的「最大相等部分」；</li>
+        <li><strong>拉回</strong>：$f:X\to Z$、$g:Y\to Z$ 的「共同來源」；</li>
+        <li><strong>推前</strong>：拉回的對偶。</li>
+      </ul>
+      <p>它們都是同一個模板：
+      「給定一個形狀的圖式，找一個特殊的對象使得映射可以分解」。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>極限與餘極限是<strong>對偶</strong>概念：
+      極限用「$s\to t$」，餘極限用「$t\to s$」。
+      記號 $f\gg g$ 的方向使得這兩者在 Lean 裡長得完全相反，
+      很容易看錯。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>7.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>圖式 = 從形狀範疇出發的函子；錐 = 頂點 + 相容的箭頭。</li>
+      <li>極限：每個錐有唯一箭頭指向它；餘極限方向相反。</li>
+      <li><code>IsLimit</code>（是）與 <code>HasLimit</code>（存在）分開定義。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch06.html"><span class="lbl">← 第 6 章</span>範疇的範疇與對偶</a>
+<a class="next" href="ch08.html"><span class="lbl">第 8 章 →</span>具體範疇與陪範疇</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>範疇是什麼</a>
+<a href="ch02.html"><span class="n">02</span>第一批判例</a>
+<a href="ch03.html"><span class="n">03</span>函子</a>
+<a href="ch04.html"><span class="n">04</span>自然變換與卡瑞化</a>
+<a href="ch05.html"><span class="n">05</span>同構與範疇等價</a>
+<a href="ch06.html"><span class="n">06</span>範疇的範疇與對偶</a>
+<a href="ch07.html" class="active"><span class="n">07</span>極限與餘極限</a>
+<a href="ch08.html"><span class="n">08</span>具體範疇與陪範疇</a>
+<a href="ch09.html"><span class="n">09</span>伴隨</a>
+<a href="ch10.html"><span class="n">10</span>幺半範疇</a>
+<a href="ch11.html"><span class="n">11</span>編織與閉範疇</a>
+<a href="ch12.html"><span class="n">12</span>預加性與阿貝爾範疇</a>
+<a href="ch13.html"><span class="n">13</span>Yoneda 引理</a>
+<a href="ch14.html"><span class="n">14</span>雙範疇與偽範疇</a>
+<a href="ch15.html"><span class="n">15</span>導出函子</a>
+<a href="ch16.html"><span class="n">16</span>局部化與提升</a>
+<a href="ch17.html"><span class="n">17</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

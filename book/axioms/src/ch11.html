@@ -1,0 +1,163 @@
+<section class="sec" id="s1">
+  <h2>11.1 邏輯公理：Hilbert 演算與它的侷限</h2>
+  <div class="body">
+    <p class="lead">把邏輯本身公理化，是 20 世紀基礎研究的頂峰。</p>
+
+    <div class="box def">
+      <div class="hd">Hilbert 風格的公理系統</div>
+      <p>以命題邏輯為例，公理形如：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$P\to(Q\to P)$；</li>
+        <li>$(P\to(Q\to R))\to((P\to Q)\to(P\to R))$；</li>
+        <li>$(\neg P\to\neg Q)\to(Q\to P)$；</li>
+        <li>$P\to\neg\neg P$；</li>
+        <li>$\neg\neg P\to P$。</li>
+      </ul>
+      <p>唯一的推理規則是<strong>假言推理</strong>（modus ponens）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">歷史沿革</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>1879 年，Frege。</strong>
+        《 Begriffsschrift》給出命題邏輯的公理系統，
+        是第一個真正的邏輯演算。</li>
+        <li><strong>1880 年代，Peirce、Schröder、Russell、Whitehead。</strong>
+        Russell 與 Whitehead 的《Principia Mathematica》（1910–1913）
+        試圖用邏輯與集合的公理推出<strong>全部</strong>數學。</li>
+        <li><strong>1929 年，Hilbert 與 Bernays。</strong>
+        《Grundlagen der Mathematik》建立了更精密的形式系統，
+        並提出<strong>完备性問題</strong>：
+        「公理系統是否恰好推出所有真命題？」</li>
+        <li><strong>1930 年， Gödel。</strong>
+        <strong>不完備定理</strong>回答了這個問題（對一階邏輯而言是「否定」的答案），
+        同時給出<strong>不完備</strong>與<strong>不可判定</strong>兩個定理。</li>
+        <li><strong>1929–1932 年，Gentzen。</strong>
+        給出<strong>自然演繹</strong>與證明論（sequent calculus），
+        證明一階邏輯是<strong>可靠且完全</strong>的——
+        這是邏輯學最漂亮定理之一。</li>
+        <li><strong>1930 年代，Heyting。</strong>
+        為<strong>直覺主義邏輯</strong>給出代數語義——
+        Heyting 代數。</li>
+      </ul>
+    </div>
+
+    {{lean:ax11_iff|對照：等價——命題邏輯的基本結構}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>11.2 直覺主義 vs 古典：兩套公理，一個分歧點</h2>
+  <div class="body">
+    <p class="lead">整個邏輯的分歧，集中在三條思考律上。</p>
+
+    <div class="box def">
+      <div class="hd">思考律</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>排中律</strong>（LEM）：$P\lor\neg P$。<strong>直覺主義不接受</strong>。</li>
+        <li><strong>雙重否定消去</strong>（DNE）：$\neg\neg P\to P$。<strong>直覺主義不接受</strong>。</li>
+        <li><strong>存在消去</strong>（EEM）：$(\exists x,\ P(x))\to P(\text{某個具體 }x)$。
+        <strong>直覺主義不接受</strong>。</li>
+      </ul>
+      <p>在 Lean 裡，這三條全部是<strong>可開關的</strong>——
+      <code>Classical.em</code> 需要 <code>Classical.choice</code>，
+      而 <code>Classical.choice</code> 需要打開「非建構性模式」。</p>
+    </div>
+
+    {{lean:ax11_em|對照：排中律的建構——注意它用了 <code>choose</code>}}
+
+    <div class="box note">
+      <div class="hd">為什麼排中律需要選擇公理</div>
+      <p>看上面那段 Lean 程式碼：它不是用「對 $P$ 與 $\neg P$ 之中的一個做決策」，
+      而是<strong>構造兩個具體的命題</strong> $u$ 與 $v$，讓它們滿足
+      $u\ne v$ 恰好等價於 $P$ 為假。</p>
+      <p>然後用<strong>排中律</strong>在 $u=v$ 與 $u\ne v$ 之間選一個。
+      這個「選」就是 <code>choose</code>，也就是選擇公理。</p>
+      <p>所以在 Lean 裡：<strong>排中律 ≡ 選擇公理</strong>。
+      這不是巧合，而是兩千年來爭論的最終形態——
+      直覺主義者 Bram Cohen 在 1990 年代正式證明了這個等價。</p>
+    </div>
+
+    {{lean:ax11_choice_ax|對照：選擇公理在 Lean 核心中的形式}}
+
+    {{lean:ax11_bycontra|對照：反證法——需要排中律}}
+
+    {{lean:ax11_choice_contra|對照：從反證法推出選擇公理}}
+
+    {{lean:ax11_notnot|對照：雙重否定消去（元素版本）}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>11.3 可判定性與量化：公理如何影響「能不能算」</h2>
+  <div class="body">
+    <p class="lead">同一套邏輯，加不加選擇公理，會決定某個問題有沒有演算法。</p>
+
+    <div class="box def">
+      <div class="hd">兩種量化</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>可判定性</strong>：給定一個命題，有演算法判定它真假。
+        這要求每個命題<strong>要么可證明、要么可否證</strong>。</li>
+        <li><strong>可判定相等</strong>：給定兩個項，有演算法判定它們是否相等。
+        這是<strong>等價性</strong>的可判定性。</li>
+      </ul>
+    </div>
+
+    {{lean:ax11_decidable|對照：<code>Decidable</code>——「這個命題有演算法可以判定」}}
+
+    {{lean:ax11_exists|對照：存在量化}}
+
+    <div class="box note">
+      <div class="hd">具體的差別：整數上的有理逼近</div>
+      <p>「給定有理數 $q$，找一個滿足 $0<|x-q|<\epsilon$ 的有理數 $x$」——
+      這個問題在<strong>建構性</strong>設定裡需要一個明確的「往哪邊走」的策略。
+      用密度公理「有理數稠密於實數」時，直覺主義者會說：
+      知道有這樣的 $x$ 存在，但<strong>不知道是哪個</strong>。</p>
+      <p>解法有兩種：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>用<strong>Archimedean 性質</strong>給出明確的候選（例如 $x=q+1/n$，$n$ 夠大）；
+        或</li>
+        <li>開啟<strong>選擇公理</strong>，讓「存在」變成「可以挑一個出來」。</li>
+      </ul>
+      <p>這就是「電腦化數學為什麼要關心邏輯基礎」的一個具體答案：
+      <strong>公理的選擇直接決定你能寫出什麼程式</strong>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>11.4 外延性與函子性：Lean 的另外兩條</h2>
+  <div class="body">
+    <p class="lead">回到 Lean 核心，剩下的兩條公理各有各的理由。</p>
+
+    {{lean:ax11_propext_core|對照：命題外延性——Lean 核心的第一條公理}}
+
+    {{lean:ax01_funext|對照：函數外延性}}
+
+    <div class="box note">
+      <div class="hd">為什麼 Lean 需要函數外延性</div>
+      <p>因為 Lean 把函數當成<strong>資料</strong>，可以塞進結構裡、
+      當作參數傳遞、拿來做模式匹配。
+      如果「逐點相等」不等於「到處相等」，
+      那麼以下寫法就無法運作：</p>
+      <div class="math-block">$$\texttt{funext}\;\;:\;\;(\forall x,\ f\,x = g\,x)\;\to\;f = g$$</div>
+      <p>而幾乎所有「把兩個函數相等」的高階定理都依賴它。</p>
+      <p>有趣的是：在 Lean 裡 <code>funext</code> 是<strong>定理</strong>而不是公理，
+      因為它可以從 <code>propext</code> 推出——
+      這說明 Lean 的公理清單已經被最小化過了。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>11.5 本章要點</h2>
+  <div class="body">
+    <ul>
+      <li>Hilbert 的計劃是想用邏輯推出全部數學；Gödel 證明它永遠做不完。</li>
+      <li>直覺主義與古典的分歧集中在三條思考律；<strong>排中律 ≡ 選擇公理</strong>。</li>
+      <li>Lean 的排中律證明裡直接出現 <code>choose</code>——這不是巧合。</li>
+      <li>可判定性直接決定「能不能寫出程式」，所以公理選擇是工程問題。</li>
+      <li><code>funext</code> 在 Lean 裡是定理而非公理，說明 Lean 的公理清單已最小化。</li>
+    </ul>
+  </div>
+</section>

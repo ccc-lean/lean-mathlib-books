@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 4 章　泛函分析與變分 — 定理之書</title>
+<meta name="description" content="Hahn–Banach、Riesz、Fourier 逆變換、Picard–Lindelöf、Poincaré–Bendixson、最大模原理、Cauchy–Kowalevski、諾特定理、KKT、逼近、不動點、閉圖像。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">定理之書</a></h1>
+  <span class="sub">第 4 章　泛函分析與變分</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch04.html">第 4 章</a>
+  <a class="btn" href="ch03.html">← 上章</a>
+  <a class="btn" href="ch05.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>4.1 哈恩–巴拿赫定理 <span class="tag">#22</span></h2>
+  <div class="body">
+    <p class="lead">把一個泛函從子空間延拓出去，而且不放大範數。</p>
+
+    <div class="box def">
+      <div class="hd">敘述（代數版本）</div>
+      <p>設 $V$ 是實向量空間，$p:V\to\mathbb{R}$ 是次可加泛函，
+      $p(0)=0$。若 $M\subseteq V$ 是子空間，$f:M\to\mathbb{R}$ 線性且
+      $f(x)\le p(x)$，則存在 $F:V\to\mathbb{R}$ 線性，滿足</p>
+      <p>$$F|_M=f,\qquad F(x)\le p(x)\ \forall x\in V.$$</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">敘述（拓撲版本）</div>
+      <p>若 $X$ 是賦範空間，$M$ 是子空間，$f\in M^*$，則存在
+      $F\in X^*$ 使 $F|_M=f$ 且 $\|F\|=\|f\|$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它為什麼是「對偶理論」的地基</div>
+      <p>Hahn–Banach 保證：對偶空間 $X^*$ 裡的東西夠多。
+      具體地：任何 $x\in X$， Hahn–Banach 都給出一個
+      $f\in X^*$ 使 $\|f\|=1$ 且 $f(x)=\|x\|$。</p>
+      <p>這個「正規化泛函」的存在是無數結論的源頭：
+      弱拓撲的定義、凸集的分離、對偶問題的可行性、
+      有限維最佳化的幾何證明。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：幾何 Hahn–Banach——用超平面分離點與閉凸集（拓撲版本的推論）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/LocallyConvex/Separation.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/LocallyConvex/Separation.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">geometric_hahn_banach_point_point</span> [<span class="bi">T1Space</span> <span class="bi">E</span>] (hxy : x ≠ y) :
+    ∃ f : <span class="bi">StrongDual</span> 𝕜 <span class="bi">E</span>, re (f x) &lt; re (f y) := <span class="kw">by</span>
+  obtain ⟨f, s, t, hs, st, ht⟩ :=
+    <span class="bi">geometric_hahn_banach_compact_closed</span> (𝕜 := 𝕜) (convex_singleton x) isCompact_singleton
+      (convex_singleton y) isClosed_singleton (disjoint_singleton.<span class="num">2</span> hxy)
+  <span class="kw">exact</span> ⟨f, <span class="kw">by</span> linarith [hs x <span class="kw">rfl</span>, ht y <span class="kw">rfl</span>]⟩</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：延拓的唯一性</div>
+      <p>Hahn–Banach 只保證<strong>存在</strong>延拓，不保證唯一。
+      延拓通常不唯一（除非 $M$ 是稠密的，那時連續性給出唯一性）。
+      另外範數版本需要 $f$ 有界；無界的線性泛函不能被延拓成連續泛函。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>4.2 里斯表示定理 <span class="tag">#23</span></h2>
+  <div class="body">
+    <p class="lead">希爾伯特空間上的每個連續線性泛函都是一個內積。</p>
+
+    <div class="box def">
+      <div class="hd">敘述（Fréchet–Riesz）</div>
+      <p>設 $E$ 是希爾伯特空間，$\ell\in E^*$，則存在唯一的 $y\in E$ 使</p>
+      <p>$$\ell(x)=\langle x,y\rangle \quad\forall x\in E.$$</p>
+      <p>且 $\|\ell\|=\|y\|$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">這是「無窮維的座標化」</div>
+      <p>在有限維，線性泛函就是列向量， Riesz 定理是顯然的。
+      在希爾伯特空間裡沒有「座標」，
+      但 Riesz 定理給出一個同構</p>
+      <p>$$E \;\cong\; E^*,\qquad y\mapsto \langle\cdot,y\rangle.$$</p>
+      <p>這個同構是<strong>共軛線性</strong>的（取決於內積的慣例），
+      而且是等距的。</p>
+      <p>在 mathlib 裡它被實作為 <code>InnerProductSpace.toDual</code>：
+      一個從 $E$ 到 <code>StrongDual 𝕜 E</code> 的等距同構。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Fréchet–Riesz 表示定理——把對偶元素寫成內積（等距同構的定義）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/InnerProductSpace/Dual.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/InnerProductSpace/Dual.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">toDualMap</span> : <span class="bi">E</span> →ₗᵢ⋆[𝕜] <span class="bi">StrongDual</span> 𝕜 <span class="bi">E</span> :=
+  { innerSL 𝕜 <span class="kw">with</span> norm_map' := innerSL_apply_norm _ }</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：只在希爾伯特空間成立</div>
+      <p>在一般的 Banach 空間裡，對偶空間 $X^*$ 通常<strong>不</strong>同構於 $X$。
+      例如 $c_0$ 的對偶是 $\ell^1$，而 $\ell^1$ 不可分、$c_0$ 可分——
+      不可能同構。</p>
+      <p>Riesz 定理正是「希爾伯特空間」這個名字的由來：
+      內積給了平行四邊形恆等式，進而給了 Riesz 性質。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>4.3 傅立葉逆變換定理 <span class="tag">#24</span></h2>
+  <div class="body">
+    <p class="lead">頻域的資料可以把原函數還原回來。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>對適當的 $f$（在適當的函數空間上），</p>
+      <p>$$f(x)=\frac{1}{(2\pi)^n}\int_{\mathbb{R}^n}\hat f(\xi)e^{2\pi i x\cdot\xi}\,d\xi,$$</p>
+      <p>其中 $\hat f(\xi)=\int_{\mathbb{R}^n}f(x)e^{-2\pi i x\cdot\xi}\,dx$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「適當的函數空間」是重點</div>
+      <p>在 $L^1$ 上，逆變換只在連續點成立且可能只給出<strong>幾乎處處</strong>的等式；
+      在 $L^2$ 上，逆變換是等距同構（Fourier 變換是 $L^2$ 上的么正算子）；
+      在 Schwartz 空間上，兩個方向都完全成立。</p>
+      <p>這個「換一個空間就換一個結論」的模式，
+      是整個泛函分析的核心現象。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：KL 散度的定義——兩個測度之間的「資訊距離」<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/InformationTheory/KullbackLeibler/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/InformationTheory/KullbackLeibler/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">noncomputable</span> <span class="kw">def</span> <span class="bi">klDiv</span> (μ ν : <span class="bi">Measure</span> α) : ℝ≥<span class="num">0</span>∞ :=
+  <span class="kw">if</span> μ ≪ ν ∧ <span class="bi">Integrable</span> (llr μ ν) μ
+    <span class="kw">then</span> <span class="bi">ENNReal</span>.ofReal (∫ x, llr μ ν x ∂μ + ν.real univ - μ.real univ)
+    <span class="kw">else</span> ∞</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：歸一化常數</div>
+      <p>$(2\pi)^{-n/2}$ 還是 $(2\pi)^{-n}$ 取決於 Fourier 變換的慣例。
+      兩者都對，但不能混用。
+      mathlib 用的是 $\mathcal{F}f(\xi)=\int f(x)e^{-2\pi i \langle x,\xi\rangle}dx$，
+      對應的逆變換是 $\mathcal{F}^{-1}g(x)=\int g(\xi)e^{2\pi i\langle x,\xi\rangle}d\xi$，
+      沒有額外常數。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>4.4 皮卡–林德洛夫定理 <span class="tag">#25</span></h2>
+  <div class="body">
+    <p class="lead">ODE 的解存在且唯一——條件只是「連續 + Lipschitz」。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>設 $f:\mathbb{R}\times E\to E$ 連續，且對 $x$ 局部 Lipschitz：
+      $|f(t,x)-f(t,y)|\le L|x-y|$。則對初值問題</p>
+      <p>$$x'=f(t,x),\qquad x(t_0)=x_0$$</p>
+      <p>存在唯一的局部解。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Picard 迭代法</div>
+      <p>證明的核心是構造迭代：</p>
+      <p>$$x_{n+1}(t)=x_0+\int_{t_0}^t f(s,x_n(s))\,ds,$$</p>
+      <p>然後證明這個序列在適當區間上<strong>一致收斂</strong>到解，
+      且極限滿足方程。Lipschitz 條件正是保證
+      「Lipschitz 映射把 Cauchy 序列送到 Cauchy 序列」，
+      從而讓迭代收斂。</p>
+      <p>這就是 Banach 不動點定理的應用——
+      下一節我們會看到它本身是第 60 號定理。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Picard–Lindelöf 條件——連續性加上 Lipschitz 控制的結構類別<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/ODE/PicardLindelof.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/ODE/PicardLindelof.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">IsPicardLindelof</span> {<span class="bi">E</span> : Type*} [<span class="bi">NormedAddCommGroup</span> <span class="bi">E</span>]
+    (f : ℝ → <span class="bi">E</span> → <span class="bi">E</span>) {tmin tmax : ℝ} (t₀ : <span class="bi">Icc</span> tmin tmax) (x₀ : <span class="bi">E</span>) (a r <span class="bi">L</span> <span class="bi">K</span> : ℝ≥<span class="num">0</span>) : Prop <span class="kw">where</span>
+  <span class="cm">/-- The vector field at any time is Lipschitz with constant `K` within a closed ball. -/</span>
+  <span class="bi">lipschitzOnWith</span> : ∀ t ∈ <span class="bi">Icc</span> tmin tmax, <span class="bi">LipschitzOnWith</span> <span class="bi">K</span> (f t) (closedBall x₀ a)
+  <span class="cm">/-- The vector field is continuous in time within a closed ball. -/</span>
+  <span class="bi">continuousOn</span> : ∀ x ∈ closedBall x₀ a, <span class="bi">ContinuousOn</span> (f · x) (<span class="bi">Icc</span> tmin tmax)
+  <span class="cm">/-- `L` is an upper bound of the norm of the vector field. -/</span>
+  <span class="bi">norm_le</span> : ∀ t ∈ <span class="bi">Icc</span> tmin tmax, ∀ x ∈ closedBall x₀ a, ‖f t x‖ ≤ <span class="bi">L</span>
+  <span class="cm">/-- The time interval of validity -/</span>
+  <span class="bi">mul_max_le</span> : <span class="bi">L</span> * max (tmax - t₀) (t₀ - tmin) ≤ a - r</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：唯一性需要 Lipschitz</div>
+      <p>Peano 存在性定理只要求連續（不需要 Lipschitz），
+      但此時解可能<strong>不唯一</strong>。
+      經典反例：$x'=|x|^{1/2}$，$x(0)=0$，
+      有一族解在 $0$ 停留任意長時間後才出發。</p>
+      <p>所以「連續 $\Rightarrow$ 唯一解」是錯的；
+      Lipschitz（或單側 Lipschitz + 條件）是唯一性的真正來源。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>4.5 龐加萊–本迪克森定理 <span class="tag">#26</span></h2>
+  <div class="body">
+    <p class="lead">平面上沒有混沌。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>平面上的連續自治動力系統 $\dot x=f(x)$，其任一非平衡點的
+      $\omega$-極限集是平衡點或極限環。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這是個大新聞</div>
+      <p>「混沌」需要三個以上維度。
+      在 $\mathbb{R}^2$ 或 $\mathbb{R}^3$ 中，
+      軌道的行為最終要嘛靜止在某點，要嘛週期性地繞圈。</p>
+      <p>1950 年代 Smale 構造出$\mathbb{R}^3$ 中的Strange attractor
+      （用拓撲學的「 horseshoe」構造），
+      Lorenz 1963 年的數值實驗使之成為大眾文化的一部分。
+      龐加萊–本迪克森定理正是說明：
+      <strong>平面現象與立體現象有本質差異</strong>。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Birkhoff 平均——沿軌道迭代的時間平均，遍歷理論的對照<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Dynamics/BirkhoffSum/Average.lean" target="_blank" rel="noopener">mathlib/Mathlib/Dynamics/BirkhoffSum/Average.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">birkhoffAverage</span> (f : α → α) (g : α → <span class="bi">M</span>) (n : ℕ) (x : α) : <span class="bi">M</span> := (n : <span class="bi">R</span>)⁻¹ • birkhoffSum f g n x</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：假設很強</div>
+      <p>定理要求向量場<strong>連續</strong>（不是 Lipschitz）
+      且軌道有界，並且排除「有多個奇點的 polycycle」
+      這種特殊情形。
+      去掉有界性會得到非常野蠻的行為。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>4.6 最大模原理 <span class="tag">#55</span></h2>
+  <div class="body">
+    <p class="lead">全純函數的最大值只能在邊界。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>若 $f$ 在有界區域 $D$ 上全純且在 $D$ 上連續到邊界，
+      則 $|f|$ 的最大值在 $\partial D$ 上取得。
+      若 $f$ 在 $D$ 內部取得局部最大，則 $f$ 為常數。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它與實分析的極值原理對照</div>
+      <p>實連續函數在緊緻集上取到最大值，這毫無資訊。
+      全純函數的版本卻非常強：
+      <strong>內部不能有非平凡的最大值</strong>。</p>
+      <p>理由是 $f$ 與 $\bar f$ 都全純，
+      所以 $|f|^2 = f\bar f$ 是<strong>次harmonic</strong> 函數，
+      而次harmonic 函數沒有內部最大值（平均值原理）。
+      換句話說：最大模原理是平均值原理的推論。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Liouville 定理——有界全純函數必為常數（最大模原理的全局版本）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Liouville.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Liouville.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">liouville_theorem_aux</span> {f : ℂ → <span class="bi">F</span>} (hf : <span class="bi">Differentiable</span> ℂ f) (hb : <span class="bi">IsBounded</span> (range f))
+    (z w : ℂ) : f z = f w := <span class="kw">by</span>
+  suffices ∀ c, deriv f c = <span class="num">0</span> <span class="kw">from</span> is_const_of_deriv_eq_zero hf <span class="kw">this</span> z w
+  clear z w; <span class="kw">intro</span> c
+  obtain ⟨<span class="bi">C</span>, <span class="bi">C</span>₀, hC⟩ : ∃ <span class="bi">C</span> &gt; (<span class="num">0</span> : ℝ), ∀ z, ‖f z‖ ≤ <span class="bi">C</span> := <span class="kw">by</span>
+    rcases isBounded_iff_forall_norm_le.<span class="num">1</span> hb <span class="kw">with</span> ⟨<span class="bi">C</span>, hC⟩
+    <span class="kw">exact</span>
+      ⟨max <span class="bi">C</span> <span class="num">1</span>, lt_max_iff.<span class="num">2</span> (<span class="bi">Or</span>.inr zero_lt_one), <span class="kw">fun</span> z =&gt;
+        (hC (f z) (mem_range_self _)).trans (le_max_left _ _)⟩
+  <span class="kw">refine</span> norm_le_zero_iff.<span class="num">1</span> (le_of_forall_gt_imp_ge_of_dense <span class="kw">fun</span> ε ε₀ =&gt; ?_)
+  <span class="kw">calc</span>
+    ‖deriv f c‖ ≤ <span class="bi">C</span> / (<span class="bi">C</span> / ε) :=
+      <span class="bi">norm_deriv_le_of_forall_mem_sphere_norm_le</span> (div_pos <span class="bi">C</span>₀ ε₀) hf.diffContOnCl <span class="kw">fun</span> z _ =&gt; hC z
+    _ = ε := div_div_cancel₀ <span class="bi">C</span>₀.lt.ne'</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：只有「模」有這個性質</div>
+      <p>$\operatorname{Re}f$ 沒有最大值原理——
+      例如 $f(z)=z$ 在單位圓盤上，$\operatorname{Re}f$ 的最大值顯然在內部。
+      只有<strong>模</strong>（或 $\log|f|$）享受這個待遇。
+      而且需要<strong>有界</strong>區域；無界區域要改成「在內部有界則常數」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s7">
+  <h2>4.7 柯西–科瓦列夫斯卡婭定理 <span class="tag">#56</span></h2>
+  <div class="body">
+    <p class="lead">解析的 PDE 有局部的解析解。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>設 $\sum_{j=1}^n u_j(x)\frac{\partial u}{\partial x_j}=0$，
+      其中 $u_j$ 與初值都是解析函數，則存在唯一的局部解析解。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它凸顯了「解析」與「光滑」的鴻溝</div>
+      <p>對光滑係數的光滑初值，局部解的<strong>光滑性</strong>
+      由方程的主部決定——例如 Laplace 方程的解即使初值光滑，
+      也可能只有 $C^\infty$ 而非解析。</p>
+      <p>但在解析的情形，方程強制解也解析。
+      這個「解析性傳染」現象是實 PDE 理論中完全看不到的。</p>
+      <p>它的證明用到了 Cousin 問題（細分引理）與 Weierstrass 預備定理，
+      在 mathlib 中對應的技術是「用 Taylor 展開構造形式解」——
+      見隱函數定理的解析版本。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：隱函數定理——在導數可逆的條件下，方程局部可解（解析版思路的對照）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Calculus/ImplicitContDiff.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Calculus/ImplicitContDiff.lean</a></summary>
+<pre class="lean"><code><span class="kw">noncomputable</span> <span class="kw">def</span> <span class="bi">implicitFunction</span>
+    (cdf : <span class="bi">ContDiffAt</span> 𝕜 n f u) (pn : n ≠ <span class="num">0</span>) (<span class="kw">if</span>₂ : (fderiv 𝕜 f u ∘<span class="bi">L</span> .inr 𝕜 <span class="bi">E</span>₁ <span class="bi">E</span>₂).<span class="bi">IsInvertible</span>) :
+    <span class="bi">E</span>₁ → <span class="bi">E</span>₂ :=
+  (cdf.hasStrictFDerivAt_fderiv pn).implicitFunctionOfProdDomain <span class="kw">if</span>₂</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：局部性</div>
+      <p>定理只保證<strong>局部</strong>解。
+      它完全沒有說明解的存在範圍，也沒有給出唯一的延拓。
+      與此同時它有嚴格的解析性要求——
+      把它寫成「對任何光滑初值都有解」是錯的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s8">
+  <h2>4.8 諾特定理 <span class="tag">#57</span></h2>
+  <div class="body">
+    <p class="lead">每個連續對稱性都對應一個守恆量。</p>
+
+    <div class="box def">
+      <div class="hd">敘述（力學形式）</div>
+      <p>若 Lagrangian $L(q,\dot q,t)$ 在時間平移 $t\mapsto t+\epsilon$ 下不變，
+      則</p>
+      <p>$$E=\dot q\cdot\frac{\partial L}{\partial\dot q}-L$$</p>
+      <p>沿著運動軌跡守恆。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">對稱性如何產生守恆量</div>
+      <p>核心是「quasi-symmetry 原理」：
+      連續對稱群 $G$ 作用在流形上，
+      若 $F$ 是 $G$-不變的，
+      則存在「矩映射」$\mu:F\to\mathfrak g^*$ 使 $F$ 沿軌道守恆。</p>
+      <p>這是一個巨大的統一：
+      <ul style="margin:.2rem 0 0">
+        <li>時間平移 $\Rightarrow$ 能量守恆；</li>
+        <li>空間平移 $\Rightarrow$ 動量守恆；</li>
+        <li>旋轉 $\Rightarrow$ 角動量守恆。</li>
+      </ul>
+      在 PDE 與場論裡，同一個原理給出<strong>Noether 電流</strong>
+      （守恆流）。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Birkhoff 平均——遍歷定理中的時間平均，作為守恆量的對照<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Dynamics/BirkhoffSum/Average.lean" target="_blank" rel="noopener">mathlib/Mathlib/Dynamics/BirkhoffSum/Average.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">birkhoffAverage</span> (f : α → α) (g : α → <span class="bi">M</span>) (n : ℕ) (x : α) : <span class="bi">M</span> := (n : <span class="bi">R</span>)⁻¹ • birkhoffSum f g n x</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：對稱性必須連續</div>
+      <p>諾特定理要求的是<strong>連續</strong>（或一參數）對稱群。
+      離散對稱性（例如粒子互換）產生的是<strong>不連續</strong>守恆量
+      （例如費米子的交換符號），這由別的理論處理。</p>
+      <p>另外「有守恆量 $\Rightarrow$ 有對稱性」是<strong>逆命題</strong>，
+      一般不成立。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s9">
+  <h2>4.9 KKT 最佳化條件 <span class="tag">#58</span></h2>
+  <div class="body">
+    <p class="lead">帶不等式約束的最佳化，其一階條件是「梯度平衡 + 互補鬆弛」。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>求 $\min f(x)$ s.t. $g_i(x)\le 0$、$h_j(x)=0$。
+      若 $x^*$ 是局部最小值且「約束資格」成立，則存在乘數
+      $\lambda_i\ge 0$、$\mu_j$ 使</p>
+      <p>$$\nabla f(x^*)+\sum_i\lambda_i\nabla g_i(x^*)+\sum_j\mu_j\nabla h_j(x^*)=0,$$</p>
+      <p>$$\lambda_i g_i(x^*)=0 \quad\forall i.$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">三個想法的組裝</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>拉格朗日乘數法</strong>處理等式約束：把 $h_j$ 加進目標函數；</li>
+        <li><strong>互補鬆弛</strong>處理不等式約束：乘數非負，且「不活躍的約束乘數為零」；</li>
+        <li><strong>凸性</strong>保證 KKT 點是<strong>全域</strong>最小值。</li>
+      </ul>
+      <p>在凸最佳化裡，KKT 條件是<strong>充分必要</strong>的；
+      在非凸情形它只是必要條件。
+      這使得 KKT 成為所有內點法的基礎。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Hahn–Banach 分離定理——凸最佳化的對偶性根源（支撐超平面）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/LocallyConvex/Separation.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/LocallyConvex/Separation.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">geometric_hahn_banach_point_point</span> [<span class="bi">T1Space</span> <span class="bi">E</span>] (hxy : x ≠ y) :
+    ∃ f : <span class="bi">StrongDual</span> 𝕜 <span class="bi">E</span>, re (f x) &lt; re (f y) := <span class="kw">by</span>
+  obtain ⟨f, s, t, hs, st, ht⟩ :=
+    <span class="bi">geometric_hahn_banach_compact_closed</span> (𝕜 := 𝕜) (convex_singleton x) isCompact_singleton
+      (convex_singleton y) isClosed_singleton (disjoint_singleton.<span class="num">2</span> hxy)
+  <span class="kw">exact</span> ⟨f, <span class="kw">by</span> linarith [hs x <span class="kw">rfl</span>, ht y <span class="kw">rfl</span>]⟩</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：約束資格</div>
+      <p>KKT 必要條件需要「約束資格」（如 LICQ：約束梯度線性無關，
+      或 Slater 條件：存在嚴格可行點）。
+      沒有這些，必要性可能失效。</p>
+      <p>另一個陷阱：在凸情形「KKT 充分」要求 $f$ 與 $g_i$ 都是凸的
+      且可行域非空；只凸一部分就會出問題。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s10">
+  <h2>4.10 魏爾斯特拉斯逼近定理 <span class="tag">#59</span></h2>
+  <div class="body">
+    <p class="lead">多項式在連續函數中稠密。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>對每個連續函數 $f:[a,b]\to\mathbb{R}$ 與 $\varepsilon>0$，
+      存在多項式 $p$ 使 $\sup_{x\in[a,b]}|f(x)-p(x)|<\varepsilon$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">兩個版本的區別很重要</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>魏爾斯特拉斯逼近定理</strong>：多項式在 $C[a,b]$ 中稠密（一致逼近）。</li>
+        <li><strong>魏爾斯特拉斯Stone–Čech 定理</strong>：連續函數在閉集上可用多項式一致逼近。</li>
+      </ul>
+      <p>後者更強：對閉集 $K\subset\mathbb{R}$ 與 $f\in C(K)$，
+      存在多項式 $p$ 使 $\sup_K|f-p|<\varepsilon$。</p>
+      <p>這是「多項式是 $C(K)$ 的稠密集」這個事實的完整表述，
+      也是 Stone–Čech 緊緻化理論的基礎。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Krein–Milman 定理——緊緻凸集由其極端點的閉凸包決定（逼近與凸性的對照）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Convex/KreinMilman.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Convex/KreinMilman.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">closure_convexHull_extremePoints</span> (hscomp : <span class="bi">IsCompact</span> s) (hAconv : <span class="bi">Convex</span> ℝ s) :
+    closure (convexHull ℝ &lt;| s.extremePoints ℝ) = s := <span class="kw">by</span>
+  <span class="kw">apply</span> (closure_minimal (convexHull_min extremePoints_subset hAconv) hscomp.isClosed).antisymm
+  by_contra hs
+  obtain ⟨x, hxA, hxt⟩ := not_subset.<span class="num">1</span> hs
+  obtain ⟨l, r, hlr, hrx⟩ :=
+    geometric_hahn_banach_closed_point (convex_convexHull _ _).closure isClosed_closure hxt
+  <span class="kw">have</span> h : <span class="bi">IsExposed</span> ℝ s ({ y ∈ s | ∀ z ∈ s, l z ≤ l y }) := <span class="kw">fun</span> _ =&gt; ⟨l, <span class="kw">rfl</span>⟩
+  obtain ⟨z, hzA, hz⟩ := hscomp.exists_isMaxOn ⟨x, hxA⟩ l.continuous.continuousOn
+  obtain ⟨y, hy⟩ := (h.isCompact hscomp).extremePoints_nonempty ⟨z, hzA, hz⟩
+  linarith [hlr _ (subset_closure &lt;| subset_convexHull _ _ &lt;|
+    h.isExtreme.extremePoints_subset_extremePoints hy), hy.<span class="num">1</span>.<span class="num">2</span> x hxA]</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：多項式不能產生奇對稱性</div>
+      <p>多項式逼近有結構性限制：
+      $f(x)=-f(-x)$（奇函數）的逼近多項式只能是奇次項，
+      這使得某些逼近誤差<strong>不可能</strong>任意小。</p>
+      <p>這提醒我們：逼近定理的內容不僅是「能逼近」，
+      還包括「以什麼方式逼近、誤差如何分佈」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s11">
+  <h2>4.11 巴拿赫不動點定理 <span class="tag">#60</span></h2>
+  <div class="body">
+    <p class="lead">壓縮映射的不動點存在，而且可以迭代出來。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>設 $(X,d)$ 是完備度量空間，$T:X\to X$ 滿足
+      $d(Tx,Ty)\le c\,d(x,y)$ 且 $0\le c<1$。則 $T$ 有唯一不動點，
+      且對任意 $x_0$，迭代 $x_{n+1}=T(x_n)$ 收斂到它，並有</p>
+      <p>$$d(x_n,x^*)\le \frac{c^n}{1-c}\,d(x_1,x_0).$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它為什麼是全的分析與計算的瑞士刀</div>
+      <p>它把「存在性」變成「<strong>演算法</strong>」：
+      反覆套用 $T$ 即可。而且誤差估計是<strong>定量</strong>的——
+      知道 $c$ 與 $d(x_1,x_0)$ 就知道要迭代幾次。</p>
+      <p>應用包括：
+      <ul style="margin:.2rem 0 0">
+        <li>ODE 存在唯一性（Picard–Lindelöf，第 25 號）；</li>
+        <li>數值代數中求根（Newton 法的不動點形式）；</li>
+        <li>分形（IFS 的吸引子）；</li>
+        <li>Henon–Mandelbrot 集（複平面上的壓縮映射）。</li>
+      </ul></p>
+    </div>
+
+    <details class="lean">
+<summary>對照：壓縮映射的不動點存在性——Banach 不動點定理的度量空間版本<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/MetricSpace/Contracting.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/MetricSpace/Contracting.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">exists_fixedPoint</span> (hf : <span class="bi">ContractingWith</span> <span class="bi">K</span> f) (x : α) (hx : edist x (f x) ≠ ∞) :
+    ∃ y, <span class="bi">IsFixedPt</span> f y ∧ <span class="bi">Tendsto</span> (<span class="kw">fun</span> n ↦ f^[n] x) atTop (𝓝 y) ∧
+      ∀ n : ℕ, edist (f^[n] x) y ≤ edist x (f x) * (<span class="bi">K</span> : ℝ≥<span class="num">0</span>∞) ^ n / (<span class="num">1</span> - <span class="bi">K</span>) :=
+  <span class="kw">have</span> : <span class="bi">CauchySeq</span> <span class="kw">fun</span> n ↦ f^[n] x :=
+    cauchySeq_of_edist_le_geometric <span class="bi">K</span> (edist x (f x)) (<span class="bi">ENNReal</span>.coe_lt_one_iff.<span class="num">2</span> hf.<span class="num">1</span>) hx
+      (hf.<span class="bi">toLipschitzWith</span>.edist_iterate_succ_le_geometric x)
+  <span class="kw">let</span> ⟨y, hy⟩ := cauchySeq_tendsto_of_complete <span class="kw">this</span>
+  ⟨y, isFixedPt_of_tendsto_iterate hy hf.<span class="num">2</span>.continuous.continuousAt, hy,
+    edist_le_of_edist_le_geometric_of_tendsto <span class="bi">K</span> (edist x (f x))
+      (hf.<span class="bi">toLipschitzWith</span>.edist_iterate_succ_le_geometric x) hy⟩</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：完备性不可省</div>
+      <p>在不完備的度量空間上結論失敗：
+      映射 $T(x)=x-\frac12+\frac1x$（$x>1$）在 $(1,\infty)$ 上是壓縮的
+      （導數絕對值 $<1$），但不動點是 $1$，不在空間內。</p>
+      <p>另外「壓縮」是<strong>全局</strong>的：
+      只有局部壓縮不足以保證不動點存在
+      （例如 $T(x)=x^2/2$ 在 $(0,\infty)$ 上是局部壓縮但沒有不動點）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s12">
+  <h2>4.12 閉圖像定理 <span class="tag">#61</span></h2>
+  <div class="body">
+    <p class="lead">「圖像閉」比「連續」更容易驗證，但一樣保證有界。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>設 $X,Y$ 是 Banach 空間，$T:X\to Y$ 線性。
+      若 $\mathrm{graph}(T)=\{(x,Tx):x\in X\}$ 是 $X\times Y$ 中的閉集，
+      則 $T$ 是連續的（有界）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它省掉的是什麼</div>
+      <p>要證明線性算子連續，通常要證明
+      $\|Tx\|\le C\|x\|$——一個涉及具體常數 $C$ 的不等式。</p>
+      <p>閉圖像定理讓我們改證一個<strong>拓撲性</strong>的命題：
+      圖像是閉的。這在實踐中往往容易得多——
+      例如當 $T$ 是<strong>閉</strong>算子時，某些逼近論的結論
+      （「閉圖像定理 + 一致有界原理」）就給出連續性。</p>
+      <p>它也是「Banach 空間」這個名字的另一個來源：
+      空間的完备性正是讓閉圖像蘊含連續的關鍵。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：閉圖像定理——從閉圖像構造連續線性映射<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Normed/Operator/Banach.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Normed/Operator/Banach.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">ofIsClosedGraph</span> (hg : <span class="bi">IsClosed</span> (g.graph : <span class="bi">Set</span> &lt;| <span class="bi">E</span> × <span class="bi">F</span>)) : <span class="bi">E</span> →<span class="bi">L</span>[𝕜] <span class="bi">F</span> <span class="kw">where</span>
+  <span class="bi">toLinearMap</span> := g
+  <span class="bi">cont</span> := g.continuous_of_isClosed_graph hg
+
+@[<span class="kw">simp</span>]</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：兩個 Banach 條件都要</div>
+      <p>只要其中一個空間不完備，結論就可能失敗。
+      具體反例：$X$ 取一個不完備的賦範空間（如 $c_{00}$ 配 $\ell^2$ 範數），
+      $Y=\mathbb{R}$，$T$ 是 $T(x)=\sum n x_n$（形式和）。
+      $T$  everywhere 定義但無界，而它的圖像其實是閉的——
+      這說明完备性是必要的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s13">
+  <h2>4.13 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Hahn–Banach 保證對偶空間夠豐富；Riesz 定理在希爾伯特空間裡給出對偶的具體描述。</li>
+      <li>Fourier 逆變換的結論取決於所在的函數空間——這是泛函分析的核心現象。</li>
+      <li>Picard–Lindelöf 用 Banach 不動點定理解決 ODE 存在唯一性；Banach 不動點定理是全瑞士刀。</li>
+      <li>最大模原理是複分析版的「最大值不在內部」；Liouville 定理是它的無界版本。</li>
+      <li>諾特定理把對稱性變成守恆量；KKT 把拉格朗日乘數法推廣到不等式約束。</li>
+      <li>魏爾斯特拉斯逼近定理說多項式在連續函數中稠密；閉圖像定理把有界性換成拓撲條件。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch03.html"><span class="lbl">← 第 3 章</span>分析的微積分核心</a>
+<a class="next" href="ch05.html"><span class="lbl">第 5 章 →</span>解析性、緊緻性與遍歷</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>幾何</a>
+<a href="ch02.html"><span class="n">02</span>代數</a>
+<a href="ch03.html"><span class="n">03</span>分析的微積分核心</a>
+<a href="ch04.html" class="active"><span class="n">04</span>泛函分析與變分</a>
+<a href="ch05.html"><span class="n">05</span>解析性、緊緻性與遍歷</a>
+<a href="ch06.html"><span class="n">06</span>數論</a>
+<a href="ch07.html"><span class="n">07</span>拓撲</a>
+<a href="ch08.html"><span class="n">08</span>邏輯與集合論</a>
+<a href="ch09.html"><span class="n">09</span>機率論</a>
+<a href="ch10.html"><span class="n">10</span>組合、計算與資訊</a>
+<a href="ch11.html"><span class="n">11</span>索引、形式化現況與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

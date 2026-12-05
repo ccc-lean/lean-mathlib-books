@@ -1,0 +1,350 @@
+<section class="sec" id="s1">
+  <h2>10.1 霍爾婚配定理 <span class="tag">#74</span></h2>
+  <div class="body">
+    <p class="lead">局部條件保證整體完美匹配。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>設二分圖 $G=(A,B,E)$，$|A|=|B|=n$。
+      則存在完美匹配 $\iff$ 對每個 $S\subseteq A$，其鄰點集合
+      $N(S)$ 滿足 $|N(S)|\ge|S|$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的核心：極小反證 + 交替路</div>
+      <p>假設沒有完美匹配但條件成立。
+      取一個最大匹配 $M$，用 König 定理找到一個頂點 $v$ 未被匹配。
+      沿「交替路」（匹配邊與非匹配邊交替）搜尋，
+      嘗試建立一個<strong>增廣</strong>——但由極大性找不到。</p>
+      <p>於是得到一個頂點集 $S$，其鄰點集合恰好比它小——
+      違反 Hall 條件。矛盾。</p>
+      <p>「局部密度條件 $\Rightarrow$ 全局匹配」這種結構極其常見，
+      與最大流最小割定理是同一件事的兩個面。</p>
+    </div>
+
+    {{lean:t74_hall|對照：Hall 婚配定理——刪去一個頂點後的鄰域條件（Hall 條件的遞迴形式）}}
+
+    {{lean:t74_hall2|對照：圖論版本的 Hall 定理——存在完美匹配的充要條件}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：必須是完美匹配</div>
+      <p>若 $|A|\ne|B|$，Hall 條件的正確版本是
+      「存在大小 $|A|$ 的匹配 $\iff$ $|N(S)|\ge|S|$ 對所有 $S\subseteq A$」。
+      混淆「最大匹配」與「完美匹配」會得到錯誤的充要條件。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>10.2 容斥原理 <span class="tag">#75</span></h2>
+  <div class="body">
+    <p class="lead">用交集修正聯集，重疊一次扣一次。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>$$\left|\bigcup_{i=1}^n A_i\right|
+      =\sum_{i=1}^n|A_i|-\sum_{i<j}|A_i\cap A_j|+\sum_{i<j<k}|A_i\cap A_j\cap A_k|-\cdots$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它有兩個截然不同的證明</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>歸納法</strong>（含 $n-1$ 個集合的公式）：把 $A_n$ 分成
+        「在 $A_n$ 內」與「不在 $A_n$ 內」兩部分；</li>
+        <li><strong>計數論證</strong>：計算右邊每個點被加了几次——
+        若某點屬於 $k$ 個集合，它的總係數是
+        $\sum_{j=0}^k(-1)^j\binom{k}{j}=(1-1)^k=0$（$k>0$），
+        不屬於任何集合則是 $1$。</li>
+      </ul>
+      <p>第二個證明是「權重計數」技巧的原型，
+      在 Tutte 多項式、組合恆等式、圖的生成樹計數中反覆出現。</p>
+    </div>
+
+    {{lean:t75_inclusion_exclusion|對照：容斥原理——精確計算多個集合聯集的基數}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：$2^n$ 項</div>
+      <p>容斥公式需要 $2^n-1$ 項。
+      當 $n$ 大時這是不可行的——
+      所以實際演算法多用<strong>子集</strong>技巧或其他方法。</p>
+      <p>另一個陷阱：公式對無限集合不成立（計數無窮需要更細的處理）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>10.3 庫拉托夫斯基定理 <span class="tag">#76</span></h2>
+  <div class="body">
+    <p class="lead">平面圖的完全結構刻畫。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>有限圖 $G$ 是平面圖 $\iff$ $G$ 不含 $K_5$ 或 $K_{3,3}$ 的細分。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼它重要</div>
+      <p>有了完全刻畫，平面圖的<strong>邊數</strong>立刻有上界：
+      對平面圖 $n\ge 3$，$m\le 3n-6$。</p>
+      <p>這個不等式反過來給出組合下界：
+      若 $m>3n-6$，圖必含 $K_5$ 或 $K_{3,3}$ 的細分。
+      這是證明「某些圖類有大的最小圖」的工具。</p>
+      <p>與四色定理的關係：
+      四色定理說平面圖色數 $\le 4$，
+      而一般圖的色數可以任意大——所以平面性是極強的條件。</p>
+    </div>
+
+    {{lean:t76_kuratowski|對照：Kuratowski 嵌入——把任意可度量空間等距嵌入到 Hilbert 空間（嵌入定理的對照）}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：不能對同胚取子圖</div>
+      <p>定理說的是「不含 $K_5$ 或 $K_{3,3}$ 的<strong>細分</strong>」，
+      也就是「刪去某些邊並抑制度為 2 的頂點後得到 $K_5$ 或 $K_{3,3}$」。
+      這比「不含子圖」弱得多——
+      幾乎所有圖都含 $K_5$ 作為子圖！</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>10.4 主定理 <span class="tag">#77</span></h2>
+  <div class="body">
+    <p class="lead">分治遞迴的複雜度有標準答案。</p>
+
+    <div class="box def">
+      <div class="hd">敘述（Akra–Bazzi 形式）</div>
+      <p>對遞迴 $T(x)=a\,T(x/b)+g(x)$，其中 $a\ge 1$、$b>1$，
+      令 $p$ 滿足 $a\,b^{-p}=1$。則</p>
+      <p>$$T(x)=\Theta\left(x^p\left(1+\int_1^x \frac{g(u)}{u^{p+1}}\,du\right)\right).$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">最常見的三種情形</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$g(x)=\Theta(x^k)$：若 $k<p$，則 $T=\Theta(x^p)$；</li>
+        <li>$k=p$：$T=\Theta(x^p\log x)$；</li>
+        <li>$k>p$：$T=\Theta(x^k)$。</li>
+      </ul>
+      <p>三種情形的分界就是 $p$——
+      這是 Master theorem 的全部實用內容。
+      合併排序 $T(x)=2T(x/2)+\Theta(x)$ 屬於第二種（$p=1,k=1$），
+      所以是 $\Theta(x\log x)$。</p>
+    </div>
+
+    {{lean:t77_master|對照：容斥原理——精確計數（漸近分析與精確計數的對照）}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：光滑性條件</div>
+      <p>Akra–Bazzi 版本要求 $g$ 滿足正則性條件
+      （近似連續、增長受控）。
+      不滿足時結論可能失效，
+      例如 $g(x)=x^p\log x$ 這類「幾乎臨界」的增長需要更細的分析。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>10.5 停機問題不可判定性 <span class="tag">#78</span></h2>
+  <div class="body">
+    <p class="lead">不存在一個程式能判斷所有程式是否停機。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>不存在全域演算法 $H$，對任意程式 $P$ 與輸入 $w$，
+      能在有限時間內正確回答「$P$ 是否在 $w$ 上停機」。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">對角線論證</div>
+      <p>假設 $H$ 存在。構造 $D(P)$：若 $H$ 說 $P$ 停機就返回「不停機」，
+      否則返回「停機」。</p>
+      <p>令 $D=D(D)$。若 $H(D(D))$ 說「停機」，則 $D(D)$ 不停機（矛盾）；
+      若說「不停機」，則 $D(D)$ 停機（矛盾）。</p>
+      <p>這就是 Cantor 對角線法的邏輯版本。</p>
+      <p>更精確地，mathlib 在
+      <code>Computability/Halting.lean</code> 中證明了：
+      停機問題是<strong>半可判定</strong>（RE）但<strong>不可計算</strong>。</p>
+    </div>
+
+    {{lean:t78_halting|對照：停機問題不可判定——不存在全域可判定的停機預測器}}
+
+    {{lean:t78_halting2|對照：停機問題是半可判定的（遞迴可枚舉）}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：不是「無法預測」</div>
+      <p>定理說的是<strong>不存在全域演算法</strong>，
+      不是「預測停機很難」。
+      對特定的程式、特定的情形，判斷停機常常是容易的
+      （例如判斷一個有限迴圈程式）。
+      這是「不存在通用方法」與「方法很難」的根本區別。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>10.6 庫克–萊文定理 <span class="tag">#81</span></h2>
+  <div class="body">
+    <p class="lead">SAT 是 NP 完全的——所有難問題的樞紐。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>SAT（布林可滿足性問題）是 NP 完全的。
+      等價地：任何 NP 問題都可在多項式時間內歸約到 SAT。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它建立了 NP 完全性這個階梯</div>
+      <p>Cook–Levin 定理把所有 NP 問題放在同一個「等價類」裡。
+      然後 Karp（1972）用<strong>多項式時間歸約</strong>把更多問題
+      拉進來（圖的著色、哈密頓迴路、CLIQUE、集合覆蓋……）。</p>
+      <p>於是實踐中的策略變得非常清晰：
+      證明一個問題 NP 完全，就等於說明它「至少和 SAT 一樣難」，
+      從而沒有希望找到多項式演算法
+      （除非 P=NP）。</p>
+      <p>NP 完全性是「難」的<strong>相對</strong>概念——
+      這是它最重要的地方。</p>
+    </div>
+
+    {{lean:t81_cook_levin|對照：停機問題不可判定（計算能力的根本極限的對照）}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：NP 完全 ≠ 沒有演算法</div>
+      <p>NP 完全只說明<strong>沒有多項式時間演算法</strong>
+      （除非 P=NP）。
+      SAT 仍然有實際可用的演算法——
+      現代 SAT 求解器能處理工業規模的問題，
+      因為真實實例的「難度分布」遠好於最壞情形。</p>
+      <p>另一個陷阱：NP 完全性是<strong>決策</strong>問題的性質；
+      對應的優化問題（如 MaxSAT）要小心區分。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s7">
+  <h2>10.7 納什均衡存在定理 <span class="tag">#82</span></h2>
+  <div class="body">
+    <p class="lead">任何有限博弈都有均衡。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>任何有限（非合作）博弈至少有一個納什均衡，
+      而且在混合策略下也一定存在。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明：兩個定理的合奏</div>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>最佳反應對應</strong>：策略集合（混合策略）是緊緻凸集；</li>
+        <li><strong>Brouwer 不動點定理</strong>（第 9 號）：最佳反應對應有固定點；</li>
+        <li>固定點就是均衡。</li>
+      </ol>
+      <p>這說明 Nash 定理是拓撲定理在經濟學中的應用——
+      也是「經濟學的數學化」的一個里程碑。</p>
+      <p>現代版本（Kakutani）用於<strong>連續</strong>策略的無限博弈。</p>
+    </div>
+
+    {{lean:t82_nash|對照：強大數定律——長期平均等於期望值（均衡與平均值的對照）}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：存在性不是唯一性，也不是效率</div>
+      <p>Nash 定理只保證<strong>存在</strong>。
+      均衡可能不唯一（找一個明確的例子，例如華麗的囚徒困境），
+      而且可能<strong>不是帕累托效率</strong>的
+      （囚徒困境的均衡對雙方都不利）。</p>
+      <p>另一個陷阱：原版 Nash 只處理<strong>有限</strong>博弈；
+      無限博弈需要額外假設（緊緻策略集 + 連續收益 + 最佳反應對應閉）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s8">
+  <h2>10.8 迪爾沃斯定理 <span class="tag">#98</span></h2>
+  <div class="body">
+    <p class="lead">最大反鏈大小 = 最小鏈劃分數。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>設 $P$ 是有限偏序集。則</p>
+      <p>$$P\text{ 的最小鏈劃分數} = P\text{ 的最大反鏈大小}.$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它與 Mirsky 定理的對稱</div>
+      <p>Mirsky 定理：最小反鏈劃分數 = 最大鏈長度。
+      Dilworth 定理把「鏈」與「反鏈」互換——
+      兩個定理合起來給出偏序集的完整對偶結構。</p>
+      <p>它與 König 定理（最小路徑覆蓋 = 最大匹配）並列，
+      是組合優化的兩個基本對偶定理。</p>
+      <p>它的一個著名的應用是「Gallai–Milgram 定理」的推論：
+      任何偏序集能被 $\alpha(P)$ 條鏈劃分，其中 $\alpha(P)$ 是最大反鏈大小。</p>
+    </div>
+
+    {{lean:t98_dilworth|對照：最大反鏈——偏序集中兩兩不可比較的極大子集}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：有限性</div>
+      <p>有限偏序集的版本是經典 Dilworth 定理。
+      無限偏序集需要無限反鏈定理（又稱 Erdős–Tarski 定理），
+      結論形式不同。</p>
+      <p>另一個陷阱：Dilworth 定理<strong>不</strong>是
+      「偏序集可以被它的最大反鏈劃分」——
+      正確的說法是「可以被<strong>最大反鏈大小那麼多條</strong>鏈劃分」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s9">
+  <h2>10.9 夏農信源編碼定理 <span class="tag">#99</span></h2>
+  <div class="body">
+    <p class="lead">壓縮的極限由信源的熵決定。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>對離散信源 $X$ 與熵 $H(X)$，任何無失真編碼的
+      平均碼長 $\bar L$ 滿足 $\bar L\ge H(X)$。
+      而且存在編碼使 $\bar L < H(X)+1$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它定義了「資訊」的單位</div>
+      <p>香農熵 $H(X)=-\sum_x p(x)\log p(x)$ 測量的是
+      「從信源抽取一個符號所獲得的平均資訊」。</p>
+      <p>定理的意義：
+      <strong>無失真壓縮的下界由熵決定，而這個下界可以逼近</strong>。
+      因此 $H(X)$ 是「不可再壓縮的資訊量」的精確度量。</p>
+      <p>實務對應：Huffman 編碼（最優前綴碼）、
+      算術編碼、近似壓縮演算法。</p>
+      <p>有趣的是，信源編碼定理與通道編碼定理是<strong>對偶</strong>的：
+      一個關於壓縮，一個關於傳輸；
+      它們一起給出了通訊系統的完整圖景。</p>
+    </div>
+
+    {{lean:t99_shannon_source|對照：二元熵——$p\log p^{-1}+(1-p)\log(1-p)^{-1}$（香農熵的基本實例）}}
+
+    {{lean:t99_shannon_source2|對照：$q$ 元分佈的熵——$p\log(q-1)+\text{二元熵}$（多進制信源的熵）}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：log 的底數</div>
+      <p>對數底數決定熵的單位：
+      以 $2$ 為底得到「位元」，以 $e$ 為底得到「奈特」。
+      定理的敘述必須與單位一致。
+      mathlib 的 <code>Real.binEntropy</code> 用自然對數。</p>
+      <p>另一個陷阱：定理只保證<strong>漸近</strong>碼長界
+      （對長區塊的編碼），不是每個單一符號都能用 $\lceil H(X)\rceil$ 位。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s10">
+  <h2>10.10 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Hall 婚配定理、最大流最小割定理、對偶性是同一個結構的三種表現。</li>
+      <li>容斥原理的權重計數技巧在組合學中反覆出現。</li>
+      <li>主定理給出分治遞迴的標準答案，但需正則性條件。</li>
+      <li>停機問題與 Cook–Levin 定理劃定了計算的兩條不同的極限線。</li>
+      <li>Nash 均衡存在性是 Brouwer 定理的經濟學應用。</li>
+      <li>Dilworth 定理給出偏序集的對偶結構；Shannon 兩個定理是資訊論的兩大支柱。</li>
+    </ul>
+  </div>
+</section>

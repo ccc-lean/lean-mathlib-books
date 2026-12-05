@@ -1,0 +1,93 @@
+<section class="sec" id="s1">
+  <h2>16.1 證明的自動化工廠 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把常見的推理步驟交給電腦。</p>
+
+    <div class="box note">
+      <div class="hd">mathlib 的自動化工廠</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>simp</code>／<code>simp only</code>：化簡；</li>
+        <li><code>decide</code>：有限計算直接判定；</li>
+        <li><code>norm_num</code>：數值正規化與評估；</li>
+        <li><code>ring</code>／<code>ring_nf</code>：多項式環上的等式；</li>
+        <li><code>field_simp</code>：有理式（消去分母）；</li>
+        <li><code>linarith</code>／<code>nlinarith</code>：線性／多項式不等式；</li>
+        <li><code>omega</code>：整數線性算術；</li>
+        <li><code>positivity</code>：證明非負性；</li>
+        <li><code>aesop</code>：搜尋式證明（把邏輯規則交給 SAT 求解器）；</li>
+        <li><code>exact?</code>：試著用某個引理直接收尾。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要有這麼多</div>
+      <p>因為證明裡有大量「機械性」的部分：
+      算術、多項式恆等式、線性不等式。
+      把這些交給專門的求解器，人類只需要處理真正的「想法」。</p>
+      <p>這也是形式化能加速數學研究的原因：
+      一旦寫下陳述，機器能自動驗證許多瑣碎步驟。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>16.2 反射：讓電腦算給你看 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:of_decide_eq_true|對照：從計算結果得到命題證明——反射的骨幹}}
+
+    <div class="box note">
+      <div class="hd">三種反射</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>核心</strong>：<code>rfl</code>——兩邊定義上相等；</li>
+        <li><strong>決策</strong>：<code>decide</code>——有限命題由程式判定；</li>
+        <li><strong>原生</strong>：<code>native_decide</code>——用編譯後的程式判定
+          （更快，但繞過核心信任假設）。</li>
+      </ul>
+      <p>三者都是同一個想法：<strong>把命題變成可計算的問題</strong>。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">安全提醒</div>
+      <p><code>native_decide</code> 依賴編譯器的正確性，
+      因此不能作為「數學可信」的基礎——
+      它的結果在數學上仍需額外信任。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>16.3 自動化裡的正規化 <span class="tag">延伸</span></h2>
+  <div class="body">
+    {{lean:normnum_derive|對照：norm_num 的核心——把命題正規化成可評估的形式}}
+
+    <div class="box note">
+      <div class="hd">正規化的角色</div>
+      <p><code>norm_num</code> 做的事是：
+      把命題「正規化」成一個已知形式（例如多項式等式），
+      然後交給專門的驗證器。</p>
+      <p>這個「先正規化再決策」的兩階段模式，
+      是現代證明自動化裡最常見的架構：
+      <code>norm_num</code>、<code>polyrith</code>、<code>positivity</code>
+      都是它。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">互動式 vs 批次式</div>
+      <p>批次式（把整個定理交給自動化工廠）
+      適合陳述穩定的情況；
+      互動式（逐步）適合還在摸索的時候。
+      實務上：先用互動式找到證明骨架，再把穩定的部分批次化。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>16.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>mathlib 提供數十種專門的自動化 tactic。</li>
+      <li>反射：把命題化為計算；rfl／decide／native_decide 三級。</li>
+      <li>「先正規化再決策」是自動化的通用架構。</li>
+    </ul>
+  </div>
+</section>

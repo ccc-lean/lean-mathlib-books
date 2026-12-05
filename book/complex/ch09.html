@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 9 章　多項式與根 — 複分析</title>
+<meta name="description" content="代數基本定理與 Gauss–Lucas。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">複分析</a></h1>
+  <span class="sub">第 9 章　多項式與根</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch09.html">第 9 章</a>
+  <a class="btn" href="ch08.html">← 上章</a>
+  <a class="btn" href="ch10.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>9.1 代數基本定理 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">每個非常數多項式都有複根。</p>
+
+    <details class="lean">
+<summary>對照：複數域是代數閉的——每個非常數多項式都有根<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Polynomial/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Polynomial/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">instance</span> <span class="bi">isAlgClosed</span> : <span class="bi">IsAlgClosed</span> ℂ :=
+  <span class="bi">IsAlgClosed</span>.of_exists_root _ <span class="kw">fun</span> _p _ hp =&gt; <span class="bi">Complex</span>.<span class="bi">exists_root</span> &lt;| degree_pos_of_irreducible hp</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：具體版本的定理——非恆定多項式在 $\mathbb C$ 上必有根<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Polynomial/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Polynomial/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">exists_root</span> {f : ℂ[<span class="bi">X</span>]} (hf : <span class="num">0</span> &lt; degree f) : ∃ z : ℂ, <span class="bi">IsRoot</span> f z := <span class="kw">by</span>
+  by_contra! hf'
+  <span class="cm">/- Since `f` has no roots, `f⁻¹` is differentiable. And since `f` is a polynomial, it tends to</span>
+  infinity <span class="kw">at</span> infinity, thus `f⁻¹` tends to zero <span class="kw">at</span> infinity. <span class="bi">By</span> <span class="bi">Liouville's</span> <span class="kw">theorem</span>, `f⁻¹ = <span class="num">0</span>`. -/
+  <span class="kw">have</span> (z : ℂ) : (f.eval z)⁻¹ = <span class="num">0</span> :=
+    (f.differentiable.inv hf').apply_eq_of_tendsto_cocompact z &lt;|
+      <span class="bi">Metric</span>.cobounded_eq_cocompact (α := ℂ) ▸ (<span class="bi">Filter</span>.tendsto_inv₀_cobounded.comp &lt;| <span class="kw">by</span>
+        simpa only [tendsto_norm_atTop_iff_cobounded]
+          using f.tendsto_norm_atTop hf tendsto_norm_cobounded_atTop)
+  <span class="cm">-- Thus `f = 0`, contradicting the fact that `0 &lt; degree f`.</span>
+  obtain <span class="kw">rfl</span> : f = <span class="bi">C</span> <span class="num">0</span> := <span class="bi">Polynomial</span>.funext <span class="kw">fun</span> z ↦ inv_injective &lt;| <span class="kw">by</span> <span class="kw">simp</span> [<span class="kw">this</span>]
+  <span class="kw">simp</span> <span class="kw">at</span> hf</code></pre>
+</details>
+
+    <div class="box def">
+      <div class="hd">定理（代數基本定理）</div>
+      <p>每個非常數多項式 $p\in\mathbb C[z]$ 都有根。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的兩條路</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>代數</strong>：把 $\mathbb C$ 看成 $\mathbb R[x]/(x^2+1)$，
+          用代數閉包的構造性證明；</li>
+        <li><strong>分析</strong>：用 Liouville 定理——若無根，
+          則 $1/p$ 是有界全純函數，故為常數，矛盾。</li>
+      </ul>
+      <p>後者特別優雅：它把「代數」問題化成「估計大小」的問題。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>9.2 Gauss–Lucas 定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：Gauss–Lucas 定理——導數的根落在原多項式根的凸包內<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Polynomial/GaussLucas.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Polynomial/GaussLucas.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">rootSet_derivative_subset_convexHull_rootSet</span> (h₀ : <span class="num">0</span> &lt; <span class="bi">P</span>.degree) :
+    <span class="bi">P</span>.derivative.rootSet ℂ ⊆ convexHull ℝ (<span class="bi">P</span>.rootSet ℂ) := <span class="kw">by</span>
+  <span class="kw">intro</span> z hz
+  <span class="kw">rw</span> [mem_rootSet, coe_aeval_eq_eval] <span class="kw">at</span> hz
+  <span class="kw">rw</span> [<span class="bi">eq_centerMass_of_eval_derivative_eq_zero</span> h₀ hz.<span class="num">2</span>]
+  <span class="kw">apply</span> <span class="bi">Finset</span>.centerMass_mem_convexHull
+  · <span class="kw">simp</span> [<span class="bi">derivRootWeight_nonneg</span>]
+  · <span class="kw">apply</span> <span class="bi">sum_derivRootWeight_pos</span> h₀
+  · <span class="kw">simp</span> [mem_rootSet]</code></pre>
+</details>
+
+    <div class="box def">
+      <div class="hd">定理（Gauss–Lucas）</div>
+      <p>若多項式 $p$ 的根為 $z_1,\dots,z_n$（計重數），則 $p'$ 的每個根
+      都落在 $z_1,\dots,z_n$ 的凸包內。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">直覺</div>
+      <p>對單位圓上的多項式（根全在圓周上），
+      導數的根必在圓盤內——這是 Gauss–Lucas 的著名特例。</p>
+      <p>它常被用來證明根的<strong>位置</strong>，
+      例如「$x^n-1$ 的導數根是 $n$ 次單位根」就是直接套用。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">多項式與根的計數</div>
+      <p>由代數基本定理，$n$ 次多項式在 $\mathbb C$ 上恰有 $n$ 個根（計重數）。
+      這使得「根的個數」成為一個可以用來計算的工具：
+      例如用留數定理計算某個有理函數的留數和。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>Gauss–Lucas 需要多項式在<strong>整個複平面</strong>上有意義。
+      對有理函數或形式冪級數，類似的敘述需要額外假設。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>9.3 插值與多項式逼近 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">Runge 逼近</div>
+      <p>在適當條件下，閉盤上的全純函數可用多項式在緊集上一致逼近。</p>
+      <p>這說明多項式（最簡單的全純函數）在逼近意義上「夠用」。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Lagrange 插值</div>
+      <p>給定 $n+1$ 個相異點與對應的函數值，存在唯一的 $n$ 次多項式插值。</p>
+      <p>插值多項式的形式正是 Lagrange 基底的線性組合——
+      每個基底多項式都是全純的，所以插值多項式也是。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>9.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>$\mathbb C$ 代數閉：每個非常數多項式有根。</li>
+      <li>Gauss–Lucas：導數根在原根的凸包內。</li>
+      <li>多項式可逼近全純函數；插值多項式唯一存在。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch08.html"><span class="lbl">← 第 8 章</span>保角映射與 Möbius 變換</a>
+<a class="next" href="ch10.html"><span class="lbl">第 10 章 →</span>調和函數</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>複數的結構</a>
+<a href="ch02.html"><span class="n">02</span>複指數</a>
+<a href="ch03.html"><span class="n">03</span>輻角與複對數</a>
+<a href="ch04.html"><span class="n">04</span>可微與解析</a>
+<a href="ch05.html"><span class="n">05</span>Cauchy 積分定理與公式</a>
+<a href="ch06.html"><span class="n">06</span>奇點與留數</a>
+<a href="ch07.html"><span class="n">07</span>最大模、Liouville 與 Schwarz</a>
+<a href="ch08.html"><span class="n">08</span>保角映射與 Möbius 變換</a>
+<a href="ch09.html" class="active"><span class="n">09</span>多項式與根</a>
+<a href="ch10.html"><span class="n">10</span>調和函數</a>
+<a href="ch11.html"><span class="n">11</span>積分形式與極限</a>
+<a href="ch12.html"><span class="n">12</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

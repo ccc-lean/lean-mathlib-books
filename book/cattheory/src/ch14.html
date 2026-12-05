@@ -1,0 +1,84 @@
+<section class="sec" id="s1">
+  <h2>14.1 雙範疇 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「橫向」與「縱向」兩種複合分開。</p>
+
+    <div class="box note">
+      <div class="hd">雙範疇的資料</div>
+      <ul style="margin:.2rem 0 0">
+        <li>對象 $A$；</li>
+        <li>1-形態（橫向）：$A\to B$；</li>
+        <li>0-形態（縱向）：$f:A\to B$ 與 $g:A'\to A$ 可橫向複合；</li>
+        <li>結合子 $\alpha:(g\circ_0 f)\circ_1 h\cong g\circ_0(f\circ_1 h)$。</li>
+      </ul>
+      <p>這就是「貓的貓」：物件是範疇，1-形態是函子，
+      0-形態是自然變換，$\alpha$ 是結合子。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要有雙範疇</div>
+      <p>因為很多現代數學是「雙範疇」的：
+      幺半範疇、幺范畴（monoidal category）、
+      雙幺范畴、偽範疇——
+      它們都是「一堆范畴 + 范畴之間的函子 + 函子之間的自然變換」，
+      只是橫向複合被刪掉了。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>14.2 幺范畴與偽范畴 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">三個層次</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>幺范畴</strong>：雙範疇 + 兩個幺條件（每個 1-形態有左右單位）；</li>
+        <li><strong>雙幺范畴</strong>：再加上雙向的分配公理；</li>
+        <li><strong>偽范畴</strong>：把等號換成同構，並放寬公理。</li>
+      </ul>
+      <p>偽范畴是「嚴格化障礙」的標準答案：
+      幾何、拓撲、量子資訊裡的組合都自然落在偽范畴中。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">嚴格 vs 偽</div>
+      <p>在嚴格版本裡，「單位」與「結合」都是精確的相等；
+      在偽版本裡，它們是自然同構。</p>
+      <p>代數上唯一的缺點是偽范畴裡
+      「垂直複合對同構不變」需要 Mac Lane 式的相容性條件；
+      嚴格化定理則保證可以「 straighten」成嚴格版本。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>14.3 字符串圖 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">用平面圖畫範疇論</div>
+      <p>在幺范畴中，物件畫成盒子、箭頭畫成線；
+      垂直複合是接線，水平複合是並排。</p>
+      <p>這個「字符串圖」語言把公式變成圖形，
+      使「結合子」「單位子」這些同構幾乎自動滿足一致性——
+      因為圖形的平面粘合本身就滿足。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>字符串圖在<strong>幺范畴</strong>中好用，
+      在一般的双范畴中需要「平面化」的額外資料，
+      否則會丢失「哪個 1-形態先結合」資訊。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>14.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>雙範疇：兩種複合，橫向與縱向，由結合子相容。</li>
+      <li>幺范畴是雙範疇的特例；偽范畴把等號換成同構。</li>
+      <li>字符串圖把幺范畴的公式畫成平面圖。</li>
+    </ul>
+  </div>
+</section>

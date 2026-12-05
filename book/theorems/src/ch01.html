@@ -1,0 +1,453 @@
+<section class="sec" id="s1">
+  <h2>1.1 畢氏定理：幾何的平方論 <span class="tag">#1</span></h2>
+  <div class="body">
+    <p class="lead">把「直角」翻譯成「內積為零」，畢氏定理就變成一句代數恆等式。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>在內積空間 $E$ 中，若 $\langle u, v\rangle = 0$，則</p>
+      <p>$$\|u+v\|^2 = \|u\|^2 + \|v\|^2.$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要有「內積」這個東西</div>
+      <p>在純粹的歐氏幾何裡，長度是外加的：先有圖形，再量距離。
+      內積把「長度 + 角度」合成一個雙線性形式，
+      於是「垂直」不再是一個要另外偵測的關係，
+      而是 $\langle u,v\rangle=0$ 這個<strong>代數條件</strong>。</p>
+      <p>畢氏定理的真正意義是：
+      <em>幾何的「正交」與代數的「平方可加」是同一件事</em>。
+      後來所有的正交分解、投影、Parseval 恆等式、量子力學的測量，
+      都是這一句話的重複使用。</p>
+    </div>
+
+    {{lean:t01_pythagoras|對照：畢氏定理在內積空間的一般形式}}
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <ul style="margin:.2rem 0 0">
+        <li>畢氏定理<strong>只在內積空間</strong>成立。在一般的賦範空間裡
+        $\langle\cdot,\cdot\rangle$ 根本不存在，於是「直角」只能靠別的方式定義。</li>
+        <li>「平方可加」是<strong>內積</strong>的性質，不是「三角不等式」的性質。
+        任何范數都滿足三角不等式，但只有內積范數才滿足畢氏。</li>
+      </ul>
+    </div>
+
+    {{lean:t01_pythagoras2|對照：同一件事在歐氏幾何中的版本——直角 ⟺ 平方和等於平方和}}
+
+    <div class="box ex">
+      <div class="hd">例子：畢氏三元組</div>
+      <p>整數解 $a^2+b^2=c^2$ 就是<strong>畢氏三元組</strong>。
+      mathlib 把它定義成一個結構體，並證明三元組的各種算術性質——
+      例如「若 $a$ 是奇數則 $b,c$ 都是偶數」這類原始畢氏的推論。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>1.2 餘弦定理：把「夾角」放回方程式 <span class="tag">#2</span></h2>
+  <div class="body">
+    <p class="lead">餘弦定理是畢氏定理的「三邊版本」，代價是把角度也用長度表示出來。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>三角形三邊 $a,b,c$ 與夾角 $\gamma$ 滿足</p>
+      <p>$$c^2 = a^2 + b^2 - 2ab\cos\gamma.$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">從向量推出來</div>
+      <p>設 $\vec{u},\vec{v}$ 為從同一頂點出發的兩邊，夾角為 $\gamma$。
+      對邊的向量是 $\vec{u}-\vec{v}$，所以</p>
+      <p>$$c^2 = \|\vec u - \vec v\|^2 = \|\vec u\|^2+\|\vec v\|^2 - 2\operatorname{Re}\langle \vec u,\vec v\rangle.$$</p>
+      <p>而 $\operatorname{Re}\langle \vec u,\vec v\rangle = ab\cos\gamma$。
+      代入即得餘弦定理。</p>
+      <p>注意：這一步用到<strong>實內積空間</strong>。
+      在複內積空間裡 $\operatorname{Re}$ 會出現，公式形式也要隨之調整。</p>
+    </div>
+
+    {{lean:t02_cosine|對照：餘弦定理——平方距離等於平方距離之和減去兩倍乘積乘餘弦}}
+
+    <div class="box note">
+      <div class="hd">為什麼這一步很重要</div>
+      <p>餘弦定理把「角度」降格成「長度的函數」。
+      於是所有關於角度的問題都可以改寫成關於長度的代數問題——
+      這正是三角學可以計算、可以證明的原因。
+      平面幾何裡最難的定理之一「余弦定理」因此變成了一行內積展開。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>餘弦定理<strong>只在平面三角形裡是自由的</strong>。
+      在三維以上，三邊長不足以決定形狀——
+      還需要「對角」或「體積」之類的額外資料。
+      推廣到高維的版本叫「餘弦定理的 Gram 行列式形式」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>1.3 正弦定理：邊長與角度的比例 <span class="tag">#3</span></h2>
+  <div class="body">
+    <p class="lead">正弦定理說：邊長與其對角的正弦成正比，比例常數是外接圓半徑的兩倍。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>三角形邊 $a,b,c$ 與對角 $A,B,C$，外接圓半徑為 $R$，則</p>
+      <p>$$\frac{a}{\sin A} = \frac{b}{\sin B} = \frac{c}{\sin C} = 2R.$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">直覺：投影</div>
+      <p>把邊 $a$ 投影到直徑上：長度是 $a\sin A$。
+      而由圓周角定理，弦 $a$ 對應的弧所張的圓心角是 $2A$，
+      所以弦長 $a = 2R\sin A$。
+      三條邊都這樣做，比例常數自然一致。</p>
+      <p>這個「$a=2R\sin A$」的形式在數學中稱為<strong>擴弦定理</strong>，
+      是所有三角測量（大地測量、天文測量）的基礎。</p>
+    </div>
+
+    {{lean:t03_sine|對照：正弦定理——邊除以對角的正弦等於外接圓半徑的兩倍}}
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>正弦定理在<strong>鈍角三角形</strong>裡要小心符號。
+      用有向角（oriented angle）的版本才能統一處理；
+      樸素的「$A+B+C=\pi$」版本則必須分情形討論。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>1.4 泰勒斯定理：圓周角 <span class="tag">#4</span></h2>
+  <div class="body">
+    <p class="lead">直徑所對的圓周角必為直角——第一個被完整證明的歐氏命題。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>若 $AB$ 是圓的直徑，$C$ 在圓上，則 $\angle ACB = 90^\circ$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼它特別</div>
+      <p>泰勒斯定理是<strong>第一個</strong>不依賴「平行線公理」的歐氏命題，
+      因此可以推廣到球面幾何——在球面上它變成：
+      大圓的弧所對的圓周角等於對應球面直角。</p>
+      <p>在向量語言裡，泰勒斯定理是：
+      $A,B,C$ 共圓且 $AB$ 為直徑 $\iff$ $(A-C)\perp(B-C)$。
+      也就是「共圓」的一個<strong>內積判別法</strong>。</p>
+    </div>
+
+    {{lean:t04_thales|對照：切線與割線的平方關係——圓冪定理，泰勒斯定理的推廣}}
+
+    <div class="box note">
+      <div class="hd">圓冪定理</div>
+      <p>從圓外一點 $P$ 引切線 $PT$ 與割線 $PAB$，則
+      $PT^2 = PA\cdot PB$。
+      這是「點冪」的表述，也是幾何中處理反演與極線的核心工具。
+      mathlib 在 <code>Geometry/Euclidean/Sphere/Power.lean</code>
+      中把它形式化成 <code>dist_sq_eq_mul_dist_of_tangent_and_secant</code>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>1.5 切瓦定理：三線共點的判別 <span class="tag">#5</span></h2>
+  <div class="body">
+    <p class="lead">切瓦定理是第一個真正「射影味道」的定理。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>設 $D\in BC$，$E\in CA$，$F\in AB$。則 $AD,BE,CF$ 共點
+      $\iff$</p>
+      <p>$$\frac{BD}{DC}\cdot\frac{CE}{EA}\cdot\frac{AF}{FB}=1.$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證法的核心：把點變成數字</div>
+      <p>切瓦定理最漂亮的證法是<strong>質點法</strong>：
+      把 $D,E,F$ 換成有向比，然後用 Menelaus 定理的向量證明。
+      關鍵是「比值」是射影不變量——
+      投影到另一條線時比值不變，所以整個敘述與座標系的選擇無關。</p>
+    </div>
+
+    {{lean:t05_ceva|對照：霍爾婚配定理的圖論版本——同一種「局部條件推出整體匹配」的結構}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：有向比</div>
+      <p>比值必須是<strong>有向</strong>的。
+      若 $D$ 在 $BC$ 的延長線上，$BD/DC$ 為負，
+      乘積才會等於 $1$ 而非 $-1$。
+      忽略方向的版本在鈍角與外分情形會出錯。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">切瓦與 Menelaus</div>
+      <p>Menelaus 定理說：三點共線 $\iff$ 比值乘積為 $-1$；
+      切瓦定理說：三線共點 $\iff$ 比值乘積為 $1$。
+      兩者只差一個符號，卻是射影幾何中「點」與「線」對偶的初等表現。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>1.6 高斯–博內定理：曲率與拓撲 <span class="tag">#7</span></h2>
+  <div class="body">
+    <p class="lead">這是微分幾何與代數拓撲的接縫：曲率加總等於歐拉示性數乘 $2\pi$。</p>
+
+    <div class="box def">
+      <div class="hd">敘述（曲面版）</div>
+      <p>對閉曲面 $M$（可帶邊界），</p>
+      <p>$$\int_M K\,dA + \int_{\partial M} k_g\,ds = 2\pi\chi(M).$$</p>
+      <p>其中 $K$ 是高斯曲率，$k_g$ 是邊界的測地曲率，$\chi$ 是歐拉示性數。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這是個奇蹟</div>
+      <p>左邊是<strong>局部微分資料的積分</strong>——曲率。
+      右邊是<strong>整體拓撲不變量</strong>——歐拉示性數。</p>
+      <p>定理說：局部幾何的總和完全決定了整體拓撲類型。
+      球面 $\chi=2$ 所以總曲率 $4\pi$；環面 $\chi=0$ 所以總曲率 $0$。
+      這也解釋了為什麼長頸子的瓶子與球面同胚但不能<strong>等距</strong>同胚——
+      內蘊幾何能偵測全局拓撲。</p>
+    </div>
+
+    {{lean:t07_gauss_bonnet|對照：集合論中「基數的嚴格大小」——同樣是局部與整體的搭橋}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：mathlib 的現況</div>
+      <p>mathlib 目前<strong>尚未形式化高斯–博內定理</strong>。
+      mathlib 有黎曼流形的基礎設施（<code>Geometry/Manifold/</code>）、
+      曲率與標量的部分基礎，但完整的曲率積分與示性數的關係仍是開放問題。
+      本書選用集合論的基數定理作為「局部加總決定整體結構」的哲學對照。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s7">
+  <h2>1.7 高斯絕妙定理：曲率是內蘊的 <span class="tag">#8</span></h2>
+  <div class="body">
+    <p class="lead">「絕妙」指的是這個定理的結論出奇地樸素。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>曲面的高斯曲率 $K$ 只取決於第一基本形式（誘導度量），
+      與它在 $\mathbb{R}^3$ 中的嵌入方式無關。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">意義</div>
+      <p>同一個曲面「折」進三維空間的方式可以千變萬化——
+      可以壓皺、拉長、扭轉——
+      但它的內在曲率不變。</p>
+      <p>這是「內蘊幾何」存在的理由，也是廣義相對論中
+      物質決定時空曲率的先聲：引力不是「力」，
+      而是物質的<strong>分布方式</strong>本身。</p>
+    </div>
+
+    {{lean:t08_egregium|對照：度量空間中「有界閉 ⟺ 緊緻」——緊緻性是內蘊性質，不依賴嵌入}}
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>「內蘊」不等於「不需要任何額外結構」。
+      高斯曲率需要<strong>黎曼度量</strong>，
+      而流形本身只是純拓撲的對象——
+      要談曲率必須先選度量。
+      絕妙定理說的是：給定度量後，$K$ 由這個度量決定，
+      而不由周圍空間的座標決定。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s8">
+  <h2>1.8 希爾伯特零點定理：代數與幾何的橋 <span class="tag">#62</span></h2>
+  <div class="body">
+    <p class="lead">「理想」與「零點集」是一對對偶。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>設 $k$ 代數閉，$k[x_1,\dots,x_n]$ 中
+      $V(I)=\{a\in k^n : f(a)=0\ \forall f\in I\}$。
+      則</p>
+      <p>$$I \longmapsto V(I),\qquad V(J)\longmapsto I(V(J))$$</p>
+      <p>互為反序（逆）對應，且 $I(V(I))=\sqrt I$（根理想），
+      $V(I(J))=J$ 在代數閉域上成立。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼它改變了代數</div>
+      <p>在零點定理之前，「多項式方程組的解」只是一個<strong>解</strong>的概念。
+      零點定理說：解的集合可以用<strong>理想</strong>完全描述，
+      而且理想可以用<strong>生成元</strong>描述。</p>
+      <p>於是幾何問題被翻譯成代數問題：
+      「有哪些解」變成「理想是什麼」。
+      這是現代代數幾何的起點。</p>
+    </div>
+
+    {{lean:t62_nullstellensatz|對照：伽羅瓦理論中「不動域 ↔ 固定子群」的對偶——同樣是反序對應}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：反序不是對應</div>
+      <p>零點定理給的是<strong>反序</strong>（order-reversing）對應，不是雙射：
+      $I \mapsto V(I)$ 不是單射（$I$ 與 $\sqrt I$ 有同樣的零點集）。
+      真正的雙射是在<strong>根理想</strong>的格上。
+      把 $V$ 誤當成理想格與冪零格之間的同構是最常見的錯誤。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s9">
+  <h2>1.9 超平面分離定理：凸幾何的刀鋒 <span class="tag">#83</span></h2>
+  <div class="body">
+    <p class="lead">不相交的凸集可以用一個超平面分開——這是凸最佳化的幾何根。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>若 $C_1, C_2$ 是 $\mathbb{R}^n$ 中兩個不相交的非空凸集，
+      且其一緊緻，則存在超平面 $H$ 與線性泛函 $\ell$ 使得</p>
+      <p>$$\sup_{x\in C_1}\ell(x) \le \inf_{y\in C_2}\ell(y).$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼它是對偶性</div>
+      <p>分離定理等價於說：<strong>線性規劃的對偶總是可行的</strong>。
+      原問題 $\max c^Tx$ s.t. $Ax\le b$ 的對偶問題
+      $\min b^Ty$ s.t. $A^Ty=c,\ y\ge 0$，其可行性正是由分離定理保證。</p>
+      <p>同一個定理也解釋了支援向量機：
+      最優超平面把兩類分開，而兩類之間的「間距最大」等價於
+      把兩條平行支撐超平面推得最遠。</p>
+    </div>
+
+    {{lean:t83_separation|對照：局部凸空間中的幾何 Hahn–Banach——用超平面分離點與閉凸集}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：需要附加條件</div>
+      <p>最樸素的版本要求其中一個集合<strong>緊緻</strong>。
+      若兩集合都無界（例如兩條平行線），分離可能失敗；
+      這時要改成「弱分離」或要求兩者互斥閉集且其一緊緻。
+      把無附加條件的版本當作定理会立刻出錯。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s10">
+  <h2>1.10 納什嵌入定理：內蘊幾何可實現 <span class="tag">#87</span></h2>
+  <div class="body">
+    <p class="lead">每個黎曼流形都能「攤平」到歐氏空間裡，不失長度。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>每個 $n$ 維黎曼流形 $(M,g)$ 都可等距嵌入到 $\mathbb{R}^N$（某個足夠大的 $N$）中。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">兩種版本</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>光滑版本</strong>（Nash–Kuiper 之前的定理）：$N$ 與 $n$ 的關係是顯式的，但映射只是連續的；</li>
+        <li><strong>解析版本</strong>（Nash 1956）：$N$ 可以小得多，代價是映射是解析的。</li>
+      </ul>
+      <p>在光滑版本中，$N$ 甚至可以是 $n(n+1)/2+n$，
+      這說明<strong>局部彎曲</strong>可以完全由高維的「直」來實現——
+      高斯絕妙定理的直覺在這裡得到完美呼應。</p>
+    </div>
+
+    {{lean:t87_nash_embedding|對照：希爾伯特空間與其對偶的等距同構——把抽象的函數變成內積}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：等距 vs. 同胚</div>
+      <p>「等距嵌入」比「同胚嵌入」強得多：
+      它必須<strong>保持距離</strong>，因此連曲率都被保住了。
+      Whitney 定理只保證每個流形可同胚嵌入到 $\mathbb{R}^{2n}$，
+      但完全不保距離。
+      兩者常被混為一談，說法必須精確。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s11">
+  <h2>1.11 霍普夫–里諾定理：最短路徑的存在 <span class="tag">#88</span></h2>
+  <div class="body">
+    <p class="lead">「完备」有兩種意思，而它們在黎曼流形上等價。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>連通黎曼流形上，下列等價：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>度量 $(M,d_g)$ 是<strong>完備</strong>的（每個 Cauchy 序列收斂）；</li>
+        <li>它是<strong>測地線完備</strong>的（每條測地線都延伸到無窮遠）；</li>
+        <li>任意兩點之間存在<strong>最短路徑</strong>。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這是分水嶺</div>
+      <p>在不完備的度量空間裡，一個極小化序列可能「跑向無窮遠」，
+      使得「到某點距離最小」的元素根本不存在。
+      霍普夫–里諾定理說：在有非平凡曲率的黎曼世界裡，
+      只要度量是完備的，最短路徑就真的存在。</p>
+      <p>這是微分幾何與全局分析的接縫：
+      局部的曲率資訊 + 全局的完備性 = 全局的最優性結論。</p>
+    </div>
+
+    {{lean:t88_hopf_rinow|對照：良序定理——每個類型都能被良序化，全局結構的「排序」}}
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>Hopf–Rinow <strong>在一般的度量空間裡是假的</strong>。
+      例如有理數 $\mathbb{Q}\subset\mathbb{R}$ 配通常度量：
+      它是全序的（所以兩點之間「有路徑」），
+      但不完備（$\sqrt 2$ 的逼近序列沒有極限）。
+      結論中的「黎曼流形」不是裝飾品。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s12">
+  <h2>1.12 法爾廷斯定理：算術的幾何化 <span class="tag">#96</span></h2>
+  <div class="body">
+    <p class="lead">高虧格的曲線上，有理點是有限的。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>設 $C/k$ 是數域 $k$ 上的光滑射影曲線，虧格 $g(C)\ge 2$。
+      則 $C(k)$ 是有限集。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這是里程碑</div>
+      <p>費馬大定理（$n\ge 3$）可以改寫成：
+      曲線 $x^n+y^n=z^n$ 在某個數域上虧格 $\ge 2$，
+      它的有理點是有限的。
+      所以法爾廷斯定理<strong>幾乎立刻給出</strong>費馬大定理——
+      這是 1980 年代 Wiles 工作的幕後邏輯。</p>
+      <p>更深層的訊息是：<strong>曲線的虧格（幾何量）控制有理點的多少（算術量）</strong>。
+      這句話開啟了算術幾何的大門。</p>
+    </div>
+
+    {{lean:t96_faltings|對照：二次互反律——奇質數之間二次剩餘可解性的對稱關係}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：mathlib 的現況</div>
+      <p>法爾廷斯定理<strong>尚未在 mathlib 中形式化</strong>。
+      mathlib 有豐富的代數幾何基礎設施
+      （<code>AlgebraicGeometry/EllipticCurve/</code>、
+      <code>AlgebraicGeometry/PrimeSpectrum/</code> 等），
+      但完整的一般曲線理論與 Faltings 的證明不在其中。
+      本書選用二次互反律作為「數論定理如何連結幾何與算術」的對照。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s13">
+  <h2>1.13 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>畢氏定理把「垂直」化為內積為零，是幾何平方論的起點。</li>
+      <li>餘弦定理把角度降格成長度的代數函數；正弦定理給出邊長與角的定量比例。</li>
+      <li>泰勒斯定理是最早不依賴平行線公理的歐氏命題；切瓦定理是射影味道的第一課。</li>
+      <li>高斯–博內與絕妙定理把「局部微分幾何」與「整體拓撲」縫在一起。</li>
+      <li>零點定理、分離定理、納什嵌入、霍普夫–里諾、法爾廷斯是五個把不同世界接起來的橋。</li>
+      <li>其中法爾廷斯定理、高斯–博內定理尚未在 mathlib 形式化。</li>
+    </ul>
+  </div>
+</section>

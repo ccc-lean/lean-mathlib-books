@@ -164,7 +164,7 @@
     </div>
 
     <details class="lean">
-<summary>對照：乘法逆元（純量倍數的逆）<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Data/Rat/Basic.lean" target="_blank" rel="noopener">lean/Init/Data/Rat/Basic.lean</a></summary>
+<summary>對照：乘法逆元（純量倍數的逆）<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Data/Rat/Basic.lean" target="_blank" rel="noopener">lean/Init/Data/Rat/Basic.lean</a></summary>
 <pre class="lean"><code>@[irreducible] <span class="kw">protected</span> <span class="kw">def</span> <span class="bi">inv</span> (a : <span class="bi">Rat</span>) : <span class="bi">Rat</span> :=
   <span class="kw">if</span> h : a.<span class="bi">num</span> &lt; <span class="num">0</span> <span class="kw">then</span>
     { <span class="bi">num</span> := -a.<span class="bi">den</span>, <span class="bi">den</span> := a.<span class="bi">num</span>.natAbs

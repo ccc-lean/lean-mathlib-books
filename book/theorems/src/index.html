@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<meta name="description" content="__SUBTITLE__">
+<link rel="stylesheet" href="__CSS__">
+<script src="__JS__" defer></script>
+</head>
+<body>
+
+<header>
+  <h1>__TITLE__</h1>
+  <span class="sub">__SUBTITLE__</span>
+  <span class="spacer"></span>
+  __NAVBUTTONS__
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="intro">
+  <div class="hero">
+    <h2>定理之書</h2>
+    <p class="tagline">一百個定理，一百種「為什麼會成立」。</p>
+    <div class="math">$$\text{畢氏}\quad\text{餘弦}\quad\text{正弦}\quad\text{切瓦}\quad
+      \text{費馬小}\quad\text{CRT}\quad\text{Baire}\quad\text{Brouwer}\quad
+      \text{Dirichlet}\quad\text{Tychonoff}$$</div>
+    <div class="row">
+      <a class="btn current" href="ch01.html">從第 1 章開始</a>
+      <a class="btn" href="#chapters">直接看章節</a>
+    </div>
+  </div>
+
+  <p class="lead-in">這是一本<strong>以定理為主體</strong>的數學書。
+  從畢氏定理到停機問題不可判定性，從代數基本定理到哥德爾不完備定理——
+  一共 <strong>100 個重量級定理</strong>，依
+  <strong>幾何、代數、分析、數論、拓撲、邏輯、機率與計算</strong>
+  七大分支編排。
+  每個定理都先說清楚<strong>它說什麼、為什麼會有它、它怎麼被證明</strong>，
+  再附上 mathlib 裡<strong>最接近的已證結果</strong>——
+  那些片段逐字取自 mathlib 原始碼，<strong>預設收合起來，點一下才會出現</strong>。</p>
+
+  <div class="box note">
+    <div class="hd">這本書的三個特點</div>
+    <ol style="margin:.2rem 0 0">
+      <li><strong>每個定理都問「為什麼」。</strong>定理不是公式的集合；
+      它是被逼出來的。每一章都先給動機，再給敘述，最後才給形式對照。</li>
+      <li><strong>誠實標示形式化程度。</strong>mathlib 已經完整證明的定理
+      （拉格朗日、質數定理、CRT、二次互反律、Baire、停機問題……）
+      直接對照原始碼；尚未形式化的（費馬大定理、法爾廷斯、龐加萊猜想、
+      四色定理、Cook–Levin……）則明確標示，並給出最接近的替代對照。</li>
+      <li><strong>全書有索引與學習路線。</strong>第 11 章把 100 個定理
+      重新按「證明方式」分類（計數、局部到整體、逼近、極值、對偶、
+      存在性、不可判定），並附 mathlib 閱讀方法與練習題。</li>
+    </ol>
+  </div>
+
+  <div class="box note">
+    <div class="hd">符號約定</div>
+    <p>書中保留使用者原始的定理編號 #1–#100，
+    以便與外部文獻對照；每章標題旁的標籤即為該定理的編號。
+    定理名稱同時給出中文與英文，方便查閱。</p>
+  </div>
+
+  <div class="howto">
+    <h3>怎麼用這份文件</h3>
+    <ul>
+      <li>每章開頭都有<strong>「本章要點」</strong>，讀完可以自己問自己：這些我會了嗎？</li>
+      <li>正文中的<strong>藍色框</strong>是重點提醒，<strong>綠色框</strong>是定義，
+      <strong>紫色框</strong>是定理，<strong>黃色框</strong>是例子，<strong>粉紅框</strong>是警告。</li>
+      <li>每個「▸ 對照：…」區塊都是<strong>收合</strong>的。
+      用右上角的「展開本章 Lean 程式碼」可以一次全開。</li>
+      <li>右側欄是本章目錄；捲動時會自動標示目前位置。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="chapters">
+  <h2>章節 11 章</h2>
+  <div class="body">
+    <p>建議從第 1 章一路讀下來；如果只想快速看過全貌，第 2 章、第 6 章、第 7 章。</p>
+    <div class="cards">
+__CARDS__
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="stack">
+  <h2>這本書站在什麼基礎上 形式化</h2>
+  <div class="body">
+<p>本書幾乎不依賴其他冊的章節，而是直接引用 mathlib 原始碼，因此適合作為
+  <strong>獨立閱讀</strong>的參考書。</p>
+  <p>若要打開數學背景，建議先讀第 4 冊《線性代數》（對應第 2 章的線性代數部分）、
+  第 7 冊《分析學》與第 8 冊《微積分》（對應第 3–5 章）、
+  第 10 冊《測度論》（對應第 3 章的控制收斂與第 9 章的 Radon–Nikodym）；
+  第 13 冊《拓撲學》與第 17 冊《數論》分別對應第 7 章與第 6 章。</p>
+  <p>Lean 方面，建議先看第 23 冊《Lean 4 詳解》掌握語法與
+  <code>Mathlib/</code> 的組織方式，再用第 21 冊《mathlib 導覽》
+  熟悉各目錄的分工。</p>
+  </div>
+</section>
+
+</div>
+</main>
+
+<aside class="side">
+  <h3>本書目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist">__CHAPLIST__</nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

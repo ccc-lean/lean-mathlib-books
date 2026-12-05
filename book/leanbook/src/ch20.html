@@ -1,0 +1,82 @@
+<section class="sec" id="s1">
+  <h2>20.1 演算法與規格 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「它應該做什麼」寫成命題。</p>
+
+    {{lean:insertion_sort|對照：插入排序——以有序插入為核心的排序}}
+
+    <div class="box note">
+      <div class="hd">排序的正確性三件套</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>有序</strong>：兩兩比較正確；</li>
+        <li><strong>排列</strong>：元素（含重複）不增不減；</li>
+        <li><strong>終止</strong>：結構遞迴保證。</li>
+      </ul>
+      <p>三者缺一不可——只證明「有序」會漏掉「排序成垃圾」的錯誤。</p>
+    </div>
+
+    {{lean:ordered_insert|對照：有序插入在元素較大時的引理——排序正確性的核心步驟}}
+
+    {{lean:sort_nil|對照：空列表排序的引理——邊界情形}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>20.2 複雜度敘述 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:count_lt_length|對照：計數與長度的關係——一個可證的複雜度敘述}}
+
+    {{lean:count_map|對照：單射映射保持計數——計數引理的典型}}
+
+    <div class="box note">
+      <div class="hd">大 $O$ 的寫法</div>
+      <p>「存在常數 $C,k$ 使得對所有 $n$，
+      執行步數 $\le C n^k + k'$」。
+      必須說明對哪個參數、哪個步數模型。</p>
+      <p>麻煩在於：程式語言的 big-step 語義與真實機器的差距。
+      mathlib 目前沒有通用的大 $O$ 框架，因此多數複雜度結果仍是敘述性的。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">大 $O$ 運算的陷阱</div>
+      <p>$O(f)\cdot O(g)=O(fg)$ 在 $f,g\ge0$ 時成立；
+      但 $O(f-g)$ 對 $f-g$ 可能失效（誤差會相消放大）。
+      這是分析中常見的「$O(1)$ 誤差在相減時爆炸」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>20.3 從證明到程式 <span class="tag">延伸</span></h2>
+  <div class="body">
+    {{lean:list_reverse_reverse|對照：反轉是對合的——一個可直接執行的正確性定理}}
+
+    <div class="box note">
+      <div class="hd">Curry–Howard 的實踐</div>
+      <p>在 Lean 裡，「寫程式」與「寫證明」是同一個動作的兩面：
+      你定義一個函式，同時它的型別就是它的規格。</p>
+      <p>因此「先寫型別，再寫實作」不只是風格，而是語言的邏輯必然：
+      沒有型別的函式根本無法宣告。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">從定理抽出程式</div>
+      <p>建構性證明可以抽出程式：
+      命題 <code>p</code> 的建構性證明裡含有 <code>Decidable p</code>，
+      於是 <code>decide</code> 就能算出答案。</p>
+      <p>這就是「用 Lean 寫可信任的程式」的理論基礎：
+      證明與執行程式來自同一份規格。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>20.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>正確性 = 前置條件 + 後置條件；排序要證三件事。</li>
+      <li>複雜度是不等式命題；大 $O$ 運算有陷阱。</li>
+      <li>建構性證明可抽出程式：證明與程式同源。</li>
+    </ul>
+  </div>
+</section>

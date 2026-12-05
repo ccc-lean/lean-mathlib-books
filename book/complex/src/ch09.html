@@ -1,0 +1,89 @@
+<section class="sec" id="s1">
+  <h2>9.1 代數基本定理 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">每個非常數多項式都有複根。</p>
+
+    {{lean:is_alg_closed|對照：複數域是代數閉的——每個非常數多項式都有根}}
+
+    {{lean:fexists_root|對照：具體版本的定理——非恆定多項式在 $\mathbb C$ 上必有根}}
+
+    <div class="box def">
+      <div class="hd">定理（代數基本定理）</div>
+      <p>每個非常數多項式 $p\in\mathbb C[z]$ 都有根。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的兩條路</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>代數</strong>：把 $\mathbb C$ 看成 $\mathbb R[x]/(x^2+1)$，
+          用代數閉包的構造性證明；</li>
+        <li><strong>分析</strong>：用 Liouville 定理——若無根，
+          則 $1/p$ 是有界全純函數，故為常數，矛盾。</li>
+      </ul>
+      <p>後者特別優雅：它把「代數」問題化成「估計大小」的問題。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>9.2 Gauss–Lucas 定理 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:gauss_lucas|對照：Gauss–Lucas 定理——導數的根落在原多項式根的凸包內}}
+
+    <div class="box def">
+      <div class="hd">定理（Gauss–Lucas）</div>
+      <p>若多項式 $p$ 的根為 $z_1,\dots,z_n$（計重數），則 $p'$ 的每個根
+      都落在 $z_1,\dots,z_n$ 的凸包內。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">直覺</div>
+      <p>對單位圓上的多項式（根全在圓周上），
+      導數的根必在圓盤內——這是 Gauss–Lucas 的著名特例。</p>
+      <p>它常被用來證明根的<strong>位置</strong>，
+      例如「$x^n-1$ 的導數根是 $n$ 次單位根」就是直接套用。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">多項式與根的計數</div>
+      <p>由代數基本定理，$n$ 次多項式在 $\mathbb C$ 上恰有 $n$ 個根（計重數）。
+      這使得「根的個數」成為一個可以用來計算的工具：
+      例如用留數定理計算某個有理函數的留數和。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>Gauss–Lucas 需要多項式在<strong>整個複平面</strong>上有意義。
+      對有理函數或形式冪級數，類似的敘述需要額外假設。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>9.3 插值與多項式逼近 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">Runge 逼近</div>
+      <p>在適當條件下，閉盤上的全純函數可用多項式在緊集上一致逼近。</p>
+      <p>這說明多項式（最簡單的全純函數）在逼近意義上「夠用」。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Lagrange 插值</div>
+      <p>給定 $n+1$ 個相異點與對應的函數值，存在唯一的 $n$ 次多項式插值。</p>
+      <p>插值多項式的形式正是 Lagrange 基底的線性組合——
+      每個基底多項式都是全純的，所以插值多項式也是。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>9.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>$\mathbb C$ 代數閉：每個非常數多項式有根。</li>
+      <li>Gauss–Lucas：導數根在原根的凸包內。</li>
+      <li>多項式可逼近全純函數；插值多項式唯一存在。</li>
+    </ul>
+  </div>
+</section>

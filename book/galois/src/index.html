@@ -6,40 +6,6 @@
 <title>__TITLE__</title>
 <meta name="description" content="__SUBTITLE__">
 <link rel="stylesheet" href="__CSS__">
-<style>
-.hero{text-align:center;padding:2.6rem 1.2rem 1.8rem;border:1px solid var(--line);
-  border-radius:14px;background:var(--panel);margin-bottom:1.6rem}
-.hero h2{margin:0 0 .45rem;font-size:1.9rem;letter-spacing:.01em}
-.hero .tagline{color:var(--muted);font-size:1.02rem;margin:0 0 1.1rem}
-.hero .math{font-size:1.05rem;color:var(--accent);margin:.6rem 0 1.1rem}
-.hero .row{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:.4rem}
-
-.lead-in{max-width:44em;margin:0 auto 1.6rem;font-size:1.04rem}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:1rem;
-  max-width:1180px;margin:0 auto}
-a.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;
-  background:var(--bg);overflow:hidden;transition:border-color .15s,box-shadow .15s;
-  text-decoration:none;color:inherit}
-a.card:hover{border-color:var(--accent);box-shadow:var(--shadow)}
-.card-head{display:flex;align-items:baseline;gap:.55rem;padding:.65rem .9rem;
-  background:var(--panel);border-bottom:1px solid var(--line)}
-.card-head .n{font-family:"JetBrains Mono",Menlo,monospace;font-size:.72rem;color:var(--muted)}
-.card-head .t{font-weight:700;font-size:.98rem;font-family:"Noto Sans TC","PingFang TC",sans-serif}
-.card-body{padding:.75rem .9rem;flex:1;font-size:.88rem;
-  font-family:"Noto Sans TC","PingFang TC",sans-serif;line-height:1.7}
-.card-foot{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;
-  padding:.5rem .9rem;border-top:1px solid var(--line);background:var(--panel);
-  font-family:"Noto Sans TC","PingFang TC",sans-serif;font-size:.76rem;color:var(--muted)}
-.card-foot .go{margin-left:auto;color:var(--accent)}
-a.card:hover .card-foot .go{text-decoration:underline}
-
-.howto{max-width:52em;margin:2rem auto 0;border:1px solid var(--line);border-radius:12px;
-  background:var(--panel);padding:1.1rem 1.3rem}
-.howto h3{margin:.1rem 0 .6rem;font-size:1rem;font-family:"Noto Sans TC","PingFang TC",sans-serif}
-.howto ul{margin:.3rem 0;padding-left:1.3rem}
-.howto li{margin:.3rem 0;font-size:.93rem}
-@media(max-width:640px){.hero h2{font-size:1.35rem}}
-</style>
 <script src="__JS__" defer></script>
 </head>
 <body>
@@ -58,7 +24,7 @@ a.card:hover .card-foot .go{text-decoration:underline}
 
 <section class="sec" id="intro">
   <div class="hero">
-    <h2>伽瑪瓦理論</h2>
+    <h2>伽羅瓦理論</h2>
     <p class="tagline">解方程的問題，被翻譯成了計數子群的問題。</p>
     <div class="math">$$\mathrm{Gal}(L/K) \;\cong\; \bigl\{H \le \mathrm{Gal}(L/K)\bigr\}^{\mathrm{op}} \;\longleftrightarrow\; \bigl\{K \subseteq M \subseteq L\bigr\}$$</div>
     <div class="row">
@@ -78,9 +44,9 @@ a.card:hover .card-foot .go{text-decoration:underline}
   <div class="box note">
     <div class="hd">這本書的三個特點</div>
     <ol style="margin:.2rem 0 0">
-      <li><strong>證明給你看。</strong>Artin 引理（用 Vandermonde 行列式）與伽瑪瓦基本定理在第 3、4 章逐步推導，每一步都標明用到了哪一條引理；不是「可以證明」的敷衍。</li>
+      <li><strong>證明給你看。</strong>Artin 引理（用 Vandermonde 行列式）與伽羅瓦基本定理在第 3、4 章逐步推導，每一步都標明用到了哪一條引理；不是「可以證明」的敷衍。</li>
       <li><strong>不只是五次的悲劇。</strong>這本書把「準可解性定理」當成主線：Abel–Ruffini 只是它的推論，而不是它的全部內容。</li>
-      <li><strong>專業但不封閉。</strong>有限域上的循環群、Kummer 理論、Krull 拓撲與絕對伽瑪瓦群都有專章，附錄 A 則把整個 mathlib 的伽瑪瓦 API 整理成一張地圖。</li>
+      <li><strong>專業但不封閉。</strong>有限域上的循環群、Kummer 理論、Krull 拓撲與絕對伽羅瓦群都有專章，附錄 A 則把整個 mathlib 的伽羅瓦 API 整理成一張地圖。</li>
     </ol>
   </div>
 
@@ -98,7 +64,7 @@ a.card:hover .card-foot .go{text-decoration:underline}
 </section>
 
 <section class="sec" id="chapters">
-  <h2>章節 <span class="tag">13 章</span></h2>
+  <h2>章節 13 章</h2>
   <div class="body">
     <p>建議從第 1 章一路讀下來；如果只想快速看過全貌，第 3 章（Artin 引理與基本定理）、第 6 章（準可解性）、第 7 章（Abel–Ruffini）是三個關鍵點。</p>
     <div class="cards">
@@ -108,7 +74,7 @@ __CARDS__
 </section>
 
 <section class="sec" id="stack">
-  <h2>這本書站在什麼基礎上 <span class="tag">形式化</span></h2>
+  <h2>這本書站在什麼基礎上 形式化</h2>
   <div class="body">
 <p>本書假設你已知：群的運算律、子群與正規子群、陪集定理（Lagrange）、群作用與軌道–穩定子定理；以及環、域、理想的基本概念。
 在本書系列的《代數學》中，這些分別是第 1～4 章與第 5 章的內容。</p><p>需要的另外一件事是<strong>線性代數</strong>：向量空間、基、維數、有限維向量空間上的線性映射。只用到最基本的那一層（第 4 章的 Artin 引理會用到 Vandermonde 行列式）。</p><p>第 1 章不需要任何預備知識——它是問題的歷史與動機，可以直接讀。</p>
@@ -119,7 +85,7 @@ __CARDS__
 </main>
 
 <aside class="side">
-  <h3>目錄</h3>
+  <h3>本書目錄</h3>
   <nav class="toc" id="toc"></nav>
   <hr>
   <h3>全部章節</h3>

@@ -1,0 +1,367 @@
+{
+ "quiver": {
+  "file": "Mathlib/Combinatorics/Quiver/Basic.lean",
+  "start": "^class Quiver ",
+  "end": "@decl"
+ },
+ "category_struct": {
+  "file": "Mathlib/CategoryTheory/Category/Basic.lean",
+  "start": "^class CategoryStruct ",
+  "end": "@decl"
+ },
+ "category": {
+  "file": "Mathlib/CategoryTheory/Category/Basic.lean",
+  "start": "^class Category ",
+  "end": "@decl"
+ },
+ "epi": {
+  "file": "Mathlib/CategoryTheory/Category/Basic.lean",
+  "start": "^class Epi ",
+  "end": "@decl"
+ },
+ "mono": {
+  "file": "Mathlib/CategoryTheory/Category/Basic.lean",
+  "start": "^class Mono ",
+  "end": "@decl"
+ },
+ "discrete": {
+  "file": "Mathlib/CategoryTheory/Discrete/Basic.lean",
+  "start": "^structure Discrete \\(α",
+  "end": "@decl"
+ },
+ "discrete_category": {
+  "file": "Mathlib/CategoryTheory/Discrete/Basic.lean",
+  "start": "^instance discreteCategory ",
+  "end": "@decl"
+ },
+ "discrete_functor": {
+  "file": "Mathlib/CategoryTheory/Discrete/Basic.lean",
+  "start": "^def functor ",
+  "end": "@decl"
+ },
+ "relcat": {
+  "file": "Mathlib/CategoryTheory/Category/RelCat.lean",
+  "start": "^def RelCat ",
+  "end": "@decl"
+ },
+ "types_category": {
+  "file": "Mathlib/CategoryTheory/Types/Basic.lean",
+  "start": "^instance CategoryTheory\\.types ",
+  "end": "@decl"
+ },
+ "preorder_hom": {
+  "file": "Mathlib/CategoryTheory/Category/Preorder.lean",
+  "start": "^def homOfLE ",
+  "end": "@decl"
+ },
+ "functor": {
+  "file": "Mathlib/CategoryTheory/Functor/Basic.lean",
+  "start": "^structure Functor ",
+  "end": "@decl"
+ },
+ "functor_id": {
+  "file": "Mathlib/CategoryTheory/Functor/Basic.lean",
+  "start": "^protected def id : C ⥤ C",
+  "end": "@decl"
+ },
+ "functor_comp": {
+  "file": "Mathlib/CategoryTheory/Functor/Basic.lean",
+  "start": "^def comp ",
+  "end": "@decl"
+ },
+ "comp_map": {
+  "file": "Mathlib/CategoryTheory/Functor/Basic.lean",
+  "start": "^theorem comp_map ",
+  "end": "@decl"
+ },
+ "id_map": {
+  "file": "Mathlib/CategoryTheory/Functor/Basic.lean",
+  "start": "^theorem id_map ",
+  "end": "@decl"
+ },
+ "const": {
+  "file": "Mathlib/CategoryTheory/Functor/Const.lean",
+  "start": "^def const ",
+  "end": "@decl"
+ },
+ "curry": {
+  "file": "Mathlib/CategoryTheory/Functor/Currying.lean",
+  "start": "^def curry ",
+  "end": "@decl"
+ },
+ "uncurry": {
+  "file": "Mathlib/CategoryTheory/Functor/Currying.lean",
+  "start": "^def uncurry ",
+  "end": "@decl"
+ },
+ "ulift_functor": {
+  "file": "Mathlib/CategoryTheory/Category/ULift.lean",
+  "start": "^def ULift\\.upFunctor",
+  "end": "@decl"
+ },
+ "nattrans": {
+  "file": "Mathlib/CategoryTheory/NatTrans.lean",
+  "start": "^structure NatTrans ",
+  "end": "@decl"
+ },
+ "nattrans_id": {
+  "file": "Mathlib/CategoryTheory/NatTrans.lean",
+  "start": "^protected def id \\(F : C ⥤ D\\) : NatTrans F F",
+  "end": "@decl"
+ },
+ "nattrans_vcomp": {
+  "file": "Mathlib/CategoryTheory/NatTrans.lean",
+  "start": "^def vcomp ",
+  "end": "@decl"
+ },
+ "nattrans_congr": {
+  "file": "Mathlib/CategoryTheory/NatTrans.lean",
+  "start": "^theorem congr_app ",
+  "end": "@decl"
+ },
+ "cat": {
+  "file": "Mathlib/CategoryTheory/Category/Cat.lean",
+  "start": "^def Cat ",
+  "end": "@decl"
+ },
+ "cat_hom": {
+  "file": "Mathlib/CategoryTheory/Category/Cat.lean",
+  "start": "^structure Hom ",
+  "end": "@decl"
+ },
+ "functor_category": {
+  "file": "Mathlib/CategoryTheory/Functor/Category.lean",
+  "start": "^instance Functor\\.category ",
+  "end": "@decl"
+ },
+ "iso": {
+  "file": "Mathlib/CategoryTheory/Iso.lean",
+  "start": "^structure Iso ",
+  "end": "@decl"
+ },
+ "iso_symm": {
+  "file": "Mathlib/CategoryTheory/Iso.lean",
+  "start": "^def symm ",
+  "end": "@decl"
+ },
+ "iso_trans": {
+  "file": "Mathlib/CategoryTheory/Iso.lean",
+  "start": "^def trans ",
+  "end": "@decl"
+ },
+ "equivalence": {
+  "file": "Mathlib/CategoryTheory/Equivalence.lean",
+  "start": "^structure Equivalence ",
+  "end": "@decl"
+ },
+ "equivalence_mk": {
+  "file": "Mathlib/CategoryTheory/Equivalence.lean",
+  "start": "^protected def mk ",
+  "end": "@decl"
+ },
+ "fully_faithful": {
+  "file": "Mathlib/CategoryTheory/Functor/FullyFaithful.lean",
+  "start": "^structure FullyFaithful ",
+  "end": "@decl"
+ },
+ "opposite": {
+  "file": "Mathlib/CategoryTheory/Opposites.lean",
+  "start": "^instance Category\\.opposite ",
+  "end": "@decl"
+ },
+ "op_id": {
+  "file": "Mathlib/CategoryTheory/Opposites.lean",
+  "start": "^theorem op_id \\{X : C\\} : ",
+  "end": "@decl"
+ },
+ "op_comp": {
+  "file": "Mathlib/CategoryTheory/Opposites.lean",
+  "start": "^theorem op_comp \\{X Y Z : C\\}",
+  "end": "@decl"
+ },
+ "has_limit": {
+  "file": "Mathlib/CategoryTheory/Limits/HasLimits.lean",
+  "start": "^class HasLimit ",
+  "end": "@decl"
+ },
+ "has_colimit": {
+  "file": "Mathlib/CategoryTheory/Limits/HasLimits.lean",
+  "start": "^class HasColimit ",
+  "end": "@decl"
+ },
+ "is_limit": {
+  "file": "Mathlib/CategoryTheory/Limits/IsLimit.lean",
+  "start": "^structure IsLimit ",
+  "end": "@decl"
+ },
+ "is_colimit": {
+  "file": "Mathlib/CategoryTheory/Limits/IsLimit.lean",
+  "start": "^structure IsColimit ",
+  "end": "@decl"
+ },
+ "concrete_category": {
+  "file": "Mathlib/CategoryTheory/ConcreteCategory/Basic.lean",
+  "start": "^class ConcreteCategory ",
+  "end": "@decl"
+ },
+ "concrete_to_type": {
+  "file": "Mathlib/CategoryTheory/ConcreteCategory/Basic.lean",
+  "start": "^abbrev ToType ",
+  "end": "@decl"
+ },
+ "concrete_hom_equiv": {
+  "file": "Mathlib/CategoryTheory/ConcreteCategory/Basic.lean",
+  "start": "^def homEquiv ",
+  "end": "@decl"
+ },
+ "comma": {
+  "file": "Mathlib/CategoryTheory/Comma/Basic.lean",
+  "start": "^structure Comma ",
+  "end": "@decl"
+ },
+ "comma_morphism": {
+  "file": "Mathlib/CategoryTheory/Comma/Basic.lean",
+  "start": "^structure CommaMorphism ",
+  "end": "@decl"
+ },
+ "comma_category": {
+  "file": "Mathlib/CategoryTheory/Comma/Basic.lean",
+  "start": "^instance commaCategory ",
+  "end": "@decl"
+ },
+ "adjunction": {
+  "file": "Mathlib/CategoryTheory/Adjunction/Basic.lean",
+  "start": "^structure Adjunction ",
+  "end": "@decl"
+ },
+ "adjunction_hom_equiv": {
+  "file": "Mathlib/CategoryTheory/Adjunction/Basic.lean",
+  "start": "^def homEquiv ",
+  "end": "@decl"
+ },
+ "left_triangle": {
+  "file": "Mathlib/CategoryTheory/Adjunction/Basic.lean",
+  "start": "^theorem left_triangle ",
+  "end": "@decl"
+ },
+ "right_triangle": {
+  "file": "Mathlib/CategoryTheory/Adjunction/Basic.lean",
+  "start": "^theorem right_triangle ",
+  "end": "@decl"
+ },
+ "galois_adjunction": {
+  "file": "Mathlib/CategoryTheory/Category/GaloisConnection.lean",
+  "start": "^def GaloisConnection\\.adjunction ",
+  "end": "@decl"
+ },
+ "yoneda": {
+  "file": "Mathlib/CategoryTheory/Yoneda.lean",
+  "start": "^def yoneda ",
+  "end": "@decl"
+ },
+ "coyoneda": {
+  "file": "Mathlib/CategoryTheory/Yoneda.lean",
+  "start": "^abbrev coyoneda ",
+  "end": "@decl"
+ },
+ "yoneda_lemma": {
+  "file": "Mathlib/CategoryTheory/Yoneda.lean",
+  "start": "^def yonedaLemma ",
+  "end": "@decl"
+ },
+ "representable_by": {
+  "file": "Mathlib/CategoryTheory/Yoneda.lean",
+  "start": "^structure RepresentableBy ",
+  "end": "@decl"
+ },
+ "monoidal_struct": {
+  "file": "Mathlib/CategoryTheory/Monoidal/Category.lean",
+  "start": "^class MonoidalCategoryStruct ",
+  "end": "@decl"
+ },
+ "monoidal": {
+  "file": "Mathlib/CategoryTheory/Monoidal/Category.lean",
+  "start": "^class MonoidalCategory ",
+  "end": "@decl"
+ },
+ "pentagon": {
+  "file": "Mathlib/CategoryTheory/Monoidal/Category.lean",
+  "start": "^def Pentagon",
+  "end": "@decl"
+ },
+ "braided": {
+  "file": "Mathlib/CategoryTheory/Monoidal/Braided/Basic.lean",
+  "start": "^class BraidedCategory ",
+  "end": "@decl"
+ },
+ "yang_baxter": {
+  "file": "Mathlib/CategoryTheory/Monoidal/Braided/Basic.lean",
+  "start": "^theorem yang_baxter ",
+  "end": "@decl"
+ },
+ "monoidal_closed": {
+  "file": "Mathlib/CategoryTheory/Monoidal/Closed/Basic.lean",
+  "start": "^class MonoidalClosed ",
+  "end": "@decl"
+ },
+ "internal_hom": {
+  "file": "Mathlib/CategoryTheory/Monoidal/Closed/Basic.lean",
+  "start": "^def internalHom ",
+  "end": "@decl"
+ },
+ "closed_curry": {
+  "file": "Mathlib/CategoryTheory/Monoidal/Closed/Basic.lean",
+  "start": "^def curry ",
+  "end": "@decl"
+ },
+ "closed_uncurry": {
+  "file": "Mathlib/CategoryTheory/Monoidal/Closed/Basic.lean",
+  "start": "^def uncurry ",
+  "end": "@decl"
+ },
+ "preadditive": {
+  "file": "Mathlib/CategoryTheory/Preadditive/Basic.lean",
+  "start": "^class Preadditive ",
+  "end": "@decl"
+ },
+ "add_equiv": {
+  "file": "Mathlib/CategoryTheory/Preadditive/Basic.lean",
+  "start": "^def addEquiv ",
+  "end": "@decl"
+ },
+ "abelian": {
+  "file": "Mathlib/CategoryTheory/Abelian/Basic.lean",
+  "start": "^class Abelian ",
+  "end": "@decl"
+ },
+ "grothendieck": {
+  "file": "Mathlib/CategoryTheory/Grothendieck.lean",
+  "start": "^structure Grothendieck ",
+  "end": "@decl"
+ },
+ "elements": {
+  "file": "Mathlib/CategoryTheory/Elements.lean",
+  "start": "^structure Functor\\.Elements ",
+  "end": "@decl"
+ },
+ "split_mono": {
+  "file": "Mathlib/CategoryTheory/EpiMono.lean",
+  "start": "^structure SplitMono ",
+  "end": "@decl"
+ },
+ "split_epi": {
+  "file": "Mathlib/CategoryTheory/EpiMono.lean",
+  "start": "^structure SplitEpi ",
+  "end": "@decl"
+ },
+ "groupoid": {
+  "file": "Mathlib/CategoryTheory/Groupoid.lean",
+  "start": "^class Groupoid ",
+  "end": "@decl"
+ },
+ "ess_image": {
+  "file": "Mathlib/CategoryTheory/EssentialImage.lean",
+  "start": "^def essImage ",
+  "end": "@decl"
+ }
+}

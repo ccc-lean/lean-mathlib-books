@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 17 章　記號與宏 — Lean 4 詳解</title>
+<meta name="description" content="notation、macro_rules 與語法類別。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">Lean 4 詳解</a></h1>
+  <span class="sub">第 17 章　記號與宏</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch17.html">第 17 章</a>
+  <a class="btn" href="ch16.html">← 上章</a>
+  <a class="btn" href="ch18.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>17.1 記號 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把常用寫法變短。</p>
+
+    <div class="box note">
+      <div class="hd">四種記號</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>notation "a + b" => add a b</code>：全域記號；</li>
+        <li><code>infixl " ⊕ " => add</code>：中置記號；</li>
+        <li><code>prefix "!" => not</code>：前綴記號；</li>
+        <li><code>scoped notation</code>：只在特定命名空間內有效。</li>
+      </ul>
+      <p>記號是純粹的語法糖：它們在 elaboration 階段就展開成原本的項。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">中置 vs 前綴</div>
+      <p>中置記號用 <code>infixl</code>（左結合）或 <code>infixr</code>（右結合）指定結合性；
+      括號仍可覆寫。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>記號太多會讓程式難讀。
+      實務上：一個領域最多一兩個自訂記號，
+      其餘用標準名字。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>17.2 宏 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：macro_rules——用樣式比對定義宏<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Tactic/WithoutCDot.lean" target="_blank" rel="noopener">mathlib/Mathlib/Tactic/WithoutCDot.lean</a></summary>
+<pre class="lean"><code>macro_rules
+  | `(without_cdot($e :)) =&gt; `(no_implicit_lambda% without_cdot_impl($e :))
+  | `(without_cdot($e : $ty)) =&gt; `(no_implicit_lambda% without_cdot_impl($e : $ty))
+  | `(without_cdot($e)) =&gt; `(without_cdot_impl($e))
+
+@[term_elab <span class="bi">withoutCDotImpl</span>, inherit_doc <span class="bi">withoutCDot</span>]</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">宏的三要素</div>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>樣式</strong>：反引號包住的語法骨架，如
+          <code>`(x + x)</code>；</li>
+        <li><strong>模板</strong>：展開成的項；</li>
+        <li><strong>衛生性</strong>：模板中引入的綁定不會抓到外層同名變數。</li>
+      </ul>
+      <p>第三點是關鍵：宏是「有意圖的」，不會造成捕捉變數的 bugs。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">macro vs 記號</div>
+      <p>記號是固定的字串替換；宏可以<strong>依內容</strong>決定展開方式
+      （依形狀匹配不同模板），因此更強大，也更難除錯。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>17.3 語法類別 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：syntax——定義新的語法類別<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Tactic/ExtractGoal.lean" target="_blank" rel="noopener">mathlib/Mathlib/Tactic/ExtractGoal.lean</a></summary>
+<pre class="lean"><code>syntax config := star &lt;|&gt; (colGt ppSpace ident)*
+
+<span class="cm">/--</span>
+`extract_goal` formats the current goal as a stand-alone <span class="kw">theorem</span> or definition after
+cleaning up the local context of irrelevant <span class="kw">variables</span>.
+
+<span class="bi">A</span> <span class="kw">variable</span> is *relevant* <span class="kw">if</span> (<span class="num">1</span>) it occurs <span class="kw">in</span> the target type, (<span class="num">2</span>) there is a relevant <span class="kw">variable</span>
+that depends on it, or (<span class="num">3</span>) the type of the <span class="kw">variable</span> is a proposition that depends on a
+relevant <span class="kw">variable</span>.
+<span class="bi">If</span> the target is `False`, <span class="kw">then</span> for convenience `extract_goal` includes all <span class="kw">variables</span>.
+
+<span class="bi">The</span> tactic tries to produce an output that can be copy-pasted and just work,
+but its success depends on whether the expressions are amenable
+to being unambiguously pretty printed.
+<span class="bi">The</span> tactic responds to pretty printing options.
+<span class="bi">For</span> <span class="kw">example</span>, `set_option pp.all true <span class="kw">in</span> extract_goal` gives the `pp.all` form.
+
+* `extract_goal *` formats the current goal without cleaning up the local context.
+* `extract_goal a b c ...` formats the current goal after removing everything that the given
+  <span class="kw">variables</span> `a`, `b`, `c`, ... <span class="kw">do</span> not depend on.
+* `extract_goal ... using name` uses the name `name` for the <span class="kw">theorem</span> or definition rather than
+  the autogenerated name.
+-/
+syntax (name := extractGoal) <span class="str">"extract_goal"</span> config (<span class="str">" using "</span> ident)? : tactic
+
+<span class="cm">/-- Format a goal into a type signature for a declaration named `name`.</span>
+
+<span class="bi">Example</span> output: `myTheorem (a b : Nat) : a + b = b + a`.
+
+<span class="bi">The</span> <span class="kw">return</span> values are:
+* <span class="bi">A</span> formatted piece of `<span class="bi">MessageData</span>`, like `m!<span class="str">"myTheorem (a b : Nat) : a + b = b + a"</span>`.
+* <span class="bi">The</span> full type of the declaration, like `∀ a b, a + b = b + a`.
+* <span class="bi">The</span> imports needed to state <span class="kw">this</span> declaration, as an array of module names.
+* <span class="bi">A</span> boolean indicating whether the original goal type had top-level foralls.
+-/</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：一個帶可選參數的語法類別定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Tactic/Observe.lean" target="_blank" rel="noopener">mathlib/Mathlib/Tactic/Observe.lean</a></summary>
+<pre class="lean"><code>syntax (name := observe) <span class="str">"observe"</span> <span class="str">"?"</span>? (ppSpace ident)? <span class="str">" : "</span> term
+  (<span class="str">" using "</span> (colGt term),+)? : tactic
+
+elab_rules : tactic |
+  `(tactic| observe%$tk $[?%$trace]? $[$n?:ident]? : $t:term $[using $[$required:term],*]?) =&gt; <span class="kw">do</span>
+  <span class="kw">let</span> name : <span class="bi">Name</span> := <span class="kw">match</span> n? <span class="kw">with</span>
+    | none   =&gt; `<span class="kw">this</span>
+    | some n =&gt; n.getId
+  withMainContext <span class="kw">do</span>
+    <span class="kw">let</span> (type, _) ← elabTermWithHoles t none (← getMainTag) true
+    <span class="kw">let</span> .mvar goal ← mkFreshExprMVar type | failure
+    <span class="kw">if</span> <span class="kw">let</span> some _ ← librarySearch goal <span class="kw">then</span>
+      reportOutOfHeartbeats `library_search tk
+      throwError <span class="str">"observe did not find a solution"</span>
+    <span class="kw">else</span>
+      <span class="kw">let</span> v := (← instantiateMVars (mkMVar goal)).headBeta
+      <span class="kw">if</span> trace.isSome <span class="kw">then</span>
+        addHaveSuggestion tk (some name) type v (checkState? := (← saveState))
+      <span class="kw">let</span> (_, newGoal) ← (← getMainGoal).note name v
+      replaceMainGoal [newGoal]
+
+@[tactic_alt observe] macro <span class="str">"observe?"</span> h:(ppSpace ident)? <span class="str">" : "</span> t:term : tactic =&gt;
+  `(tactic| observe ? $[$h]? : $t)
+
+@[tactic_alt observe]
+macro <span class="str">"observe?"</span> h:(ppSpace ident)? <span class="str">" : "</span> t:term <span class="str">" using "</span> terms:(colGt term),+ : tactic =&gt;
+  `(tactic| observe ? $[$h]? : $t using $[$terms],*)</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">自訂語法的步驟</div>
+      <ol style="margin:.2rem 0 0">
+        <li>用 <code>syntax</code> 定義非終端符與文法；</li>
+        <li>用 <code>macro_rules</code> 或 <code>macro</code> 定義展開規則；</li>
+        <li>（進階）用 <code>elab</code> 定義真正改變 elaborator 行為的語法。</li>
+      </ol>
+      <p>前兩步就足以處理大多數「語法糖」需求。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">除錯技巧</div>
+      <p>用 <code>set_option trace.Meta.Tactic.simp.rewrite true</code>
+      追蹤展開過程；
+      用 <code>macro_rules</code> 的 <code>trace</code> 觀察比對到的樣式。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>17.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>記號是字串替換；宏是依內容比對的展開。</li>
+      <li>宏是衛生的，不會捕捉外層變數。</li>
+      <li>自訂語法：<code>syntax</code> + <code>macro_rules</code>；需要改變語義才用 <code>elab</code>。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch16.html"><span class="lbl">← 第 16 章</span>自動化與反射</a>
+<a class="next" href="ch18.html"><span class="lbl">第 18 章 →</span>客製化 elaborator</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>認識 Lean 4</a>
+<a href="ch02.html"><span class="n">02</span>語法與註解</a>
+<a href="ch03.html"><span class="n">03</span>型別、universe 與依賴型別</a>
+<a href="ch04.html"><span class="n">04</span>函式與引數</a>
+<a href="ch05.html"><span class="n">05</span>定義、命名空間與型別類</a>
+<a href="ch06.html"><span class="n">06</span>歸納型與模式匹配</a>
+<a href="ch07.html"><span class="n">07</span>型別類與 instance</a>
+<a href="ch08.html"><span class="n">08</span>高階函式與組合子</a>
+<a href="ch09.html"><span class="n">09</span>Option、Except 與錯誤處理</a>
+<a href="ch10.html"><span class="n">10</span>容器：List、Array、Finset</a>
+<a href="ch11.html"><span class="n">11</span>索引型別：Fin 與 Vector</a>
+<a href="ch12.html"><span class="n">12</span>Monad、IO 與狀態</a>
+<a href="ch13.html"><span class="n">13</span>命題與邏輯</a>
+<a href="ch14.html"><span class="n">14</span>互動式證明與 tactic</a>
+<a href="ch15.html"><span class="n">15</span>結構歸納與良基遞迴</a>
+<a href="ch16.html"><span class="n">16</span>自動化與反射</a>
+<a href="ch17.html" class="active"><span class="n">17</span>記號與宏</a>
+<a href="ch18.html"><span class="n">18</span>客製化 elaborator</a>
+<a href="ch19.html"><span class="n">19</span>Meta 程式設計</a>
+<a href="ch20.html"><span class="n">20</span>演算法與複雜度</a>
+<a href="ch21.html"><span class="n">21</span>專案結構與 Lake</a>
+<a href="ch22.html"><span class="n">22</span>速查表</a>
+<a href="ch23.html"><span class="n">23</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

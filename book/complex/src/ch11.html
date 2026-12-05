@@ -1,0 +1,91 @@
+<section class="sec" id="s1">
+  <h2>11.1 曲線積分與原函數 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把實分析的線積分搬到複平面。</p>
+
+    {{lean:is_conservative|對照：IsConservativeOn——所有閉曲線上的積分為零}}
+
+    {{lean:is_exact|對照：IsExactOn——閉形式的精確性（有原函數）}}
+
+    <div class="box def">
+      <div class="hd">定義（保守與精確）</div>
+      <p>一個微分形式 $\omega$ 稱為<strong>保守</strong>，
+      若沿每個閉曲線的積分為零；
+      稱為<strong>精確</strong>，若存在位能函數 $F$ 使 $\omega=dF$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要有這兩個概念</div>
+      <p>在 $\mathbb C$ 上，$f(z)\,dz$ 是精確的 ⟺ $f$ 有原函數。
+      這把「有原函數」變成一個<strong>局部</strong>的、可檢查的條件。</p>
+      <p>而 Cauchy 積分定理說：全純函數自動是保守的。
+      這是「局部可微 ⟹ 全域有原函數」的說法（需連通性）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>11.2 局部 uniform 收斂 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:local_uniform|對照：局部一致收斂下對數導數的極限——Weierstrass 定理的核心}}
+
+    <div class="box def">
+      <div class="hd">定義（局部一致收斂）</div>
+      <p>$f_n\to f$ 局部一致，若對每個緊集 $K$，
+      $\sup_{z\in K}|f_n(z)-f(z)|\to0$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Weierstrass 定理</div>
+      <p>若全純函數序列在每個緊集上一致收斂，則極限函數仍全holm。</p>
+      <p>這是「解析性是封閉的」——與實分析的連續性不同，
+      實分析裡一致收斂只保證連續。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Hurwitz 定理</div>
+      <p>若 $f_n\to f$ 局部一致，且所有 $f_n$ 不取某值 $w_0$，
+      則 $f$ 也不取 $w_0$（除非 $f\equiv w_0$）。</p>
+      <p>它是最大模原理的極限版本，也是 Picard 定理的基礎。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>「局部一致」不能弱成「逐點」：
+      $f_n(z)=z^n$ 在單位圓盤內逐點收斂到一個不連續的函數，
+      而非解析函數。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>11.3 Hurwitz 與 Picard <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">Picard 定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>非恆定的全純函數至多省略一個值；</li>
+        <li>有本性奇點的全純函數在整個平面上取到每個值（至多一次例外）。</li>
+      </ul>
+      <p>這是「值分布」理論的頂峰：它說明全純函數的像幾乎是整個平面。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這對數學家重要</div>
+      <p>Picard 定理的一個應用是證明某些方程
+      （如 $e^z=z$）有無限多個解——因為解對應全純函數的零點。</p>
+      <p>另一個應用是黎曼映射定理的證明思路。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>11.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>保守 = 閉曲線積分為零；精確 = 有位能函數。</li>
+      <li>局部一致收斂保持解析性（Weierstrass）。</li>
+      <li>Hurwitz 與 Picard 控制全純函數的取值。</li>
+    </ul>
+  </div>
+</section>

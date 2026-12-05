@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 5 章　Cauchy 積分定理與公式 — 複分析</title>
+<meta name="description" content="閉曲線積分為零，內部值由邊界決定。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">複分析</a></h1>
+  <span class="sub">第 5 章　Cauchy 積分定理與公式</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch05.html">第 5 章</a>
+  <a class="btn" href="ch04.html">← 上章</a>
+  <a class="btn" href="ch06.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>5.1 Cauchy 積分定理 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">全純函數在閉曲線上的積分是零。</p>
+
+    <details class="lean">
+<summary>對照：Cauchy 積分定理——圓周積分為零（可微於圓外）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/CauchyIntegral.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/CauchyIntegral.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">circleIntegral_eq_zero_of_differentiable_on_off_countable</span> {<span class="bi">R</span> : ℝ} (h0 : <span class="num">0</span> ≤ <span class="bi">R</span>) {f : ℂ → <span class="bi">E</span>}
+    {c : ℂ} {s : <span class="bi">Set</span> ℂ} (hs : s.<span class="bi">Countable</span>) (hc : <span class="bi">ContinuousOn</span> f (closedBall c <span class="bi">R</span>))
+    (hd : ∀ z ∈ ball c <span class="bi">R</span> \ s, <span class="bi">DifferentiableAt</span> ℂ f z) : (∮ z <span class="kw">in</span> <span class="bi">C</span>(c, <span class="bi">R</span>), f z) = <span class="num">0</span> := <span class="kw">by</span>
+  wlog hE : <span class="bi">CompleteSpace</span> <span class="bi">E</span>
+  · <span class="kw">simp</span> [circleIntegral, intervalIntegral, integral_of_not_completeSpace hE]
+  rcases h0.eq_or_lt <span class="kw">with</span> (<span class="kw">rfl</span> | h0); · <span class="kw">apply</span> circleIntegral.integral_radius_zero
+  <span class="kw">calc</span>
+    (∮ z <span class="kw">in</span> <span class="bi">C</span>(c, <span class="bi">R</span>), f z) = ∮ z <span class="kw">in</span> <span class="bi">C</span>(c, <span class="bi">R</span>), (z - c)⁻¹ • (z - c) • f z :=
+      (circleIntegral.integral_sub_inv_smul_sub_smul _ _ _ _).symm
+    _ = (<span class="num">2</span> * ↑π * <span class="bi">I</span> : ℂ) • (c - c) • f c :=
+      (<span class="bi">circleIntegral_sub_center_inv_smul_of_differentiable_on_off_countable</span> h0 hs
+        ((continuousOn_id.sub continuousOn_const).smul hc) <span class="kw">fun</span> z hz =&gt;
+        (differentiableAt_id.sub_const _).smul (hd z hz))
+    _ = <span class="num">0</span> := <span class="kw">by</span> <span class="kw">rw</span> [sub_self, zero_smul, smul_zero]</code></pre>
+</details>
+
+    <div class="box def">
+      <div class="hd">Cauchy 積分定理</div>
+      <p>若 $f$ 在區域 $D$ 上全純，且 $\gamma$ 是位於 $D$ 內的閉曲線，
+      則</p>
+      <div class="math-block">$$\oint_\gamma f(z)\,dz=0.$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這是「奇蹟」</div>
+      <p>在實分析裡，閉曲線上的「向量場」積分通常不為零
+      （Green 定理：$\oint F\cdot dr=\iint(\partial_x Q-\partial_y P)$）。</p>
+      <p>但在複分析裡，只要 $f$ 是<strong>全純</strong>的，
+      這個「旋度」恆為零——因為 $\frac{\partial}{\partial\bar z}f=0$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">另一個等價版本</div>
+      <p>若 $f$ 在 $D$ 上可微，則 $f$ 有原函數
+      ⟺ 對每個閉曲線 $\gamma\subset D$，$\oint_\gamma f=0$。</p>
+      <p>這就是「保守場」的複分析版本；
+      也是「路徑無關」在複平面上的精確表述。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>5.2 Cauchy 積分公式 <span class="tag">核心</span></h2>
+  <div class="body">
+
+    <details class="lean">
+<summary>對照：沿圓周積分給出函數值——Cauchy 積分公式的核心版本<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/CauchyIntegral.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/CauchyIntegral.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">circleIntegral_sub_inv_smul_of_differentiable_on_off_countable</span> {<span class="bi">R</span> : ℝ} {c w : ℂ} {f : ℂ → <span class="bi">E</span>}
+    {s : <span class="bi">Set</span> ℂ} (hs : s.<span class="bi">Countable</span>) (hw : w ∈ ball c <span class="bi">R</span>) (hc : <span class="bi">ContinuousOn</span> f (closedBall c <span class="bi">R</span>))
+    (hd : ∀ x ∈ ball c <span class="bi">R</span> \ s, <span class="bi">DifferentiableAt</span> ℂ f x) :
+    (∮ z <span class="kw">in</span> <span class="bi">C</span>(c, <span class="bi">R</span>), (z - w)⁻¹ • f z) = (<span class="num">2</span> * π * <span class="bi">I</span> : ℂ) • f w := <span class="kw">by</span>
+  <span class="kw">rw</span> [← <span class="bi">two_pi_I_inv_smul_circleIntegral_sub_inv_smul_of_differentiable_on_off_countable</span>
+    hs hw hc hd, smul_inv_smul₀]
+  <span class="kw">simp</span> [<span class="bi">Real</span>.pi_ne_zero, <span class="bi">I_ne_zero</span>]</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：對圓周積分求導，得到各階導數的積分公式<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/CauchyIntegral.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/CauchyIntegral.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">hasDerivAt_circleIntegral_sub_inv_smul</span> {f : ℂ → <span class="bi">E</span>} {<span class="bi">R</span> : ℝ} {c w : ℂ}
+    (hf : <span class="bi">CircleIntegrable</span> f c <span class="bi">R</span>) (hw : w ∉ sphere c |<span class="bi">R</span>|) :
+    <span class="bi">HasDerivAt</span> (<span class="kw">fun</span> w ↦ ∮ z <span class="kw">in</span> <span class="bi">C</span>(c, <span class="bi">R</span>), (z - w)⁻¹ • f z)
+      (∮ z <span class="kw">in</span> <span class="bi">C</span>(c, <span class="bi">R</span>), (z - w) ^ (-<span class="num">2</span> : ℤ) • f z) w := <span class="kw">by</span>
+  simpa only [<span class="kw">show</span> (-<span class="num">1</span> : ℤ) - <span class="num">1</span> = -<span class="num">2</span> <span class="kw">by</span> norm_num, zpow_neg_one, Int.cast_neg, Int.cast_one,
+    neg_neg, one_smul]
+    using <span class="bi">hasDerivAt_circleIntegral_sub_zpow_smul</span> (n := -<span class="num">1</span>) hf hw</code></pre>
+</details>
+
+    <div class="box def">
+      <div class="hd">Cauchy 積分公式</div>
+      <p>若 $f$ 在閉圓盤 $\overline{D(z_0,r)}$ 的鄰域全純，則對 $|z-z_0|<r$：</p>
+      <div class="math-block">$$f(z)=\frac{1}{2\pi i}\oint_{|\zeta-z_0|=r}\frac{f(\zeta)}{\zeta-z}\,d\zeta.$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這是整個複分析的樞紐</div>
+      <ul style="margin:.2rem 0 0">
+        <li>它把<strong>區域內</strong>的函數值用<strong>邊界上</strong>的資料決定；</li>
+        <li>可微推出任意階導數的積分表示：</li>
+      </ul>
+      <div class="math-block">$$f^{(n)}(z)=\frac{n!}{2\pi i}\oint\frac{f(\zeta)}{(\zeta-z)^{n+1}}\,d\zeta.$$</div>
+      <p>這立即給出：全純函數的導數仍是全純的。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>積分公式要求 <strong>被積函數在圓內有奇點</strong>時，
+      右邊只給出<strong>奇點部分</strong>的貢獻。
+      這就是留數定理的來源（第 6 章）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>5.3 圓平均值與均值原理 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：圓平均值等於中心值——複均值原理<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/MeanValue.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/MeanValue.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">circleAverage_of_differentiable_on_off_countable</span> (hs : s.<span class="bi">Countable</span>)
+    (h₁f : <span class="bi">ContinuousOn</span> f (closedBall c |<span class="bi">R</span>|)) (h₂f : ∀ z ∈ ball c |<span class="bi">R</span>| \ s, <span class="bi">DifferentiableAt</span> ℂ f z) :
+    circleAverage f c <span class="bi">R</span> = f c := <span class="kw">by</span>
+  by_cases hR : <span class="bi">R</span> = <span class="num">0</span>
+  · <span class="kw">simp</span> [hR]
+  · <span class="kw">rw</span> [← <span class="bi">circleAverage_sub_sub_inv_smul_of_differentiable_on_off_countable</span> hs h₁f h₂f (<span class="kw">by</span> aesop)]
+    <span class="kw">apply</span> circleAverage_congr_sphere <span class="kw">fun</span> z hz ↦ ?_
+    <span class="kw">have</span> : z - c ≠ <span class="num">0</span> := <span class="kw">by</span> grind [ne_of_mem_sphere]
+    <span class="kw">simp_all</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：圓平均值的線性性<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/MeanValue.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/MeanValue.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">DiffContOnCl</span>.circleAverage_smul_div (hf : <span class="bi">DiffContOnCl</span> ℂ f (ball c |<span class="bi">R</span>|))
+    (hw : w ∈ ball c |<span class="bi">R</span>|) :
+    circleAverage (<span class="kw">fun</span> z ↦ ((z - c) / (z - w)) • f z) c <span class="bi">R</span> = f w := <span class="kw">by</span>
+  by_cases hR : |<span class="bi">R</span>| ≤ <span class="num">0</span>
+  · <span class="kw">simp_all</span> [ball_eq_empty.<span class="num">2</span> hR]
+  <span class="kw">apply</span> <span class="bi">circleAverage_sub_sub_inv_smul_of_differentiable_on_off_countable</span> countable_empty _ _ hw
+  · simpa [← closure_ball _ (ne_of_not_ge hR).symm] using hf.continuousOn
+  · <span class="kw">intro</span> z hz
+    <span class="kw">rw</span> [sdiff_empty] <span class="kw">at</span> hz
+    <span class="kw">apply</span> (hf.differentiableOn z hz).differentiableAt (isOpen_ball.mem_nhds hz)</code></pre>
+</details>
+
+    <div class="box def">
+      <div class="hd">定義（圓平均值）</div>
+      <div class="math-block">$$\text{circleAverage}(f,z,r)=\frac{1}{2\pi i}\oint_{|\zeta-z|=r}\frac{f(\zeta)}{\zeta-z}\,d\zeta$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">與實分析的對照</div>
+      <p>實均值原理：連續函數在某點的值等於球面上的平均值。</p>
+      <p>複版本：全純函數在圓周上的「加權平均值」等於中心值——
+      對任意全純 $g$，$\oint g$ 的平均值等於 $g(z)$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一個直接的後果</div>
+      <p>若 $|f|$ 在圓周上達到最大，則 $f$ 在圓盤內為常數——
+      這是最大模原理（第 7 章）的弱版本。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>5.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>全純 ⟹ 閉曲線上積分為零；等價於存在原函數。</li>
+      <li>Cauchy 積分公式把內部值由邊界資料決定，並給出各階導數。</li>
+      <li>圓平均值等於中心值：複均值原理。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch04.html"><span class="lbl">← 第 4 章</span>可微與解析</a>
+<a class="next" href="ch06.html"><span class="lbl">第 6 章 →</span>奇點與留數</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>複數的結構</a>
+<a href="ch02.html"><span class="n">02</span>複指數</a>
+<a href="ch03.html"><span class="n">03</span>輻角與複對數</a>
+<a href="ch04.html"><span class="n">04</span>可微與解析</a>
+<a href="ch05.html" class="active"><span class="n">05</span>Cauchy 積分定理與公式</a>
+<a href="ch06.html"><span class="n">06</span>奇點與留數</a>
+<a href="ch07.html"><span class="n">07</span>最大模、Liouville 與 Schwarz</a>
+<a href="ch08.html"><span class="n">08</span>保角映射與 Möbius 變換</a>
+<a href="ch09.html"><span class="n">09</span>多項式與根</a>
+<a href="ch10.html"><span class="n">10</span>調和函數</a>
+<a href="ch11.html"><span class="n">11</span>積分形式與極限</a>
+<a href="ch12.html"><span class="n">12</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

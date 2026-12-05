@@ -61,7 +61,7 @@ F & F & T & T
     只有否定與析取的語言，剩下的問題就變成純粹的真值表作業。</p>
 
     <details class="lean">
-<summary>對照：蘊含的否定形式<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
+<summary>對照：蘊含的否定形式<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
 <pre class="lean"><code><span class="kw">theorem</span> <span class="bi">not_imp_iff_and_not</span> : ¬(a → b) ↔ a ∧ ¬b := <span class="bi">Decidable</span>.<span class="bi">not_imp_iff_and_not</span></code></pre>
 </details>
 
@@ -87,7 +87,7 @@ F & F & T & T
     第 3 冊《集合論》會把這件事說得更完整。</p>
 
     <details class="lean">
-<summary>對照：蘊含的對偶形式<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/PropLemmas.lean" target="_blank" rel="noopener">lean/Init/PropLemmas.lean</a></summary>
+<summary>對照：蘊含的對偶形式<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/PropLemmas.lean" target="_blank" rel="noopener">lean/Init/PropLemmas.lean</a></summary>
 <pre class="lean"><code><span class="kw">theorem</span> <span class="bi">Decidable</span>.not_imp_comm [<span class="bi">Decidable</span> a] [<span class="bi">Decidable</span> b] : (¬a → b) ↔ (¬b → a) :=
   ⟨not_imp_symm, not_imp_symm⟩</code></pre>
 </details>
@@ -130,7 +130,7 @@ F & F & T & T
     </div>
 
     <details class="lean">
-<summary>對照：反證法的形式化<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
+<summary>對照：反證法的形式化<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
 <pre class="lean"><code><span class="kw">theorem</span> <span class="bi">byContradiction</span> {p : Prop} (h : ¬p → False) : p :=
   <span class="bi">Decidable</span>.<span class="bi">byContradiction</span> (dec := propDecidable _) h
 
@@ -201,7 +201,7 @@ is classically true but not constructively. -/
     當 $a$ 成立時，右邊等價於 $b$。兩種情況合起來，右邊就是「$a$ 或 $b$」。</p>
 
     <details class="lean">
-<summary>對照：等價與蘊含的互換<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
+<summary>對照：等價與蘊含的互換<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
 <pre class="lean"><code>@[<span class="kw">simp</span>] <span class="kw">theorem</span> <span class="bi">imp_iff_left_iff</span>  : (b ↔ a → b) ↔ a ∨ b := <span class="bi">Decidable</span>.<span class="bi">imp_iff_left_iff</span>
 @[<span class="kw">simp</span>] <span class="kw">theorem</span> <span class="bi">imp_iff_right_iff</span> : (a → b ↔ b) ↔ a ∨ b := <span class="bi">Decidable</span>.<span class="bi">imp_iff_right_iff</span>
 
@@ -219,7 +219,7 @@ is classically true but not constructively. -/
     等價於「$p$ 和 $q$ 一起才有 $r$」。</p>
 
     <details class="lean">
-<summary>對照：析取與蘊含的互換<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
+<summary>對照：析取與蘊含的互換<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
 <pre class="lean"><code><span class="kw">theorem</span> <span class="bi">or_iff_not_imp_left</span>  : a ∨ b ↔ (¬a → b) := <span class="bi">Decidable</span>.<span class="bi">or_iff_not_imp_left</span></code></pre>
 </details>
   </div>

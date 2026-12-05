@@ -1,0 +1,102 @@
+<section class="sec" id="s1">
+  <h2>5.1 Cauchy 積分定理 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">全純函數在閉曲線上的積分是零。</p>
+
+    {{lean:cauchy_zero|對照：Cauchy 積分定理——圓周積分為零（可微於圓外）}}
+
+    <div class="box def">
+      <div class="hd">Cauchy 積分定理</div>
+      <p>若 $f$ 在區域 $D$ 上全純，且 $\gamma$ 是位於 $D$ 內的閉曲線，
+      則</p>
+      <div class="math-block">$$\oint_\gamma f(z)\,dz=0.$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這是「奇蹟」</div>
+      <p>在實分析裡，閉曲線上的「向量場」積分通常不為零
+      （Green 定理：$\oint F\cdot dr=\iint(\partial_x Q-\partial_y P)$）。</p>
+      <p>但在複分析裡，只要 $f$ 是<strong>全純</strong>的，
+      這個「旋度」恆為零——因為 $\frac{\partial}{\partial\bar z}f=0$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">另一個等價版本</div>
+      <p>若 $f$ 在 $D$ 上可微，則 $f$ 有原函數
+      ⟺ 對每個閉曲線 $\gamma\subset D$，$\oint_\gamma f=0$。</p>
+      <p>這就是「保守場」的複分析版本；
+      也是「路徑無關」在複平面上的精確表述。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>5.2 Cauchy 積分公式 <span class="tag">核心</span></h2>
+  <div class="body">
+
+    {{lean:cauchy_diff|對照：沿圓周積分給出函數值——Cauchy 積分公式的核心版本}}
+
+    {{lean:cauchy_deriv|對照：對圓周積分求導，得到各階導數的積分公式}}
+
+    <div class="box def">
+      <div class="hd">Cauchy 積分公式</div>
+      <p>若 $f$ 在閉圓盤 $\overline{D(z_0,r)}$ 的鄰域全純，則對 $|z-z_0|<r$：</p>
+      <div class="math-block">$$f(z)=\frac{1}{2\pi i}\oint_{|\zeta-z_0|=r}\frac{f(\zeta)}{\zeta-z}\,d\zeta.$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這是整個複分析的樞紐</div>
+      <ul style="margin:.2rem 0 0">
+        <li>它把<strong>區域內</strong>的函數值用<strong>邊界上</strong>的資料決定；</li>
+        <li>可微推出任意階導數的積分表示：</li>
+      </ul>
+      <div class="math-block">$$f^{(n)}(z)=\frac{n!}{2\pi i}\oint\frac{f(\zeta)}{(\zeta-z)^{n+1}}\,d\zeta.$$</div>
+      <p>這立即給出：全純函數的導數仍是全純的。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>積分公式要求 <strong>被積函數在圓內有奇點</strong>時，
+      右邊只給出<strong>奇點部分</strong>的貢獻。
+      這就是留數定理的來源（第 6 章）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>5.3 圓平均值與均值原理 <span class="tag">延伸</span></h2>
+  <div class="body">
+    {{lean:circle_avg|對照：圓平均值等於中心值——複均值原理}}
+
+    {{lean:circle_avg_smul|對照：圓平均值的線性性}}
+
+    <div class="box def">
+      <div class="hd">定義（圓平均值）</div>
+      <div class="math-block">$$\text{circleAverage}(f,z,r)=\frac{1}{2\pi i}\oint_{|\zeta-z|=r}\frac{f(\zeta)}{\zeta-z}\,d\zeta$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">與實分析的對照</div>
+      <p>實均值原理：連續函數在某點的值等於球面上的平均值。</p>
+      <p>複版本：全純函數在圓周上的「加權平均值」等於中心值——
+      對任意全純 $g$，$\oint g$ 的平均值等於 $g(z)$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一個直接的後果</div>
+      <p>若 $|f|$ 在圓周上達到最大，則 $f$ 在圓盤內為常數——
+      這是最大模原理（第 7 章）的弱版本。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>5.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>全純 ⟹ 閉曲線上積分為零；等價於存在原函數。</li>
+      <li>Cauchy 積分公式把內部值由邊界資料決定，並給出各階導數。</li>
+      <li>圓平均值等於中心值：複均值原理。</li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,77 @@
+<section class="sec" id="s1">
+  <h2>4.1 函式的型別 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">函式是從型別到型別的映射。</p>
+
+    <div class="box def">
+      <div class="hd">定義（函式型別）</div>
+      <p><code>α → β</code>：接受 <code>α</code>、回傳 <code>β</code> 的項。
+      函式是<strong>值</strong>，可以存進資料結構、當參數傳遞。</p>
+    </div>
+
+    {{lean:function_comp|對照：函式合成——函式也是值}}
+
+    <div class="box note">
+      <div class="hd">Curry</div>
+      <p><code>α → β → γ</code> 等價於 <code>α → (β → γ)</code>：
+      箭號右結合，所以多參數函式其實是回傳函式的函式。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>4.2 lambda 與多參數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">寫法</div>
+      <div class="math-block">$$\texttt{fun x y => e}\qquad \texttt{fun (x : α) => e}\qquad
+      \texttt{fun x => e}\ \ \text{with 型別註記}$$</div>
+      <p>沒有參數時可寫 <code>fun _ => e</code>（忽略參數）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：平方和</div>
+      <p><code>fun x => x * x</code>；兩參數寫成 <code>fun x y => x + y</code>，
+      其型別是 <code>Nat → Nat → Nat</code>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>4.3 依賴引數 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:subtype|對照：子型——型別本身攜帶證明}}
+
+    <div class="box note">
+      <div class="hd">三種引數</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>顯式</strong> <code>(x : α)</code>：呼叫時必須給；</li>
+        <li><strong>隱式</strong> <code>{x : α}</code>：由型別推斷；</li>
+        <li><strong>推斷隱式</strong> <code>(x : α := v)</code>：有預設值，也可推斷。</li>
+      </ul>
+      <p>隱式引數讓 API 不被實作細節污染：
+      <code>List.map</code> 的函式參數是隱式的，因為它由元素型別決定。</p>
+    </div>
+
+    {{lean:prod|對照：乘積型——把兩份資料綁在一起}}
+
+    <div class="box note">
+      <div class="hd">依賴函式的型別</div>
+      <p>函式的<strong>型別</strong>可以依賴引數的值：
+      <code>Fin n → Fin n</code> 的每個輸入決定輸出的上界；
+      <code>(n : Nat) → Vector α n</code> 是「給定長度就給定那麼長的向量」。</p>
+      <p>這就是「向量與列表」的區別——後者長度是資料，前者長度是型別。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>4.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>函式是值；箭號右結合。</li>
+      <li>顯式／隱式／推斷隱式三種引數。</li>
+      <li>依賴引數讓型別隨值改變——向量與子型的來源。</li>
+    </ul>
+  </div>
+</section>

@@ -6,40 +6,6 @@
 <title>邏輯：從命題到形式化</title>
 <meta name="description" content="一本以數學為主體、Lean 形式化為參照的教科書">
 <link rel="stylesheet" href="../common.css">
-<style>
-.hero{text-align:center;padding:2.6rem 1.2rem 1.8rem;border:1px solid var(--line);
-  border-radius:14px;background:var(--panel);margin-bottom:1.6rem}
-.hero h2{margin:0 0 .45rem;font-size:1.9rem;letter-spacing:.01em}
-.hero .tagline{color:var(--muted);font-size:1.02rem;margin:0 0 1.1rem}
-.hero .math{font-size:1.05rem;color:var(--accent);margin:.6rem 0 1.1rem}
-.hero .row{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:.4rem}
-
-.lead-in{max-width:44em;margin:0 auto 1.6rem;font-size:1.04rem}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:1rem;
-  max-width:1180px;margin:0 auto}
-a.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;
-  background:var(--bg);overflow:hidden;transition:border-color .15s,box-shadow .15s;
-  text-decoration:none;color:inherit}
-a.card:hover{border-color:var(--accent);box-shadow:var(--shadow)}
-.card-head{display:flex;align-items:baseline;gap:.55rem;padding:.65rem .9rem;
-  background:var(--panel);border-bottom:1px solid var(--line)}
-.card-head .n{font-family:"JetBrains Mono",Menlo,monospace;font-size:.72rem;color:var(--muted)}
-.card-head .t{font-weight:700;font-size:.98rem;font-family:"Noto Sans TC","PingFang TC",sans-serif}
-.card-body{padding:.75rem .9rem;flex:1;font-size:.88rem;
-  font-family:"Noto Sans TC","PingFang TC",sans-serif;line-height:1.7}
-.card-foot{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;
-  padding:.5rem .9rem;border-top:1px solid var(--line);background:var(--panel);
-  font-family:"Noto Sans TC","PingFang TC",sans-serif;font-size:.76rem;color:var(--muted)}
-.card-foot .go{margin-left:auto;color:var(--accent)}
-a.card:hover .card-foot .go{text-decoration:underline}
-
-.howto{max-width:52em;margin:2rem auto 0;border:1px solid var(--line);border-radius:12px;
-  background:var(--panel);padding:1.1rem 1.3rem}
-.howto h3{margin:.1rem 0 .6rem;font-size:1rem;font-family:"Noto Sans TC","PingFang TC",sans-serif}
-.howto ul{margin:.3rem 0;padding-left:1.3rem}
-.howto li{margin:.3rem 0;font-size:.93rem}
-@media(max-width:640px){.hero h2{font-size:1.35rem}}
-</style>
 <script src="../common.js" defer></script>
 </head>
 <body>
@@ -59,7 +25,7 @@ a.card:hover .card-foot .go{text-decoration:underline}
 
 <section class="sec" id="intro">
   <div class="hero">
-    <h2>邏輯：從命題到形式化</h2>
+    <h2>邏輯學</h2>
     <p class="tagline">整個數學，只用一條公理。</p>
     <div class="math">$$p \;\vee\; \neg p$$</div>
     <div class="row">
@@ -101,58 +67,58 @@ a.card:hover .card-foot .go{text-decoration:underline}
 </section>
 
 <section class="sec" id="chapters">
-  <h2>章節 <span class="tag">10 章</span></h2>
+  <h2>章節 10 章</h2>
   <div class="body">
     <p>建議從第 1 章一路讀下來；如果只想快速看過全貌，第 4 章（排中律）、第 6 章（一階語意）、第 8 章（命題即型別）是三個關鍵點。</p>
     <div class="cards">
   <a class="card" href="ch01.html">
     <div class="card-head"><span class="n">01</span><span class="t">命題與真值</span></div>
-    <p>邏輯不是數學的一部分，它是數學的文法。</p>
+    <div class="card-body">邏輯不是數學的一部分，它是數學的文法。</div>
     <div class="card-foot"><span class="d">什麼是命題、真值表，以及蘊含為什麼才是推理的主詞</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch02.html">
     <div class="card-head"><span class="n">02</span><span class="t">否定、合取與析取</span></div>
-    <p>否定是「把真值翻過來」，它自己沒得選，但和別人配合時產生了許多推論。</p>
+    <div class="card-body">否定是「把真值翻過來」，它自己沒得選，但和別人配合時產生了許多推論。</div>
     <div class="card-foot"><span class="d">德摩根律、雙重否定，以及從矛盾出發的爆炸原理</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch03.html">
     <div class="card-head"><span class="n">03</span><span class="t">蘊含與證明</span></div>
-    <p>一條蘊含可以寫成四種樣子，而它們全都等價。</p>
+    <div class="card-body">一條蘊含可以寫成四種樣子，而它們全都等價。</div>
     <div class="card-foot"><span class="d">蘊含的四種等價形式，以及反證法的邏輯骨架</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch04.html">
     <div class="card-head"><span class="n">04</span><span class="t">等價、重言式與範式</span></div>
-    <p>等價是邏輯裡的「相等」，所以它也有一套等式的定律。</p>
+    <div class="card-body">等價是邏輯裡的「相等」，所以它也有一套等式的定律。</div>
     <div class="card-foot"><span class="d">排中律：整個古典邏輯唯一的一條公理</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch05.html">
     <div class="card-head"><span class="n">05</span><span class="t">謂詞與量詞</span></div>
-    <p>有了變數，語言才真正開始像數學。</p>
+    <div class="card-body">有了變數，語言才真正開始像數學。</div>
     <div class="card-foot"><span class="d">「不是每個都……」不等於「每個都不是……」</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch06.html">
     <div class="card-head"><span class="n">06</span><span class="t">前束範式與一階語意</span></div>
-    <p>一階邏輯的「語言」只有兩種東西：函數符號與關係符號。</p>
+    <div class="card-body">一階邏輯的「語言」只有兩種東西：函數符號與關係符號。</div>
     <div class="card-foot"><span class="d">給符號一個解釋，公式才會有真值</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch07.html">
     <div class="card-head"><span class="n">07</span><span class="t">可靠性與完全性</span></div>
-    <p>「$T$ 能推出 $\varphi$」有兩種意思，而它們的關係是整個邏輯學最深的一個定理。</p>
+    <div class="card-body">「$T$ 能推出 $\varphi$」有兩種意思，而它們的關係是整個邏輯學最深的一個定理。</div>
     <div class="card-foot"><span class="d">凡是語意上必然的，就一定證得出來</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch08.html">
     <div class="card-head"><span class="n">08</span><span class="t">從命題到項</span></div>
-    <p>也許「命題」與「型別」是同一個東西。</p>
+    <div class="card-body">也許「命題」與「型別」是同一個東西。</div>
     <div class="card-foot"><span class="d">Curry–Howard 對應：命題即型別，證明即程式</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch09.html">
     <div class="card-head"><span class="n">09</span><span class="t">歸納法與自然數</span></div>
-    <p>Peano 公理是「無限」的入口。</p>
+    <div class="card-body">Peano 公理是「無限」的入口。</div>
     <div class="card-foot"><span class="d">Peano 公理，以及「無限」的嚴格表達</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch10.html">
     <div class="card-head"><span class="n">10</span><span class="t">形式化的極限</span></div>
-    <p>要談「某個命題無法被證明」，第一步是把命題變成可以操作的物件。</p>
+    <div class="card-body">要談「某個命題無法被證明」，第一步是把命題變成可以操作的物件。</div>
     <div class="card-foot"><span class="d">哥德爾不完備定理，以及形式化實際上帶來了什麼</span><span class="go">開始閱讀 →</span></div>
   </a>
     </div>
@@ -160,7 +126,7 @@ a.card:hover .card-foot .go{text-decoration:underline}
 </section>
 
 <section class="sec" id="stack">
-  <h2>這本書站在什麼基礎上 <span class="tag">形式化</span></h2>
+  <h2>這本書站在什麼基礎上 形式化</h2>
   <div class="body">
     <p>書中每一個 Lean 片段都<strong>逐字</strong>取自 mathlib 與 Lean 核心：
     邏輯的基本定理取自 Lean 核心的 <code>Init/Core.lean</code>、
@@ -181,7 +147,7 @@ a.card:hover .card-foot .go{text-decoration:underline}
 </main>
 
 <aside class="side">
-  <h3>目錄</h3>
+  <h3>本書目錄</h3>
   <nav class="toc" id="toc"></nav>
   <hr>
   <h3>全部章節</h3>

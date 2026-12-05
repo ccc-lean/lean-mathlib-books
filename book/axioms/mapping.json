@@ -1,0 +1,332 @@
+{
+  "ax01_choice": {
+    "end": "@decl",
+    "file": "core:Init/Prelude.lean",
+    "start": "^axiom Classical.choice "
+  },
+  "ax01_funext": {
+    "name": "core:funext"
+  },
+  "ax01_propext": {
+    "end": "@decl",
+    "file": "core:Init/Core.lean",
+    "start": "^axiom propext "
+  },
+  "ax01_quot_sound": {
+    "end": "^unsafe axiom Quot.lcInv",
+    "file": "core:Init/Prelude.lean",
+    "start": "^axiom Quot.sound "
+  },
+  "ax01_sorry": {
+    "end": "@decl",
+    "file": "core:Init/Prelude.lean",
+    "start": "^axiom sorryAx "
+  },
+  "ax02_addmonoid": {
+    "name": "AddMonoid"
+  },
+  "ax02_commgroup": {
+    "name": "CommGroup"
+  },
+  "ax02_divinvmonoid": {
+    "name": "DivInvMonoid"
+  },
+  "ax02_group": {
+    "name": "Group"
+  },
+  "ax02_monoid": {
+    "name": "Monoid"
+  },
+  "ax02_semigroup": {
+    "name": "Semigroup"
+  },
+  "ax03_addcommmonoid": {
+    "name": "AddCommMonoid"
+  },
+  "ax03_commring": {
+    "name": "CommRing"
+  },
+  "ax03_divisionring": {
+    "name": "DivisionRing"
+  },
+  "ax03_field": {
+    "name": "Field"
+  },
+  "ax03_nonsemiring": {
+    "name": "NonUnitalNonAssocSemiring"
+  },
+  "ax03_ring": {
+    "name": "Ring"
+  },
+  "ax03_semiring": {
+    "name": "Semiring"
+  },
+  "ax04_boolean": {
+    "name": "BooleanAlgebra"
+  },
+  "ax04_bounded": {
+    "name": "BoundedOrder"
+  },
+  "ax04_cdl_min": {
+    "end": "@decl",
+    "file": "Mathlib/Order/CompleteBooleanAlgebra.lean",
+    "start": "^structure CompletelyDistribLattice\\.MinimalAxioms "
+  },
+  "ax04_complete": {
+    "name": "CompleteLattice"
+  },
+  "ax04_distriblattice": {
+    "name": "DistribLattice"
+  },
+  "ax04_frame_min": {
+    "end": "@decl",
+    "file": "Mathlib/Order/CompleteBooleanAlgebra.lean",
+    "start": "^structure Order\\.Frame\\.MinimalAxioms "
+  },
+  "ax04_heyting": {
+    "name": "HeytingAlgebra"
+  },
+  "ax04_lattice": {
+    "name": "Lattice"
+  },
+  "ax04_linearorder": {
+    "name": "LinearOrder"
+  },
+  "ax04_partialorder": {
+    "name": "PartialOrder"
+  },
+  "ax04_preorder": {
+    "name": "Preorder"
+  },
+  "ax05_compact": {
+    "name": "CompactSpace"
+  },
+  "ax05_complete": {
+    "name": "CompleteSpace"
+  },
+  "ax05_filter": {
+    "name": "Filter"
+  },
+  "ax05_iscompact": {
+    "name": "IsCompact"
+  },
+  "ax05_metric": {
+    "name": "MetricSpace"
+  },
+  "ax05_t2": {
+    "name": "T2Space"
+  },
+  "ax05_topspace": {
+    "name": "TopologicalSpace"
+  },
+  "ax05_uniform": {
+    "name": "UniformSpace"
+  },
+  "ax06_measurable": {
+    "end": "@decl",
+    "file": "Mathlib/MeasureTheory/MeasurableSpace/Defs.lean",
+    "start": "^@\\[class, wikidata Q3058218\\] structure MeasurableSpace "
+  },
+  "ax06_measure": {
+    "end": "@decl",
+    "file": "Mathlib/MeasureTheory/Measure/MeasureSpaceDef.lean",
+    "start": "^structure Measure "
+  },
+  "ax06_measurespace": {
+    "name": "MeasureSpace"
+  },
+  "ax06_outer": {
+    "name": "OuterMeasure"
+  },
+  "ax06_prob": {
+    "name": "ProbabilityMeasure"
+  },
+  "ax07_category": {
+    "name": "Category"
+  },
+  "ax07_categorystruct": {
+    "name": "CategoryStruct"
+  },
+  "ax07_functor": {
+    "name": "Functor"
+  },
+  "ax07_groupoid": {
+    "name": "Groupoid"
+  },
+  "ax07_monoidal": {
+    "name": "MonoidalCategoryStruct"
+  },
+  "ax07_ringcat": {
+    "name": "CommRingCat"
+  },
+  "ax08_affine": {
+    "name": "AffineSpace"
+  },
+  "ax08_euclidean": {
+    "name": "EuclideanSpace"
+  },
+  "ax08_innerproduct": {
+    "name": "InnerProductSpace"
+  },
+  "ax08_module": {
+    "name": "Module"
+  },
+  "ax08_normedspace": {
+    "name": "NormedSpace"
+  },
+  "ax08_seminormed": {
+    "name": "SeminormedAddCommGroup"
+  },
+  "ax08_simplex": {
+    "name": "Simplex"
+  },
+  "ax09_liealgebra": {
+    "end": "@decl",
+    "file": "Mathlib/Algebra/Lie/Basic.lean",
+    "start": "^@\\[ext\\] class LieAlgebra "
+  },
+  "ax09_liegroup": {
+    "name": "LieGroup"
+  },
+  "ax09_liering": {
+    "name": "LieRing"
+  },
+  "ax09_manifold": {
+    "name": "IsManifold"
+  },
+  "ax09_symplectic": {
+    "name": "symplecticGroup"
+  },
+  "ax09_tangent": {
+    "name": "TangentSpace"
+  },
+  "ax10_acs": {
+    "name": "ZFSet.choice"
+  },
+  "ax10_aleph0_cont": {
+    "name": "Cardinal.aleph0_le_continuum"
+  },
+  "ax10_continuum": {
+    "name": "Cardinal.continuum"
+  },
+  "ax10_mkreal": {
+    "name": "Cardinal.mk_real"
+  },
+  "ax10_ordinal": {
+    "name": "Ordinal"
+  },
+  "ax10_pset": {
+    "name": "PSet"
+  },
+  "ax10_zfset": {
+    "name": "ZFSet"
+  },
+  "ax11_bycontra": {
+    "name": "Classical.byContradiction'"
+  },
+  "ax11_choice_ax": {
+    "name": "core:Classical.axiomOfChoice"
+  },
+  "ax11_choice_contra": {
+    "name": "Classical.choice_of_byContradiction'"
+  },
+  "ax11_decidable": {
+    "end": "^attribute \\[implicit_reducible\\] Decidable\\.decide",
+    "file": "core:Init/Prelude.lean",
+    "start": "^class Decidable "
+  },
+  "ax11_em": {
+    "name": "core:Classical.em"
+  },
+  "ax11_exists": {
+    "name": "core:Exists"
+  },
+  "ax11_iff": {
+    "end": "^@\\[inherit_doc\\] infix:20 \" <-> \"",
+    "file": "core:Init/Core.lean",
+    "start": "^structure Iff "
+  },
+  "ax11_notnot": {
+    "name": "not_notMem"
+  },
+  "ax11_propext_core": {
+    "name": "core:propext"
+  },
+  "ax12_addsemigroup": {
+    "name": "AddSemigroup"
+  },
+  "ax12_addzero": {
+    "name": "AddZeroClass"
+  },
+  "ax12_bracket": {
+    "name": "Bracket"
+  },
+  "ax12_commsemigroup": {
+    "name": "CommMonoid"
+  },
+  "ax12_equiv": {
+    "name": "Equiv"
+  },
+  "ax12_existsunique": {
+    "name": "ExistsUnique"
+  },
+  "ax12_iswellfounded": {
+    "name": "IsWellFounded"
+  },
+  "ax12_latticehom": {
+    "name": "LatticeHom"
+  },
+  "ax12_mulone": {
+    "name": "MulOneClass"
+  },
+  "ax12_orderhom": {
+    "name": "OrderHom"
+  },
+  "ax12_semigroup": {
+    "name": "Semigroup"
+  },
+  "ax12_setlike": {
+    "name": "SetLike"
+  },
+  "ax12_subgroup": {
+    "name": "Subgroup"
+  },
+  "ax12_submodule": {
+    "name": "Submodule"
+  },
+  "ax12_subring": {
+    "name": "Subring"
+  },
+  "ax12_subsemiring": {
+    "name": "Subsemiring"
+  },
+  "ax12_wellfounded": {
+    "end": "@decl",
+    "file": "core:Init/WF.lean",
+    "start": "^inductive WellFounded "
+  },
+  "ax13_dihedral": {
+    "name": "DihedralGroup.not_commutative"
+  },
+  "ax13_eilenberg": {
+    "name": "IsExtraordinaryEilenbergSteenrod"
+  },
+  "ax13_es_dim": {
+    "end": "@decl",
+    "file": "Mathlib/AlgebraicTopology/EilenbergSteenrod.lean",
+    "start": "^class HasDimensionAxiom "
+  },
+  "ax13_es_pretheory": {
+    "end": "^namespace HomologyPretheory$",
+    "file": "Mathlib/AlgebraicTopology/EilenbergSteenrod.lean",
+    "start": "^structure HomologyPretheory$"
+  },
+  "ax13_fieldaxiom": {
+    "name": "FieldAxiom"
+  },
+  "ax13_homogeneous": {
+    "end": "@decl",
+    "file": "Mathlib/RingTheory/GradedAlgebra/Homogeneous/Ideal.lean",
+    "start": "^abbrev Ideal\\.IsHomogeneous "
+  }
+}

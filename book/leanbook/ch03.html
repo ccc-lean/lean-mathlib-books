@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 3 章　型別、universe 與依賴型別 — Lean 4 詳解</title>
+<meta name="description" content="兩種宇宙、命題即型別與 Curry–Howard 對照表。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">Lean 4 詳解</a></h1>
+  <span class="sub">第 3 章　型別、universe 與依賴型別</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch03.html">第 3 章</a>
+  <a class="btn" href="ch02.html">← 上章</a>
+  <a class="btn" href="ch04.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>3.1 兩種宇宙 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">資料與證明住在不同的宇宙。</p>
+
+    <div class="box def">
+      <div class="hd">定義（宇宙）</div>
+      <p><code>Type u</code>：資料的型別；<code>Prop</code>：命題的型別。
+      <code>Type 0</code> 是最小的資料宇宙，<code>Prop</code> 是最小的命題宇宙。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要分開</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>無窮型別</strong>：<code>Type</code> 中沒有無窮迴圈（ Girard 悖論被避免），
+          因為型別層級與命題層級分開；</li>
+        <li><strong>邏輯</strong>：<code>Prop</code> 中的型別可以互相證明，
+          <code>Type</code> 中的不行——這讓「型別安全」與「邏輯正確」分開控制。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">多型性</div>
+      <p><code>List</code> 對元素型別多型；<code>Type u</code> 本身也對宇宙多型，
+      所以 <code>List.{u}</code> 這種寫法會出現在型別簽章裡。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：List 型別——對元素型別與宇宙都多型<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<pre class="lean"><code><span class="bi">inductive</span> <span class="bi">List</span> (α : Type u) <span class="kw">where</span>
+  <span class="cm">/-- The empty list, usually written `[]`. -/</span>
+  | nil : <span class="bi">List</span> α
+  <span class="cm">/--</span>
+  <span class="bi">The</span> list whose first element is `head`, <span class="kw">where</span> `tail` is the rest of the list.
+  <span class="bi">Usually</span> written `head :: tail`.
+  -/
+  | cons (head : α) (tail : <span class="bi">List</span> α) : <span class="bi">List</span> α</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：Nat 型別——最小的歸納型，Lebniz 把它定義成 $\mathbb{N}=\{\dots,2,1,0\}$<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<pre class="lean"><code><span class="bi">inductive</span> <span class="bi">Nat</span> <span class="kw">where</span>
+  <span class="cm">/--</span>
+  <span class="bi">Zero</span>, the smallest natural number.
+
+  <span class="bi">Using</span> `<span class="bi">Nat</span>.<span class="bi">zero</span>` explicitly should usually be avoided <span class="kw">in</span> favor of the literal `<span class="num">0</span>`, which is the
+  [<span class="kw">simp</span> normal form](lean-manual://<span class="kw">section</span>/<span class="kw">simp</span>-normal-forms).
+  -/
+  | <span class="bi">zero</span> : <span class="bi">Nat</span>
+  <span class="cm">/--</span>
+  <span class="bi">The</span> successor of a natural number `n`.
+
+  <span class="bi">Using</span> `<span class="bi">Nat</span>.succ n` should usually be avoided <span class="kw">in</span> favor of `n + <span class="num">1</span>`, which is the [<span class="kw">simp</span> normal
+  form](lean-manual://<span class="kw">section</span>/<span class="kw">simp</span>-normal-forms).
+  -/
+  | succ (n : <span class="bi">Nat</span>) : <span class="bi">Nat</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：Bool 型別——兩個構造子的最小資料型別<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<pre class="lean"><code><span class="bi">inductive</span> <span class="bi">Bool</span> : Type <span class="kw">where</span>
+  <span class="cm">/-- The Boolean value `false`, not to be confused with the proposition `False`. -/</span>
+  | false : <span class="bi">Bool</span>
+  <span class="cm">/-- The Boolean value `true`, not to be confused with the proposition `True`. -/</span>
+  | true : <span class="bi">Bool</span>
+
+export <span class="bi">Bool</span> (false true)
+
+<span class="cm">/-- Compute whether `x` is a tagged pointer or not. -/</span>
+@[extern <span class="str">"lean_is_scalar"</span>]
+<span class="kw">unsafe</span> <span class="kw">axiom</span> isScalarObj {α : Type u} (x : α) : <span class="bi">Bool</span>
+
+<span class="cm">/--</span>
+<span class="bi">The</span> identity function. `<span class="bi">id</span>` takes an implicit argument `α : Sort u`
+(a type <span class="kw">in</span> any <span class="kw">universe</span>), <span class="bi">and</span> an argument `a : α`, <span class="bi">and</span> returns `a`.
+
+<span class="bi">Although</span> <span class="kw">this</span> may look like a useless function, <span class="bi">one</span> application of the identity
+function is to explicitly put a type on an expression. <span class="bi">If</span> `e` has type `<span class="bi">T</span>`,
+<span class="bi">and</span> `<span class="bi">T'</span>` is definitionally equal to `<span class="bi">T</span>`, <span class="kw">then</span> `@<span class="bi">id</span> <span class="bi">T'</span> e` typechecks, <span class="bi">and</span> <span class="bi">Lean</span>
+knows that <span class="kw">this</span> expression has type `<span class="bi">T'</span>` rather than `<span class="bi">T</span>`. <span class="bi">This</span> can make a
+difference for typeclass inference, since `<span class="bi">T</span>` <span class="bi">and</span> `<span class="bi">T'</span>` may <span class="kw">have</span> different
+typeclass instances on them. `<span class="kw">show</span> <span class="bi">T'</span> <span class="kw">from</span> e` is sugar for an `@<span class="bi">id</span> <span class="bi">T'</span> e`
+expression.
+-/
+@[inline, implicit_reducible] <span class="kw">def</span> <span class="bi">id</span> {α : Sort u} (a : α) : α := a
+
+<span class="cm">/--</span>
+<span class="bi">Function</span> composition, usually written <span class="kw">with</span> the infix operator `∘`. <span class="bi">A</span> new function is created <span class="kw">from</span>
+two existing functions, <span class="kw">where</span> <span class="bi">one</span> function's output is used as input to the other.
+
+<span class="bi">Examples</span>:
+ * `<span class="bi">Function</span>.comp <span class="bi">List</span>.reverse (<span class="bi">List</span>.drop <span class="num">2</span>) [<span class="num">3</span>, <span class="num">2</span>, <span class="num">4</span>, <span class="num">1</span>] = [<span class="num">1</span>, <span class="num">4</span>]`
+ * `(<span class="bi">List</span>.reverse ∘ <span class="bi">List</span>.drop <span class="num">2</span>) [<span class="num">3</span>, <span class="num">2</span>, <span class="num">4</span>, <span class="num">1</span>] = [<span class="num">1</span>, <span class="num">4</span>]`
+-/
+@[inline, implicit_reducible] <span class="kw">def</span> <span class="bi">Function</span>.comp {α : Sort u} {β : Sort v} {δ : Sort w} (f : β → δ) (g : α → β) : α → δ :=
+  <span class="kw">fun</span> x =&gt; f (g x)
+
+<span class="cm">/--</span>
+<span class="bi">The</span> constant function that ignores its argument.
+
+<span class="bi">If</span> `a : α`, <span class="kw">then</span> `<span class="bi">Function</span>.const β a : β → α` is the “constant function <span class="kw">with</span> value `a`”. <span class="bi">For</span> all
+arguments `b : β`, `<span class="bi">Function</span>.const β a b = a`. <span class="bi">It</span> is often written directly as `<span class="kw">fun</span> _ =&gt; a`.
+
+<span class="bi">Examples</span>:
+ * `<span class="bi">Function</span>.const <span class="bi">Bool</span> <span class="num">10</span> true = <span class="num">10</span>`
+ * `<span class="bi">Function</span>.const <span class="bi">Bool</span> <span class="num">10</span> false = <span class="num">10</span>`
+ * `<span class="bi">Function</span>.const <span class="bi">String</span> <span class="num">10</span> <span class="str">"any string"</span> = <span class="num">10</span>`
+-/
+@[inline] <span class="kw">def</span> <span class="bi">Function</span>.const {α : Sort u} (β : Sort v) (a : α) : β → α :=
+  <span class="kw">fun</span> _ =&gt; a</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>3.2 依賴型別 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：Sigma 型——第二個成分的型別依賴第一個成分的值<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Sigma</span> {α : Type u} (β : α → Type v) <span class="kw">where</span>
+  <span class="cm">/--</span>
+  <span class="bi">Constructs</span> a dependent pair.
+
+  <span class="bi">Using</span> <span class="kw">this</span> <span class="kw">constructor</span> <span class="kw">in</span> a context <span class="kw">in</span> which the type is not known usually requires a type
+  ascription to determine `β`. <span class="bi">This</span> is because the desired relationship between the two values can't
+  generally be determined automatically.
+  -/
+  <span class="bi">mk</span> ::
+  <span class="cm">/--</span>
+  <span class="bi">The</span> first component of a dependent pair.
+  -/
+  <span class="bi">fst</span> : α
+  <span class="cm">/--</span>
+  <span class="bi">The</span> second component of a dependent pair. <span class="bi">Its</span> type depends on the first component.
+  -/
+  <span class="bi">snd</span> : β <span class="bi">fst</span>
+
+<span class="kw">attribute</span> [unbox] <span class="bi">Sigma</span>
+
+<span class="cm">/--</span>
+<span class="bi">Fully</span> <span class="kw">universe</span>-polymorphic dependent pairs, <span class="kw">in</span> which the second element's type depends on the value
+of the first element and both types are allowed to be propositions. <span class="bi">The</span> type `<span class="bi">PSigma</span> β` is typically
+written `Σ' a : α, β a` or `(a : α) ×' β a`.
+
+<span class="bi">In</span> practice, <span class="kw">this</span> generality leads to <span class="kw">universe</span> level constraints that are difficult to solve, so
+`<span class="bi">PSigma</span>` is rarely used <span class="kw">in</span> manually-written code. <span class="bi">It</span> is usually only used <span class="kw">in</span> automation that
+constructs pairs of arbitrary types.
+
+<span class="bi">To</span> pair a value <span class="kw">with</span> a proof that a predicate holds for it, use `<span class="bi">Subtype</span>`. <span class="bi">To</span> demonstrate that a
+value exists that satisfies a predicate, use `<span class="bi">Exists</span>`. <span class="bi">A</span> dependent pair <span class="kw">with</span> a proposition as its
+first component is not typically useful due to proof irrelevance: there's no point <span class="kw">in</span> depending on a
+specific proof because all proofs are equal anyway.
+-/
+@[pp_using_anonymous_constructor]</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">依賴型別能做什麼</div>
+      <p>型別可以依賴<strong>值</strong>，不只是依賴其他型別。</p>
+      <ul style="margin:.2rem 0 0">
+        <li><code>Vector α n</code>：長度為 <code>n</code> 的向量；</li>
+        <li><code>Fin n</code>：小於 <code>n</code> 的自然數（帶證明）；</li>
+        <li><code>{ x // x < n }</code>：子型。</li>
+      </ul>
+      <p>於是「把長度弄錯」是型別錯誤，不是執行期錯誤。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Fin 型別——索引帶著「小於 n」的證明<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Fin</span> (n : <span class="bi">Nat</span>) <span class="kw">where</span>
+  <span class="cm">/-- Creates a `Fin n` from `i : Nat` and a proof that `i &lt; n`. -/</span>
+  <span class="bi">mk</span> ::
+  <span class="cm">/--</span>
+  <span class="bi">The</span> number that is strictly less than `n`.
+
+  `<span class="bi">Fin</span>.<span class="bi">val</span>` is a coercion, so any `<span class="bi">Fin</span> n` can be used <span class="kw">in</span> a position <span class="kw">where</span> a `<span class="bi">Nat</span>` is expected.
+  -/
+  <span class="bi">val</span>  : <span class="bi">Nat</span>
+  <span class="cm">/--</span>
+  <span class="bi">The</span> number `<span class="bi">val</span>` is strictly less than the bound `n`.
+  -/
+  <span class="bi">isLt</span> : <span class="bi">LT</span>.<span class="bi">lt</span> <span class="bi">val</span> n
+
+<span class="kw">attribute</span> [coe] <span class="bi">Fin</span>.<span class="bi">val</span>
+grind_pattern <span class="bi">Fin</span>.<span class="bi">isLt</span> =&gt; self.<span class="bi">val</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd"> Girard 悖論如何被避免</div>
+      <p>關鍵在於：命題的類型 <code>Prop</code> 與資料的類型 <code>Type</code>
+      是<strong>分開的兩層</strong>。若把 <code>Prop</code> 與 <code>Type</code>
+      合併，就會造出矛盾的類型。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>3.3 命題即型別 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：存在量化——一個歸納命題<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
+<pre class="lean"><code>inductive <span class="bi">Exists</span> {α : Sort u} (p : α → Prop) : Prop <span class="kw">where</span>
+  <span class="cm">/-- Existential introduction. If `a : α` and `h : p a`,</span>
+  <span class="kw">then</span> `⟨a, h⟩` is a proof that `∃ x : α, p x`. -/
+  | <span class="kw">intro</span> (w : α) (h : p w) : <span class="bi">Exists</span> p</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：合取——兩個命題的邏輯與<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">And</span> (a b : Prop) : Prop <span class="kw">where</span>
+  <span class="cm">/-- `And.intro : a → b → a ∧ b` is the constructor for the And operation. -/</span>
+  <span class="kw">intro</span> ::
+  <span class="cm">/-- Extract the left conjunct from a conjunction. `h : a ∧ b` then</span>
+  `h.<span class="bi">left</span>`, also notated as `h.<span class="num">1</span>`, is a proof of `a`. -/
+  <span class="bi">left</span> : a
+  <span class="cm">/-- Extract the right conjunct from a conjunction. `h : a ∧ b` then</span>
+  `h.<span class="bi">right</span>`, also notated as `h.<span class="num">2</span>`, is a proof of `b`. -/
+  <span class="bi">right</span> : b
+
+<span class="cm">/--</span>
+`<span class="bi">Or</span> a b`, <span class="bi">or</span> `a ∨ b`, is the disjunction of propositions. <span class="bi">There</span> are two
+constructors for `<span class="bi">Or</span>`, called `<span class="bi">Or</span>.inl : a → a ∨ b` <span class="bi">and</span> `<span class="bi">Or</span>.inr : b → a ∨ b`,
+<span class="bi">and</span> you can use `<span class="kw">match</span>` <span class="bi">or</span> `<span class="kw">cases</span>` to destruct an `<span class="bi">Or</span>` assumption into the
+two <span class="kw">cases</span>.
+-/
+<span class="bi">inductive</span> <span class="bi">Or</span> (a b : Prop) : Prop <span class="kw">where</span>
+  <span class="cm">/-- `Or.inl` is "left injection" into an `Or`. If `h : a` then `Or.inl h : a ∨ b`. -/</span>
+  | inl (h : a) : <span class="bi">Or</span> a b
+  <span class="cm">/-- `Or.inr` is "right injection" into an `Or`. If `h : b` then `Or.inr h : a ∨ b`. -/</span>
+  | inr (h : b) : <span class="bi">Or</span> a b</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">Curry–Howard 對照表</div>
+      <div class="math-block">$$\begin{array}{c|c}\text{邏輯}&\text{型別}\\\hline
+      \top P\ \bot Q & P\to Q\\
+      P\land Q & P\times Q\\
+      P\lor Q & P+Q\\
+      \exists x,\ P(x) & \Sigma x,\ P(x)\\
+      \forall x,\ P(x) & (x\to P(x))
+      \end{array}$$</div>
+      <p>這張表是本書第 15 章到第 19 章的骨架：
+      「證明」不過是造出對應型別的值。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">注意</div>
+      <p>邏輯上的「或」<code>P ∨ Q</code> 是消去型（<code>Sum</code>），
+      但命題裡的 <code>∨</code> 屬於 <code>Prop</code>，兩者不共用同一個定義。
+      這是初學者最常混淆處之一。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>3.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>兩層宇宙：<code>Type</code>（資料）與 <code>Prop</code>（命題）。</li>
+      <li>依賴型別讓型別可以依賴值，長度等資訊被靜態記錄。</li>
+      <li>Curry–Howard：蘊含、與、或、存在、對應到箭頭、乘積、和、Sigma、函式。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch02.html"><span class="lbl">← 第 2 章</span>語法與註解</a>
+<a class="next" href="ch04.html"><span class="lbl">第 4 章 →</span>函式與引數</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>認識 Lean 4</a>
+<a href="ch02.html"><span class="n">02</span>語法與註解</a>
+<a href="ch03.html" class="active"><span class="n">03</span>型別、universe 與依賴型別</a>
+<a href="ch04.html"><span class="n">04</span>函式與引數</a>
+<a href="ch05.html"><span class="n">05</span>定義、命名空間與型別類</a>
+<a href="ch06.html"><span class="n">06</span>歸納型與模式匹配</a>
+<a href="ch07.html"><span class="n">07</span>型別類與 instance</a>
+<a href="ch08.html"><span class="n">08</span>高階函式與組合子</a>
+<a href="ch09.html"><span class="n">09</span>Option、Except 與錯誤處理</a>
+<a href="ch10.html"><span class="n">10</span>容器：List、Array、Finset</a>
+<a href="ch11.html"><span class="n">11</span>索引型別：Fin 與 Vector</a>
+<a href="ch12.html"><span class="n">12</span>Monad、IO 與狀態</a>
+<a href="ch13.html"><span class="n">13</span>命題與邏輯</a>
+<a href="ch14.html"><span class="n">14</span>互動式證明與 tactic</a>
+<a href="ch15.html"><span class="n">15</span>結構歸納與良基遞迴</a>
+<a href="ch16.html"><span class="n">16</span>自動化與反射</a>
+<a href="ch17.html"><span class="n">17</span>記號與宏</a>
+<a href="ch18.html"><span class="n">18</span>客製化 elaborator</a>
+<a href="ch19.html"><span class="n">19</span>Meta 程式設計</a>
+<a href="ch20.html"><span class="n">20</span>演算法與複雜度</a>
+<a href="ch21.html"><span class="n">21</span>專案結構與 Lake</a>
+<a href="ch22.html"><span class="n">22</span>速查表</a>
+<a href="ch23.html"><span class="n">23</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

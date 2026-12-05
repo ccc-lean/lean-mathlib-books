@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 5 章　同構與範疇等價 — 範疇論</title>
+<meta name="description" content="可逆箭頭、消去律與等價。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">範疇論</a></h1>
+  <span class="sub">第 5 章　同構與範疇等價</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch05.html">第 5 章</a>
+  <a class="btn" href="ch04.html">← 上章</a>
+  <a class="btn" href="ch06.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>5.1 同構 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">範疇裡的「可逆箭頭」。</p>
+
+    <details class="lean">
+<summary>對照：同構——有逆箭頭的箭頭<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Iso.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Iso.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Iso</span> {<span class="bi">C</span> : Type u} [<span class="bi">Category</span>.{v} <span class="bi">C</span>] (<span class="bi">X</span> <span class="bi">Y</span> : <span class="bi">C</span>) <span class="kw">where</span>
+  <span class="cm">/-- The forward direction of an isomorphism. -/</span>
+  <span class="bi">hom</span> : <span class="bi">X</span> ⟶ <span class="bi">Y</span>
+  <span class="cm">/-- The backwards direction of an isomorphism. -/</span>
+  <span class="bi">inv</span> : <span class="bi">Y</span> ⟶ <span class="bi">X</span>
+  <span class="cm">/-- Composition of the two directions of an isomorphism is the identity on the source. -/</span>
+  <span class="bi">hom_inv_id</span> : <span class="bi">hom</span> ≫ <span class="bi">inv</span> = <span class="num">𝟙</span> <span class="bi">X</span> := <span class="kw">by</span> cat_disch
+  <span class="cm">/-- Composition of the two directions of an isomorphism in reverse order</span>
+  is the identity on the target. -/
+  <span class="bi">inv_hom_id</span> : <span class="bi">inv</span> ≫ <span class="bi">hom</span> = <span class="num">𝟙</span> <span class="bi">Y</span> := <span class="kw">by</span> cat_disch
+
+<span class="kw">attribute</span> [to_dual existing <span class="bi">inv</span>] <span class="bi">Iso</span>.<span class="bi">hom</span>
+<span class="kw">attribute</span> [to_dual self] <span class="bi">Iso</span>.mk <span class="bi">Iso</span>.casesOn
+
+<span class="kw">attribute</span> [reassoc +to_dual (attr := <span class="kw">simp</span>), grind =] <span class="bi">Iso</span>.<span class="bi">hom_inv_id</span> <span class="bi">Iso</span>.<span class="bi">inv_hom_id</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：逆箭頭<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Iso.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Iso.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">symm</span> (<span class="bi">I</span> : <span class="bi">X</span> ≅ <span class="bi">Y</span>) : <span class="bi">Y</span> ≅ <span class="bi">X</span> <span class="kw">where</span>
+  <span class="bi">hom</span> := <span class="bi">I</span>.<span class="bi">inv</span>
+  <span class="bi">inv</span> := <span class="bi">I</span>.<span class="bi">hom</span>
+
+@[to_dual (attr := <span class="kw">simp</span>, grind =) symm_inv]</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：同構的複合仍是同構<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Iso.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Iso.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">trans</span> (α : <span class="bi">X</span> ≅ <span class="bi">Y</span>) (β : <span class="bi">Y</span> ≅ <span class="bi">Z</span>) : <span class="bi">X</span> ≅ <span class="bi">Z</span> <span class="kw">where</span>
+  <span class="bi">hom</span> := α.<span class="bi">hom</span> ≫ β.<span class="bi">hom</span>
+  <span class="bi">inv</span> := β.<span class="bi">inv</span> ≫ α.<span class="bi">inv</span>
+
+<span class="kw">attribute</span> [to_dual existing trans_inv] trans_hom
+
+@[simps]</code></pre>
+</details>
+
+    <div class="box def">
+      <div class="hd">定義（同構）</div>
+      <p>箭頭 $f:X\to Y$ 是同構，若存在 $g:Y\to X$ 使得
+      $g\circ f=\mathrm{id}_X$ 且 $f\circ g=\mathrm{id}_Y$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">與集合論的差別</div>
+      <p>在集合論中，可逆函數是<strong>雙射</strong>；
+      在範疇論中，同構是<strong>雙向都有逆</strong>——
+      這比「有逆」更強（有些範疇裡「有右逆」不等於「有左逆」）。</p>
+      <p>這就是為什麼 mathlib 要區分
+      <code>IsMono</code>／<code>IsSplitMono</code>／<code>IsIso</code>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>5.2 滿射與單射 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：滿射——右可消去<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Category/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Category/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Epi</span> (f : <span class="bi">X</span> ⟶ <span class="bi">Y</span>) : Prop <span class="kw">where</span>
+  <span class="cm">/-- A morphism `f` is an epimorphism if it can be cancelled when precomposed. -/</span>
+  <span class="bi">left_cancellation</span> : ∀ {<span class="bi">Z</span> : <span class="bi">C</span>} (g h : <span class="bi">Y</span> ⟶ <span class="bi">Z</span>), f ≫ g = f ≫ h → g = h</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：單射——左可消去<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Category/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Category/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Mono</span> (f : <span class="bi">X</span> ⟶ <span class="bi">Y</span>) : Prop <span class="kw">where</span>
+  <span class="cm">/-- A morphism `f` is a monomorphism if it can be cancelled when postcomposed. -/</span>
+  <span class="bi">right_cancellation</span> : ∀ {<span class="bi">Z</span> : <span class="bi">C</span>} (g h : <span class="bi">Z</span> ⟶ <span class="bi">X</span>), g ≫ f = h ≫ f → g = h
+
+@[to_dual]</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">消去律版本的定義</div>
+      <p>$f$ 是滿射，若對所有 $g,h:Y\to Z$，
+      $f\circ g=f\circ h\Rightarrow g=h$；
+      單射則是 $g\circ f=h\circ f\Rightarrow g=h$。</p>
+      <p>這個定義的好處是：它<strong>只用到範疇的結構</strong>，
+      不需要提到任何「元素」。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：分裂滿射——有右逆的滿射<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/EpiMono.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/EpiMono.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">SplitEpi</span> {<span class="bi">X</span> <span class="bi">Y</span> : <span class="bi">C</span>} (f : <span class="bi">X</span> ⟶ <span class="bi">Y</span>) <span class="kw">where</span>
+  <span class="cm">/-- The map splitting `f` -/</span>
+  <span class="bi">section_</span> : <span class="bi">Y</span> ⟶ <span class="bi">X</span>
+  <span class="cm">/-- `section_` composed with `f` is the identity -/</span>
+  <span class="bi">id</span> : <span class="bi">section_</span> ≫ f = <span class="num">𝟙</span> <span class="bi">Y</span> := <span class="kw">by</span> cat_disch
+
+<span class="cm">-- TODO: `to_dual` should add these automatically:</span>
+<span class="kw">attribute</span> [to_dual existing] <span class="bi">SplitEpi</span>.ext <span class="bi">SplitEpi</span>.ext_iff</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：分裂單射——有左逆的單射<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/EpiMono.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/EpiMono.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">SplitMono</span> {<span class="bi">X</span> <span class="bi">Y</span> : <span class="bi">C</span>} (f : <span class="bi">X</span> ⟶ <span class="bi">Y</span>) <span class="kw">where</span>
+  <span class="cm">/-- The map splitting `f` -/</span>
+  <span class="bi">retraction</span> : <span class="bi">Y</span> ⟶ <span class="bi">X</span>
+  <span class="cm">/-- `f` composed with `retraction` is the identity -/</span>
+  <span class="bi">id</span> : f ≫ <span class="bi">retraction</span> = <span class="num">𝟙</span> <span class="bi">X</span> := <span class="kw">by</span> cat_disch</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>分裂滿射<strong>不必</strong>是同構：
+      例如整數上的「乘 $2$」是分裂滿射（以除 $2$ 為右逆），
+      但不是同構（乘 $2$ 沒有左逆）。</p>
+      <p>在集合論中不會發生這種事，
+      因為雙射有唯一的逆；範疇論裡則不然。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>5.3 範疇等價 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：範疇等價——兩個方向的函子，合成後是自然同構<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Equivalence.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Equivalence.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Equivalence</span> (<span class="bi">C</span> : Type u₁) (<span class="bi">D</span> : Type u₂) [<span class="bi">Category</span>.{v₁} <span class="bi">C</span>] [<span class="bi">Category</span>.{v₂} <span class="bi">D</span>] <span class="kw">where</span> mk' ::
+  <span class="cm">/-- The forwards direction of an equivalence. -/</span>
+  <span class="bi">functor</span> : <span class="bi">C</span> ⥤ <span class="bi">D</span>
+  <span class="cm">/-- The backwards direction of an equivalence. -/</span>
+  <span class="bi">inverse</span> : <span class="bi">D</span> ⥤ <span class="bi">C</span>
+  <span class="cm">/-- The composition `functor ⋙ inverse` is isomorphic to the identity. -/</span>
+  <span class="bi">unitIso</span> : <span class="num">𝟭</span> <span class="bi">C</span> ≅ <span class="bi">functor</span> ⋙ <span class="bi">inverse</span>
+  <span class="cm">/-- The composition `inverse ⋙ functor` is isomorphic to the identity. -/</span>
+  <span class="bi">counitIso</span> : <span class="bi">inverse</span> ⋙ <span class="bi">functor</span> ≅ <span class="num">𝟭</span> <span class="bi">D</span>
+  <span class="cm">/-- The triangle law for the forwards direction of an equivalence: the unit and counit compose</span>
+  to the identity when whiskered along the forwards direction.
+
+  <span class="bi">We</span> state <span class="kw">this</span> as a family of equalities among morphisms instead of an equality of natural
+  transformations to avoid abusing defeq or inserting natural transformations like `<span class="bi">F</span> ⟶ <span class="bi">F</span>𝟭`. -/
+  functor_unitIso_comp (<span class="bi">X</span> : <span class="bi">C</span>) :
+    dsimp% <span class="bi">functor</span>.map (<span class="bi">unitIso</span>.<span class="bi">hom</span>.app <span class="bi">X</span>) ≫ <span class="bi">counitIso</span>.<span class="bi">hom</span>.app (<span class="bi">functor</span>.obj <span class="bi">X</span>) =
+      <span class="num">𝟙</span> (<span class="bi">functor</span>.obj <span class="bi">X</span>) := <span class="kw">by</span> cat_disch
+
+@[inherit_doc <span class="bi">Equivalence</span>]
+infixr:<span class="num">10</span> <span class="str">" ≌ "</span> =&gt; <span class="bi">Equivalence</span>
+
+to_dual_for <span class="bi">Equivalence</span>.functor_unitIso_comp := <span class="kw">by</span>
+  simpa [<span class="bi">Equivalence</span>.functor_unitIso_comp] using <span class="bi">Iso</span>.inv_eq_inv
+    (self.<span class="bi">functor</span>.mapIso (self.<span class="bi">unitIso</span>.app <span class="bi">X</span>) ≪≫ self.<span class="bi">counitIso</span>.app (self.<span class="bi">functor</span>.obj <span class="bi">X</span>))
+    (<span class="bi">Iso</span>.<span class="bi">refl</span> _)
+
+to_dual_for <span class="bi">Equivalence</span>.mk' := {
+  <span class="bi">functor</span>, <span class="bi">inverse</span>, <span class="bi">unitIso</span>, <span class="bi">counitIso</span>
+  functor_unitIso_comp <span class="bi">X</span> := <span class="kw">by</span>
+    simpa [functor_unitIso_comp] using <span class="bi">Iso</span>.inv_eq_inv
+      (<span class="bi">functor</span>.mapIso (<span class="bi">unitIso</span>.app <span class="bi">X</span>) ≪≫ <span class="bi">counitIso</span>.app (<span class="bi">functor</span>.obj <span class="bi">X</span>)) (<span class="bi">Iso</span>.<span class="bi">refl</span> _)
+}</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：由自然同構造出範疇等價<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Equivalence.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Equivalence.lean</a></summary>
+<pre class="lean"><code><span class="kw">protected</span> <span class="kw">def</span> <span class="bi">mk</span> (<span class="bi">F</span> : <span class="bi">C</span> ⥤ <span class="bi">D</span>) (<span class="bi">G</span> : <span class="bi">D</span> ⥤ <span class="bi">C</span>) (η : <span class="num">𝟭</span> <span class="bi">C</span> ≅ <span class="bi">F</span> ⋙ <span class="bi">G</span>) (ε : <span class="bi">G</span> ⋙ <span class="bi">F</span> ≅ <span class="num">𝟭</span> <span class="bi">D</span>) : <span class="bi">C</span> ≌ <span class="bi">D</span> :=
+  ⟨<span class="bi">F</span>, <span class="bi">G</span>, <span class="bi">adjointify</span>η η ε, ε, <span class="bi">adjointify_</span>η_ε η ε⟩</code></pre>
+</details>
+
+    <div class="box def">
+      <div class="hd">定義（範疇等價）</div>
+      <p>$\mathcal C\simeq\mathcal D$ 若存在函子
+      $F:\mathcal C\to\mathcal D$、$G:\mathcal D\to\mathcal C$，
+      使得 $G\bullet F\cong\mathrm{id}_\mathcal C$、
+      $F\bullet G\cong\mathrm{id}_\mathcal D$（自然同構）。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：完全忠實——每個同型集合的映射都是雙射<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Functor/FullyFaithful.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Functor/FullyFaithful.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">FullyFaithful</span> <span class="kw">where</span>
+  <span class="cm">/-- The inverse map `(F.obj X ⟶ F.obj Y) → (X ⟶ Y)` of `F.map`. -/</span>
+  <span class="bi">preimage</span> {<span class="bi">X</span> <span class="bi">Y</span> : <span class="bi">C</span>} (f : <span class="bi">F</span>.obj <span class="bi">X</span> ⟶ <span class="bi">F</span>.obj <span class="bi">Y</span>) : <span class="bi">X</span> ⟶ <span class="bi">Y</span>
+  <span class="bi">map_preimage</span> {<span class="bi">X</span> <span class="bi">Y</span> : <span class="bi">C</span>} (f : <span class="bi">F</span>.obj <span class="bi">X</span> ⟶ <span class="bi">F</span>.obj <span class="bi">Y</span>) : <span class="bi">F</span>.map (<span class="bi">preimage</span> f) = f := <span class="kw">by</span> cat_disch
+  <span class="bi">preimage_map</span> {<span class="bi">X</span> <span class="bi">Y</span> : <span class="bi">C</span>} (f : <span class="bi">X</span> ⟶ <span class="bi">Y</span>) : <span class="bi">preimage</span> (<span class="bi">F</span>.map f) = f := <span class="kw">by</span> cat_disch</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">等價 vs 同構</div>
+      <p>範疇等價比範疇同構弱，但保留了幾乎所有結構：
+      等價的範疇有相同的極限、餘極限、伴隨等。</p>
+      <p>例子：$\mathbf{Set}$ 與任何「集合的骨架」等價；
+      $\mathbf{Grp}$ 與其對偶不一般價，但 $\mathbf{Ab}$ 與 $\mathbf{Ab}^{\mathrm{op}}$ 等價。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>5.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>同構 = 雙向有逆；滿射／單射用消去律定義。</li>
+      <li>分裂滿／單射不等於同構。</li>
+      <li>範疇等價 = 雙向函子 + 自然同構；比同構弱但保留結構。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch04.html"><span class="lbl">← 第 4 章</span>自然變換與卡瑞化</a>
+<a class="next" href="ch06.html"><span class="lbl">第 6 章 →</span>範疇的範疇與對偶</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>範疇是什麼</a>
+<a href="ch02.html"><span class="n">02</span>第一批判例</a>
+<a href="ch03.html"><span class="n">03</span>函子</a>
+<a href="ch04.html"><span class="n">04</span>自然變換與卡瑞化</a>
+<a href="ch05.html" class="active"><span class="n">05</span>同構與範疇等價</a>
+<a href="ch06.html"><span class="n">06</span>範疇的範疇與對偶</a>
+<a href="ch07.html"><span class="n">07</span>極限與餘極限</a>
+<a href="ch08.html"><span class="n">08</span>具體範疇與陪範疇</a>
+<a href="ch09.html"><span class="n">09</span>伴隨</a>
+<a href="ch10.html"><span class="n">10</span>幺半範疇</a>
+<a href="ch11.html"><span class="n">11</span>編織與閉範疇</a>
+<a href="ch12.html"><span class="n">12</span>預加性與阿貝爾範疇</a>
+<a href="ch13.html"><span class="n">13</span>Yoneda 引理</a>
+<a href="ch14.html"><span class="n">14</span>雙範疇與偽範疇</a>
+<a href="ch15.html"><span class="n">15</span>導出函子</a>
+<a href="ch16.html"><span class="n">16</span>局部化與提升</a>
+<a href="ch17.html"><span class="n">17</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

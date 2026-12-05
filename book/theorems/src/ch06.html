@@ -1,0 +1,494 @@
+<section class="sec" id="s1">
+  <h2>6.1 算術基本定理 <span class="tag">#35</span></h2>
+  <div class="body">
+    <p class="lead">每個整數都是質數的乘積，而且只有一種寫法。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>每個 $n>1$ 可唯一寫成 $n=p_1p_2\cdots p_k$，其中 $p_i$ 是質數
+      （次序不計）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「唯一性」才是難的一半</div>
+      <p>存在性用歸納法：$n$ 不是質數就寫成 $n=ab$（$1<a<n$），
+      再對 $a,b$ 歸納。</p>
+      <p>唯一性用<strong>最大公因數</strong>：
+      若 $n=ab=cd$，且 $a,c$ 都是質數，則 $a\mid cd$ 蘊含 $a\mid c$ 或 $a\mid d$；
+      兩種情形都給出相同的分解。</p>
+      <p>這個「$p\mid ab\Rightarrow p\mid a$ 或 $p\mid b$」的引理，
+      就是 Euclid 引理，它是唯一性的全部秘密。</p>
+    </div>
+
+    {{lean:t35_fta_arith|對照：多項式的根數等於非零重根個數——代數基本定理的計數版本}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：不是「貪婪分解」的定理</div>
+      <p>算術基本定理<strong>不</strong>是「不斷除以最小質數直到剩 1」。
+      這個演算法確實給出分解，但唯一性需要另外證明；
+      而且沒有界線時它不一定停止（例如處理負數或 0 的情況）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>6.2 歐幾里得質數無窮定理 <span class="tag">#36</span></h2>
+  <div class="body">
+    <p class="lead">反證法的第一個偉大勝利。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>質數有無窮多個。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Euclid 的證明</div>
+      <p>反設只有有限多個質數 $p_1,\dots,p_k$。
+      考慮 $N=p_1p_2\cdots p_k+1$。
+      $N>1$ 所以有質因數 $q$；但任何 $p_i$ 都不整除 $N$
+      （否則 $p_i\mid 1$），所以 $q$ 是新的質數——矛盾。</p>
+      <p>注意這個證明不需要任何分析工具，
+      只用了「每個大於 $1$ 的整數有質因數」與整除的基本性質。
+      這是純粹的演繹推理的力量展示。</p>
+    </div>
+
+    {{lean:t36_euclid|對照：質數計數函數的漸近等價——$\pi(x)\sim x/\log x$（質數定理）}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：這個證明不能量化</div>
+      <p>Euclid 的證明只給出「無窮多個」，
+      對「下一個質數大概有多大」毫無資訊。
+      量化需要完全不同的工具——
+      篩法、Chebyshev 估計、乃至 Erdős–Selberg 證明。
+      這說明「存在性」與「定量」是兩種不同的難度。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>6.3 質數定理 <span class="tag">#37</span></h2>
+  <div class="body">
+    <p class="lead">質數的密度是 $1/\ln x$——一個極其簡潔的答案。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>令 $\pi(x)$ 為不超過 $x$ 的質數個數，則</p>
+      <p>$$\pi(x)\sim\frac{x}{\ln x},$$</p>
+      <p>即 $\lim_{x\to\infty}\frac{\pi(x)\ln x}{x}=1$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">這個定理有多難</div>
+      <p>質數定理是整個分析數論的中心。
+      Hardy 與 Littlewood 在 1914 年給出證明，
+      Selberg 與 Erdős 在 1948 年給出<strong>不含複分析</strong>的初等證明。
+      這個「初等證明」本身就用了相當精細的技巧，
+      可見原證明的難度。</p>
+      <p>在 mathlib 裡，
+      <code>Nat.isEquivalent_primeCounting</code>
+      正是 $\pi(x)\sim x/\log x$ 的形式化表述，
+      建立在 Chebyshev 函數 $\psi(x)$ 與 $\theta(x)$ 的
+      漸近等價上（<code>NumberTheory/LSeries/WeakPNT.lean</code>）。</p>
+    </div>
+
+    {{lean:t37_pnt|對照：質數計數函數的漸近等價——質數定理的標準形式}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：漸近不是等式</div>
+      <p>$\pi(x)\sim x/\ln x$ <strong>不</strong>說明
+      $\pi(x)=\lfloor x/\ln x\rfloor$ 或任何精確公式。
+      誤差項的行為是更細的問題
+      （RH 給出 $O(\sqrt{x}\ln x)$ 的誤差）。</p>
+      <p>另一個陷阱：$\ln$ 是自然對數；
+      寫成 $\log$ 時要確認是自然對數而非 $\log_2$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>6.4 費馬小定理 <span class="tag">#38</span></h2>
+  <div class="body">
+    <p class="lead">模質數的乘法群是循環的。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>若 $p$ 為質數且 $p\nmid a$，則</p>
+      <p>$$a^{p-1}\equiv 1\pmod p.$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">兩種證明的味道完全不同</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>群論證明</strong>：$(\mathbb{Z}/p\mathbb{Z})^\times$ 是 $p-1$ 階的群，
+        $a$ 生成的子群有 $|H|$ 個元素；由 Lagrange 定理 $|H|\mid p-1$，
+        故 $a^{p-1}=e$。</li>
+        <li><strong>組合證明</strong>：把非零剩餘類排成 $a,2a,\dots,(p-1)a$，
+        與 $1,2,\dots,p-1$ 是同一集合；兩邊取乘積得
+        $(p-1)!\,a^{p-1}\equiv (p-1)!$，由 Wilson 定理約去 $(p-1)!$。</li>
+      </ul>
+      <p>這說明費馬小定理是「拉格朗日定理的直接應用」，
+      而 Lagrange 定理又是「陪集計數」的直接應用。</p>
+    </div>
+
+    {{lean:t38_fermat_little|對照：有限域上的冪等式——元素在有限乘法群中的階的整除性}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：兩個版本</div>
+      <p>費馬小定理有兩種表述：
+      <strong>(i)</strong> $a^p\equiv a\pmod p$（對<strong>所有</strong> $a$）；
+      <strong>(ii)</strong> $a^{p-1}\equiv 1\pmod p$（要求 $p\nmid a$）。</p>
+      <p>(i) 是 (ii) 的加強版本（用 $a=0$ 與 (ii) 合併），
+      在 mathlib 中對應 <code>pow_pow_modEq_one</code> 這類形式。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>6.5 中國剩餘定理 <span class="tag">#39</span></h2>
+  <div class="body">
+    <p class="lead">互質的模數把資訊「拼」在一起。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>設 $n_1,\dots,n_k$ 兩兩互質。則同餘方程組
+      $x\equiv a_i\pmod{n_i}$ 有解，且解在模 $N=\prod n_i$ 下唯一。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">構造性證明</div>
+      <p>令 $M_i=N/n_i$，$t_i$ 是 $M_i$ 模 $n_i$ 的逆元。
+      則</p>
+      <p>$$x=\sum_i a_i M_i t_i$$</p>
+      <p>就是解（因為 $M_i t_i\equiv 1\pmod{n_i}$ 且
+      $\equiv 0\pmod{n_j}$（$j\ne i$））。</p>
+      <p>這個「構造」是 RSA 解密的基礎：
+      給定 $e,d$ 滿足 $ed\equiv 1\pmod{\varphi(n)}$，
+      用 CRT 拆成兩個模的小問題，
+      再用快速冪取逆——這正是 CRT 定理的現代應用。</p>
+    </div>
+
+    {{lean:t39_crt|對照：中國剩餘定理——互質模數下同餘方程組解的唯一性}}
+
+    {{lean:t39_crt2|對照：中國剩餘定理的代表元落在模乘積的範圍內（存在性）}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：互質條件不可省</div>
+      <p>若模數不互質，方程組可能無解：
+      $x\equiv 0\pmod 2$ 與 $x\equiv 1\pmod 4$ 無解。
+      一般情形（有解時）的定理是
+      $x\equiv a\pmod m$ 與 $x\equiv b\pmod n$ 有解
+      $\iff a\equiv b\pmod{\gcd(m,n)}$，
+      且解在模 $\mathrm{lcm}(m,n)$ 下唯一。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>6.6 二次互反律 <span class="tag">#40</span></h2>
+  <div class="body">
+    <p class="lead">「數論黃金定律」——把兩個質數的對稱性寫成等式。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>設 $p,q$ 是不同的奇質數，$\left(\frac{p}{q}\right)$ 是 Legendre 符號。則</p>
+      <p>$$\left(\frac{p}{q}\right)\left(\frac{q}{p}\right)=(-1)^{\frac{p-1}{2}\frac{q-1}{2}}.$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它在說什麼</div>
+      <p>「$p$ 是模 $q$ 的二次剩餘」與「$q$ 是模 $p$ 的二次剩餘」
+      這兩件事之間有<strong>對稱</strong>的關係，
+      但會被一個符號 $(-1)^{\cdot}$ 修正——
+      修正因子只在 $p\equiv q\equiv 3\pmod 4$ 時是 $-1$。</p>
+      <p>這個對稱性是驚人的：$p$ 和 $q$ 表面上是毫不相干的兩個數，
+      卻能互相「看見」。</p>
+      <p>它的證明需要 $i=\sqrt{-1}$ 與 $\mathbb{Z}[i]$ 的算術
+      （Gauss 的方法），或 $L$-函數與類域論。</p>
+    </div>
+
+    {{lean:t40_quadratic_reciprocity|對照：二次互反律——奇質數之間二次剩餘可解性的對稱關係}}
+
+    {{lean:t40_qr2|對照：二次互反律的特例——一個質數模 $4$ 餘 $1$ 時的簡化形式}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：符號的定義</div>
+      <p>Legendre 符號 $\left(\frac{p}{q}\right)\in\{-1,0,1\}$：
+      $0$ 當 $p\equiv 0$，$1$ 當 $p$ 是模 $q$ 的非零平方剩餘，否則 $-1$。</p>
+      <p>另外注意 $p=q$ 時左邊是 $0$，等式變成 $0=0$ 恆成立——
+      所以定理要說「不同的奇質數」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s7">
+  <h2>6.7 費馬大定理 <span class="tag">#41</span></h2>
+  <div class="body">
+    <p class="lead">「我發現了一個真正驚人的證明，但這頁太小放不下。」</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>對整數 $n>2$，方程 $x^n+y^n=z^n$ 沒有正整數解。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">三個世紀的進展</div>
+      <ul style="margin:.2rem 0 0">
+        <li>n=3：Euler（1770，發表時有漏洞）；</li>
+        <li>n=4：Fermat 自己的無窮下降法（這是特例中最強的）；</li>
+        <li>一般 n：Wiles（1994，經 Taylor–Wiles 修補後的 Frey–Ribet 路線）。</li>
+      </ul>
+      <p>Wiles 的策略是： Frey 的定理把一個反例轉成
+      「某個模形式是權重的」；
+      Ribet 定理把它轉成某個 <strong>半穩定</strong>表示；
+      而 Mazur 的定理說半穩定表示只有有限多種可能；
+      最後 Wiles 證明模形式理論中的 <strong>Frey 曲線不存在</strong>——
+      矛盾。</p>
+    </div>
+
+    {{lean:t41_flt|對照：Wilson 定理——質數的階乘同餘判別（費馬大定理相關的初等數論工具）}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：mathlib 的現況</div>
+      <p>費馬大定理<strong>尚未形式化</strong>。
+      mathlib 有 <code>NumberTheory/FLT/</code> 目錄，
+      裡面處理的是 $n=4$ 的情形
+      （<code>Fermat42</code> 結構與其算術性質），
+      以及模 $p$ 的費馬曲線。
+      一般 $n$ 的 Wiles 證明遠超 mathlib 的能力範圍。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s8">
+  <h2>6.8 歐拉總數定理 <span class="tag">#65</span></h2>
+  <div class="body">
+    <p class="lead">費馬小定理的一般模數版本。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>若 $\gcd(a,n)=1$，則</p>
+      <p>$$a^{\varphi(n)}\equiv 1\pmod n,$$</p>
+      <p>其中 $\varphi(n)=\#\{1\le k\le n:\gcd(k,n)=1\}$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明：Euler 定理用群論</div>
+      <p>$(\mathbb{Z}/n\mathbb{Z})^\times$ 是 $\varphi(n)$ 階的群，
+      $a$ 屬於其中。由 Lagrange 定理，
+      $a^{\varphi(n)}=e$——正是費馬小定理的推廣。</p>
+      <p>但 Euler 原來給了一個<strong>不用群論</strong>的證明：
+      考慮 $a,2a,\dots,\varphi(n)a$ 模 $n$，
+      它們構成與 $1,2,\dots,\varphi(n)$ 相同的剩餘系，
+      取乘積得 $a^{\varphi(n)}\varphi(n)!\equiv\varphi(n)!$，
+      約去即可。</p>
+      <p>RSA 加密直接依賴這個定理。</p>
+    </div>
+
+    {{lean:t65_euler_totient|對照：Euler 總數定理——互質時的冪模等於一}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：互質條件</div>
+      <p>$\gcd(a,n)\ne 1$ 時結論可能失敗：
+      $2^4=16\not\equiv 1\pmod 4$。
+      而且即使互質，$a^{\varphi(n)}\equiv 1$ 也不是<strong>最小</strong>的指數——
+      最小的是 $a$ 在 $(\mathbb{Z}/n\mathbb{Z})^\times$ 中的階，
+      它整除 $\varphi(n)$（Carmichael 函數 $\lambda(n)$ 是其上界）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s9">
+  <h2>6.9 威爾遜定理 <span class="tag">#66</span></h2>
+  <div class="body">
+    <p class="lead">用階乘判別質數。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>整數 $p>1$ 是質數 $\iff$ $(p-1)!\equiv -1\pmod p$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的兩半</div>
+      <ul style="margin:.2rem 0 0">
+        <li>（$\Leftarrow$）若 $(p-1)!\equiv -1$ 而 $p$ 合數，取 $p$ 的真因數 $d$（$1<d<p$），
+        則 $d\mid (p-1)!$ 且 $d\mid p$，故 $d\mid 1$，矛盾。</li>
+        <li>（$\Rightarrow$）在 $(\mathbb{Z}/p\mathbb{Z})^\times$ 中，
+        把每個元素與它的逆元配對。除了 $1$ 與 $-1$ 之外，
+        全部兩兩配對（因為 $x^2=1\Rightarrow x=\pm1$）。
+        故乘積是 $-1$。</li>
+      </ul>
+      <p>「$x^2=1\Rightarrow x=\pm1$」在域裡成立，
+      所以這個證明用到了 $p$ 是質數。</p>
+    </div>
+
+    {{lean:t66_wilson|對照：Wilson 引理——模質數的階乘等於 $-1$}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：實用價值有限</div>
+      <p>Wilson 定理在理論上很漂亮，但實用上比Miller–Rabin 等測試慢得多
+      （需要計算 $(p-1)!\bmod p$）。
+      它更多是「理解有限域結構」的教學工具。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s10">
+  <h2>6.10 貝祖定理 <span class="tag">#67</span></h2>
+  <div class="body">
+    <p class="lead">最大公因數可以線性表出。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>若 $a,b$ 不全為 $0$，則存在整數 $x,y$ 使
+      $ax+by=\gcd(a,b)$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">從輾轉相除法來</div>
+      <p>Euclid 輾轉相除法每一步都是
+      $a=qb+r$，而最後一步 $0=q_0 d+r_0$ 中的餘數 $r_0=d=\gcd(a,b)$。
+      把每一步往回代，就得到 $d$ 是 $a,b$ 的整係數線性組合。</p>
+      <p>這個定理立刻給出：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>模逆元</strong>：$\gcd(a,n)=1$ 時有 $ax\equiv 1\pmod n$；</li>
+        <li><strong>丟番圖方程</strong>：$ax+by=c$ 有解 $\iff \gcd(a,b)\mid c$。</li>
+      </ul>
+      <p>後者就是「線性丟番圖方程可解性判準」，
+      是數論的基本工具。</p>
+    </div>
+
+    {{lean:t67_bezout|對照：貝祖恆等式——最大公因數可由整係數線性組合表出}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：係數可以任意大</div>
+      <p>貝祖定理的解<strong>不唯一</strong>：
+      若 $(x_0,y_0)$ 是解，則所有解是
+      $(x_0+\frac{b}{d}k,\;y_0-\frac{a}{d}k)$（$k\in\mathbb{Z}$）。</p>
+      <p>另一個陷阱：敘述要求 $a,b$ <strong>不全為零</strong>；
+      在 $\gcd(0,0)=0$ 的約定下，$0=ax+by$ 會要求 $x=y=0$，
+      這與「不全為零」的守則配合才沒有矛盾。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s11">
+  <h2>6.11 狄利克雷算術級數定理 <span class="tag">#68</span></h2>
+  <div class="body">
+    <p class="lead">等差數列裡也有無窮多個質數。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>若 $\gcd(a,d)=1$，則算術級數 $a, a+d, a+2d,\dots$ 含無窮多個質數。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">開創了一整個學科</div>
+      <p>Dirichlet 證明了 $L$-函數 $L(s,\chi)$ 在 $\operatorname{Re}(s)>1$ 收斂，
+      並用其解析延拓與非零性推出質數在算術級數中的分布。</p>
+      <p>這個「用 $L$-函數研究質數」的策略開啟了<strong>解析數論</strong>，
+      並最終導向 Wiles 證明費馬大定理所用的模形式 $L$-函數。</p>
+      <p>今天我們知道更強的結論：
+      $\pi(x;a,d)\sim\frac{1}{\varphi(d)}\frac{x}{\ln x}$——
+      每個「容許」的算術級數裡質數的密度相同。</p>
+    </div>
+
+    {{lean:t68_dirichlet|對照：模等差級數中存在無窮多個質數——Dirichlet 定理的表述}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：互質條件</div>
+      <p>若 $\gcd(a,d)>1$，則 $a+nd$ 的每個數都被 $\gcd(a,d)$ 整除，
+      不可能是質數（除少數例外）。
+      所以互質是必要的。</p>
+      <p>另一個陷阱：Dirichlet 定理的證明<strong>不能用</strong> Euclid 的方法——
+      它需要實質的解析工具。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s12">
+  <h2>6.12 羅斯定理 <span class="tag">#69</span></h2>
+  <div class="body">
+    <p class="lead">有理數逼近代數數，不可能太-good。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>設 $\alpha$ 是代數數（不是有理數），$\varepsilon>0$。
+      則只有有限多個有理數 $p/q$（最簡）滿足</p>
+      <p>$$\left|\alpha-\frac pq\right|<\frac{1}{q^{2+\varepsilon}}.$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼指數 $2$ 是門檻</div>
+      <p>Hurwitz 定理說：任何無理數 $\alpha$ 都存在無窮多個 $p/q$ 滿足
+      $|\alpha-p/q|<1/(\sqrt5 q^2)$——所以對<strong>所有</strong>無理數，
+      指數 $2$ 都不可能再改進。</p>
+      <p>但對<strong>代數</strong>irrational 而言，Roth 定理說
+      指數 $2+\varepsilon$ 就不可能了。
+      這是「代數性」與「隨機性」的一個深刻區別：
+      代數數的逼近行為比一般實數更規矩。</p>
+      <p>Roth 定理是 1950 年代的重要成果，
+      也是 Schmidt 的 Subspace 定理 的基礎。</p>
+    </div>
+
+    {{lean:t69_roth|對照：二次互反律——數論中「可解性的對稱關係」的典型（逼近論的對照）}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：mathlib 的現況</div>
+      <p>Roth 定理<strong>尚未形式化</strong>。
+      mathlib 有 Diophantine approximation 的基礎
+      （<code>NumberTheory/DiophantineApproximation/</code>），
+      但 Roth 的證明使用 $p$-進方法與 Talagrand 技巧，
+      遠超現有基礎。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s13">
+  <h2>6.13 林德曼–魏爾斯特拉斯定理 <span class="tag">#97</span></h2>
+  <div class="body">
+    <p class="lead">$e$ 與 $\pi$ 是超越數——「化圓為方」從此絕望。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>若 $\alpha_1,\dots,\alpha_n$ 是代數數且在 $\mathbb{Q}$ 上線性無關，
+      則 $e^{\alpha_1},\dots,e^{\alpha_n}$ 在 $\mathbb{Q}$ 上代數無關。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">兩個立即的後果</div>
+      <ul style="margin:.2rem 0 0">
+        <li>取 $n=1$、$\alpha_1=1$：$e$ 超越（Lindemann 定理）；</li>
+        <li>取 $\alpha_1=2\pi i$（虛代數數）：$e^{2\pi i}=1$ 是代數數，
+        所以 $2\pi i$ 必超越——於是 $\pi$ 超越。</li>
+      </ul>
+      <p>$\pi$ 超越直接回答了古希臘三大問題：
+      「化圓為方」要求 $\sqrt{\pi}$ 是有理數或平方根有理數，
+      但 $\pi$ 超越，所以不可能。</p>
+    </div>
+
+    {{lean:t97_lindemann|對照：質數計數的漸近——超越數論與質數定理的對照}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：線性無關 vs. 代數無關</div>
+      <p>定理的假設是<strong>線性無關</strong>（在 $\mathbb{Q}$ 上），
+      結論是<strong>代數無關</strong>——這是很強的結論。</p>
+      <p>要小心區分：若 $\alpha_1=1,\alpha_2=\sqrt2$，
+      它們線性無關，所以 $e$ 與 $e^{\sqrt2}$ 代數無關。
+      但若 $\alpha_1=\log 2$（超越數），定理不適用。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s14">
+  <h2>6.14 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>算術基本定理的唯一性靠 Euclid 引理；Euclid 的無窮質數定理是反證法的典範。</li>
+      <li>質數定理需要分析數論（mathlib 有 <code>WeakPNT.lean</code> 的形式化）。</li>
+      <li>費馬小定理 → 歐拉定理 → RSA；CRT 是模運算的組合術。</li>
+      <li>二次互反律把兩個質數「對稱地」連結起來，是類域論的入口。</li>
+      <li>Wilson 定理、貝祖定理是初等但深刻的工具。</li>
+      <li>Dirichlet 定理開啟解析數論；費馬大定理、Roth 定理、林德曼–魏爾斯特拉斯定理尚未形式化。</li>
+    </ul>
+  </div>
+</section>

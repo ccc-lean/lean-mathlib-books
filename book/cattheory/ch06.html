@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 6 章　範疇的範疇與對偶 — 範疇論</title>
+<meta name="description" content="Cat、函子範疇、對偶與群oid。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">範疇論</a></h1>
+  <span class="sub">第 6 章　範疇的範疇與對偶</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch06.html">第 6 章</a>
+  <a class="btn" href="ch05.html">← 上章</a>
+  <a class="btn" href="ch07.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>6.1 範疇的範疇 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「範疇」當成物件，「函子」當成箭頭。</p>
+
+    <details class="lean">
+<summary>對照：Cat——把範疇打包成一個類型<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Category/Cat.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Category/Cat.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">Cat</span> :=
+  <span class="bi">Bundled</span> <span class="bi">Category</span>.{v, u}
+
+<span class="kw">attribute</span> [to_dual_dont_translate] <span class="bi">Bundled</span>.α</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：Cat 中的箭頭——兩個範疇之間的函子與自然變換<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Category/Cat.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Category/Cat.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Hom</span> (<span class="bi">C</span> <span class="bi">D</span> : <span class="bi">Cat</span>.{v, u}) <span class="kw">where</span>
+  <span class="bi">ofFunctor</span> ::
+  <span class="cm">/-- The Functor underlying a 1-morphism in Cat -/</span>
+  <span class="bi">toFunctor</span> : <span class="bi">C</span> ⥤ <span class="bi">D</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">Cat 的箭頭為什麼比較複雜</div>
+      <p>一個從 $\mathcal C$ 到 $\mathcal D$ 的「貓裡的箭頭」
+      不只是函子 $F$，還要指定一個自然變換 $\alpha:F\Rightarrow G$。</p>
+      <p>理由：貓裡的複合必須「先後一致」——
+      貓範疇的複合 $(G,\beta)\circ(F,\alpha)$ 記作 $(G\bullet F,\beta\bullet\alpha)$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：函子範疇——固定兩個範疇，取其間的函子與自然變換<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Functor/Category.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Functor/Category.lean</a></summary>
+<pre class="lean"><code><span class="kw">instance</span> <span class="bi">Functor</span>.category : <span class="bi">Category</span>.{max u₁ v₂} (<span class="bi">C</span> ⥤ <span class="bi">D</span>) <span class="kw">where</span>
+  <span class="bi">Hom</span> <span class="bi">F</span> <span class="bi">G</span> := <span class="bi">NatTrans</span> <span class="bi">F</span> <span class="bi">G</span>
+  id <span class="bi">F</span> := <span class="bi">NatTrans</span>.id <span class="bi">F</span>
+  comp α β := vcomp α β</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">兩個不同的「範疇的範疇」</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>Cat</strong>：物件是<em>任意</em>範疇，箭頭是函子（加自然變換）；</li>
+        <li><strong>$[C,D]$</strong>：固定 $C,D$，物件是 $C\to D$ 的函子，箭頭是自然變換。</li>
+      </ul>
+      <p>後者本身又是一個範疇，
+      而且它的極限、餘極限都有非常具體的意義。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>6.2 對偶 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：對偶範疇——箭頭反向、複合反序<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Opposites.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Opposites.lean</a></summary>
+<pre class="lean"><code><span class="kw">instance</span> <span class="bi">Category</span>.opposite : <span class="bi">Category</span>.{v₁} <span class="bi">C</span>ᵒᵖ <span class="kw">where</span>
+  <span class="bi">__</span> := <span class="bi">CategoryStruct</span>.opposite
+  comp_id f := <span class="kw">by</span> <span class="kw">rw</span> [← <span class="bi">op_comp_unop</span>, <span class="bi">unop_id</span>, id_comp, <span class="bi">Quiver</span>.<span class="bi">Hom</span>.<span class="bi">op_unop</span>]
+  id_comp f := <span class="kw">by</span> <span class="kw">rw</span> [← <span class="bi">op_comp_unop</span>, <span class="bi">unop_id</span>, comp_id, <span class="bi">Quiver</span>.<span class="bi">Hom</span>.<span class="bi">op_unop</span>]
+  assoc f g h := <span class="kw">by</span> <span class="kw">simp</span> only [← <span class="bi">op_comp_unop</span>, <span class="bi">Quiver</span>.<span class="bi">Hom</span>.<span class="bi">unop_op</span>, assoc]
+
+<span class="cm">-- Note: these need to be proven manually as the original lemmas are only stated in terms</span>
+<span class="cm">-- of `CategoryStruct`s!</span>
+@[to_dual none]</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：對偶下單位箭頭的行為<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Opposites.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Opposites.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">op_id</span> {<span class="bi">X</span> : <span class="bi">C</span>} : (<span class="num">𝟙</span> <span class="bi">X</span>).<span class="bi">op</span> = <span class="num">𝟙</span> (<span class="bi">op</span> <span class="bi">X</span>) :=
+  <span class="kw">rfl</span>
+
+@[<span class="kw">simp</span>, to_dual self]</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：對偶下複合的行為<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Opposites.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Opposites.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">op_comp</span> {<span class="bi">X</span> <span class="bi">Y</span> <span class="bi">Z</span> : <span class="bi">C</span>} {f : <span class="bi">X</span> ⟶ <span class="bi">Y</span>} {g : <span class="bi">Y</span> ⟶ <span class="bi">Z</span>} : (f ≫ g).<span class="bi">op</span> = g.<span class="bi">op</span> ≫ f.<span class="bi">op</span> :=
+  <span class="kw">rfl</span>
+
+@[<span class="kw">simp</span>]</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">對偶的兩種讀法</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>字面讀法</strong>：把箭頭一支一支反過來；</li>
+        <li><strong>概念讀法</strong>：所有陳述都左右翻轉——
+        極限變餘極限、伴隨左右互換、積變餘積。</li>
+      </ul>
+      <p>第二種讀法才是威力所在：
+      任何在範疇論裡證明的定理，都自動有對偶版本。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>對偶<strong>不是</strong> involution：
+      $(C^{\mathrm{op}})^{\mathrm{op}}\cong C$，但這個同構不是「等於」。
+      寫程式時要小心兩次對偶造成的方向混亂。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>6.3 群oid 與骨架 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：群oid——每個箭頭都是同構的範疇<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Groupoid.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Groupoid.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Groupoid</span> (obj : Type u) : Type max u (v + <span class="num">1</span>) extends <span class="bi">Category</span>.{v} obj <span class="kw">where</span>
+  <span class="cm">/-- The inverse morphism -/</span>
+  <span class="bi">inv</span> : ∀ {<span class="bi">X</span> <span class="bi">Y</span> : obj}, (<span class="bi">X</span> ⟶ <span class="bi">Y</span>) → (<span class="bi">Y</span> ⟶ <span class="bi">X</span>)
+  <span class="cm">/-- `inv f` composed `f` is the identity -/</span>
+  <span class="bi">inv_comp</span> : ∀ {<span class="bi">X</span> <span class="bi">Y</span> : obj} (f : <span class="bi">X</span> ⟶ <span class="bi">Y</span>), comp (<span class="bi">inv</span> f) f = id <span class="bi">Y</span> := <span class="kw">by</span> cat_disch
+  <span class="cm">/-- `f` composed with `inv f` is the identity -/</span>
+  <span class="bi">comp_inv</span> : ∀ {<span class="bi">X</span> <span class="bi">Y</span> : obj} (f : <span class="bi">X</span> ⟶ <span class="bi">Y</span>), comp f (<span class="bi">inv</span> f) = id <span class="bi">X</span> := <span class="kw">by</span> cat_disch
+
+initialize_simps_projections <span class="bi">Groupoid</span> (-<span class="bi">Hom</span>)</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：本質像——一個範疇中「真正被用到的」子範疇<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/EssentialImage.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/EssentialImage.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">essImage</span> (<span class="bi">F</span> : <span class="bi">C</span> ⥤ <span class="bi">D</span>) : <span class="bi">ObjectProperty</span> <span class="bi">D</span> := <span class="kw">fun</span> <span class="bi">Y</span> =&gt; ∃ <span class="bi">X</span> : <span class="bi">C</span>, <span class="bi">Nonempty</span> (<span class="bi">F</span>.obj <span class="bi">X</span> ≅ <span class="bi">Y</span>)</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">群oid的意義</div>
+      <p>在群oid裡，箭頭都可以自由地反向走，
+      於是「順序」不再是障礙：
+      每個物件都與其他物件同構或不互連。</p>
+      <p>topos 理論、集合論的模型論、大範疇的局部化，
+      都在群oid與其「骨架」上做文章。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>6.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Cat 的箭頭是「函子 + 自然變換」；$[C,D]$ 的箭頭是自然變換。</li>
+      <li>對偶把極限↔餘極限、積↔餘積等概念成對翻轉。</li>
+      <li>群oid：每個箭頭皆可逆；本質像：去掉冗餘物件。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch05.html"><span class="lbl">← 第 5 章</span>同構與範疇等價</a>
+<a class="next" href="ch07.html"><span class="lbl">第 7 章 →</span>極限與餘極限</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>範疇是什麼</a>
+<a href="ch02.html"><span class="n">02</span>第一批判例</a>
+<a href="ch03.html"><span class="n">03</span>函子</a>
+<a href="ch04.html"><span class="n">04</span>自然變換與卡瑞化</a>
+<a href="ch05.html"><span class="n">05</span>同構與範疇等價</a>
+<a href="ch06.html" class="active"><span class="n">06</span>範疇的範疇與對偶</a>
+<a href="ch07.html"><span class="n">07</span>極限與餘極限</a>
+<a href="ch08.html"><span class="n">08</span>具體範疇與陪範疇</a>
+<a href="ch09.html"><span class="n">09</span>伴隨</a>
+<a href="ch10.html"><span class="n">10</span>幺半範疇</a>
+<a href="ch11.html"><span class="n">11</span>編織與閉範疇</a>
+<a href="ch12.html"><span class="n">12</span>預加性與阿貝爾範疇</a>
+<a href="ch13.html"><span class="n">13</span>Yoneda 引理</a>
+<a href="ch14.html"><span class="n">14</span>雙範疇與偽範疇</a>
+<a href="ch15.html"><span class="n">15</span>導出函子</a>
+<a href="ch16.html"><span class="n">16</span>局部化與提升</a>
+<a href="ch17.html"><span class="n">17</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 8 章　具體範疇與陪範疇 — 範疇論</title>
+<meta name="description" content="值與函式、切片範疇與 Grothendieck 構造。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">範疇論</a></h1>
+  <span class="sub">第 8 章　具體範疇與陪範疇</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch08.html">第 8 章</a>
+  <a class="btn" href="ch07.html">← 上章</a>
+  <a class="btn" href="ch09.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>8.1 具體範疇 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把每個物件真的當成一個「值」。</p>
+
+    <details class="lean">
+<summary>對照：具體範疇——物件是某個類型的元素，箭頭由函式給出<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/ConcreteCategory/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/ConcreteCategory/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">ConcreteCategory</span> (<span class="bi">C</span> : Type u) [<span class="bi">Category</span>.{v} <span class="bi">C</span>]
+    (<span class="bi">FC</span> : outParam &lt;| <span class="bi">C</span> → <span class="bi">C</span> → Type*) {<span class="bi">CC</span> : outParam &lt;| <span class="bi">C</span> → Type w}
+    [outParam &lt;| ∀ <span class="bi">X</span> <span class="bi">Y</span>, <span class="bi">FunLike</span> (<span class="bi">FC</span> <span class="bi">X</span> <span class="bi">Y</span>) (<span class="bi">CC</span> <span class="bi">X</span>) (<span class="bi">CC</span> <span class="bi">Y</span>)] <span class="kw">where</span>
+  <span class="cm">/-- Convert a morphism of `C` to a bundled function. -/</span>
+  (hom : ∀ {<span class="bi">X</span> <span class="bi">Y</span>}, (<span class="bi">X</span> ⟶ <span class="bi">Y</span>) → <span class="bi">FC</span> <span class="bi">X</span> <span class="bi">Y</span>)
+  <span class="cm">/-- Convert a bundled function to a morphism of `C`. -/</span>
+  (ofHom : ∀ {<span class="bi">X</span> <span class="bi">Y</span>}, <span class="bi">FC</span> <span class="bi">X</span> <span class="bi">Y</span> → (<span class="bi">X</span> ⟶ <span class="bi">Y</span>))
+  (hom_ofHom : ∀ {<span class="bi">X</span> <span class="bi">Y</span>} (f : <span class="bi">FC</span> <span class="bi">X</span> <span class="bi">Y</span>), hom (ofHom f) = f := <span class="kw">by</span> cat_disch)
+  (ofHom_hom : ∀ {<span class="bi">X</span> <span class="bi">Y</span>} (f : <span class="bi">X</span> ⟶ <span class="bi">Y</span>), ofHom (hom f) = f := <span class="kw">by</span> cat_disch)
+  (id_apply : ∀ {<span class="bi">X</span>} (x : <span class="bi">CC</span> <span class="bi">X</span>), hom (<span class="num">𝟙</span> <span class="bi">X</span>) x = x := <span class="kw">by</span> cat_disch)
+  (comp_apply : ∀ {<span class="bi">X</span> <span class="bi">Y</span> <span class="bi">Z</span>} (f : <span class="bi">X</span> ⟶ <span class="bi">Y</span>) (g : <span class="bi">Y</span> ⟶ <span class="bi">Z</span>) (x : <span class="bi">CC</span> <span class="bi">X</span>),
+    hom (f ≫ g) x = hom g (hom f x) := <span class="kw">by</span> cat_disch)
+
+<span class="kw">attribute</span> [<span class="kw">simp</span>] <span class="bi">ConcreteCategory</span>.hom_ofHom <span class="bi">ConcreteCategory</span>.ofHom_hom</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：ToType——從具體範疇取出它底下的類型<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/ConcreteCategory/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/ConcreteCategory/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">abbrev</span> <span class="bi">ToType</span> [<span class="bi">ConcreteCategory</span> <span class="bi">C</span> <span class="bi">FC</span>] := <span class="bi">CC</span>
+
+<span class="cm">/-- `ToHom X Y` is the type of (bundled) functions between objects `X Y : C`.</span>
+
+<span class="bi">This</span> is an `<span class="kw">abbrev</span>` so that instances (e.g. `<span class="bi">RingHomClass</span>`) <span class="kw">do</span> not need to be redeclared.
+-/
+@[nolint unusedArguments] <span class="cm">-- Need the instance to trigger unification that finds `FC`.</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：同型集合與函式集合之間的等價<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/ConcreteCategory/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/ConcreteCategory/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">homEquiv</span> {<span class="bi">X</span> <span class="bi">Y</span> : <span class="bi">C</span>} : (<span class="bi">X</span> ⟶ <span class="bi">Y</span>) ≃ <span class="bi">ToHom</span> <span class="bi">X</span> <span class="bi">Y</span> <span class="kw">where</span>
+  <span class="bi">toFun</span> := hom
+  <span class="bi">invFun</span> := ofHom
+  <span class="bi">left_inv</span> := ofHom_hom
+  <span class="bi">right_inv</span> := hom_ofHom</code></pre>
+</details>
+
+    <div class="box def">
+      <div class="hd">定義（具體範疇）</div>
+      <p>一個具體範疇是：一個類型 $C$、一個「底層類型」$FC$，
+      以及每對 $X,Y\in C$ 一個同型集合
+      $C(X,Y)\simeq (FX\to FY)$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要有這個抽象</div>
+      <p>因為很多自然的範疇其實是「某個類型的元素」，
+      箭頭則是那個類型上的函式：
+      群範疇、環範疇、模範疇、拓撲空間範疇……</p>
+      <p>把它抽成一個類別，好處是：
+      任何關於「具體範疇」的通用結果（例如極限的具體描述）
+      可以一次寫好、到處套用。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">遺忘函子</div>
+      <p>每個具體範疇都自然帶出一個函子 $\mathcal C\to\mathbf{Type}$：
+      物件 $X\mapsto FX$，箭頭 $f\mapsto f$（當作函式）。</p>
+      <p>這個函子幾乎從不忠實（多個箭頭可能對應同一個函式），
+      但它非常有用：它是第 12 章伴隨理論中的「左伴隨」候選。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>8.2 陪範疇 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：陪範疇——一對物件 $(A,B)$<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Comma/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Comma/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Comma</span> (<span class="bi">L</span> : <span class="bi">A</span> ⥤ <span class="bi">T</span>) (<span class="bi">R</span> : <span class="bi">B</span> ⥤ <span class="bi">T</span>) : Type max u₁ u₂ v₃ <span class="kw">where</span>
+  <span class="cm">/-- The left subobject -/</span>
+  <span class="bi">left</span> : <span class="bi">A</span>
+  <span class="cm">/-- The right subobject -/</span>
+  <span class="bi">right</span> : <span class="bi">B</span>
+  <span class="cm">/-- A morphism from `L.obj left` to `R.obj right` -/</span>
+  <span class="bi">hom</span> : <span class="bi">L</span>.obj <span class="bi">left</span> ⟶ <span class="bi">R</span>.obj <span class="bi">right</span>
+
+<span class="kw">attribute</span> [to_dual self (reorder := <span class="bi">A</span> <span class="bi">B</span>, <span class="num">2</span> <span class="num">4</span>, <span class="bi">L</span> <span class="bi">R</span>, mk (<span class="bi">left</span> <span class="bi">right</span>))] <span class="bi">Comma</span>.casesOn
+
+<span class="cm">-- Satisfying the inhabited linter</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：陪範疇中的箭頭——兩邊都相容的一對箭頭<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Comma/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Comma/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">CommaMorphism</span> (<span class="bi">X</span> <span class="bi">Y</span> : <span class="bi">Comma</span> <span class="bi">L</span> <span class="bi">R</span>) <span class="kw">where</span>
+  <span class="cm">/-- Morphism on left objects -/</span>
+  <span class="bi">left</span> : <span class="bi">X</span>.<span class="bi">left</span> ⟶ <span class="bi">Y</span>.<span class="bi">left</span>
+  <span class="cm">/-- Morphism on right objects -/</span>
+  <span class="bi">right</span> : <span class="bi">X</span>.<span class="bi">right</span> ⟶ <span class="bi">Y</span>.<span class="bi">right</span>
+  <span class="bi">w</span> : <span class="bi">L</span>.<span class="bi">map</span> <span class="bi">left</span> ≫ <span class="bi">Y</span>.<span class="bi">hom</span> = <span class="bi">X</span>.<span class="bi">hom</span> ≫ <span class="bi">R</span>.<span class="bi">map</span> <span class="bi">right</span> := <span class="kw">by</span> cat_disch
+
+<span class="kw">attribute</span> [to_dual self (reorder := <span class="bi">A</span> <span class="bi">B</span>, <span class="num">2</span> <span class="num">4</span>, <span class="bi">L</span> <span class="bi">R</span>, <span class="bi">X</span> <span class="bi">Y</span>, <span class="bi">left</span> <span class="bi">right</span>)] <span class="bi">CommaMorphism</span>.ext
+to_dual_for <span class="bi">CommaMorphism</span>.<span class="bi">w</span> := self.<span class="bi">w</span>.symm
+to_dual_for <span class="bi">CommaMorphism</span>.mk := { <span class="bi">left</span> := <span class="bi">right</span>, <span class="bi">right</span> := <span class="bi">left</span>, <span class="bi">w</span> := <span class="bi">w</span>.symm }
+
+<span class="cm">-- Satisfying the inhabited linter</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：陪範疇的範疇結構<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Comma/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Comma/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">instance</span> <span class="bi">commaCategory</span> : <span class="bi">Category</span> (<span class="bi">Comma</span> <span class="bi">L</span> <span class="bi">R</span>) <span class="kw">where</span>
+  <span class="bi">Hom</span> <span class="bi">X</span> <span class="bi">Y</span> := <span class="bi">CommaMorphism</span> <span class="bi">X</span> <span class="bi">Y</span>
+  id <span class="bi">X</span> :=
+    { <span class="bi">left</span> := <span class="num">𝟙</span> <span class="bi">X</span>.<span class="bi">left</span>
+      <span class="bi">right</span> := <span class="num">𝟙</span> <span class="bi">X</span>.<span class="bi">right</span> }
+  comp f g :=
+    { <span class="bi">left</span> := f.<span class="bi">left</span> ≫ g.<span class="bi">left</span>
+      <span class="bi">right</span> := f.<span class="bi">right</span> ≫ g.<span class="bi">right</span> }</code></pre>
+</details>
+
+    <div class="box def">
+      <div class="hd">定義（陪範疇）</div>
+      <p>給定兩個函子 $L:\mathcal A\to\mathcal B$、$R:\mathcal C\to\mathcal B$，
+      陪範疇 $(L\downarrow R)$ 的物件是 $(A,C)$，
+      箭頭 $(f,g):(A,C)\to(A',C')$ 滿足</p>
+      <div class="math-block">$$L(f)=R(g).$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">切片範疇</div>
+      <p>特例：取 $L=\mathrm{id}$、$R$ 為某個函子 $T:\mathcal C\to\mathcal B$，
+      得到切片範疇 $\mathcal C/T$，物件是 $(X,x:X\to TX)$。</p>
+      <p>這就是「在 $T$ 上方」的直覺：
+      拉回、纖維、導出函子都在切片範疇裡構造。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>陪範疇的箭頭要求的是<strong>兩個函子相等</strong>，
+      不是「互相兼容」——這使得陪範疇通常<strong>不是</strong>笛卡兒積範疇。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>8.3 Grothendieck 構造 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：Grothendieck 構造——把一個函子「纤维化」成新範疇<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Grothendieck.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Grothendieck.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Grothendieck</span> <span class="kw">where</span>
+  <span class="cm">/-- The underlying object in `C` -/</span>
+  <span class="bi">base</span> : <span class="bi">C</span>
+  <span class="cm">/-- The object in the fiber of the base object. -/</span>
+  <span class="bi">fiber</span> : <span class="bi">F</span>.obj <span class="bi">base</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：元素範疇——把函子的每個值當成物件<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Elements.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Elements.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Functor</span>.<span class="bi">Elements</span> (<span class="bi">F</span> : <span class="bi">C</span> ⥤ Type w) <span class="kw">where</span>
+  <span class="cm">/-- the underlying object of an element of a functor to types -/</span>
+  {obj : <span class="bi">C</span>}
+  <span class="cm">/-- the value of the element -/</span>
+  <span class="bi">val</span> : <span class="bi">F</span>.obj obj
+
+@[deprecated (since := <span class="str">"2026-08-30"</span>)] alias <span class="bi">Functor</span>.<span class="bi">Elements</span>.fst := <span class="bi">Functor</span>.<span class="bi">Elements</span>.obj
+@[deprecated (since := <span class="str">"2026-08-30"</span>)] alias <span class="bi">Functor</span>.<span class="bi">Elements</span>.snd := <span class="bi">Functor</span>.<span class="bi">Elements</span>.<span class="bi">val</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">Grothendieck 構造的直覺</div>
+      <p>給定 $F:\mathcal C\to\mathcal D$，Grothendieck 構造 $\int F$ 的物件是
+      $(X,d:F(X))$，箭頭 $(f:\mathcal C\text{ 的 }X\to X',\ \delta)$ 滿足
+      $F(f)\circ\delta=\delta'$。</p>
+      <p>它是「把 $F$ 看成一個族，每個纖維各自成一個小範疇」的說法；
+      底範疇的資訊與纖維的資訊被分開保存。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">元素範疇</div>
+      <p>$\mathcal F$ 的元素範疇 $\mathcal F\!\downarrow\!\mathcal D$（記作
+      <code>Functor.Elements</code>）的物件是 $(X,d:F(X))$，
+      也就是元素範疇是 Grothendieck 構造的「去纖維」版本。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>8.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>具體範疇：物件是值、箭頭是函式；帶有遺忘函子。</li>
+      <li>陪範疇：箭頭要求兩個函子相等；切片是其中一個特例。</li>
+      <li>Grothendieck 構造把「族 + 纖維」組織成新範疇。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch07.html"><span class="lbl">← 第 7 章</span>極限與餘極限</a>
+<a class="next" href="ch09.html"><span class="lbl">第 9 章 →</span>伴隨</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>範疇是什麼</a>
+<a href="ch02.html"><span class="n">02</span>第一批判例</a>
+<a href="ch03.html"><span class="n">03</span>函子</a>
+<a href="ch04.html"><span class="n">04</span>自然變換與卡瑞化</a>
+<a href="ch05.html"><span class="n">05</span>同構與範疇等價</a>
+<a href="ch06.html"><span class="n">06</span>範疇的範疇與對偶</a>
+<a href="ch07.html"><span class="n">07</span>極限與餘極限</a>
+<a href="ch08.html" class="active"><span class="n">08</span>具體範疇與陪範疇</a>
+<a href="ch09.html"><span class="n">09</span>伴隨</a>
+<a href="ch10.html"><span class="n">10</span>幺半範疇</a>
+<a href="ch11.html"><span class="n">11</span>編織與閉範疇</a>
+<a href="ch12.html"><span class="n">12</span>預加性與阿貝爾範疇</a>
+<a href="ch13.html"><span class="n">13</span>Yoneda 引理</a>
+<a href="ch14.html"><span class="n">14</span>雙範疇與偽範疇</a>
+<a href="ch15.html"><span class="n">15</span>導出函子</a>
+<a href="ch16.html"><span class="n">16</span>局部化與提升</a>
+<a href="ch17.html"><span class="n">17</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

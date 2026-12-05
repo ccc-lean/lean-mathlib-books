@@ -1,0 +1,76 @@
+<section class="sec" id="s1">
+  <h2>8.1 高階函式 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把函式當資料傳來傳去。</p>
+
+    {{lean:list_foldr|對照：折疊——把函式套用到整個資料結構}}
+
+    <div class="box note">
+      <div class="hd">三個基本組合子</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>map f</code>：逐元素套用；</li>
+        <li><code>filter p</code>：保留滿足條件者；</li>
+        <li><code>foldr f z</code>：把資料結構塌縮成一個值。</li>
+      </ul>
+      <p>幾乎所有列表演算法都能用它們拼出來——
+      這是函式式程式設計的核心效率來源。</p>
+    </div>
+
+    {{lean:list_mapm|對照：mapM——把效果提升到列表上的版本}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>8.2 點自由與組合子 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:list_map_map|對照：map 與 map 的合成律——高階函式的代數}}
+
+    {{lean:list_map_id|對照：map id 是恆等——「單位律」在高階函式裡的樣貌}}
+
+    <div class="box note">
+      <div class="hd">點自由 <code>∘</code></div>
+      <p><code>(f ∘ g) x = f (g x)</code>。
+      點自由風格讓「函式的函式」寫起來像一般運算，
+      特別適合管道：<code>l.filter p ∘ l.map f</code>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要有這些引理</div>
+      <p>因為證明會用到它們。數學家寫「對所有 $x$，
+      $f(g(x)) = h(x)$」時，並不想每次都展開歸納；
+      有 <code>List.map_map</code> 這樣的引理，證明就能直接重寫。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>8.3 常見的高階模式 <span class="tag">延伸</span></h2>
+  <div class="body">
+    {{lean:list_length_map|對照：map 不改變長度——效能與正確性都要的引理}}
+
+    {{lean:bijective|對照：雙射——map 與 filter 組合時常用的性質描述}}
+
+    {{lean:list_append_assoc|對照：連接的結合律——列表代數的基本引理}}
+
+    <div class="box note">
+      <div class="hd">「過濾 + 折疊」的組合</div>
+      <p>最常見的清單演算法寫法：
+      <code>l.filter p</code> 篩出想要的，
+      再 <code>foldr</code> 累加；
+      或 <code>map f</code> 轉換後 <code>foldr</code> 求和。</p>
+      <p>這些組合子的引理（長度、單射性等）是演算法正確性證明的基礎，
+      也是第 20 章「演算法與複雜度」的主題。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>8.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>map／filter／foldr 是列表的三個基本組合子。</li>
+      <li>高階函式的代數引理（map_map、map_id）是證明的工具。</li>
+      <li>演算法＝組合子的拼接，正確性＝引理的應用。</li>
+    </ul>
+  </div>
+</section>

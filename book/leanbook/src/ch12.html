@@ -1,0 +1,77 @@
+<section class="sec" id="s1">
+  <h2>12.1 效果是怎麼表達的 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「做一件事」包成一個型別。</p>
+
+    {{lean:monad|對照：Monad 類——回傳型別把效果藏起來的抽象}}
+
+    <div class="box note">
+      <div class="hd">Monad 的兩個操作</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>pure</code>：把純值放進效果裡；</li>
+        <li><code>bind</code>：先做一件事，再根據結果做下一件。</li>
+      </ul>
+      <p>所有 monad 都遵循同樣的定律，
+      因此泛用程式碼（像第 8 章的 <code>mapM</code>）可以對所有 monad 使用。</p>
+    </div>
+
+    {{lean:functor|對照：Functor——只要求「在上下文中映射」的最小抽象}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>12.2 IO 與 State <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:id_run|對照：Id monad——把程式與值區分開的骨架}}
+
+    {{lean:statet|對照：StateT——把狀態與效果綁在一起}}
+
+    <div class="box note">
+      <div class="hd">State monad 的想法</div>
+      <p>一個狀態程式是 <code>σ → m (α × σ)</code>：
+      吃進舊狀態，吐出新狀態與結果。
+      把它們串起來，狀態就會自然地流過整個程式。</p>
+      <p>好處：不需要可變變數，程式仍然是純函式；
+      壞處：狀態流過的路徑在型別上不明顯，需要額外追蹤。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">與第 14 冊《程式與證明》的對照</div>
+      <p>那本書的第 10 章談過同一套東西；
+      本書的重點是「效果是型別系統的一部分」，
+      而不只是一組設計模式。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>12.3 IO 的位置 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">IO 與 <code>#eval</code></div>
+      <p><code>IO α</code> 是一個 monad：可以執行副作用、回傳 <code>α</code>。
+      <code>#eval</code> 執行的是解譯器中的 IO；
+      真正編譯的程式則是 <code>def main : IO Unit := ...</code>，
+      由 <code>lean --run</code> 或 <code>lake env lean</code> 執行。</p>
+      <p>輸出訊息可用 <code>IO.println</code>，讀檔用 <code>IO.FS.readFile</code>。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>IO 裡的 <code>let</code> 綁定不會在編譯期被最佳化掉；
+      而 <code>IO.Ref</code> 這類可變參考會破壞「程式是純函式」的直覺。
+      把可變狀態限制在最小的範圍內。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>12.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Monad = 效果 + 回傳型別；pure 與 bind 是全部。</li>
+      <li>StateT 把狀態藏在型別裡，不需可變變數。</li>
+      <li>IO 是最外層的效果；核心邏輯應保持純粹。</li>
+    </ul>
+  </div>
+</section>

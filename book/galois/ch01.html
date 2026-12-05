@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>第 1 章　伽瑪瓦的問題 — 伽瑪瓦理論</title>
+<title>第 1 章　伽羅瓦的問題 — 伽羅瓦理論</title>
 <meta name="description" content="從「找公式」到「找對稱性」：一次翻譯，改變了整個問題的形狀。">
 <link rel="stylesheet" href="../common.css">
 <script src="../common.js" defer></script>
@@ -11,8 +11,8 @@
 <body>
 
 <header>
-  <h1><a href="index.html" style="color:inherit;text-decoration:none">伽瑪瓦理論</a></h1>
-  <span class="sub">第 1 章　伽瑪瓦的問題</span>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">伽羅瓦理論</a></h1>
+  <span class="sub">第 1 章　伽羅瓦的問題</span>
   <span class="spacer"></span>
   <a class="btn" href="../index.html">全部書籍</a>
   <a class="btn" href="index.html">目錄</a>
@@ -29,7 +29,7 @@
 <section class="sec" id="s1">
   <h2>1.1 一個問題的形狀 <span class="tag">動機</span></h2>
   <div class="body">
-    <p class="lead">伽瑪瓦理論處理的是同一個問題：<strong>用根式解多項式方程，需要什麼條件？</strong></p>
+    <p class="lead">伽羅瓦理論處理的是同一個問題：<strong>用根式解多項式方程，需要什麼條件？</strong></p>
 
     <p>「用根式解」的意思是這樣的：給定 $f \in k[x]$，存在一個由有理運算（加、減、乘、除）
     與<strong>開方</strong>組成的有限運算鏈，得到 $f$ 的一個根。例如</p>
@@ -41,7 +41,7 @@
     1830 年前後 Galois 給出了完整答案，而且答案的形式完全出乎意料：</p>
 
     <div class="box note">
-      <div class="hd">伽瑪瓦定理（預告）</div>
+      <div class="hd">伽羅瓦定理（預告）</div>
       <p>設 $f \in k[x]$ 不可約，$L$ 是 $f$ 在 $k$ 上的分裂域，$G = \operatorname{Gal}(L/k)$。
       則 $f$ 可以用根式解出，<strong>當且僅當</strong> $G$ 是可解群（solvable group）。</p>
       <p>而且 $G$ 可以「看見」：把它看成一群置換根的置換，
@@ -65,7 +65,7 @@
 <section class="sec" id="s2">
   <h2>1.2 為什麼「公式」不可能一直存在 <span class="tag">直覺</span></h2>
   <div class="body">
-    <p>在伽瑪瓦之前，人們對「為什麼會失敗」只有模糊的感覺。
+    <p>在伽羅瓦之前，人們對「為什麼會失敗」只有模糊的感覺。
     我們可以給一個現代的、直覺性的解釋，它是理解全書的最好起點。</p>
 
     <p>假設 $f$ 不可約、次數為 $n$，根為 $\alpha_1,\dots,\alpha_n$。
@@ -97,9 +97,9 @@
 </section>
 
 <section class="sec" id="s3">
-  <h2>1.3 伽瑪瓦的兩個想法 <span class="tag">核心</span></h2>
+  <h2>1.3 伽羅瓦的兩個想法 <span class="tag">核心</span></h2>
   <div class="body">
-    <p>伽瑪瓦的洞見可以拆成兩半，兩半合起來才成為理論。</p>
+    <p>伽羅瓦的洞見可以拆成兩半，兩半合起來才成為理論。</p>
 
     <div class="box def">
       <div class="hd">想法一：把「根」放進一個域</div>
@@ -242,7 +242,7 @@ alias <span class="bi">Equiv</span>.<span class="bi">Perm</span>.fin_5_not_solva
     <div class="box note">
       <div class="hd">這就是全書的寫照</div>
       <p>「五次方程無解」不再是關於方程的陳述，而是關於<strong>群</strong>的陳述。
-      這是伽瑪瓦理論真正的意義：它把一個技術問題變成了結構問題，
+      這是伽羅瓦理論真正的意義：它把一個技術問題變成了結構問題，
       而結構問題是可以逐個分類的。</p>
     </div>
   </div>
@@ -254,7 +254,7 @@ alias <span class="bi">Equiv</span>.<span class="bi">Perm</span>.fin_5_not_solva
     <ul>
       <li>問題：$f \in k[x]$ 能否用有理運算與開方解出？</li>
       <li>Abel（1824）證明一般五次方程不行；Galois（1830）給出完整判準。</li>
-      <li><strong>伽瑪瓦定理</strong>：$f$ 可用根式解 $\iff \operatorname{Gal}(L/k)$ 可解，其中 $L$ 是分裂域。</li>
+      <li><strong>伽羅瓦定理</strong>：$f$ 可用根式解 $\iff \operatorname{Gal}(L/k)$ 可解，其中 $L$ 是分裂域。</li>
       <li>兩個翻譯：多項式 $\to$ 群；子域 $\to$ 子群。</li>
       <li>「根的置換群」是域自同構群，不是人為挑選的。</li>
       <li>$x^3-2$ 的分裂域是 $\mathbb{Q}(\sqrt[3]{2},\omega)$，Galois 群為 $S_3$，可解。</li>
@@ -284,18 +284,18 @@ alias <span class="bi">Equiv</span>.<span class="bi">Perm</span>.fin_5_not_solva
        與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
   </div>
   <h3>全部章節</h3>
-  <nav class="toc" id="chaplist"><a href="ch01.html" class="active"><span class="n">01</span>伽瑪瓦的問題</a>
+  <nav class="toc" id="chaplist"><a href="ch01.html" class="active"><span class="n">01</span>伽羅瓦的問題</a>
 <a href="ch02.html"><span class="n">02</span>域與擴張</a>
 <a href="ch03.html"><span class="n">03</span>可分性與分裂域</a>
-<a href="ch04.html"><span class="n">04</span>伽瑪瓦對應</a>
+<a href="ch04.html"><span class="n">04</span>伽羅瓦對應</a>
 <a href="ch05.html"><span class="n">05</span>可解群</a>
 <a href="ch06.html"><span class="n">06</span>準可解性定理</a>
 <a href="ch07.html"><span class="n">07</span>Abel–Ruffini</a>
 <a href="ch08.html"><span class="n">08</span>三次與四次方程</a>
-<a href="ch09.html"><span class="n">09</span>伽瑪瓦群是置換群</a>
+<a href="ch09.html"><span class="n">09</span>伽羅瓦群是置換群</a>
 <a href="ch10.html"><span class="n">10</span>函數域與 Kummer 理論</a>
-<a href="ch11.html"><span class="n">11</span>有限域與無窮伽瑪瓦</a>
-<a href="appA.html"><span class="n">A</span>mathlib 伽瑪瓦 API 導覽</a>
+<a href="ch11.html"><span class="n">11</span>有限域與無窮伽羅瓦</a>
+<a href="appA.html"><span class="n">A</span>mathlib 伽羅瓦 API 導覽</a>
 <a href="appB.html"><span class="n">B</span>進階主題與文獻</a></nav>
   <hr>
   <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>

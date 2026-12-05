@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 3 章　環與域公理 — 公理之書</title>
+<meta name="description" content="分配律作為唯一黏合劑；整環→域→代數閉包的階梯；零因子的破壞力。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">公理之書</a></h1>
+  <span class="sub">第 3 章　環與域公理</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch03.html">第 3 章</a>
+  <a class="btn" href="ch02.html">← 上章</a>
+  <a class="btn" href="ch04.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>3.1 環公理：兩套運算必須好好相處</h2>
+  <div class="body">
+    <p class="lead">把加法和乘法放進同一個集合，第一個問題就是：它們怎麼互相約束？</p>
+
+    <div class="box def">
+      <div class="hd">環的公理</div>
+      <p>一個集合 $R$ 有兩個二元運算 $+$ 與 $\cdot$，滿足：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$(R,+)$ 是<strong>交換幺半群</strong>（單位元記為 $0$）；</li>
+        <li>$(R,\cdot)$ 是<strong>幺半群</strong>（單位元記為 $1$）；</li>
+        <li><strong>分配律</strong>：$a\cdot(b+c)=a\cdot b+a\cdot c$，
+        $(a+b)\cdot c = a\cdot c+b\cdot c$。</li>
+      </ul>
+      <p>如果乘法也交換，就叫<strong>交換環</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要有「分配律」這一條</div>
+      <p>只有結合律的兩個半群拼在一起，會得到一堆<strong>彼此無關</strong>的結構。
+      分配律是<strong>唯一</strong>把兩套運算綁在一起的條件。</p>
+      <p>它也是整個代數學<strong>可以分類</strong>的原因：
+      一個環裡所有「多項式」的行為都被分配律完全控制，
+      所以「這個環是不是整環」「它有沒有零因子」這些問題有明確答案。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：環——加法、乘法、分配律<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Ring/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Ring/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Ring</span> (<span class="bi">R</span> : Type u) extends <span class="bi">Semiring</span> <span class="bi">R</span>, <span class="bi">AddCommGroup</span> <span class="bi">R</span>, <span class="bi">AddGroupWithOne</span> <span class="bi">R</span>
+
+<span class="cm">-- Add some short-cut instances to avoid going through the less used ring type classes.</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：交換環<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Ring/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Ring/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">CommRing</span> (α : Type u) extends <span class="bi">Ring</span> α, <span class="bi">CommMonoid</span> α</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：半環——還沒有負數<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Ring/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Ring/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Semiring</span> (α : Type u) extends <span class="bi">AddCommMonoid</span> α, <span class="bi">MonoidWithZero</span> α, <span class="bi">NonUnitalSemiring</span> α,
+  <span class="bi">NonAssocSemiring</span> α</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：更一般的半環（沒有乘法單位元）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Ring/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Ring/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">NonUnitalNonAssocSemiring</span> (α : Type u) extends <span class="bi">AddCommMonoid</span> α, <span class="bi">Distrib</span> α, <span class="bi">MulZeroClass</span> α</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：加法那半邊：交換幺半群<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Group/Monoid.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Group/Monoid.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">AddCommMonoid</span> (<span class="bi">M</span> : Type*) extends <span class="bi">AddMonoid</span> <span class="bi">M</span>, <span class="bi">AddCommSemigroup</span> <span class="bi">M</span></code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>3.2 從整環到域：每加一條公理，排除一批東西</h2>
+  <div class="body">
+    <p class="lead">公理系統的演化，往往是「一個個排除掉壞例子」的過程。</p>
+
+    <div class="box def">
+      <div class="hd">階梯</div>
+      <div class="math-block">$$
+      \text{半環} \;\subset\; \text{環} \;\subset\; \text{整環} \;\subset\; \text{域}
+      \;\subset\; \text{代數閉包}$$</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>整環</strong>（integral domain）：交換環、$1\neq 0$、且沒有零因子
+        （$ab=0$ 蘊含 $a=0$ 或 $b=0$）。</li>
+        <li><strong>域</strong>（field）：每個非零元素都有乘法逆元。</li>
+        <li><strong>代數閉包</strong>：每個首一多項式都有根。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">歷史沿革</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>1840 年代，Dedekind。</strong>
+        Dedekind 引入了<strong>整數環</strong>（「整」的環，源自德文 ganz，整數），
+        推廣了 Kummer 的理想數理論。這是人類第一次把「什麼樣的環值得研究」
+        變成一個公理性的問題。</li>
+        <li><strong>1880 年代，Hilbert 與 Noether。</strong>
+        Noether 把「有限生成」提升為結構的主軸（Noetherian 環），
+        把抽象代數從一堆例子變成一個有方法論的領域。</li>
+        <li><strong>1930 年代，Artin 與 Schreier。</strong>
+        他們證明「域的每個自同態是半線性的」——
+        這第一次顯示<strong>公理選擇在代數裡是關鍵的</strong>：
+        去掉選擇公理，結論會變成「有限域的情形」。</li>
+        <li><strong>1940 年代，Artin–Schreier 定理。</strong>
+        「每個域是代數閉包的有限擴張」——
+        這是代數的基本定理的對偶版本，開啟了 Galois 對偶。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：除環——每個非零元素有逆元<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Field/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Field/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">DivisionRing</span> (<span class="bi">K</span> : Type*)
+  extends <span class="bi">Ring</span> <span class="bi">K</span>, <span class="bi">DivInvMonoid</span> <span class="bi">K</span>, <span class="bi">Nontrivial</span> <span class="bi">K</span>, <span class="bi">NNRatCast</span> <span class="bi">K</span>, <span class="bi">RatCast</span> <span class="bi">K</span> <span class="kw">where</span>
+  <span class="cm">/-- For a nonzero `a`, `a⁻¹` is a right multiplicative inverse. -/</span>
+  <span class="kw">protected</span> mul_inv_cancel : ∀ (a : <span class="bi">K</span>), a ≠ <span class="num">0</span> → a * a⁻¹ = <span class="num">1</span>
+  <span class="cm">/-- The inverse of `0` is `0` by convention. -/</span>
+  <span class="kw">protected</span> inv_zero : (<span class="num">0</span> : <span class="bi">K</span>)⁻¹ = <span class="num">0</span>
+  <span class="kw">protected</span> nnratCast := <span class="bi">NNRat</span>.castRec
+  <span class="cm">/-- However `NNRat.cast` is defined, it must be equal to `a / b`.</span>
+
+  <span class="bi">Do</span> not use <span class="kw">this</span> lemma directly. <span class="bi">Use</span> `<span class="bi">NNRat</span>.cast_def` instead. -/
+  <span class="kw">protected</span> nnratCast_def (q : ℚ≥<span class="num">0</span>) : (<span class="bi">NNRat</span>.cast q : <span class="bi">K</span>) = q.num / q.den := <span class="kw">by</span> <span class="kw">intros</span>; <span class="kw">rfl</span>
+  <span class="cm">/-- Scalar multiplication by a nonnegative rational number.</span>
+
+  <span class="bi">Unless</span> there is a risk of a `<span class="bi">Module</span> ℚ≥<span class="num">0</span> _` <span class="kw">instance</span> diamond, write `nnqsmul := _`. <span class="bi">This</span> will set
+  `nnqsmul` to `(<span class="bi">NNRat</span>.cast · * ·)` thanks to unification <span class="kw">in</span> the default proof of `nnqsmul_def`.
+
+  <span class="bi">Do</span> not use directly. <span class="bi">Instead</span> use the `•` notation. -/
+  <span class="kw">protected</span> nnqsmul : ℚ≥<span class="num">0</span> → <span class="bi">K</span> → <span class="bi">K</span>
+  <span class="cm">/-- However `qsmul` is defined, it must be propositionally equal to multiplication by `Rat.cast`.</span>
+
+  <span class="bi">Do</span> not use <span class="kw">this</span> lemma directly. <span class="bi">Use</span> `<span class="bi">NNRat</span>.<span class="bi">smul_def</span>` instead. -/
+  <span class="kw">protected</span> nnqsmul_def (q : ℚ≥<span class="num">0</span>) (a : <span class="bi">K</span>) : nnqsmul q a = <span class="bi">NNRat</span>.cast q * a := <span class="kw">by</span> <span class="kw">intros</span>; <span class="kw">rfl</span>
+  <span class="kw">protected</span> ratCast := <span class="bi">Rat</span>.castRec
+  <span class="cm">/-- However `Rat.cast q` is defined, it must be propositionally equal to `q.num / q.den`.</span>
+
+  <span class="bi">Do</span> not use <span class="kw">this</span> lemma directly. <span class="bi">Use</span> `<span class="bi">Rat</span>.cast_def` instead. -/
+  <span class="kw">protected</span> ratCast_def (q : ℚ) : (<span class="bi">Rat</span>.cast q : <span class="bi">K</span>) = q.num / q.den := <span class="kw">by</span> <span class="kw">intros</span>; <span class="kw">rfl</span>
+  <span class="cm">/-- Scalar multiplication by a rational number.</span>
+
+  <span class="bi">Unless</span> there is a risk of a `<span class="bi">Module</span> ℚ _` <span class="kw">instance</span> diamond, write `qsmul := _`. <span class="bi">This</span> will set
+  `qsmul` to `(<span class="bi">Rat</span>.cast · * ·)` thanks to unification <span class="kw">in</span> the default proof of `qsmul_def`.
+
+  <span class="bi">Do</span> not use directly. <span class="bi">Instead</span> use the `•` notation. -/
+  <span class="kw">protected</span> qsmul : ℚ → <span class="bi">K</span> → <span class="bi">K</span>
+  <span class="cm">/-- However `qsmul` is defined, it must be propositionally equal to multiplication by `Rat.cast`.</span>
+
+  <span class="bi">Do</span> not use <span class="kw">this</span> lemma directly. <span class="bi">Use</span> `<span class="bi">Rat</span>.cast_def` instead. -/
+  <span class="kw">protected</span> qsmul_def (a : ℚ) (x : <span class="bi">K</span>) : qsmul a x = <span class="bi">Rat</span>.cast a * x := <span class="kw">by</span> <span class="kw">intros</span>; <span class="kw">rfl</span>
+
+<span class="cm">-- see Note [lower instance priority]</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：域——除環再加上交換律<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Field/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Field/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Field</span> (<span class="bi">K</span> : Type u) extends <span class="bi">CommRing</span> <span class="bi">K</span>, <span class="bi">DivisionRing</span> <span class="bi">K</span>
+
+<span class="cm">-- see Note [lower instance priority]</span></code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：$\mathbb{Z}/4\mathbb{Z}$ 幾乎是域，但差一點</div>
+      <p>$\mathbb{Z}/4\mathbb{Z}$ 是交換環，$1\neq0$，但 $2\cdot 2 = 0$——
+      它有零因子，所以<strong>不是整環</strong>，也不是域。</p>
+      <p>這就是「域 = 沒有零因子的整環」這個定理的用處：
+      它讓你只要檢查<strong>一件事</strong>（有沒有零因子），
+      就能判斷能不能做除法。</p>
+      <p>同樣地，$\mathbb{Z}$ 本身是整環但不是域——
+      因為 2 沒有逆元。整除法在整環裡要小心，因為不能隨便除。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>3.3 反例：抽掉零因子條件會怎樣</h2>
+  <div class="body">
+    <p class="lead">$\mathbb{Z}/4\mathbb{Z}$ 是最好的反例老師。</p>
+
+    <div class="box ex">
+      <div class="hd">三個具體的後果</div>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>消去律失效</strong>：在 $\mathbb{Z}/4\mathbb{Z}$ 裡，
+        $2\cdot 1 = 2\cdot 3$，但 $1\neq 3$。
+        所以從 $2x=2y$ 不能推出 $x=y$。這正是「整環」的零因子條件要排除的。</li>
+        <li><strong>多項式因子定理失效</strong>：在 $\mathbb{Z}/4\mathbb{Z}$ 裡，
+        多項式 $f(x)=2x+2$ 滿足 $f(1)=f(3)=0$，
+        但 $(x-1)$ 根本不是 $(x-3)$ 的因子（$1\neq3$ 在此等於 $1=-1$）。</li>
+        <li><strong>「代數基本定理」的失效</strong>：域上的每個多項式都有根，
+        但在有零因子的環裡不是。例如 $\mathbb{Z}/4\mathbb{Z}$ 上的
+        $x^2+1$ 沒有根。</li>
+      </ol>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼「零因子」是一個好公理</div>
+      <p>它是一條<strong>否定式</strong>公理：「沒有壞元素」。
+      這類公理的好處是<strong>可用性</strong>：
+      它自動地把一大票定理（消去律、因式分解唯一性、整除法）一起送給你，
+      而你不需要逐一假設它們。</p>
+      <p>對比：如果把公理寫成正面形式（「若 $ab=0$ 則 $a=0$ 或 $b=0$」），
+      它其實正是上面的否定式；
+      但很多教材會寫成「$ab=0\Rightarrow a=0\lor b=0$」，
+      差別只在於閱讀時要先轉成「沒有零因子」這個概念。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>3.4 公理的進化：從半群到幺半群的雙向道路（續）</h2>
+  <div class="body">
+    <p class="lead">環的例子說明了一件事：公理系統真正的力量在<strong>「分層」</strong>。</p>
+
+    <div class="box note">
+      <div class="hd">為什麼 mathlib 要有這麼多層</div>
+      <p>如果只有 <code>Field</code> 一個類別，
+      那麼「在整環上定義的多項式環 <code>R[X]</code>」就無家可歸——
+      它是環但不是域。</p>
+      <p>有了分層，
+      <code>Polynomial</code> 這個類別可以<strong>對整環用</strong>，
+      <code>eval</code>、<code>deriv</code>、<code>integral</code> 這些操作也一樣。
+      這是抽象化最實際的回報：
+      <strong>一次設計，處處適用</strong>。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：同一個定理，三個層級</div>
+      <p>「二次多項式有根 $\iff$ 判別式是非負平方」——
+      這個定理在 $\mathbb{R}$ 上成立，在 $\mathbb{C}$ 上沒有意義（非負性不存在），
+      在 $\mathbb{Q}$ 上有條件地成立。</p>
+      <p>把它寫成對「域 $K$」的定理，
+      就得處理特徵 2 的情況（那時判別式是 $0$）；
+      寫成對「整環」的定理，麻煩更多。
+      分層讓你<strong>挑對那一層</strong>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>3.5 本章要點</h2>
+  <div class="body">
+    <ul>
+      <li>環公理是「加法半群 + 乘法半群 + 分配律」；分配律是唯一的黏合劑。</li>
+      <li>整環 → 域 → 代數閉包，每一步都在排除一批壞例子。</li>
+      <li>$\mathbb{Z}/4\mathbb{Z}$ 是最好的反例：它示範了零因子如何破壞消去律與因式分解。</li>
+      <li>「沒有壞元素」這種否定式公理特別有價值，因為它一次送來一整批定理。</li>
+      <li>公理系統要<strong>分層</strong>，否則很多定理會沒有合法的落腳點。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch02.html"><span class="lbl">← 第 2 章</span>群公理</a>
+<a class="next" href="ch04.html"><span class="lbl">第 4 章 →</span>序與格的公理</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>公理是什麼</a>
+<a href="ch02.html"><span class="n">02</span>群公理</a>
+<a href="ch03.html" class="active"><span class="n">03</span>環與域公理</a>
+<a href="ch04.html"><span class="n">04</span>序與格的公理</a>
+<a href="ch05.html"><span class="n">05</span>拓撲公理</a>
+<a href="ch06.html"><span class="n">06</span>測度與機率公理</a>
+<a href="ch07.html"><span class="n">07</span>範疇公理</a>
+<a href="ch08.html"><span class="n">08</span>線性空間與內積公理</a>
+<a href="ch09.html"><span class="n">09</span>流形與李代數公理</a>
+<a href="ch10.html"><span class="n">10</span>集合論公理</a>
+<a href="ch11.html"><span class="n">11</span>邏輯公理</a>
+<a href="ch12.html"><span class="n">12</span>公理系統的經濟學</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

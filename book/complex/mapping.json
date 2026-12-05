@@ -1,0 +1,312 @@
+{
+ "norm_mul_self": {
+  "file": "Mathlib/Analysis/Complex/Norm.lean",
+  "start": "^theorem norm_mul_self_eq_normSq ",
+  "end": "@decl"
+ },
+ "range_norm_sq": {
+  "file": "Mathlib/Analysis/Complex/Norm.lean",
+  "start": "^theorem range_normSq ",
+  "end": "@decl"
+ },
+ "re_clm": {
+  "file": "Mathlib/Analysis/Complex/Basic.lean",
+  "start": "^def reCLM ",
+  "end": "@decl"
+ },
+ "im_clm": {
+  "file": "Mathlib/Analysis/Complex/Basic.lean",
+  "start": "^def imCLM ",
+  "end": "@decl"
+ },
+ "conj_ae": {
+  "file": "Mathlib/Analysis/Complex/Basic.lean",
+  "start": "^def conjCAE ",
+  "end": "@decl"
+ },
+ "isometry_conj": {
+  "file": "Mathlib/Analysis/Complex/Basic.lean",
+  "start": "^theorem isometry_conj ",
+  "end": "@decl"
+ },
+ "of_real_clm": {
+  "file": "Mathlib/Analysis/Complex/Basic.lean",
+  "start": "^def ofRealCLM ",
+  "end": "@decl"
+ },
+ "exp_def": {
+  "file": "Mathlib/Analysis/Complex/Exponential.lean",
+  "start": "^def exp ",
+  "end": "@decl"
+ },
+ "exp_add": {
+  "file": "Mathlib/Analysis/Complex/Exponential.lean",
+  "start": "^theorem exp_add ",
+  "end": "@decl"
+ },
+ "exp_pos": {
+  "file": "Mathlib/Analysis/Complex/Exponential.lean",
+  "start": "^theorem exp_pos ",
+  "end": "@decl"
+ },
+ "exp_injective": {
+  "file": "Mathlib/Analysis/Complex/Exponential.lean",
+  "start": "^theorem exp_injective ",
+  "end": "@decl"
+ },
+ "abs_exp": {
+  "file": "Mathlib/Analysis/Complex/Exponential.lean",
+  "start": "^theorem abs_exp ",
+  "end": "@decl"
+ },
+ "exp_bound": {
+  "file": "Mathlib/Analysis/Complex/Exponential.lean",
+  "start": "^theorem exp_bound ",
+  "end": "@decl"
+ },
+ "log_def": {
+  "file": "Mathlib/Analysis/SpecialFunctions/Complex/Log.lean",
+  "start": "^noncomputable def log ",
+  "end": "@decl"
+ },
+ "log_re": {
+  "file": "Mathlib/Analysis/SpecialFunctions/Complex/Log.lean",
+  "start": "^theorem log_re ",
+  "end": "@decl"
+ },
+ "exp_log": {
+  "file": "Mathlib/Analysis/SpecialFunctions/Complex/Log.lean",
+  "start": "^theorem exp_log ",
+  "end": "@decl"
+ },
+ "log_exp": {
+  "file": "Mathlib/Analysis/SpecialFunctions/Complex/Log.lean",
+  "start": "^theorem log_exp ",
+  "end": "@decl"
+ },
+ "log_zero": {
+  "file": "Mathlib/Analysis/SpecialFunctions/Complex/Log.lean",
+  "start": "^theorem log_zero ",
+  "end": "@decl"
+ },
+ "exp_eq_one_iff": {
+  "file": "Mathlib/Analysis/SpecialFunctions/Complex/Log.lean",
+  "start": "^theorem exp_eq_one_iff ",
+  "end": "@decl"
+ },
+ "arg_def": {
+  "file": "Mathlib/Analysis/SpecialFunctions/Complex/Arg.lean",
+  "start": "^noncomputable def arg ",
+  "end": "@decl"
+ },
+ "arg_exp": {
+  "file": "Mathlib/Analysis/SpecialFunctions/Complex/Arg.lean",
+  "start": "^theorem arg_exp ",
+  "end": "@decl"
+ },
+ "arg_range": {
+  "file": "Mathlib/Analysis/SpecialFunctions/Complex/Arg.lean",
+  "start": "^theorem range_arg ",
+  "end": "@decl"
+ },
+ "deriv_log": {
+  "file": "Mathlib/Analysis/SpecialFunctions/Complex/LogDeriv.lean",
+  "start": "^theorem deriv_log ",
+  "end": "@decl"
+ },
+ "clog_deriv": {
+  "file": "Mathlib/Analysis/SpecialFunctions/Complex/LogDeriv.lean",
+  "start": "^theorem HasDerivAt\\.clog ",
+  "end": "@decl"
+ },
+ "circle_avg": {
+  "file": "Mathlib/Analysis/Complex/MeanValue.lean",
+  "start": "^theorem circleAverage_of_differentiable_on_off_countable ",
+  "end": "@decl"
+ },
+ "circle_avg_smul": {
+  "file": "Mathlib/Analysis/Complex/MeanValue.lean",
+  "start": "^theorem DiffContOnCl\\.circleAverage_smul_div ",
+  "end": "@decl"
+ },
+ "cauchy_zero": {
+  "file": "Mathlib/Analysis/Complex/CauchyIntegral.lean",
+  "start": "^theorem circleIntegral_eq_zero_of_differentiable_on_off_countable ",
+  "end": "@decl"
+ },
+ "cauchy_diff": {
+  "file": "Mathlib/Analysis/Complex/CauchyIntegral.lean",
+  "start": "^theorem circleIntegral_sub_inv_smul_of_differentiable_on_off_countable ",
+  "end": "@decl"
+ },
+ "cauchy_deriv": {
+  "file": "Mathlib/Analysis/Complex/CauchyIntegral.lean",
+  "start": "^theorem hasDerivAt_circleIntegral_sub_inv_smul ",
+  "end": "@decl"
+ },
+ "analytic_iff_diff": {
+  "file": "Mathlib/Analysis/Complex/CauchyIntegral.lean",
+  "start": "^theorem analyticOnNhd_iff_differentiableOn ",
+  "end": "@decl"
+ },
+ "analytic_at_iff": {
+  "file": "Mathlib/Analysis/Complex/CauchyIntegral.lean",
+  "start": "^theorem analyticAt_iff_eventually_differentiableAt ",
+  "end": "@decl"
+ },
+ "schwarz_deriv": {
+  "file": "Mathlib/Analysis/Complex/Schwarz.lean",
+  "start": "^theorem norm_deriv_le_one_of_mapsTo_ball ",
+  "end": "@decl"
+ },
+ "schwarz_fderiv": {
+  "file": "Mathlib/Analysis/Complex/Schwarz.lean",
+  "start": "^theorem norm_fderiv_le_one_of_mapsTo_ball ",
+  "end": "@decl"
+ },
+ "liouville": {
+  "file": "Mathlib/Analysis/Complex/Liouville.lean",
+  "start": "^theorem norm_deriv_le_of_forall_mem_sphere_norm_le ",
+  "end": "@decl"
+ },
+ "open_mapping": {
+  "file": "Mathlib/Analysis/Complex/OpenMapping.lean",
+  "start": "^theorem AnalyticOnNhd\\.is_constant_or_isOpenMap ",
+  "end": "@decl"
+ },
+ "conformal_at": {
+  "file": "Mathlib/Analysis/Complex/Conformal.lean",
+  "start": "^theorem DifferentiableAt\\.conformalAt ",
+  "end": "@decl"
+ },
+ "conformal_iff": {
+  "file": "Mathlib/Analysis/Complex/Conformal.lean",
+  "start": "^theorem isConformalMap_iff_is_complex_or_conj_linear ",
+  "end": "@decl"
+ },
+ "fexists_root": {
+  "file": "Mathlib/Analysis/Complex/Polynomial/Basic.lean",
+  "start": "^theorem exists_root ",
+  "end": "@decl"
+ },
+ "is_alg_closed": {
+  "file": "Mathlib/Analysis/Complex/Polynomial/Basic.lean",
+  "start": "^instance isAlgClosed ",
+  "end": "@decl"
+ },
+ "gauss_lucas": {
+  "file": "Mathlib/Analysis/Complex/Polynomial/GaussLucas.lean",
+  "start": "^theorem rootSet_derivative_subset_convexHull_rootSet ",
+  "end": "@decl"
+ },
+ "harmonic_analytic": {
+  "file": "Mathlib/Analysis/Complex/Harmonic/Analytic.lean",
+  "start": "^theorem HarmonicAt\\.analyticAt ",
+  "end": "@decl"
+ },
+ "harmonic_liouville": {
+  "file": "Mathlib/Analysis/Complex/Harmonic/Liouville.lean",
+  "start": "^theorem InnerProductSpace\\.bounded_harmonic_on_complex_plane_is_constant ",
+  "end": "@decl"
+ },
+ "harmonic_mean_value": {
+  "file": "Mathlib/Analysis/Complex/Harmonic/MeanValue.lean",
+  "start": "^theorem HarmonicContOnCl\\.circleAverage_eq ",
+  "end": "@decl"
+ },
+ "is_conservative": {
+  "file": "Mathlib/Analysis/Complex/HasPrimitives.lean",
+  "start": "^def IsConservativeOn ",
+  "end": "@decl"
+ },
+ "is_exact": {
+  "file": "Mathlib/Analysis/Complex/HasPrimitives.lean",
+  "start": "^def IsExactOn ",
+  "end": "@decl"
+ },
+ "removable": {
+  "file": "Mathlib/Analysis/Complex/RemovableSingularity.lean",
+  "start": "^theorem analyticAt_of_differentiable_on_punctured_nhds_of_continuousAt ",
+  "end": "@decl"
+ },
+ "arg_same_ray": {
+  "file": "Mathlib/Analysis/Complex/Arg.lean",
+  "start": "^theorem sameRay_iff ",
+  "end": "@decl"
+ },
+ "circle_def": {
+  "file": "Mathlib/Analysis/Complex/Circle.lean",
+  "start": "^def Circle ",
+  "end": "@decl"
+ },
+ "circle_exp": {
+  "file": "Mathlib/Analysis/Complex/Circle.lean",
+  "start": "^def exp : C\\(ℝ, Circle\\)",
+  "end": "@decl"
+ },
+ "circle_exp_add": {
+  "file": "Mathlib/Analysis/Complex/Circle.lean",
+  "start": "^theorem exp_add ",
+  "end": "@decl"
+ },
+ "arg_of_exp": {
+  "file": "Mathlib/Analysis/SpecialFunctions/Complex/Circle.lean",
+  "start": "^theorem exp_arg ",
+  "end": "@decl"
+ },
+ "arg_equiv": {
+  "file": "Mathlib/Analysis/SpecialFunctions/Complex/Circle.lean",
+  "start": "^noncomputable def argEquiv ",
+  "end": "@decl"
+ },
+ "circle_map": {
+  "file": "Mathlib/Analysis/SpecialFunctions/Complex/CircleMap.lean",
+  "start": "^def circleMap ",
+  "end": "@decl"
+ },
+ "circle_map_mem": {
+  "file": "Mathlib/Analysis/SpecialFunctions/Complex/CircleMap.lean",
+  "start": "^theorem circleMap_mem_sphere ",
+  "end": "@decl"
+ },
+ "poisson_kernel": {
+  "file": "Mathlib/Analysis/Complex/Poisson.lean",
+  "start": "^theorem DiffContOnCl\\.circleAverage_poissonKernel_smul ",
+  "end": "@decl"
+ },
+ "herglotz_kernel": {
+  "file": "Mathlib/Analysis/Complex/Poisson.lean",
+  "start": "^theorem DiffContOnCl\\.circleAverage_re_herglotzRieszKernel_smul ",
+  "end": "@decl"
+ },
+ "jensen": {
+  "file": "Mathlib/Analysis/Complex/JensenFormula.lean",
+  "start": "^theorem AnalyticOnNhd\\.circleAverage_log_norm ",
+  "end": "@decl"
+ },
+ "cartan": {
+  "file": "Mathlib/Analysis/Complex/ValueDistribution/Cartan.lean",
+  "start": "^theorem characteristic_top_eq_circleAverage_add_circleAverage ",
+  "end": "@decl"
+ },
+ "local_uniform": {
+  "file": "Mathlib/Analysis/Complex/LocallyUniformLimit.lean",
+  "start": "^theorem logDeriv_tendsto ",
+  "end": "@decl"
+ },
+ "analytic_clog": {
+  "file": "Mathlib/Analysis/SpecialFunctions/Complex/Analytic.lean",
+  "start": "^theorem AnalyticOnNhd\\.clog ",
+  "end": "@decl"
+ },
+ "analytic_cpow": {
+  "file": "Mathlib/Analysis/SpecialFunctions/Complex/Analytic.lean",
+  "start": "^theorem AnalyticOnNhd\\.cpow ",
+  "end": "@decl"
+ },
+ "abs_log": {
+  "file": "Mathlib/Analysis/Complex/Arg.lean",
+  "start": "^theorem norm_add_eq ",
+  "end": "@decl"
+ }
+}

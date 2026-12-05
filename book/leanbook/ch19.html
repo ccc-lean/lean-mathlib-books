@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 19 章　Meta 程式設計 — Lean 4 詳解</title>
+<meta name="description" content="Expr、環境、MetaM 與編譯期程式生成。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">Lean 4 詳解</a></h1>
+  <span class="sub">第 19 章　Meta 程式設計</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch19.html">第 19 章</a>
+  <a class="btn" href="ch18.html">← 上章</a>
+  <a class="btn" href="ch20.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>19.1 核心資料結構 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">meta 程式操作的是「項的語法樹」，不是值。</p>
+
+    <div class="box note">
+      <div class="hd">Expr 與 Syntax</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>Syntax</code>：解析後的語法樹（尚未推斷型別）；</li>
+        <li><code>Expr</code>：已推斷的核心項（帶型別資訊的運算式樹）。</li>
+      </ul>
+      <p>寫 tactic 時幾乎都操作 <code>Expr</code>；
+      寫 macro 時操作 <code>Syntax</code>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">三種 monad</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>MetaM</code>：核心操作（改變目標、查環境）；</li>
+        <li><code>TacticM</code>：在目標的語境中執行（自動處理 <code>focus</code>）；</li>
+        <li><code>TermElabM</code>：推斷一個項的型別。</li>
+      </ul>
+      <p>它們之間可以互相轉換（<code>liftMetaTactic</code>、
+      <code>liftTermElabM</code>）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>19.2 環境與狀態 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">Environment</div>
+      <p>環境存放所有已宣告的定義、定理與 instance。
+      meta 程式可以查詢它（<code>getConstInfo</code>、
+      <code>getFVar</code>），也可以加入新宣告（<code>addDecl</code>）。</p>
+      <p>這就是「程式可以生成程式」的地方：
+      一個 tactic 可以把新定理<strong>加入</strong>環境。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：等價映射在函數上是單射——證明中「兩者其實一樣」的判準<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Logic/Equiv/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Logic/Equiv/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">coe_fn_injective</span> : @<span class="bi">Function</span>.<span class="bi">Injective</span> (α ≃ β) (α → β) (<span class="kw">fun</span> e =&gt; e) :=
+  <span class="bi">DFunLike</span>.coe_injective</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">合成與 metavariable</div>      <p>推斷過程中會出現未確定的洞（metavariable）。
+      <code>synthesizeSyntheticMVars</code> 會不斷嘗試用 instance 搜尋
+      與 unification 把它們填滿，直到無法再推進。</p>
+      <p>當你在 VS Code 看到「此處有未確定的參數」時，
+      就是某個 metavariable 沒被合成。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>19.3 一個完整例子：編譯期程式生成 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：把一個定義轉成編譯器友善的形式<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Util/CompileInductive.lean" target="_blank" rel="noopener">mathlib/Mathlib/Util/CompileInductive.lean</a></summary>
+<pre class="lean"><code>elab tk:<span class="str">"compile_def% "</span> i:ident : command =&gt; <span class="bi">Command</span>.liftTermElabM <span class="kw">do</span>
+  <span class="kw">let</span> n ← realizeGlobalConstNoOverloadWithInfo i
+  <span class="kw">if</span> <span class="bi">hasCSimpLemma</span> (← getEnv) n <span class="kw">then</span>
+    logWarningAt tk m!<span class="str">"already compiled {n}"</span>
+    <span class="kw">return</span>
+  <span class="kw">let</span> dv ← withRef i &lt;| getConstInfoDefn n
+  withRef tk &lt;| <span class="bi">compileDefn</span> dv</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：把歸納型編譯成 recursor<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Util/CompileInductive.lean" target="_blank" rel="noopener">mathlib/Mathlib/Util/CompileInductive.lean</a></summary>
+<pre class="lean"><code>elab tk:<span class="str">"compile_inductive% "</span> i:ident : command =&gt; <span class="bi">Command</span>.liftTermElabM <span class="kw">do</span>
+  <span class="kw">let</span> n ← realizeGlobalConstNoOverloadWithInfo i
+  <span class="kw">let</span> iv ← withRef i &lt;| getConstInfoInduct n
+  withRef tk &lt;| <span class="bi">compileInductive</span> iv</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">編譯器需要什麼</div>
+      <p>Lean 的編譯器（LLVM 後端）<strong>不</strong>支援：
+      帶依賴型別的歸納型、一般的 recursor、可變參考。</p>
+      <p>因此在產生程式碼之前，必須把這些「高階特徵」
+      <strong>降級</strong>成簡單的資料結構與迴圈。
+      這兩個 <code>elab</code> 指令就是執行這個降級的地方。</p>
+      <p>這解釋了兩個常見現象：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>帶型別的歸納型有時比簡單版本慢；</li>
+        <li><code>partial def</code> 與 <code>@[implemented_by]</code>
+          的行為與一般定義不同。</li>
+      </ul>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">不要硬猜</div>
+      <p>若你發現「明明是 O(n) 卻很慢」，
+      先看它是否依賴了需要降級的特性；
+      也可能是 instance 搜尋在執行期反覆發生。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>19.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Syntax 是語法樹，Expr 是已推斷的核心項。</li>
+      <li>MetaM／TacticM／TermElabM 三種 monad 對應三種工作。</li>
+      <li>環境可查詢也可擴充；編譯前需要把高階特徵降級。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch18.html"><span class="lbl">← 第 18 章</span>客製化 elaborator</a>
+<a class="next" href="ch20.html"><span class="lbl">第 20 章 →</span>演算法與複雜度</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>認識 Lean 4</a>
+<a href="ch02.html"><span class="n">02</span>語法與註解</a>
+<a href="ch03.html"><span class="n">03</span>型別、universe 與依賴型別</a>
+<a href="ch04.html"><span class="n">04</span>函式與引數</a>
+<a href="ch05.html"><span class="n">05</span>定義、命名空間與型別類</a>
+<a href="ch06.html"><span class="n">06</span>歸納型與模式匹配</a>
+<a href="ch07.html"><span class="n">07</span>型別類與 instance</a>
+<a href="ch08.html"><span class="n">08</span>高階函式與組合子</a>
+<a href="ch09.html"><span class="n">09</span>Option、Except 與錯誤處理</a>
+<a href="ch10.html"><span class="n">10</span>容器：List、Array、Finset</a>
+<a href="ch11.html"><span class="n">11</span>索引型別：Fin 與 Vector</a>
+<a href="ch12.html"><span class="n">12</span>Monad、IO 與狀態</a>
+<a href="ch13.html"><span class="n">13</span>命題與邏輯</a>
+<a href="ch14.html"><span class="n">14</span>互動式證明與 tactic</a>
+<a href="ch15.html"><span class="n">15</span>結構歸納與良基遞迴</a>
+<a href="ch16.html"><span class="n">16</span>自動化與反射</a>
+<a href="ch17.html"><span class="n">17</span>記號與宏</a>
+<a href="ch18.html"><span class="n">18</span>客製化 elaborator</a>
+<a href="ch19.html" class="active"><span class="n">19</span>Meta 程式設計</a>
+<a href="ch20.html"><span class="n">20</span>演算法與複雜度</a>
+<a href="ch21.html"><span class="n">21</span>專案結構與 Lake</a>
+<a href="ch22.html"><span class="n">22</span>速查表</a>
+<a href="ch23.html"><span class="n">23</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

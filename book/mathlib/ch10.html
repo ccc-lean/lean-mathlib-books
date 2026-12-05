@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第 10 章　代數的深水區 — mathlib</title>
-<meta name="description" content="群論、理想、素理想、伽瑪瓦理論與數論的組織方式。">
+<meta name="description" content="群論、理想、素理想、伽羅瓦理論與數論的組織方式。">
 <link rel="stylesheet" href="../common.css">
 <script src="../common.js" defer></script>
 </head>
@@ -96,7 +96,7 @@
 </section>
 
 <section class="sec" id="s3">
-  <h2>10.3 域論與伽瑪瓦理論 <span class="tag">核心</span></h2>
+  <h2>10.3 域論與伽羅瓦理論 <span class="tag">核心</span></h2>
   <div class="body">
     <div class="box note">
       <div class="hd"><code>Mathlib/FieldTheory/</code></div>
@@ -104,7 +104,7 @@
         <li><code>Separable.lean</code>、<code>SeparableClosure.lean</code>：可分性；</li>
         <li><code>SplittingField/</code>：分裂域的建構（<code>SplittingField</code>、
           <code>IsSplittingField</code>）；</li>
-        <li><code>Galois/</code>：<strong>伽瑪瓦理論的主場</strong>
+        <li><code>Galois/</code>：<strong>伽羅瓦理論的主場</strong>
           （<code>Basic.lean</code>、<code>Abelian.lean</code>、<code>Sylow.lean</code>、
           <code>Infinite.lean</code>、<code>Profinite.lean</code>）；</li>
         <li><code>KummerExtension.lean</code>：Kummer 理論的具體版本；</li>
@@ -115,7 +115,7 @@
     </div>
 
     <div class="box note">
-      <div class="hd">一個「現代化」的伽瑪瓦理論</div>
+      <div class="hd">一個「現代化」的伽羅瓦理論</div>
       <p>mathlib 的 <code>IsGalois F E</code> 不是「一條平行公理」，
       而是一個<strong>結構</strong>，其欄位是：</p>
       <ul style="margin:.2rem 0 0">
@@ -124,12 +124,12 @@
         <li><code>fixedField</code>：到 $\operatorname{Aut}_F(E)$ 的固定域的同構。</li>
       </ul>
       <p>這是「把定理的結論直接放進資料裡」的風格：
-      有了這些欄位，伽瑪瓦對應的各種推論都變成一句
+      有了這些欄位，伽羅瓦對應的各種推論都變成一句
       <code>rw</code> 或 <code>simpa</code>。</p>
     </div>
 
     <details class="lean">
-<summary>對照：<code>IsGalois</code>——把伽瑪瓦對應的結論放進資料裡<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/FieldTheory/Galois/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/FieldTheory/Galois/Basic.lean</a></summary>
+<summary>對照：<code>IsGalois</code>——把伽羅瓦對應的結論放進資料裡<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/FieldTheory/Galois/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/FieldTheory/Galois/Basic.lean</a></summary>
 <pre class="lean"><code><span class="kw">class</span> <span class="bi">IsGalois</span> : Prop <span class="kw">where</span>
   [<span class="bi">to_isSeparable</span> : <span class="bi">Algebra</span>.<span class="bi">IsSeparable</span> <span class="bi">F</span> <span class="bi">E</span>]
   [<span class="bi">to_normal</span> : <span class="bi">Normal</span> <span class="bi">F</span> <span class="bi">E</span>]</code></pre>
@@ -187,9 +187,9 @@
       <div class="hd">本章要點</div>
       <ul>
         <li>代數三層樓：<code>Algebra/</code>（基礎）、<code>RingTheory/</code>（理想）、
-          <code>FieldTheory/</code>（擴張與伽瑪瓦）。</li>
+          <code>FieldTheory/</code>（擴張與伽羅瓦）。</li>
         <li><code>Ideal</code> 是獨立結構（子環 + 吸收），不是子環的子類。</li>
-        <li><code>IsGalois</code> 把「伽瑪瓦對應」的結論放進資料欄位。</li>
+        <li><code>IsGalois</code> 把「伽羅瓦對應」的結論放進資料欄位。</li>
         <li>數論、表示論、代數幾何都從同一套底層代數長出來。</li>
       </ul>
     </div>

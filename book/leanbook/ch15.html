@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 15 章　結構歸納與良基遞迴 — Lean 4 詳解</title>
+<meta name="description" content="歸納原理的兩個版本與除錯。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">Lean 4 詳解</a></h1>
+  <span class="sub">第 15 章　結構歸納與良基遞迴</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch15.html">第 15 章</a>
+  <a class="btn" href="ch14.html">← 上章</a>
+  <a class="btn" href="ch16.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>15.1 結構歸納 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把命題拆到每個構造子。</p>
+
+    <details class="lean">
+<summary>對照：以結構遞迴定義 list 反轉——資料導向遞迴的模板<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/List/Induction.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/List/Induction.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">reverseRec</span> {motive : List α → Sort*} (nil : motive [])
+    (append_singleton : ∀ (l : List α) (a : α), motive l → motive (l ++ [a])) : ∀ l, motive l
+  | [] =&gt; nil
+  | a :: l =&gt; (dropLast_concat_getLast (cons_ne_nil a l)) ▸
+    append_singleton _ _ ((a :: l).dropLast.<span class="bi">reverseRec</span> nil append_singleton)
+  termination_by l =&gt; l.length
+
+@[<span class="kw">simp</span>]</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">兩種歸納的對應</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>結構歸納</strong>：對歸納型 <code>T</code> 的每個構造子各證一項；
+          對應資料導向的 <code>rec</code>；</li>
+        <li><strong>數學歸納</strong>：對自然數的 <code>zero</code> 與 <code>succ</code>；
+          對應 <code>Nat.rec</code>。</li>
+      </ul>
+      <p>兩者是同一原理的兩個實例——數學歸納只是「自然數這個歸納型」的特例。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">寫法</div>
+      <p><code>induction l with</code>
+      <code>| nil => ...</code>
+      <code>| cons a as ih => ...</code>。</p>
+      <p><code>ih</code> 就是歸納假設。把它加進目標之前，
+      常常需要 <code>generalize</code> 或 <code>revert</code>，
+      因為歸納假設的形式必須是「對所有符合條件的 <code>l</code>」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>15.2 良基遞迴 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：良基遞迴的運算子——由良基關係導出遞迴定義<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/WF.lean" target="_blank" rel="noopener">lean/Init/WF.lean</a></summary>
+<pre class="lean"><code><span class="kw">noncomputable</span> <span class="kw">def</span> <span class="bi">fix</span> (hwf : <span class="bi">WellFounded</span> r) (<span class="bi">F</span> : ∀ x, (∀ y, r y x → <span class="bi">C</span> y) → <span class="bi">C</span> x) (x : α) : <span class="bi">C</span> x :=
+  <span class="bi">fixF</span> <span class="bi">F</span> x (<span class="kw">apply</span> hwf x)
+
+<span class="cm">-- Well-founded fixpoint satisfies fixpoint equation</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：良基歸納——對「嚴格下降」的序列做歸納<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/WF.lean" target="_blank" rel="noopener">lean/Init/WF.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="kw">induction</span> {<span class="bi">C</span> : α → Prop} (a : α) (h : ∀ x, (∀ y, r y x → <span class="bi">C</span> y) → <span class="bi">C</span> x) : <span class="bi">C</span> a :=
+  <span class="bi">recursion</span> hwf a h</code></pre>
+</details>
+
+    <div class="box def">
+      <div class="hd">定義（良基）</div>
+      <p>關係 $r$ 良基，若沒有無窮下降鏈 $x_0 r x_1 r x_2 r \cdots$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼需要它</div>
+      <p>有些遞迴不是「對資料結構的子結構」，
+      而是「對某個度量嚴格遞減」——例如排序、搜尋、終止性分析。
+      良基遞迴把「遞迴會終止」變成一個可檢查的引理。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>良基性必須<strong>證明</strong>，不能假設；
+      對 $\mathbb{R}$ 的 $<$ 不良基（可以無窮下降）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>15.3 互動與除錯 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：反轉的結構引理——遞迴證明的第一步<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/List/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/List/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">reverse_cons'</span> (a : α) (l : List α) : reverse (a :: l) = concat (reverse l) a := <span class="kw">by</span>
+  <span class="kw">simp</span> only [reverse_cons, concat_eq_append]</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">讀懂目標狀態</div>
+      <p>證明失敗時 Lean 顯示「目標狀態」：
+      目前要證明什麼、已知什麼。
+      讀懂它，是 Lean 技能的核心。</p>
+      <p>常用手法：<code>trace_state</code> 印出狀態、
+      <code>show</code> 把目標改寫成更好的形式、
+      <code>have h := ...</code> 先建立中間引理。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">不要硬湊</div>
+      <p>引理套不上通常表示<strong>命題寫法不同</strong>，
+      而不是引理錯了。
+      先把目標改寫成引理的形狀（<code>rw</code>、<code>show</code>），
+      通常比換引理有效。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>15.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>結構歸納 = 對構造子分別證明；數學歸納是它的特例。</li>
+      <li>良基遞迴處理「度量嚴格遞減」的遞迴。</li>
+      <li>讀懂目標狀態是多做除錯的捷徑。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch14.html"><span class="lbl">← 第 14 章</span>互動式證明與 tactic</a>
+<a class="next" href="ch16.html"><span class="lbl">第 16 章 →</span>自動化與反射</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>認識 Lean 4</a>
+<a href="ch02.html"><span class="n">02</span>語法與註解</a>
+<a href="ch03.html"><span class="n">03</span>型別、universe 與依賴型別</a>
+<a href="ch04.html"><span class="n">04</span>函式與引數</a>
+<a href="ch05.html"><span class="n">05</span>定義、命名空間與型別類</a>
+<a href="ch06.html"><span class="n">06</span>歸納型與模式匹配</a>
+<a href="ch07.html"><span class="n">07</span>型別類與 instance</a>
+<a href="ch08.html"><span class="n">08</span>高階函式與組合子</a>
+<a href="ch09.html"><span class="n">09</span>Option、Except 與錯誤處理</a>
+<a href="ch10.html"><span class="n">10</span>容器：List、Array、Finset</a>
+<a href="ch11.html"><span class="n">11</span>索引型別：Fin 與 Vector</a>
+<a href="ch12.html"><span class="n">12</span>Monad、IO 與狀態</a>
+<a href="ch13.html"><span class="n">13</span>命題與邏輯</a>
+<a href="ch14.html"><span class="n">14</span>互動式證明與 tactic</a>
+<a href="ch15.html" class="active"><span class="n">15</span>結構歸納與良基遞迴</a>
+<a href="ch16.html"><span class="n">16</span>自動化與反射</a>
+<a href="ch17.html"><span class="n">17</span>記號與宏</a>
+<a href="ch18.html"><span class="n">18</span>客製化 elaborator</a>
+<a href="ch19.html"><span class="n">19</span>Meta 程式設計</a>
+<a href="ch20.html"><span class="n">20</span>演算法與複雜度</a>
+<a href="ch21.html"><span class="n">21</span>專案結構與 Lake</a>
+<a href="ch22.html"><span class="n">22</span>速查表</a>
+<a href="ch23.html"><span class="n">23</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

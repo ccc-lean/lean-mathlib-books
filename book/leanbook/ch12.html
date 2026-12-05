@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 12 章　Monad、IO 與狀態 — Lean 4 詳解</title>
+<meta name="description" content="效果作為型別的一部分。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">Lean 4 詳解</a></h1>
+  <span class="sub">第 12 章　Monad、IO 與狀態</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch12.html">第 12 章</a>
+  <a class="btn" href="ch11.html">← 上章</a>
+  <a class="btn" href="ch13.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>12.1 效果是怎麼表達的 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「做一件事」包成一個型別。</p>
+
+    <details class="lean">
+<summary>對照：Monad 類——回傳型別把效果藏起來的抽象<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Monad</span> (m : Type u → Type v) : Type (<span class="bi">max</span> (u+<span class="num">1</span>) v) extends <span class="bi">Applicative</span> m, <span class="bi">Bind</span> m <span class="kw">where</span>
+  <span class="bi">map</span>      f x := <span class="bi">bind</span> x (<span class="bi">Function</span>.comp <span class="bi">pure</span> f)
+  <span class="bi">seq</span>      f x := <span class="bi">bind</span> f <span class="kw">fun</span> y =&gt; <span class="bi">Functor</span>.<span class="bi">map</span> y (x ())
+  <span class="bi">seqLeft</span>  x y := <span class="bi">bind</span> x <span class="kw">fun</span> a =&gt; <span class="bi">bind</span> (y ()) (<span class="kw">fun</span> _ =&gt; <span class="bi">pure</span> a)
+  <span class="bi">seqRight</span> x y := <span class="bi">bind</span> x <span class="kw">fun</span> _ =&gt; y ()</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">Monad 的兩個操作</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>pure</code>：把純值放進效果裡；</li>
+        <li><code>bind</code>：先做一件事，再根據結果做下一件。</li>
+      </ul>
+      <p>所有 monad 都遵循同樣的定律，
+      因此泛用程式碼（像第 8 章的 <code>mapM</code>）可以對所有 monad 使用。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Functor——只要求「在上下文中映射」的最小抽象<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Functor</span> (f : Type u → Type v) : Type (<span class="bi">max</span> (u+<span class="num">1</span>) v) <span class="kw">where</span>
+  <span class="cm">/--</span>
+  <span class="bi">Applies</span> a function inside a functor. <span class="bi">This</span> is used to overload the `&lt;$&gt;` operator.
+
+  <span class="bi">When</span> mapping a constant function, use `<span class="bi">Functor</span>.<span class="bi">mapConst</span>` instead, because it may be more
+  efficient.
+  -/
+  <span class="bi">map</span> : {α β : Type u} → (α → β) → f α → f β
+  <span class="cm">/--</span>
+  <span class="bi">Mapping</span> a constant function.
+
+  <span class="bi">Given</span> `a : α` <span class="bi">and</span> `v : f β`, `<span class="bi">mapConst</span> a v` is equivalent to `(<span class="kw">fun</span> _ =&gt; a) &lt;$&gt; v`. <span class="bi">For</span> some
+  functors, <span class="kw">this</span> can be implemented more efficiently; for all other functors, the <span class="bi">default</span>
+  implementation may be used.
+  -/
+  <span class="bi">mapConst</span> : {α β : Type u} → α → f β → f α := <span class="bi">Function</span>.comp <span class="bi">map</span> (<span class="bi">Function</span>.const _)
+
+<span class="cm">/--</span>
+<span class="bi">The</span> `&lt;*&gt;` operator is overloaded using the function `<span class="bi">Seq</span>.<span class="bi">seq</span>`.
+
+<span class="bi">While</span> `&lt;$&gt;` <span class="kw">from</span> the <span class="kw">class</span> `<span class="bi">Functor</span>` allows an ordinary function to be mapped over its contents,
+`&lt;*&gt;` allows a function that's “inside” the functor to be applied. <span class="bi">When</span> thinking about `f` as
+possible side effects, <span class="kw">this</span> captures evaluation order: `<span class="bi">seq</span>` arranges for the effects that produce
+the function to occur prior to those that produce the argument value.
+
+<span class="bi">For</span> most applications, `<span class="bi">Applicative</span>` <span class="bi">or</span> `<span class="bi">Monad</span>` should be used rather than `<span class="bi">Seq</span>` itself.
+-/</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>12.2 IO 與 State <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：Id monad——把程式與值區分開的骨架<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Control/Id.lean" target="_blank" rel="noopener">lean/Init/Control/Id.lean</a></summary>
+<pre class="lean"><code><span class="kw">protected</span> <span class="kw">def</span> <span class="bi">run</span> (x : <span class="bi">Id</span> α) : α := x</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：StateT——把狀態與效果綁在一起<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Control/State.lean" target="_blank" rel="noopener">lean/Init/Control/State.lean</a></summary>
+<pre class="lean"><code>@[expose, implicit_reducible] <span class="kw">def</span> <span class="bi">StateT</span> (σ : Type u) (m : Type u → Type v) (α : Type u) : Type (max u v) :=
+  σ → m (α × σ)</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">State monad 的想法</div>
+      <p>一個狀態程式是 <code>σ → m (α × σ)</code>：
+      吃進舊狀態，吐出新狀態與結果。
+      把它們串起來，狀態就會自然地流過整個程式。</p>
+      <p>好處：不需要可變變數，程式仍然是純函式；
+      壞處：狀態流過的路徑在型別上不明顯，需要額外追蹤。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">與第 14 冊《程式與證明》的對照</div>
+      <p>那本書的第 10 章談過同一套東西；
+      本書的重點是「效果是型別系統的一部分」，
+      而不只是一組設計模式。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>12.3 IO 的位置 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">IO 與 <code>#eval</code></div>
+      <p><code>IO α</code> 是一個 monad：可以執行副作用、回傳 <code>α</code>。
+      <code>#eval</code> 執行的是解譯器中的 IO；
+      真正編譯的程式則是 <code>def main : IO Unit := ...</code>，
+      由 <code>lean --run</code> 或 <code>lake env lean</code> 執行。</p>
+      <p>輸出訊息可用 <code>IO.println</code>，讀檔用 <code>IO.FS.readFile</code>。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>IO 裡的 <code>let</code> 綁定不會在編譯期被最佳化掉；
+      而 <code>IO.Ref</code> 這類可變參考會破壞「程式是純函式」的直覺。
+      把可變狀態限制在最小的範圍內。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>12.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Monad = 效果 + 回傳型別；pure 與 bind 是全部。</li>
+      <li>StateT 把狀態藏在型別裡，不需可變變數。</li>
+      <li>IO 是最外層的效果；核心邏輯應保持純粹。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch11.html"><span class="lbl">← 第 11 章</span>索引型別：Fin 與 Vector</a>
+<a class="next" href="ch13.html"><span class="lbl">第 13 章 →</span>命題與邏輯</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>認識 Lean 4</a>
+<a href="ch02.html"><span class="n">02</span>語法與註解</a>
+<a href="ch03.html"><span class="n">03</span>型別、universe 與依賴型別</a>
+<a href="ch04.html"><span class="n">04</span>函式與引數</a>
+<a href="ch05.html"><span class="n">05</span>定義、命名空間與型別類</a>
+<a href="ch06.html"><span class="n">06</span>歸納型與模式匹配</a>
+<a href="ch07.html"><span class="n">07</span>型別類與 instance</a>
+<a href="ch08.html"><span class="n">08</span>高階函式與組合子</a>
+<a href="ch09.html"><span class="n">09</span>Option、Except 與錯誤處理</a>
+<a href="ch10.html"><span class="n">10</span>容器：List、Array、Finset</a>
+<a href="ch11.html"><span class="n">11</span>索引型別：Fin 與 Vector</a>
+<a href="ch12.html" class="active"><span class="n">12</span>Monad、IO 與狀態</a>
+<a href="ch13.html"><span class="n">13</span>命題與邏輯</a>
+<a href="ch14.html"><span class="n">14</span>互動式證明與 tactic</a>
+<a href="ch15.html"><span class="n">15</span>結構歸納與良基遞迴</a>
+<a href="ch16.html"><span class="n">16</span>自動化與反射</a>
+<a href="ch17.html"><span class="n">17</span>記號與宏</a>
+<a href="ch18.html"><span class="n">18</span>客製化 elaborator</a>
+<a href="ch19.html"><span class="n">19</span>Meta 程式設計</a>
+<a href="ch20.html"><span class="n">20</span>演算法與複雜度</a>
+<a href="ch21.html"><span class="n">21</span>專案結構與 Lake</a>
+<a href="ch22.html"><span class="n">22</span>速查表</a>
+<a href="ch23.html"><span class="n">23</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,92 @@
+<section class="sec" id="s1">
+  <h2>1.1 複數的結構 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把 $\mathbb{R}^2$ 放進一個域裡。</p>
+
+    {{lean:norm_mul_self|對照：範數平方等於 $x\bar x+y\bar y$ 的恆等式}}
+
+    {{lean:range_norm_sq|對照：範數平方的像——恰好是非負實數}}
+
+    <div class="box note">
+      <div class="hd">複數的三種看法</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>代數</strong>：$\mathbb C=\mathbb R[i]$，$i^2=-1$；</li>
+        <li><strong>幾何</strong>：平面上的點 $(x,y)$；</li>
+        <li><strong>分析</strong>：$\mathbb R^2$ 上的一個範數化向量空間。</li>
+      </ul>
+      <p>複分析的力量來自於三者<strong>同時</strong>成立：
+      三角不等式給出分析工具，因式分解給出代數工具，
+      旋轉給出幾何直覺。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要有「連續線性映射」版本的 re / im</div>
+      <p>取實部、虛部都是 $\mathbb R$-線性的映射，
+      因此可以把它們寫成連續線性映射（CLM），
+      與實分析的工具無縫接軌。</p>
+    </div>
+
+    {{lean:re_clm|對照：取實部作為連續線性映射}}
+
+    {{lean:im_clm|對照：取虛部作為連續線性映射}}
+
+    {{lean:of_real_clm|對照：把實數嵌入複數的連續線性映射}}
+
+    {{lean:abs_log|對照：共軛與加法的關係——$|z+w|$ 與 $|z-w|$ 的等價條件}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>1.2 共軛 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:conj_ae|對照：共軛作為代數同構}}
+
+    {{lean:isometry_conj|對照：共軛保持距離——它是等距映射}}
+
+    <div class="box def">
+      <div class="hd">定義（共軛）</div>
+      <p>對 $z=x+iy$，定義 $\bar z=x-iy$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">共軛的三種用法</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>代數</strong>：$\bar z$ 是 $z$ 在方程 $t^2-2xt+(x^2+y^2)=0$ 中的另一根；</li>
+        <li><strong>幾何</strong>：$\bar z$ 是關於實軸的鏡射；</li>
+        <li><strong>分析</strong>：$z$ 的範數是 $\sqrt{z\bar z}$。</li>
+      </ul>
+      <p>「是等距映射」這一點特別重要：
+      它說明共軛把解析函數變成<strong>反</strong>解析函數——
+      這是 Schwarz 反射原理的骨幹。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>1.3 從實分析到複分析 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">什麼會變，什麼不會</div>
+      <p>不會變：連續、可微、連續偏導數、連續性、Taylor 級數。</p>
+      <p>會變的：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>極值原理<strong>不成立</strong>（$\mathbb C$ 上沒有最大值）——改用最大模原理；</li>
+        <li>實變數的單調性<strong>不成立</strong>（複數沒有序）；</li>
+        <li>「偏導數存在」<strong>不夠</strong>——必須要求 Cauchy–Riemann 方程。</li>
+      </ul>
+      <p>複分析的主線就是：<strong>用 Cauchy–Riemann 方程取代偏導數條件</strong>，
+      然後一切實分析的結論都要重新檢查一遍。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>1.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>複數同時是代數、幾何與分析對象。</li>
+      <li>共軛是鏡射、等距映射與代數對合。</li>
+      <li>複分析用 Cauchy–Riemann 取代偏導數條件。</li>
+    </ul>
+  </div>
+</section>

@@ -68,7 +68,7 @@
   <h2>3.2 良基遞迴 <span class="tag">核心</span></h2>
   <div class="body">
     <details class="lean">
-<summary>對照：良基遞迴的運算子——由良基關係導出遞迴定義<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/WF.lean" target="_blank" rel="noopener">lean/Init/WF.lean</a></summary>
+<summary>對照：良基遞迴的運算子——由良基關係導出遞迴定義<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/WF.lean" target="_blank" rel="noopener">lean/Init/WF.lean</a></summary>
 <pre class="lean"><code><span class="kw">noncomputable</span> <span class="kw">def</span> <span class="bi">fix</span> (hwf : <span class="bi">WellFounded</span> r) (<span class="bi">F</span> : ∀ x, (∀ y, r y x → <span class="bi">C</span> y) → <span class="bi">C</span> x) (x : α) : <span class="bi">C</span> x :=
   <span class="bi">fixF</span> <span class="bi">F</span> x (<span class="kw">apply</span> hwf x)
 

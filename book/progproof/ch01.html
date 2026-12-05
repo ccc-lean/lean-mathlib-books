@@ -37,7 +37,7 @@
     </div>
 
     <details class="lean">
-<summary>對照：可判定性是 Lean 的基本假設之一——每個命題都能判定<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<summary>對照：可判定性是 Lean 的基本假設之一——每個命題都能判定<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
 <pre class="lean"><code><span class="kw">class</span> <span class="bi">Decidable</span> (p : Prop) <span class="kw">where</span>
   <span class="cm">/--</span>
   <span class="bi">Introduces</span> `<span class="bi">Decidable</span> p` using a boolean `<span class="kw">decide</span>` <span class="bi">and</span> a proof of `¬p` <span class="kw">if</span> `<span class="kw">decide</span>` is `false`
@@ -86,7 +86,7 @@
     </div>
 
     <details class="lean">
-<summary>對照：乘積型——同時攜帶兩份資料<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<summary>對照：乘積型——同時攜帶兩份資料<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
 <pre class="lean"><code><span class="kw">structure</span> <span class="bi">Prod</span> (α : Type u) (β : Type v) <span class="kw">where</span>
   <span class="cm">/--</span>
   <span class="bi">Constructs</span> a pair. <span class="bi">This</span> is usually written `(x, y)` instead of `<span class="bi">Prod</span>.<span class="bi">mk</span> x y`.
@@ -108,7 +108,7 @@ rarely useful <span class="kw">in</span> hand-written code.
 </details>
 
     <details class="lean">
-<summary>對照：子型——把證明當成資料攜帶<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<summary>對照：子型——把證明當成資料攜帶<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
 <pre class="lean"><code><span class="kw">structure</span> <span class="bi">Subtype</span> {α : Sort u} (p : α → Prop) <span class="kw">where</span>
   <span class="cm">/--</span>
   <span class="bi">The</span> value <span class="kw">in</span> the underlying type that satisfies the predicate.

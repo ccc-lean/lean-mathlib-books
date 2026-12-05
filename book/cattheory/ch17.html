@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 17 章　附錄：學習路線與練習 — 範疇論</title>
+<meta name="description" content="四階段路線、讀 mathlib 的方式與練習題。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">範疇論</a></h1>
+  <span class="sub">第 17 章　附錄：學習路線與練習</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch17.html">第 17 章</a>
+  <a class="btn" href="ch16.html">← 上章</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>17.1 學習路線 <span class="tag">導論</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">四個階段</div>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>基本概念</strong>（第 1–6 章）：範疇、函子、自然變換、等價、對偶；</li>
+        <li><strong>極限與陪範疇</strong>（第 7–8 章）：萬能性質的語言；</li>
+        <li><strong>伴隨</strong>（第 9 章）：範疇論的核心機制；</li>
+        <li><strong>結構化</strong>（第 10–16 章）：幺半、編織、預加性、Yoneda、雙範疇、導出、局部化。</li>
+      </ol>
+      <p>每個階段都可以配一個小目標：
+      例如第 6 章寫出 $\mathbf{Set}$ 的對偶、第 13 章用 Yoneda 證明
+      「直積的萬能性質」。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">數學背景需求</div>
+      <p>本書需要第 1 冊《邏輯學》的蘊含與歸納原理；
+      第 3 冊《代數學》的群、幺半群、同態，是理解預加性與幺半範疇的基礎；
+      第 4 冊《線性代數》的核、像、商，會出現在第 12 章。</p>
+      <p>第 11 冊《拓撲學》的局部化概念與第 16 章呼應。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>17.2 讀 mathlib 的方式 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">從定義開始讀</div>
+      <p>mathlib 的 <code>Mathlib/CategoryTheory/</code> 目錄結構本身就是一張地圖：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><code>Category/</code>：範疇、預序、Galois 連接、貓；</li>
+        <li><code>Functor/</code>：函子、函子範疇、卡瑞化、全忠實；</li>
+        <li><code>Limits/</code>：極限與餘極限；</li>
+        <li><code>Adjunction/</code>：伴隨、伴隨函子定理；</li>
+        <li><code>Monoidal/</code>：幺半、編織、閉；</li>
+        <li><code>Preadditive/</code>、<code>Abelian/</code>：線性與同調。</li>
+      </ul>
+      <p>每個檔案開頭都有 <code>/-! # 標題</code> 的模組說明，
+      說明這個檔案在整體架構中的位置。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">讀法建議</div>
+      <ol style="margin:.2rem 0 0">
+        <li>先看類別／結構的<strong>欄位</strong>：那是資料；</li>
+        <li>再看 <code>class</code> 的<strong>公理</strong>：那是限制；</li>
+        <li>找 <code>@[to_dual]</code> 標記：它標出對偶版本，
+          說明哪些敘述有「鏡像」；</li>
+        <li>用 <code>#check</code> 與 <code>#print axioms</code> 在 Lean 裡實驗。</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>17.3 練習題 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">由易到難</div>
+      <ol style="margin:.2rem 0 0">
+        <li>證明：若 $F$ 是完全忠實的，則 $F$ 把同構送到同構；</li>
+        <li>證明：兩個自然變換相等，若它們的每個分量相等；</li>
+        <li>找出 $\mathbf{Set}$ 中「所有到 $X$ 的映射」的函子，並說明它由 $X$ 表示；</li>
+        <li>證明 Yoneda 嵌入對象映射是單射；</li>
+        <li>給出 $\mathbf{Set}$ 的對偶範疇，並說明其極限的意義；</li>
+        <li>構造一個例子，其中一個函子有右伴隨但沒有左伴隨；</li>
+        <li>說明為什麼「遺忘群結構」不是群範疇到集合範疇的函子，
+          並給出正確的拆法。</li>
+      </ol>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一句話</div>
+      <p>範疇論的價值不在於它是一門新的數學，
+      而在於它提供了一套<strong>把問題重新表述</strong>的方法：
+      當你發現一個問題總是卡在「元素長什麼樣」，
+      試著改問「它和什麼東西自然地相容」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>17.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>四階段學習路線，每階段配一個小目標。</li>
+      <li>讀 mathlib：先欄位、再公理、找對偶標記。</li>
+      <li>當元素描述卡住時，改問「自然相容性」。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch16.html"><span class="lbl">← 第 16 章</span>局部化與提升</a>
+<a class="next" href="index.html"><span class="lbl">讀完了 →</span>回到本書目錄</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>範疇是什麼</a>
+<a href="ch02.html"><span class="n">02</span>第一批判例</a>
+<a href="ch03.html"><span class="n">03</span>函子</a>
+<a href="ch04.html"><span class="n">04</span>自然變換與卡瑞化</a>
+<a href="ch05.html"><span class="n">05</span>同構與範疇等價</a>
+<a href="ch06.html"><span class="n">06</span>範疇的範疇與對偶</a>
+<a href="ch07.html"><span class="n">07</span>極限與餘極限</a>
+<a href="ch08.html"><span class="n">08</span>具體範疇與陪範疇</a>
+<a href="ch09.html"><span class="n">09</span>伴隨</a>
+<a href="ch10.html"><span class="n">10</span>幺半範疇</a>
+<a href="ch11.html"><span class="n">11</span>編織與閉範疇</a>
+<a href="ch12.html"><span class="n">12</span>預加性與阿貝爾範疇</a>
+<a href="ch13.html"><span class="n">13</span>Yoneda 引理</a>
+<a href="ch14.html"><span class="n">14</span>雙範疇與偽範疇</a>
+<a href="ch15.html"><span class="n">15</span>導出函子</a>
+<a href="ch16.html"><span class="n">16</span>局部化與提升</a>
+<a href="ch17.html" class="active"><span class="n">17</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

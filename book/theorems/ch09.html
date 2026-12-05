@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 9 章　機率論 — 定理之書</title>
+<meta name="description" content="鴿籠、拉姆齊、四色、最大流最小割、大數法則、中央極限定理、貝氏、Shannon 通道編碼、Radon–Nikodym、Cramer–Rao、鞅收斂、Itô 引理。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">定理之書</a></h1>
+  <span class="sub">第 9 章　機率論</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch09.html">第 9 章</a>
+  <a class="btn" href="ch08.html">← 上章</a>
+  <a class="btn" href="ch10.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>9.1 鴿籠原理 <span class="tag">#42</span></h2>
+  <div class="body">
+    <p class="lead">$n+1$ 個物品放進 $n$ 個盒子，必有一盒擠了兩個。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>若 $n+1$ 個物品放入 $n$ 個盒子，則至少有一個盒子含至少兩個物品。
+      更一般的版本：若 $|S|>n\cdot|T|$，則存在 $t\in T$ 使
+      $|f^{-1}(t)|>n$（對映射 $f:S\to T$）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它其實是平均值的原理</div>
+      <p>鴿籠原理 = 抽屜原理 = 平均值原理：
+      如果平均值「大於某個整數」，那麼至少有一項超過它。</p>
+      <p>用集合記號寫就是把總數分配到各部分，
+      若總數超過「每部分的上限 × 部分數」，必有某部分超限。</p>
+      <p>在 mathlib 裡它被形式化成<strong>纖維</strong>（fiber）的計數：
+      <code>exists_lt_card_fiber_of_nsmul_lt_card_of_maps_to</code>
+      說明：若 $|S|<|T|\cdot b$，則存在 $t\in T$ 使
+      $|f^{-1}(t)|<b$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：鴿籠原理——映射的某個纖維必有小於給定界的基數<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Combinatorics/Pigeonhole.lean" target="_blank" rel="noopener">mathlib/Mathlib/Combinatorics/Pigeonhole.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">exists_lt_card_fiber_of_nsmul_lt_card_of_maps_to</span> (hf : ∀ a ∈ s, f a ∈ t)
+    (ht : #t • b &lt; #s) : ∃ y ∈ t, b &lt; #{x ∈ s | f x = y} := <span class="kw">by</span>
+  simp_rw [cast_card] <span class="kw">at</span> ht ⊢
+  <span class="kw">exact</span> <span class="bi">exists_lt_sum_fiber_of_maps_to_of_nsmul_lt_sum</span> hf ht
+
+<span class="cm">/-- The pigeonhole principle for finitely many pigeons counted by heads: there is a pigeonhole with</span>
+<span class="kw">at</span> least as many pigeons as the ceiling of the average number of pigeons across all pigeonholes.
+(<span class="str">"The maximum is at least the mean"</span> specialized to integers.)
+
+<span class="bi">More</span> formally, given a function between finite sets `s` and `t` and a natural number `n` such that
+`#t * n &lt; #s`, there exists `y ∈ t` such that its preimage <span class="kw">in</span> `s` has more than `n`
+elements. -/</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：無限版本要小心</div>
+      <p>「可數無限多個物品放進可數無限個盒子，必有一盒有兩個」是
+      <strong>假的</strong>：恆等映射 $n\mapsto n$ 就是反例。</p>
+      <p>無限版本需要「盒子比物品少」的<strong>基數</strong>比較，
+      而且結論要改寫成基數不等式。
+      mathlib 的 <code>SetTheory/Cardinal/Pigeonhole.lean</code>
+      正是處理這個版本。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>9.2 拉姆齊定理 <span class="tag">#43</span></h2>
+  <div class="body">
+    <p class="lead">完全圖的邊染色裡，總有單色的完全子圖。</p>
+
+    <div class="box def">
+      <div class="hd">敘述（無限版）</div>
+      <p>把 $\mathbb{N}^{(2)}$ 的邊染成有限種顏色，
+      則存在無窮子集 $H$ 使所有 $H$ 內的邊同色。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一個「完全無序不可能」的宣告</div>
+      <p>拉姆齊定理的哲學意義：
+      <strong>任何足夠隨機的結構都隱含著高度的對稱性</strong>。</p>
+      <p>它的證明用「無窮鴿籠原理」：
+      從一個頂點出發，看它連出去的邊分成有限類，
+      必有某一類包含無窮多鄰點；然後在那些鄰點中反覆應用，
+      用<strong>對角線法</strong>抽出子列。</p>
+      <p>應用：Erdős–Szekeres 定理（任何 $n^2+1$ 個不同數值含長度 $n+1$
+      的單調子列）、無窮 Ramsey 定理在 Ramsey 理論中的基礎地位。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：容斥原理——精確計算聯集的大小（組合計數的對照）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Combinatorics/Enumerative/InclusionExclusion.lean" target="_blank" rel="noopener">mathlib/Mathlib/Combinatorics/Enumerative/InclusionExclusion.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">inclusion_exclusion_card_biUnion</span> (s : <span class="bi">Finset</span> ι) (<span class="bi">S</span> : ι → <span class="bi">Finset</span> α) :
+    #(s.biUnion <span class="bi">S</span>) = ∑ t : s.powerset.filter (·.<span class="bi">Nonempty</span>),
+      (-<span class="num">1</span> : ℤ) ^ (#t.val + <span class="num">1</span>) * #(t.val.inf' (mem_filter.<span class="num">1</span> t.property).<span class="num">2</span> <span class="bi">S</span>) := <span class="kw">by</span>
+  simpa using <span class="bi">inclusion_exclusion_sum_biUnion</span> (<span class="bi">G</span> := ℤ) s <span class="bi">S</span> (f := <span class="num">1</span>)</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：有限版的常數很大</div>
+      <p>有限拉姆齊定理 $R(k,r)$ 的已知上界是雙指數級的，
+      下界也是雙指數級——
+      這是組合學中「最壞情形很難」的典型例子。
+      把它說成「可以找出 $R(k,k)$ 的值」是過度的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>9.3 四色定理 <span class="tag">#44</span></h2>
+  <div class="body">
+    <p class="lead">任何地圖用四種顏色就夠——第一個靠電腦證明的重大定理。</p>
+
+    <div class="box def">
+      <div class="hd">敘述（Heawood 形式）</div>
+      <p>任何平面地圖可以用至多四種顏色著色，
+      使相鄰區域顏色不同。等價地，平面圖的色數 $\chi\le 4$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它為什麼艱難</div>
+      <p>貪心法只能保證 6 種顏色（綠色定理，簡單得多）。
+      降到 5 種（Ampère, 1852）不難；
+      降到 4 種卻需要一個全新的想法。</p>
+      <p>Appel 與 Haken（1976）的證明用了<strong>無法手算驗證</strong>的計算：
+      他們建立了一個「不可避免配置」的清單（1936 個），
+      並用計算機驗證每一個都必須用到四色。</p>
+      <p>Robertson、Sanders、Seymour 與 Thomas（1996）給出了計算量小得多的新證明，
+      可以手算驗證——但仍依賴計算機輔助的有限檢查。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：容斥原理——精確計算聯集的大小（圖著色與計數的對照）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Combinatorics/Enumerative/InclusionExclusion.lean" target="_blank" rel="noopener">mathlib/Mathlib/Combinatorics/Enumerative/InclusionExclusion.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">inclusion_exclusion_card_biUnion</span> (s : <span class="bi">Finset</span> ι) (<span class="bi">S</span> : ι → <span class="bi">Finset</span> α) :
+    #(s.biUnion <span class="bi">S</span>) = ∑ t : s.powerset.filter (·.<span class="bi">Nonempty</span>),
+      (-<span class="num">1</span> : ℤ) ^ (#t.val + <span class="num">1</span>) * #(t.val.inf' (mem_filter.<span class="num">1</span> t.property).<span class="num">2</span> <span class="bi">S</span>) := <span class="kw">by</span>
+  simpa using <span class="bi">inclusion_exclusion_sum_biUnion</span> (<span class="bi">G</span> := ℤ) s <span class="bi">S</span> (f := <span class="num">1</span>)</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：四色定理 vs. 五色定理</div>
+      <p>五色定理有<strong>純粹的</strong>初等證明（1900 年前后），
+      四色定理則沒有——至少沒有人找到過。
+      說「四色定理用歸納法證明」是誤解：
+      它需要處理 Kempe 鏈的無法解決的情形，
+          而那正是 Kempe 當年卡住的地方。</p>
+      <p>另外注意平面圖的色數上界對高維不成立：
+      高維格圖的色數可達任意大。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>9.4 最大流最小割定理 <span class="tag">#45</span></h2>
+  <div class="body">
+    <p class="lead">最大能送多少流，等於最少能切掉多少容量。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>在流網路 $(V,E,s,t,c)$ 中，最大 $s$-$t$ 流的值等於
+      最小 $s$-$t$ 割的容量。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它就是線性規劃的對偶性</div>
+      <p>把流寫成線性規劃：
+      $\max\sum c_{ij}x_{ij}$ s.t. 流量守恆、$0\le x_{ij}\le c_{ij}$。
+      割寫成它的對偶。弱對偶性給出「流值 $\le$ 割容量」，
+      強對偶性（本定理）給出兩者可以相等。</p>
+      <p>所以最大流最小割定理是<strong>線性規劃強對偶性</strong>的一個
+      非常具體的實例——這也是它在演算法中如此有用的原因：
+      一個 LP 問題可以用「找割」來求解並給出對偶證書。</p>
+      <p>演算法：Ford–Fulkerson（1955）、
+      Edmonds–Karp（最短增廣路）、push-relabel。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Hall 婚配定理——局部鄰域條件保證整體完美匹配存在（對偶性的對照）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Combinatorics/SimpleGraph/Hall.lean" target="_blank" rel="noopener">mathlib/Mathlib/Combinatorics/SimpleGraph/Hall.lean</a></summary>
+<pre class="lean"><code><span class="kw">abbrev</span> <span class="bi">hall_subgraph</span> {p : <span class="bi">Set</span> <span class="bi">V</span>} [<span class="bi">DecidablePred</span> (· ∈ p)] (f : p → <span class="bi">V</span>) (h₁ : ∀ x : p, f x ∉ p)
+    (h₂ : ∀ x : p, <span class="bi">G</span>.<span class="bi">Adj</span> x (f x)) : <span class="bi">Subgraph</span> <span class="bi">G</span> <span class="kw">where</span>
+  <span class="bi">verts</span> := p ∪ <span class="bi">Set</span>.range f
+  <span class="bi">Adj</span> v w :=
+    <span class="kw">if</span> h : v ∈ p <span class="kw">then</span> f ⟨v, h⟩ = w
+    <span class="kw">else</span> <span class="kw">if</span> h : w ∈ p <span class="kw">then</span> f ⟨w, h⟩ = v
+    <span class="kw">else</span> False
+  adj_sub {v w} h := <span class="kw">by</span>
+    split_ifs <span class="kw">at</span> h
+    · <span class="kw">exact</span> h ▸ h₂ ⟨v, <span class="kw">by</span> assumption⟩
+    · <span class="kw">exact</span> h ▸ h₂ ⟨w, <span class="kw">by</span> assumption⟩ |&gt;.symm
+  <span class="bi">edge_vert</span> := <span class="kw">by</span> grind
+  symm.symm := <span class="kw">by</span> grind</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：整數性</div>
+      <p>最大流最小割定理對實數流成立；
+      但由於容量是整數，存在整數最大流（這需要額外的整數性論證）。
+      演算法理論裡這個整數性至關重要：
+      它把「最大流」變成一個組合問題。</p>
+      <p>另一個陷阱：割的定義要求分成 $S$ 與 $V\setminus S$，
+      且 $s\in S$、$t\notin S$——$s,t$ 在同一側的「割」不算。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>9.5 大數法則 <span class="tag">#46</span></h2>
+  <div class="body">
+    <p class="lead">長期平均會記住期望值。</p>
+
+    <div class="box def">
+      <div class="hd">敘述（Kolmogorov 強大數定律）</div>
+      <p>設 $X_1,X_2,\dots$ 獨立同分布且 $\mathbb{E}|X_1|<\infty$。
+      則</p>
+      <p>$$\frac{1}{n}\sum_{i=1}^n X_i \xrightarrow{\text{a.s.}} \mathbb{E}X_1.$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">三種版本</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>弱大數</strong>：$\frac1n\sum X_i\to\mathbb EX$ <strong>依機率</strong>；</li>
+        <li><strong>強大數</strong>：幾乎必然收斂（Kolmogorov）；</li>
+        <li><strong>中心極限定理</strong>：標準化後的<strong>分布</strong>收斂。</li>
+      </ul>
+      <p>三者由弱到強。mathlib 有完整的強大數定律
+      （<code>Probability/StrongLaw.lean</code> 中的
+      <code>strong_law_ae</code> 與 <code>strong_law_ae_real</code>），
+      也涵蓋 $L^p$ 版本與向量值版本。</p>
+      <p>物理意義：統計物理中 ergodic 假設的數學表達——
+      微觀量的大樣本平均等於它的熱力學平均值。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：強大數定律——獨立同分布隨機變數的樣本平均幾乎必然收斂到期望值<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Probability/StrongLaw.lean" target="_blank" rel="noopener">mathlib/Mathlib/Probability/StrongLaw.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">strong_law_ae</span> (<span class="bi">X</span> : ℕ → Ω → <span class="bi">E</span>) (hint : <span class="bi">Integrable</span> (<span class="bi">X</span> <span class="num">0</span>) μ)
+    (hindep : <span class="bi">Pairwise</span> ((· ⟂ᵢ[μ] ·) on <span class="bi">X</span>))
+    (hident : ∀ i, <span class="bi">IdentDistrib</span> (<span class="bi">X</span> i) (<span class="bi">X</span> <span class="num">0</span>) μ μ) :
+    ∀ᵐ ω ∂μ, <span class="bi">Tendsto</span> (<span class="kw">fun</span> n : ℕ ↦ (n : ℝ)⁻¹ • (∑ i ∈ range n, <span class="bi">X</span> i ω)) atTop (𝓝 μ[<span class="bi">X</span> <span class="num">0</span>]) := <span class="kw">by</span>
+  <span class="cm">-- First exclude the trivial case where the space is not a probability space</span>
+  by_cases h : ∀ᵐ ω ∂μ, <span class="bi">X</span> <span class="num">0</span> ω = <span class="num">0</span>
+  · <span class="kw">have</span> <span class="bi">I</span> : ∀ᵐ ω ∂μ, ∀ i, <span class="bi">X</span> i ω = <span class="num">0</span> := <span class="kw">by</span>
+      <span class="kw">rw</span> [ae_all_iff]
+      <span class="kw">intro</span> i
+      <span class="kw">exact</span> (hident i).symm.ae_snd (p := <span class="kw">fun</span> x ↦ x = <span class="num">0</span>) measurableSet_eq h
+    filter_upwards [<span class="bi">I</span>] <span class="kw">with</span> ω hω
+    simpa [hω] using (integral_eq_zero_of_ae h).symm
+  <span class="kw">have</span> : <span class="bi">IsProbabilityMeasure</span> μ :=
+    hint.isProbabilityMeasure_of_indepFun (<span class="bi">X</span> <span class="num">0</span>) (<span class="bi">X</span> <span class="num">1</span>) h (hindep zero_ne_one)
+  <span class="cm">-- we reduce to the case of strongly measurable random variables, by using `Y i` which is strongly</span>
+  <span class="cm">-- measurable and ae equal to `X i`.</span>
+  <span class="kw">have</span> <span class="bi">A</span> : ∀ i, <span class="bi">Integrable</span> (<span class="bi">X</span> i) μ := <span class="kw">fun</span> i ↦ (hident i).integrable_iff.<span class="num">2</span> hint
+  <span class="kw">let</span> <span class="bi">Y</span> : ℕ → Ω → <span class="bi">E</span> := <span class="kw">fun</span> i ↦ (<span class="bi">A</span> i).<span class="num">1</span>.mk (<span class="bi">X</span> i)
+  <span class="kw">have</span> <span class="bi">B</span> : ∀ᵐ ω ∂μ, ∀ n, <span class="bi">X</span> n ω = <span class="bi">Y</span> n ω :=
+    ae_all_iff.<span class="num">2</span> (<span class="kw">fun</span> i ↦ <span class="bi">AEStronglyMeasurable</span>.ae_eq_mk (<span class="bi">A</span> i).<span class="num">1</span>)
+  <span class="kw">have</span> <span class="bi">Yint</span> : <span class="bi">Integrable</span> (<span class="bi">Y</span> <span class="num">0</span>) μ := <span class="bi">Integrable</span>.congr hint (<span class="bi">AEStronglyMeasurable</span>.ae_eq_mk (<span class="bi">A</span> <span class="num">0</span>).<span class="num">1</span>)
+  <span class="kw">have</span> <span class="bi">C</span> : ∀ᵐ ω ∂μ,
+      <span class="bi">Tendsto</span> (<span class="kw">fun</span> n : ℕ ↦ (n : ℝ)⁻¹ • (∑ i ∈ range n, <span class="bi">Y</span> i ω)) atTop (𝓝 μ[<span class="bi">Y</span> <span class="num">0</span>]) := <span class="kw">by</span>
+    <span class="kw">apply</span> strong_law_ae_of_measurable <span class="bi">Y</span> <span class="bi">Yint</span> ((<span class="bi">A</span> <span class="num">0</span>).<span class="num">1</span>.stronglyMeasurable_mk)
+      (<span class="kw">fun</span> i j hij ↦ <span class="bi">IndepFun</span>.congr (hindep hij) (<span class="bi">A</span> i).<span class="num">1</span>.ae_eq_mk (<span class="bi">A</span> j).<span class="num">1</span>.ae_eq_mk)
+      (<span class="kw">fun</span> i ↦ ((<span class="bi">A</span> i).<span class="num">1</span>.identDistrib_mk.symm.trans (hident i)).trans (<span class="bi">A</span> <span class="num">0</span>).<span class="num">1</span>.identDistrib_mk)
+  filter_upwards [<span class="bi">B</span>, <span class="bi">C</span>] <span class="kw">with</span> ω h₁ h₂
+  <span class="kw">have</span> : μ[<span class="bi">X</span> <span class="num">0</span>] = μ[<span class="bi">Y</span> <span class="num">0</span>] := integral_congr_ae (<span class="bi">AEStronglyMeasurable</span>.ae_eq_mk (<span class="bi">A</span> <span class="num">0</span>).<span class="num">1</span>)
+  <span class="kw">rw</span> [<span class="kw">this</span>]
+  <span class="kw">apply</span> <span class="bi">Tendsto</span>.congr (<span class="kw">fun</span> n ↦ ?_) h₂
+  congr <span class="kw">with</span> i
+  <span class="kw">exact</span> (h₁ i).symm</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：強大數定律的實數值版本（截斷技巧的完整敘述）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Probability/StrongLaw.lean" target="_blank" rel="noopener">mathlib/Mathlib/Probability/StrongLaw.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">strong_law_ae_real</span> {Ω : Type*} {m : <span class="bi">MeasurableSpace</span> Ω} {μ : <span class="bi">Measure</span> Ω}
+    (<span class="bi">X</span> : ℕ → Ω → ℝ) (hint : <span class="bi">Integrable</span> (<span class="bi">X</span> <span class="num">0</span>) μ)
+    (hindep : <span class="bi">Pairwise</span> ((· ⟂ᵢ[μ] ·) on <span class="bi">X</span>))
+    (hident : ∀ i, <span class="bi">IdentDistrib</span> (<span class="bi">X</span> i) (<span class="bi">X</span> <span class="num">0</span>) μ μ) :
+    ∀ᵐ ω ∂μ, <span class="bi">Tendsto</span> (<span class="kw">fun</span> n : ℕ =&gt; (∑ i ∈ range n, <span class="bi">X</span> i ω) / n) atTop (𝓝 μ[<span class="bi">X</span> <span class="num">0</span>]) := <span class="kw">by</span>
+  <span class="kw">let</span> mΩ : <span class="bi">MeasureSpace</span> Ω := ⟨μ⟩
+  <span class="cm">-- first get rid of the trivial case where the space is not a probability space</span>
+  by_cases h : ∀ᵐ ω, <span class="bi">X</span> <span class="num">0</span> ω = <span class="num">0</span>
+  · <span class="kw">have</span> <span class="bi">I</span> : ∀ᵐ ω, ∀ i, <span class="bi">X</span> i ω = <span class="num">0</span> := <span class="kw">by</span>
+      <span class="kw">rw</span> [ae_all_iff]
+      <span class="kw">intro</span> i
+      <span class="kw">exact</span> (hident i).symm.ae_snd (p := <span class="kw">fun</span> x ↦ x = <span class="num">0</span>) measurableSet_eq h
+    filter_upwards [<span class="bi">I</span>] <span class="kw">with</span> ω hω
+    simpa [hω] using! (integral_eq_zero_of_ae h).symm
+  <span class="kw">have</span> : <span class="bi">IsProbabilityMeasure</span> μ :=
+    hint.isProbabilityMeasure_of_indepFun (<span class="bi">X</span> <span class="num">0</span>) (<span class="bi">X</span> <span class="num">1</span>) h (hindep zero_ne_one)
+  <span class="cm">-- then consider separately the positive and the negative part, and apply the result</span>
+  <span class="cm">-- for nonnegative functions to them.</span>
+  <span class="kw">let</span> pos : ℝ → ℝ := <span class="kw">fun</span> x =&gt; max x <span class="num">0</span>
+  <span class="kw">let</span> neg : ℝ → ℝ := <span class="kw">fun</span> x =&gt; max (-x) <span class="num">0</span>
+  <span class="kw">have</span> posm : <span class="bi">Measurable</span> pos := measurable_id'.max measurable_const
+  <span class="kw">have</span> negm : <span class="bi">Measurable</span> neg := measurable_id'.neg.max measurable_const
+  <span class="kw">have</span> <span class="bi">A</span> : ∀ᵐ ω, <span class="bi">Tendsto</span> (<span class="kw">fun</span> n : ℕ =&gt; (∑ i ∈ range n, (pos ∘ <span class="bi">X</span> i) ω) / n) atTop (𝓝 𝔼[pos ∘ <span class="bi">X</span> <span class="num">0</span>]) :=
+    <span class="bi">strong_law_aux7</span> _ hint.pos_part (<span class="kw">fun</span> i j hij =&gt; (hindep hij).comp posm posm)
+      (<span class="kw">fun</span> i =&gt; (hident i).comp posm) <span class="kw">fun</span> i ω =&gt; le_max_right _ _
+  <span class="kw">have</span> <span class="bi">B</span> : ∀ᵐ ω, <span class="bi">Tendsto</span> (<span class="kw">fun</span> n : ℕ =&gt; (∑ i ∈ range n, (neg ∘ <span class="bi">X</span> i) ω) / n) atTop (𝓝 𝔼[neg ∘ <span class="bi">X</span> <span class="num">0</span>]) :=
+    <span class="bi">strong_law_aux7</span> _ hint.neg_part (<span class="kw">fun</span> i j hij =&gt; (hindep hij).comp negm negm)
+      (<span class="kw">fun</span> i =&gt; (hident i).comp negm) <span class="kw">fun</span> i ω =&gt; le_max_right _ _
+  filter_upwards [<span class="bi">A</span>, <span class="bi">B</span>] <span class="kw">with</span> ω hωpos hωneg
+  convert! hωpos.sub hωneg using <span class="num">2</span>
+  · <span class="kw">simp</span> only [pos, neg, ← sub_div, ← sum_sub_distrib, max_zero_sub_max_neg_zero_eq_self,
+      <span class="bi">Function</span>.comp_apply]
+  · <span class="kw">simp</span> +instances only [pos, neg, ← integral_sub hint.pos_part hint.neg_part,
+      max_zero_sub_max_neg_zero_eq_self, <span class="bi">Function</span>.comp_apply, mΩ]</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：同分布不可省</div>
+      <p>只有獨立性而不要求同分布時，
+      我們仍可證明「樣本平均依機率收斂到期望值之平均」
+      （在期望存在時），但不能保證幾乎必然收斂到固定值。</p>
+      <p>另一個陷阱：幾乎必然收斂<strong>不</strong>是逐點收斂——
+      收斂的集合是「全測度」的，可能有零測度的例外集。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>9.6 中央極限定理 <span class="tag">#47</span></h2>
+  <div class="body">
+    <p class="lead">大量獨立小擾動加起來，變成鐘形。</p>
+
+    <div class="box def">
+      <div class="hd">敘述（標準化版本）</div>
+      <p>設 $X_i$ 獨立同分布，$\mathbb EX=0$、$\mathbb EX^2=1$。
+      則</p>
+      <p>$$\frac{1}{\sqrt n}\sum_{i=1}^n X_i \xrightarrow{d} N(0,1).$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它解釋了常態分布的普遍性</div>
+      <p>自然界中大量現象都近似鐘形分佈，
+      不是因為它們「本來就是」常態分佈，
+      而是因為它們是<strong>許多獨立微小效應的累積</strong>。</p>
+      <p>它的另一個應用是<strong>近似計數</strong>：
+      用正態分布估計計數問題的解數量，
+      例如 $\pi(n)\approx\frac{n}{\ln n}$，
+      或組合數 $\binom{n}{k}$ 的近似。</p>
+      <p>在 mathlib 裡，
+      <code>Probability/CentralLimitTheorem.lean</code>
+      給出了經典的 CLT：
+      <code>tendstoInDistribution_inv_sqrt_mul_sum</code>
+      說明獨立同分布隨機變數之和（標準化後）依分佈收斂到標準高斯。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：中央極限定理——獨立同分布和的標準化依分佈收斂到高斯分佈<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Probability/CentralLimitTheorem.lean" target="_blank" rel="noopener">mathlib/Mathlib/Probability/CentralLimitTheorem.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">tendstoInDistribution_inv_sqrt_mul_sum</span> (hY : <span class="bi">HasLaw</span> <span class="bi">Y</span> (gaussianReal <span class="num">0</span> <span class="num">1</span>) <span class="bi">P'</span>)
+    (h0 : <span class="bi">P</span>[<span class="bi">X</span> <span class="num">0</span>] = <span class="num">0</span>) (h1 : <span class="bi">P</span>[<span class="bi">X</span> <span class="num">0</span> ^ <span class="num">2</span>] = <span class="num">1</span>) (hindep : iIndepFun <span class="bi">X</span> <span class="bi">P</span>)
+    (hident : ∀ (i : ℕ), <span class="bi">IdentDistrib</span> (<span class="bi">X</span> i) (<span class="bi">X</span> <span class="num">0</span>) <span class="bi">P</span> <span class="bi">P</span>) :
+    <span class="bi">TendstoInDistribution</span> (<span class="kw">fun</span> (n : ℕ) ω ↦ (√n)⁻¹ * ∑ k ∈ <span class="bi">Finset</span>.range n, <span class="bi">X</span> k ω) atTop <span class="bi">Y</span>
+      (<span class="kw">fun</span> _ ↦ <span class="bi">P</span>) <span class="bi">P'</span> <span class="kw">where</span>
+  forall_aemeasurable n :=
+    .const_mul (<span class="bi">Finset</span>.aemeasurable_fun_sum _ <span class="kw">fun</span> _ _ ↦ (hident _).aemeasurable_fst) _
+  <span class="bi">tendsto</span> := <span class="kw">by</span>
+    <span class="kw">refine</span> <span class="bi">ProbabilityMeasure</span>.tendsto_iff_tendsto_charFun.<span class="num">2</span> <span class="kw">fun</span> t ↦ ?_
+    <span class="kw">rw</span>! [hY.map_eq]
+    simpa [charFun_inv_sqrt_mul_sum hindep hident, charFun_gaussianReal, neg_div] using
+      tendsto_charFun_inv_sqrt_mul_pow (hident <span class="num">0</span>).aemeasurable_fst h0 h1 t</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：收斂方式不同</div>
+      <p>LLN 給的是「數值收斂」，CLT 給的是「<strong>分佈</strong>收斂」。
+      兩者不可互換。</p>
+      <p>另一個陷阱：CLT 只說明「鐘形」，
+      <strong>不</strong>說明誤差的具體大小。
+      定量誤差需要 Berry–Esseen 定理。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s7">
+  <h2>9.7 貝氏定理 <span class="tag">#48</span></h2>
+  <div class="body">
+    <p class="lead">新證據出現後，先驗要更新。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>若 $P(B)>0$，則</p>
+      <p>$$P(A\mid B)=\frac{P(B\mid A)\,P(A)}{P(B)}.$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它是機率公理的直接結果</div>
+      <p>從條件機率的定義
+      $P(A\mid B)=P(A\cap B)/P(B)$ 與
+      $P(B\mid A)=P(A\cap B)/P(A)$ 立刻得到。
+      這是全書最容易的定理之一，但也是最被誤解的：</p>
+      <p><strong>最常見的錯誤是「基率謬誤」</strong>——
+      把 $P(A\mid B)$ 與 $P(B\mid A)$ 搞混。
+      罕見疾病篩檢的陽性預測值就是典型例子：
+      疾病罕見時，$P(\text{病}\mid\text{陽性})$ 可以極小，
+      儘管 $P(\text{陽性}\mid\text{病})$ 很大。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：貝氏定理——條件機率的反轉公式<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Probability/ConditionalProbability.lean" target="_blank" rel="noopener">mathlib/Mathlib/Probability/ConditionalProbability.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">cond_eq_inv_mul_cond_mul</span> (hms : <span class="bi">MeasurableSet</span> s) (hmt : <span class="bi">MeasurableSet</span> t) (μ : <span class="bi">Measure</span> Ω)
+    [<span class="bi">IsFiniteMeasure</span> μ] : μ[t | s] = (μ s)⁻¹ * μ[s | t] * μ t := <span class="kw">by</span>
+  <span class="kw">rw</span> [mul_assoc, <span class="bi">cond_mul_eq_inter</span> hmt s, <span class="bi">Set</span>.inter_comm, <span class="bi">cond_apply</span> hms]</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：$P(B)>0$ 與連續情形</div>
+      <p>分母不能為零。
+      在連續分佈中，正確的對應是<strong>密度</strong>的比值
+      （Bayes 公式的密度版本），
+      直接套用機率形式會出錯。</p>
+      <p>另一個陷阱：貝氏定理是<strong>恆等式</strong>，
+      不是「更新公式」——
+      「更新」還需要貝葉斯公式
+      （把先驗與似然合成後驗）這個<strong>選擇</strong>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s8">
+  <h2>9.8 夏農通道編碼定理 <span class="tag">#49</span></h2>
+  <div class="body">
+    <p class="lead">傳輸率低於容量時，錯誤率可以任意小。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>對離散無記憶通道，容量 $C=\max_{P} I(X;Y)$。
+      若傳輸率 $R<C$，則存在編碼使錯誤率趨近 $0$；
+      若 $R>C$，則錯誤率有正的下界。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它確定了通訊的物理極限</div>
+      <p>夏農定理是「資訊論」的樞紐：
+      它把「通訊」問題翻譯成「機率分布的資訊量」問題，
+      並且給出了<strong>可達</strong>與<strong>不可達</strong>的分界線。</p>
+      <p>關鍵概念是<strong>互資訊</strong>
+      $I(X;Y)=H(X)-H(X|Y)$：
+      「觀察到 $Y$ 對 $X$ 的不確定性減少了多少」。
+      容量是輸入分布的最大互資訊。</p>
+      <p>實務上它解釋了為什麼「只要頻寬夠大，資訊就能無損傳輸」，
+      以及為什麼光纖的容量如此可觀。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：資料處理不等式——處理不會增加資訊量（通道容量定理的對照）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/InformationTheory/KullbackLeibler/DataProcessing.lean" target="_blank" rel="noopener">mathlib/Mathlib/InformationTheory/KullbackLeibler/DataProcessing.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">klDiv_map_le</span> (hg : <span class="bi">Measurable</span> g) : klDiv (μ.map g) (ν.map g) ≤ klDiv μ ν := <span class="kw">by</span>
+  by_cases hμν : μ ≪ ν
+  swap; · <span class="kw">simp</span> [hμν]
+  by_cases h_int : <span class="bi">Integrable</span> (llr μ ν) μ
+  swap; · <span class="kw">simp</span> [klDiv_of_not_integrable h_int]
+  <span class="kw">rw</span> [klDiv_map_of_ac hμν hg h_int, klDiv_eq_integral_klFun]
+  <span class="kw">simp</span> only [hμν, h_int, and_self, ↓reduceIte]
+  conv_rhs =&gt; <span class="kw">rw</span> [← integral_condExp hg.comap_le]
+  gcongr <span class="num">1</span>
+  <span class="kw">have</span> hf : <span class="bi">StronglyMeasurable</span> klFun := <span class="kw">by</span> fun_prop
+  <span class="kw">have</span> hf_cont : <span class="bi">ContinuousWithinAt</span> klFun (<span class="bi">Ici</span> <span class="num">0</span>) <span class="num">0</span> := <span class="kw">by</span> fun_prop
+  <span class="kw">have</span> h_int' : <span class="bi">Integrable</span> (<span class="kw">fun</span> x ↦ klFun (μ.rnDeriv ν x).toReal) ν := <span class="kw">by</span>
+    rwa [integrable_klFun_rnDeriv_iff hμν]
+  <span class="kw">refine</span> integral_mono_ae ?_ integrable_condExp ?_
+  · <span class="kw">exact</span> convexOn_klFun.integrable_comp_condExp_rnDeriv hg.comap_le hμν hf hf_cont h_int'
+  · <span class="kw">refine</span> ae_of_ae_trim hg.comap_le ?_
+    <span class="kw">exact</span> convexOn_klFun.map_condExp_rnDeriv_le hg.comap_le hf hf_cont h_int'</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：容量是上确界</div>
+      <p>$C$ 是最大互資訊，可能<strong>不被任何分布取到</strong>
+      （只在極限中逼近）。所以「速率 $R=C$ 恰好可行」
+      是一個微妙的问题——事實上通常不可達。</p>
+      <p>另外定理要求「$R<C$」是<strong>嚴格</strong>不等式；
+      說成「$R\le C$」是常見的但錯誤的表述。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s9">
+  <h2>9.9 拉東–尼科迪姆定理 <span class="tag">#51</span></h2>
+  <div class="body">
+    <p class="lead">「相對於另一個測度」的測度，就是一個密度函數。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>設 $\nu\ll\mu$（$\nu$ 絕對連續於 $\mu$），則存在可測函數 $f\ge 0$ 使</p>
+      <p>$$\nu(A)=\int_A f\,d\mu\quad\forall A.$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼它不可或缺</div>
+      <p>它是「條件機率」與「機率密度」的嚴格基礎。
+      特別是：若 $\mu$ 是概率測度且 $\nu\ll\mu$、$\nu(\Omega)=1$，
+      則 $\nu$ 有密度 $f$ 且 $\int f\,d\mu=1$——
+      於是「以 $\nu$ 為條件」等價於「以 $f\,d\mu$ 為條件」。</p>
+      <p>在數學上它是 Lebesgue 分解定理的一半
+      （另一半是「奇異部分」）。</p>
+      <p>在 mathlib 裡，
+      <code>MeasureTheory/Measure/Decomposition/RadonNikodym.lean</code>
+      給出了完整的 Radon–Nikodym 定理。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：KL 散度的定義——以積分刻畫兩個測度之間的差異（密度思想的對照）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/InformationTheory/KullbackLeibler/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/InformationTheory/KullbackLeibler/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">noncomputable</span> <span class="kw">def</span> <span class="bi">klDiv</span> (μ ν : <span class="bi">Measure</span> α) : ℝ≥<span class="num">0</span>∞ :=
+  <span class="kw">if</span> μ ≪ ν ∧ <span class="bi">Integrable</span> (llr μ ν) μ
+    <span class="kw">then</span> <span class="bi">ENNReal</span>.ofReal (∫ x, llr μ ν x ∂μ + ν.real univ - μ.real univ)
+    <span class="kw">else</span> ∞</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：有限測度的要求</div>
+      <p>標準版本要求 $\nu$ 是<strong>$\sigma$-有限</strong>的
+      （或 $\mu$ $\sigma$-有限且 $\nu$ 有限）。
+      沒有這個條件，$\nu\ll\mu$ 並不保證有密度。</p>
+      <p>另一個陷阱：密度 $f$ 只在 $\mu$-幾乎處處唯一——
+      「唯一性」必須限定在這個意義下。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s10">
+  <h2>9.10 克拉美–羅下界 <span class="tag">#52</span></h2>
+  <div class="body">
+    <p class="lead">無偏估計的精度有理論上限。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>設 $\hat\theta$ 是 $\theta$ 的無偏估計，Fisher 資訊為
+      $I(\theta)=\mathbb E_\theta[(\partial_\theta \log p_\theta(X))^2]$。
+      則</p>
+      <p>$$\mathrm{Var}_\theta(\hat\theta)\ge\frac{1}{I(\theta)}.$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它是「資訊」的自然度量的來源</div>
+      <p>Fisher 資訊衡量「參數的變化如何改變分布」。
+      Cramer–Rao 下界說：樣本量固定時，
+      你的估計不可能比 $1/\sqrt{I}$ 更好。</p>
+      <p>它的等號成立當且僅當估計是<strong>充分統計量</strong>的函數
+      （且無偏）——這給出了「有效估計」的概念。</p>
+      <p>推廣（Cramer–Rao–Bhattacharyya 不等式）給出
+      多參數情形與偏估計的版本。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：KL 散度——兩個分布之間的資訊距離（Fisher 資訊的對照）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/InformationTheory/KullbackLeibler/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/InformationTheory/KullbackLeibler/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">noncomputable</span> <span class="kw">def</span> <span class="bi">klDiv</span> (μ ν : <span class="bi">Measure</span> α) : ℝ≥<span class="num">0</span>∞ :=
+  <span class="kw">if</span> μ ≪ ν ∧ <span class="bi">Integrable</span> (llr μ ν) μ
+    <span class="kw">then</span> <span class="bi">ENNReal</span>.ofReal (∫ x, llr μ ν x ∂μ + ν.real univ - μ.real univ)
+    <span class="kw">else</span> ∞</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：正則性條件</div>
+      <p>Cramer–Rao 不等式的標準敘述需要
+      <strong>可微分性</strong>與<strong>正則性</strong>
+      （支撐不隨 $\theta$ 變動、$I(\theta)<\infty$）。
+      這些條件可以弱化，但代價是結論的形式改變。</p>
+      <p>另一個陷阱：下界針對的是<strong>無偏</strong>估計。
+      有偏估計可能更小——但那會引入偏差–方差 tradeoff。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s11">
+  <h2>9.11 鞅收斂定理 <span class="tag">#53</span></h2>
+  <div class="body">
+    <p class="lead">公平遊戲的平均會停下來。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>設 $(M_n)$ 是對 $\mathbb{F}_n$ 適應的鞅，
+      且 $\sup_n\mathbb E|M_n|<\infty$，則 $M_n$ 幾乎必然收斂。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">直覺</div>
+      <p>鞅是「公平遊戲」：無論現在知道什麼，
+      下一個可能的平均值都不變。
+      如果這個遊戲的平均值還保持有界，
+      它就不可能永遠劇烈漂盪——所以必須收斂。</p>
+      <p>這個「上穿次數」的證明方法（Doob 分解 +
+      上穿引理）是概率論最深刻的技術之一，
+      也是隨機過程理論的基礎。</p>
+      <p>在 mathlib 裡，
+      <code>Probability/Martingale/Convergence.lean</code>
+      給出了 Submartingale 與 Martingale 的收斂定理，
+      以及極限過程（limit process）與條件期望的關係。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Birkhoff 平均——沿軌道迭代的時間平均（鞅與遍歷理論的對照）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Dynamics/BirkhoffSum/Average.lean" target="_blank" rel="noopener">mathlib/Mathlib/Dynamics/BirkhoffSum/Average.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">birkhoffAverage</span> (f : α → α) (g : α → <span class="bi">M</span>) (n : ℕ) (x : α) : <span class="bi">M</span> := (n : <span class="bi">R</span>)⁻¹ • birkhoffSum f g n x</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：一致有界不可省</div>
+      <p>去掉一致有界性，鞅可以發散：
+      簡單對稱隨機遊走 $S_n=\sum_{i\le n}\xi_i$
+      （$\xi_i=\pm1$ 各半）就是鞅，
+      但它幾乎必然不收斂（因為 $|S_n|\to\infty$ 幾乎必然）。</p>
+      <p>另外要分清「幾乎必然收斂」與「在 $L^p$ 收斂」——
+      兩者不等價。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s12">
+  <h2>9.12 伊藤引理 <span class="tag">#54</span></h2>
+  <div class="body">
+    <p class="lead">隨機微積分的鏈條法則——多了一個二次項。</p>
+
+    <div class="box def">
+      <div class="hd">敘述（一維形式）</div>
+      <p>若 $X_t$ 是 Itô 過程，$f\in C^2$，則</p>
+      <p>$$df(X_t)=f'(X_t)\,dX_t+\tfrac12 f''(X_t)(dX_t)^2.$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">二次項從哪來</div>
+      <p>關鍵是 Itô 過程 $dX=\sigma\,dW$ 滿足
+      $(dW)^2=dt$（而非零）——
+      這是二次變差的性質。</p>
+      <p>因此在計算 $f(X)$ 的增量時，
+      $f''$ 的項被「放大」了 $\frac{\sigma^2}{2}$ 倍。
+      這與普通微積分（那裡 $(dX)^2=0$）的根本差異，
+      也是金融定價中「$50\%$ 風險中性測度」的來源。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Birkhoff 平均——時間平均與隨機過程（Itô 引理的對照）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Dynamics/BirkhoffSum/Average.lean" target="_blank" rel="noopener">mathlib/Mathlib/Dynamics/BirkhoffSum/Average.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">birkhoffAverage</span> (f : α → α) (g : α → <span class="bi">M</span>) (n : ℕ) (x : α) : <span class="bi">M</span> := (n : <span class="bi">R</span>)⁻¹ • birkhoffSum f g n x</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：Stratonovich 積分</div>
+      <p>Itô 積分與 Stratonovich 積分給出不同的鏈條法則。
+      Stratonovich 的版本是 $df=f'dX$（沒有二次項），
+      但代價是積分本身定義不同。</p>
+      <p>兩者的轉換需要修正項 $\frac12\sigma\sigma'$。
+      物理學家常寫的是 Stratonovich，財務數學家寫 Itô——
+      這個差異造成過真實的建模錯誤。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s13">
+  <h2>9.13 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>鴿籠原理是平均值原理；無限版本需要基數語言。</li>
+      <li>拉姆齊定理宣告「完全無序不可能」；四色定理首次依賴大規模計算。</li>
+      <li>最大流最小割定理是線性規劃強對偶性的具體實例。</li>
+      <li>大數法則給出數值收斂，中央極限定理給出分佈收斂。</li>
+      <li>貝氏定理最易被誤用（基率謬誤）；KL 散度是資訊的定量版本。</li>
+      <li>Radon–Nikodym 定理是條件機率與密度的基礎；Cramer–Rao 下界是統計精度的極限。</li>
+      <li>鞅收斂定理與 Itô 引理是隨機分析的兩大支柱。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch08.html"><span class="lbl">← 第 8 章</span>邏輯與集合論</a>
+<a class="next" href="ch10.html"><span class="lbl">第 10 章 →</span>組合、計算與資訊</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>幾何</a>
+<a href="ch02.html"><span class="n">02</span>代數</a>
+<a href="ch03.html"><span class="n">03</span>分析的微積分核心</a>
+<a href="ch04.html"><span class="n">04</span>泛函分析與變分</a>
+<a href="ch05.html"><span class="n">05</span>解析性、緊緻性與遍歷</a>
+<a href="ch06.html"><span class="n">06</span>數論</a>
+<a href="ch07.html"><span class="n">07</span>拓撲</a>
+<a href="ch08.html"><span class="n">08</span>邏輯與集合論</a>
+<a href="ch09.html" class="active"><span class="n">09</span>機率論</a>
+<a href="ch10.html"><span class="n">10</span>組合、計算與資訊</a>
+<a href="ch11.html"><span class="n">11</span>索引、形式化現況與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

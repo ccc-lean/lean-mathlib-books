@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 13 章　命題與邏輯 — Lean 4 詳解</title>
+<meta name="description" content="邏輯的譯碼、量詞順序與建構／經典。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">Lean 4 詳解</a></h1>
+  <span class="sub">第 13 章　命題與邏輯</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch13.html">第 13 章</a>
+  <a class="btn" href="ch12.html">← 上章</a>
+  <a class="btn" href="ch14.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>13.1 邏輯的譯碼 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把邏輯記號翻譯成 Lean 的型別。</p>
+
+    <div class="box note">
+      <div class="hd">對照表</div>
+      <div class="math-block">$$\begin{array}{c|c}\text{數學}&\text{Lean}\\\hline
+      P\land Q & P\land Q\\
+      P\lor Q & P\lor Q\\
+      P\Rightarrow Q & P\to Q\\
+      P\leftrightarrow Q & P\leftrightarrow Q\\
+      \neg P & P\to\bot\\
+      \forall x,\ P(x) & \forall x : \alpha,\ P(x)\\
+      \exists x,\ P(x) & \exists x : \alpha,\ P(x)\\
+      \bot & \texttt{False}
+      \end{array}$$</div>
+    </div>
+
+    <details class="lean">
+<summary>對照：命題的析取——兩個分支的證明<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<pre class="lean"><code><span class="bi">inductive</span> <span class="bi">Or</span> (a b : Prop) : Prop <span class="kw">where</span>
+  <span class="cm">/-- `Or.inl` is "left injection" into an `Or`. If `h : a` then `Or.inl h : a ∨ b`. -/</span>
+  | inl (h : a) : <span class="bi">Or</span> a b
+  <span class="cm">/-- `Or.inr` is "right injection" into an `Or`. If `h : b` then `Or.inr h : a ∨ b`. -/</span>
+  | inr (h : b) : <span class="bi">Or</span> a b</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：等價——兩個方向的證明<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Iff</span> (a b : Prop) : Prop <span class="kw">where</span>
+  <span class="cm">/-- If `a → b` and `b → a` then `a` and `b` are equivalent. -/</span>
+  <span class="kw">intro</span> ::
+  <span class="cm">/-- Modus ponens for if and only if. If `a ↔ b` and `a`, then `b`. -/</span>
+  <span class="bi">mp</span> : a → b
+  <span class="cm">/-- Modus ponens for if and only if, reversed. If `a ↔ b` and `b`, then `a`. -/</span>
+  <span class="bi">mpr</span> : b → a
+
+@[inherit_doc] infix:<span class="num">20</span> <span class="str">" &lt;-&gt; "</span> =&gt; <span class="bi">Iff</span>
+@[inherit_doc] infix:<span class="num">20</span> <span class="str">" ↔ "</span>   =&gt; <span class="bi">Iff</span>
+
+recommended_spelling <span class="str">"iff"</span> for <span class="str">"↔"</span> <span class="kw">in</span> [<span class="bi">Iff</span>, «term_↔_»]
+<span class="cm">/-- prefer `↔` over `&lt;-&gt;` -/</span>
+recommended_spelling <span class="str">"iff"</span> for <span class="str">"&lt;-&gt;"</span> <span class="kw">in</span> [<span class="bi">Iff</span>, «term_&lt;-&gt;_»]
+
+<span class="cm">/--</span>
+<span class="bi">The</span> disjoint <span class="bi">union</span> of types `α` and `β`, ordinarily written `α ⊕ β`.
+
+<span class="bi">An</span> element of `α ⊕ β` is either an `a : α` wrapped <span class="kw">in</span> `<span class="bi">Sum</span>.inl` or a `b : β` wrapped <span class="kw">in</span> `<span class="bi">Sum</span>.inr`.
+`α ⊕ β` is not equivalent to the set-theoretic <span class="bi">union</span> of `α` and `β` because its values include an
+indication of which of the two types was chosen. <span class="bi">The</span> <span class="bi">union</span> of a <span class="bi">singleton</span> set <span class="kw">with</span> itself contains
+one element, while `<span class="bi">Unit</span> ⊕ <span class="bi">Unit</span>` contains distinct values `inl ()` and `inr ()`.
+-/
+@[suggest_for <span class="bi">Either</span>]
+inductive <span class="bi">Sum</span> (α : Type u) (β : Type v) <span class="kw">where</span>
+  <span class="cm">/-- Left injection into the sum type `α ⊕ β`. -/</span>
+  | inl (val : α) : <span class="bi">Sum</span> α β
+  <span class="cm">/-- Right injection into the sum type `α ⊕ β`. -/</span>
+  | inr (val : β) : <span class="bi">Sum</span> α β
+
+@[inherit_doc] infixr:<span class="num">30</span> <span class="str">" ⊕ "</span> =&gt; <span class="bi">Sum</span>
+
+<span class="cm">/--</span>
+<span class="bi">The</span> disjoint <span class="bi">union</span> of arbitrary sorts `α` `β`, or `α ⊕' β`.
+
+<span class="bi">It</span> differs <span class="kw">from</span> `α ⊕ β` <span class="kw">in</span> that it allows `α` and `β` to <span class="kw">have</span> arbitrary sorts `Sort u` and `Sort v`,
+instead of restricting them to `Type u` and `Type v`. <span class="bi">This</span> means that it can be used <span class="kw">in</span> situations
+<span class="kw">where</span> one side is a proposition, like `True ⊕' <span class="bi">Nat</span>`. <span class="bi">However</span>, the resulting <span class="kw">universe</span> level
+constraints are often more difficult to solve than those that result <span class="kw">from</span> `<span class="bi">Sum</span>`.
+-/
+inductive <span class="bi">PSum</span> (α : Sort u) (β : Sort v) <span class="kw">where</span>
+  <span class="cm">/-- Left injection into the sum type `α ⊕' β`.-/</span>
+  | inl (val : α) : <span class="bi">PSum</span> α β
+  <span class="cm">/-- Right injection into the sum type `α ⊕' β`. -/</span>
+  | inr (val : β) : <span class="bi">PSum</span> α β
+
+@[inherit_doc] infixr:<span class="num">30</span> <span class="str">" ⊕' "</span> =&gt; <span class="bi">PSum</span>
+
+<span class="cm">/--</span>
+<span class="bi">If</span> the left type <span class="kw">in</span> a sum is inhabited <span class="kw">then</span> the sum is inhabited.
+
+<span class="bi">This</span> is not an <span class="kw">instance</span> to avoid non-canonical instances when both the left and right types are
+inhabited.
+-/
+@[reducible] <span class="kw">def</span> <span class="bi">PSum</span>.inhabitedLeft {α β} [<span class="bi">Inhabited</span> α] : <span class="bi">Inhabited</span> (<span class="bi">PSum</span> α β) := ⟨<span class="bi">PSum</span>.inl <span class="bi">default</span>⟩
+
+<span class="cm">/--</span>
+<span class="bi">If</span> the right type <span class="kw">in</span> a sum is inhabited <span class="kw">then</span> the sum is inhabited.
+
+<span class="bi">This</span> is not an <span class="kw">instance</span> to avoid non-canonical instances when both the left and right types are
+inhabited.
+-/
+@[reducible] <span class="kw">def</span> <span class="bi">PSum</span>.inhabitedRight {α β} [<span class="bi">Inhabited</span> β] : <span class="bi">Inhabited</span> (<span class="bi">PSum</span> α β) := ⟨<span class="bi">PSum</span>.inr <span class="bi">default</span>⟩</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：congrArg——把等式「套進去」的引理，證明中極為常用<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">congrArg</span> {α : Sort u} {β : Sort v} {a₁ a₂ : α} (f : α → β) (h : <span class="bi">Eq</span> a₁ a₂) : <span class="bi">Eq</span> (f a₁) (f a₂) :=
+  h ▸ <span class="kw">rfl</span>
+
+<span class="cm">/--</span>
+<span class="bi">Congruence</span> <span class="kw">in</span> both function <span class="bi">and</span> argument. <span class="bi">If</span> `f₁ = f₂` <span class="bi">and</span> `a₁ = a₂` <span class="kw">then</span>
+`f₁ a₁ = f₂ a₂`. <span class="bi">This</span> only works for nondependent functions; the <span class="kw">theorem</span>
+statement is more complex <span class="kw">in</span> the dependent case.
+
+<span class="bi">For</span> more information: [<span class="bi">Equality</span>](https://lean-lang.org/theorem_proving_in_lean4/quantifiers_and_equality.html#equality)
+-/</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：Equiv——把兩種表述連起來的雙射結構<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Logic/Equiv/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Logic/Equiv/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Equiv</span> (α β : Sort*) <span class="kw">where</span>
+  <span class="cm">/-- The forward map of an equivalence.</span>
+
+  <span class="bi">Do</span> <span class="bi">NOT</span> use directly. <span class="bi">Use</span> the coercion instead. -/
+  <span class="kw">protected</span> <span class="bi">toFun</span> : α → β
+  <span class="cm">/-- The backward map of an equivalence.</span>
+
+  <span class="bi">Do</span> <span class="bi">NOT</span> use `e.<span class="bi">invFun</span>` directly. <span class="bi">Use</span> the coercion of `e.<span class="bi">symm</span>` instead. -/
+  <span class="kw">protected</span> <span class="bi">invFun</span> : β → α
+  <span class="kw">protected</span> <span class="bi">left_inv</span> : <span class="bi">LeftInverse</span> <span class="bi">invFun</span> <span class="bi">toFun</span> := <span class="kw">by</span> <span class="kw">intro</span>; first | <span class="kw">rfl</span> | <span class="bi">ext</span> &lt;;&gt; <span class="kw">rfl</span>
+  <span class="kw">protected</span> <span class="bi">right_inv</span> : <span class="bi">RightInverse</span> <span class="bi">invFun</span> <span class="bi">toFun</span> := <span class="kw">by</span> <span class="kw">intro</span>; first | <span class="kw">rfl</span> | <span class="bi">ext</span> &lt;;&gt; <span class="kw">rfl</span>
+
+@[inherit_doc]</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>13.2 量詞的順序 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：經典的排中律——命題與值之間的橋<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">em</span> (p : Prop) : p ∨ ¬p :=
+  <span class="kw">let</span> <span class="bi">U</span> (x : Prop) : Prop := x = True ∨ p
+  <span class="kw">let</span> <span class="bi">V</span> (x : Prop) : Prop := x = False ∨ p
+  <span class="kw">have</span> exU : ∃ x, <span class="bi">U</span> x := ⟨True, <span class="bi">Or</span>.inl <span class="kw">rfl</span>⟩
+  <span class="kw">have</span> exV : ∃ x, <span class="bi">V</span> x := ⟨False, <span class="bi">Or</span>.inl <span class="kw">rfl</span>⟩
+  <span class="kw">let</span> u : Prop := <span class="bi">choose</span> exU
+  <span class="kw">let</span> v : Prop := <span class="bi">choose</span> exV
+  <span class="kw">have</span> u_def : <span class="bi">U</span> u := <span class="bi">choose_spec</span> exU
+  <span class="kw">have</span> v_def : <span class="bi">V</span> v := <span class="bi">choose_spec</span> exV
+  <span class="kw">have</span> not_uv_or_p : u ≠ v ∨ p :=
+    <span class="kw">match</span> u_def, v_def <span class="kw">with</span>
+    | <span class="bi">Or</span>.inr h, _ =&gt; <span class="bi">Or</span>.inr h
+    | _, <span class="bi">Or</span>.inr h =&gt; <span class="bi">Or</span>.inr h
+    | <span class="bi">Or</span>.inl hut, <span class="bi">Or</span>.inl hvf =&gt;
+      <span class="kw">have</span> hne : u ≠ v := <span class="kw">by</span> <span class="kw">simp</span> [hvf, hut]
+      <span class="bi">Or</span>.inl hne
+  <span class="kw">have</span> p_implies_uv : p → u = v :=
+    <span class="kw">fun</span> hp =&gt;
+    <span class="kw">have</span> hpred : <span class="bi">U</span> = <span class="bi">V</span> :=
+      funext <span class="kw">fun</span> x =&gt;
+        <span class="kw">have</span> hl : (x = True ∨ p) → (x = False ∨ p) :=
+          <span class="kw">fun</span> _ =&gt; <span class="bi">Or</span>.inr hp
+        <span class="kw">have</span> hr : (x = False ∨ p) → (x = True ∨ p) :=
+          <span class="kw">fun</span> _ =&gt; <span class="bi">Or</span>.inr hp
+        <span class="kw">show</span> (x = True ∨ p) = (x = False ∨ p) <span class="kw">from</span>
+          propext (<span class="bi">Iff</span>.<span class="kw">intro</span> hl hr)
+    <span class="kw">have</span> h₀ : ∀ exU exV, @<span class="bi">choose</span> _ <span class="bi">U</span> exU = @<span class="bi">choose</span> _ <span class="bi">V</span> exV := <span class="kw">by</span>
+      <span class="kw">rw</span> [hpred]; <span class="kw">intros</span>; <span class="kw">rfl</span>
+    <span class="kw">show</span> u = v <span class="kw">from</span> h₀ _ _
+  <span class="kw">match</span> not_uv_or_p <span class="kw">with</span>
+  | <span class="bi">Or</span>.inl hne =&gt; <span class="bi">Or</span>.inr (mt p_implies_uv hne)
+  | <span class="bi">Or</span>.inr h   =&gt; <span class="bi">Or</span>.inl h</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">量詞順序的陷阱</div>
+      <p>$\forall x\,\exists y\,P(x,y)$ 與 $\exists y\,\forall x\,P(x,y)$
+      意義完全不同：前者說「每個 $x$ 都各有自己的 $y$」，
+      後者說「有一個共同的 $y$ 對所有 $x$ 都行」。</p>
+      <p>在 Lean 裡兩者寫法不同，型別系統會忠實反映這個差別——
+      這是形式化最實用的功能之一：讓隱含的量詞假設無所遁形。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「存在」與「非空」</div>
+      <p>Lean 的 <code>Nonempty α</code> 與 <code>Exists</code> 不同：
+      前者是<strong>資料</strong>（含一個見證），後者是<strong>命題</strong>。</p>
+      <p>在 <code>Type</code> 中用 <code>Nonempty</code>，在 <code>Prop</code> 中用
+      <code>Exists</code>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>13.3 可判定與經典 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：從計算結果得到命題證明——建構性的核心技巧<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">of_decide_eq_true</span> [inst : <span class="bi">Decidable</span> p] : <span class="bi">Eq</span> (<span class="kw">decide</span> p) true → p := <span class="kw">fun</span> h =&gt;
+  <span class="kw">match</span> (generalizing := false) inst <span class="kw">with</span>
+  | isTrue  h₁ =&gt; h₁
+  | isFalse h₁ =&gt; <span class="bi">absurd</span> h (<span class="bi">Bool</span>.ne_true_of_eq_false (<span class="bi">decide_eq_false</span> h₁))</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">建構性 vs 經典性</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>建構性</strong>：不許用「是或否」而不指明哪個；</li>
+        <li><strong>經典</strong>：可用 <code>Classical.em</code>。</li>
+      </ul>
+      <p>Lean 預設建構性；要用經典邏輯必須顯式
+      <code>open Classical</code> 或 <code>by_cases ... </code>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼在意</div>
+      <p>建構性證明可以抽出程式；
+      經典性證明不能。
+      對「數學家用 Lean」而言，兩者都可用；
+      對「工程師用 Lean」而言，經典性有時是必要的方便。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>13.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>邏輯記號與型別一一對應。</li>
+      <li>量詞順序必須寫清楚，Lean 會忠實保留。</li>
+      <li>建構性可抽出程式；經典性則不可。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch12.html"><span class="lbl">← 第 12 章</span>Monad、IO 與狀態</a>
+<a class="next" href="ch14.html"><span class="lbl">第 14 章 →</span>互動式證明與 tactic</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>認識 Lean 4</a>
+<a href="ch02.html"><span class="n">02</span>語法與註解</a>
+<a href="ch03.html"><span class="n">03</span>型別、universe 與依賴型別</a>
+<a href="ch04.html"><span class="n">04</span>函式與引數</a>
+<a href="ch05.html"><span class="n">05</span>定義、命名空間與型別類</a>
+<a href="ch06.html"><span class="n">06</span>歸納型與模式匹配</a>
+<a href="ch07.html"><span class="n">07</span>型別類與 instance</a>
+<a href="ch08.html"><span class="n">08</span>高階函式與組合子</a>
+<a href="ch09.html"><span class="n">09</span>Option、Except 與錯誤處理</a>
+<a href="ch10.html"><span class="n">10</span>容器：List、Array、Finset</a>
+<a href="ch11.html"><span class="n">11</span>索引型別：Fin 與 Vector</a>
+<a href="ch12.html"><span class="n">12</span>Monad、IO 與狀態</a>
+<a href="ch13.html" class="active"><span class="n">13</span>命題與邏輯</a>
+<a href="ch14.html"><span class="n">14</span>互動式證明與 tactic</a>
+<a href="ch15.html"><span class="n">15</span>結構歸納與良基遞迴</a>
+<a href="ch16.html"><span class="n">16</span>自動化與反射</a>
+<a href="ch17.html"><span class="n">17</span>記號與宏</a>
+<a href="ch18.html"><span class="n">18</span>客製化 elaborator</a>
+<a href="ch19.html"><span class="n">19</span>Meta 程式設計</a>
+<a href="ch20.html"><span class="n">20</span>演算法與複雜度</a>
+<a href="ch21.html"><span class="n">21</span>專案結構與 Lake</a>
+<a href="ch22.html"><span class="n">22</span>速查表</a>
+<a href="ch23.html"><span class="n">23</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

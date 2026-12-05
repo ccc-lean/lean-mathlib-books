@@ -1,0 +1,164 @@
+<section class="sec" id="s1">
+  <h2>8.1 哥德爾不完備定理 <span class="tag">#50</span></h2>
+  <div class="body">
+    <p class="lead">沒有任何形式系統能完全說出它所涉及的算術。</p>
+
+    <div class="box def">
+      <div class="hd">敘述（第一不完備定理）</div>
+      <p>任何包含初等算術、一致且 $\omega$-可證證的形式系統 $T$，
+      都存在命題 $G$ 使得 $T\nvdash G$ 且 $T\nvdash\neg G$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Gödel 編碼：把語法變成算術</div>
+      <p>證明的第一步是<strong>可編碼性</strong>：
+      把公式與證明編碼成自然數。
+      這樣「$T$ 證明了 $\varphi(n)$」就成了一個<strong>算術命題</strong>。</p>
+      <p>第二步是對角線引理（Gödel 的 Beta 函數引理）：
+      存在一個「對角函數」把每個命題編號 $n$ 送到
+      「$T$ 不能證明第 $n$ 號命題」那個命題的編號。</p>
+      <p>第三步是取 $G$ 為「$G$ 不可證明」——得到矛盾式。</p>
+      <p>這就是「說謊者悖論」的形式化版本，
+      但哥德爾用的是<strong>自指</strong>而非「我這句話是假的」。</p>
+    </div>
+
+    {{lean:t50_godel_incomplete|對照：Gödel 的 Beta 函數——把公式列表編碼成自然數（對角線引理的基礎）}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：一致性不可省</div>
+      <p>若 $T$ 不一致，則它證明一切命題（包括矛盾），
+      不完備性就沒有意義。</p>
+      <p>另外注意「$\omega$-一致性」比「一致性」弱，
+      而第二不完備定理（在 $T$ 中證明 $T$ 的一致性是不可能的）
+      需要更強的假設。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>8.2 哥德爾完備性定理 <span class="tag">#79</span></h2>
+  <div class="body">
+    <p class="lead">語義為真 ⟺ 語法可證。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>對一階邏輯的任一句子 $\varphi$ 與任一公理集 $\Gamma$：</p>
+      <p>$$\Gamma\models\varphi \iff \Gamma\vdash\varphi.$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它把兩個世界接起來</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>語義</strong>：$\models$——在所有模型中為真；</li>
+        <li><strong>語法</strong>：$\vdash$——可由公理推導。</li>
+      </ul>
+      <p>在完备性定理之前，我們只有兩個方向中的「可靠性」
+      （$\vdash\Rightarrow\models$，語法推出語義，永遠成立）。
+      完备性定理給出了反方向。</p>
+      <p>它的深遠後果是「模型論方法」：
+      要證明一個句子不可證明，只需找一個模型使它為假；
+      要證明一個句子可證明，可以構造模型並用緊緻性定理。</p>
+      <p>另一個重要後果：對任何公理集 $\Gamma$，
+      $\Gamma$ 一致 $\iff$ $\Gamma$ 有模型。</p>
+    </div>
+
+    {{lean:t79_godel_complete|對照：Cantor 定理——冪集基數嚴格大於原集合（基數比較的對照）}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：一階邏輯是關鍵</div>
+      <p>完备性定理<strong>只對一階邏輯成立</strong>。
+      在二階邏輯中它失敗——
+      存在二階句子無法用二階證明，
+      例如表達「$\mathbb{R}$ 是 Dedekind 完备的」的句子。</p>
+      <p>另一個陷阱：$\models$ 與 $\vdash$ 的對象必須是<strong>句子</strong>
+      （含自由變數的公式需要「普遍閉包」的處理）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>8.3 康托爾定理 <span class="tag">#80</span></h2>
+  <div class="body">
+    <p class="lead">冪集永遠比原集合大——這是對角線法的勝利。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>對任意集合 $S$，$|\mathcal{P}(S)|>|S|$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">對角線論證</div>
+      <p>假設存在單射 $f:S\to\mathcal{P}(S)$。
+      令 $D=\{x\in S : x\notin f(x)\}$。
+      則 $D\in\mathcal{P}(S)$，所以存在 $d\in S$ 使 $f(d)=D$。
+      於是 $d\in D\iff d\notin f(d)=D$——矛盾。</p>
+      <p>這個論證的力量在於它是<strong>純粹構造性</strong>的：
+      不需要基數的算術，只用「元素是否屬於集合」這一件事。
+      這也說明它可以推廣：$\mathcal{P}(S)$ 與 $S\times S$ 等勢，
+      但 $S$ 與 $\mathcal{P}(S)$ 不同勢。</p>
+    </div>
+
+    {{lean:t80_cantor|對照：Cantor 定理——冪集的基數嚴格大於原集合的基數}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：不是「沒有最大基數」</div>
+      <p>康托爾定理說的是：對每個 $S$，存在更大的基數。
+      它<strong>不</strong>說存在「所有基數之上的最大基數」——
+      那是不可能的（會導致 Russell 悖論）。
+      「無窮有層級」是正確的表述。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>8.4 策梅洛良序定理 <span class="tag">#100</span></h2>
+  <div class="body">
+    <p class="lead">任何集合都能被排成一條「沒有洞」的隊伍。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>每個集合都可以賦予一個良序關係
+      （任何非空子集都有最小元素）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它與選擇公理的關係</div>
+      <p>良序定理與<strong>選擇公理</strong>等價。
+      這是 ZFC 的基石之一，也是「超限歸納法」得以成立的根據。</p>
+      <p>在代數中的應用非常具體：
+      <ul style="margin:.2rem 0 0">
+        <li>每個向量空間都有基底（Zorn 引理 / 良序定理）；</li>
+        <li>每個代數都可嵌入代數閉包；</li>
+        <li>商群存在、Tensor 產存在。</li>
+      </ul>
+      <p>它的實用價值在於：良序讓我們可以做<strong>超限歸納</strong>，
+      這是一種比普通歸納法更強的「按大小排序」的推理方式。</p>
+    </div>
+
+    {{lean:t100_zermelo|對照：良序定理——每個類型都能被良序化（Zermelo 定理）}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：良序不等於有自然數序</div>
+      <p>良序關係<strong>不</strong>是同型於 $\mathbb{N}$ 的序。
+      $\mathbb{R}$ 配通常序<strong>不是</strong>良序
+      （子集 $\{x>0\}$ 沒有最小元素）。
+      良序定理給的是一個<strong>人為的</strong>新序，
+      通常無法明確寫出。</p>
+      <p>另一個陷阱：良序定理在 ZF 中不可證——
+      它與選擇公理等價。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>8.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>哥德爾不完備定理揭示了形式化推理的根本邊界。</li>
+      <li>哥德爾完備性定理連結語義與語法，僅對一階邏輯成立。</li>
+      <li>康托爾定理用對角線法證明冪集基數更大。</li>
+      <li>策梅洛良序定理與選擇公理等價，是基底存在性的根據。</li>
+      <li>mathlib 已有 Gödel Beta 函數（不完備定理的技術基礎）與良序定理的完整形式化。</li>
+    </ul>
+  </div>
+</section>

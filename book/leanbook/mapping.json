@@ -1,0 +1,309 @@
+{
+  "classical_em": {
+    "name": "core:Classical.em"
+  },
+  "decidable": {
+    "name": "core:Decidable"
+  },
+  "decidable_bycases": {
+    "name": "core:Decidable.byCases"
+  },
+  "string": {
+    "name": "core:String"
+  },
+  "char": {
+    "name": "core:Char"
+  },
+  "prod": {
+    "name": "core:Prod"
+  },
+  "sigma": {
+    "name": "core:Sigma"
+  },
+  "function_comp": {
+    "file": "core:Init/Prelude.lean",
+    "start": "^@\\[inline, implicit_reducible\\] def Function\\.comp "
+  },
+  "congrarg": {
+    "name": "core:congrArg"
+  },
+  "eq": {
+    "name": "core:Eq"
+  },
+  "iff": {
+    "name": "core:Iff"
+  },
+  "option": {
+    "name": "core:Option"
+  },
+  "list": {
+    "name": "core:List"
+  },
+  "wf_fix": {
+    "file": "core:Init/WF.lean",
+    "start": "^noncomputable def fix "
+  },
+  "wf_induction": {
+    "name": "core:WellFounded.induction"
+  },
+  "functor": {
+    "name": "core:Functor"
+  },
+  "monad": {
+    "name": "core:Monad"
+  },
+  "option_bind": {
+    "name": "core:Option.bind"
+  },
+  "option_issome": {
+    "name": "core:Option.isSome"
+  },
+  "option_orelse": {
+    "name": "core:Option.orElse"
+  },
+  "exceptt": {
+    "name": "core:ExceptT"
+  },
+  "list_map": {
+    "name": "core:List.map"
+  },
+  "list_filter": {
+    "name": "core:List.filter"
+  },
+  "list_foldr": {
+    "name": "core:List.foldr"
+  },
+  "list_mapm": {
+    "file": "core:Init/Data/List/Control.lean",
+    "start": "^def mapM {m : Type u → Type v} \\[Monad m\\]"
+  },
+  "list_filtermap": {
+    "name": "core:List.filterMap"
+  },
+  "list_length_map": {
+    "name": "core:List.length_map"
+  },
+  "list_map_id": {
+    "name": "core:List.map_id"
+  },
+  "list_append_assoc": {
+    "name": "core:List.append_assoc"
+  },
+  "list_map_map": {
+    "name": "core:List.map_map"
+  },
+  "list_reverse_reverse": {
+    "name": "core:List.reverse_reverse"
+  },
+  "list_get": {
+    "file": "core:Init/GetElem.lean",
+    "start": "^  getElem \\(xs : coll\\)"
+  },
+  "list_count": {
+    "name": "core:List.count"
+  },
+  "array_get": {
+    "file": "core:Init/GetElem.lean",
+    "start": "^  getElem \\(xs : coll\\)"
+  },
+  "array_push": {
+    "name": "core:Array.push"
+  },
+  "array_pop": {
+    "name": "core:Array.pop"
+  },
+  "string_length": {
+    "name": "core:String.length"
+  },
+  "nat_pow": {
+    "name": "core:Nat.pow"
+  },
+  "of_decide_eq_true": {
+    "name": "core:of_decide_eq_true"
+  },
+  "id_run": {
+    "name": "core:Id.run"
+  },
+  "statet": {
+    "name": "core:StateT"
+  },
+  "id": {
+    "name": "core:id"
+  },
+  "propext": {
+    "name": "core:propext"
+  },
+  "exists": {
+    "name": "core:Exists"
+  },
+  "and": {
+    "name": "core:And"
+  },
+  "or": {
+    "name": "core:Or"
+  },
+  "subtype": {
+    "name": "core:Subtype"
+  },
+  "inhabited": {
+    "name": "core:Inhabited"
+  },
+  "function_injective": {
+    "name": "core:Function.Injective"
+  },
+  "function_surjective": {
+    "name": "core:Function.Surjective"
+  },
+  "fin": {
+    "name": "core:Fin"
+  },
+  "sum": {
+    "name": "core:Sum"
+  },
+  "nat": {
+    "name": "core:Nat"
+  },
+  "bool": {
+    "name": "core:Bool"
+  },
+  "group_class": {
+    "file": "Mathlib/Algebra/Group/Defs.lean",
+    "start": "^class Group "
+  },
+  "partial_order": {
+    "file": "Mathlib/Order/Defs/PartialOrder.lean",
+    "start": "^class PartialOrder "
+  },
+  "dfunlike": {
+    "file": "Mathlib/Basic/FunLike/Basic.lean",
+    "start": "^class DFunLike "
+  },
+  "finset_card": {
+    "file": "Mathlib/Data/Finset/Card.lean",
+    "start": "^def card "
+  },
+  "finset_card_empty": {
+    "file": "Mathlib/Data/Finset/Card.lean",
+    "start": "^theorem card_empty "
+  },
+  "finset_filter": {
+    "file": "Mathlib/Data/Finset/Filter.lean",
+    "start": "^def filter "
+  },
+  "finset_image": {
+    "file": "Mathlib/Data/Finset/Image.lean",
+    "start": "^def image "
+  },
+  "finset_fold": {
+    "file": "Mathlib/Data/Finset/Fold.lean",
+    "start": "^def fold "
+  },
+  "multiset_fold": {
+    "file": "Mathlib/Data/Multiset/Fold.lean",
+    "start": "^def fold "
+  },
+  "vector_last": {
+    "file": "Mathlib/Data/Vector/Basic.lean",
+    "start": "^def last "
+  },
+  "vector_reverse": {
+    "file": "Mathlib/Data/Vector/Basic.lean",
+    "start": "^def reverse "
+  },
+  "fin_equiv": {
+    "file": "Mathlib/Data/Fin/Basic.lean",
+    "start": "^def equivSubtype "
+  },
+  "list_reverse_rec": {
+    "file": "Mathlib/Data/List/Induction.lean",
+    "start": "^def reverseRec "
+  },
+  "list_getI": {
+    "file": "Mathlib/Data/List/Defs.lean",
+    "start": "^def getI "
+  },
+  "insertion_sort": {
+    "file": "Mathlib/Data/List/Sort.lean",
+    "start": "^def insertionSort "
+  },
+  "ordered_insert": {
+    "file": "Mathlib/Data/List/Sort.lean",
+    "start": "^theorem orderedInsert_of_not_le "
+  },
+  "sort_nil": {
+    "file": "Mathlib/Data/List/Sort.lean",
+    "start": "^theorem insertionSort_nil "
+  },
+  "reverse_cons": {
+    "file": "Mathlib/Data/List/Basic.lean",
+    "start": "^theorem reverse_cons' "
+  },
+  "count_lt_length": {
+    "file": "Mathlib/Data/List/Count.lean",
+    "start": "^theorem count_lt_length_iff "
+  },
+  "count_map": {
+    "file": "Mathlib/Data/List/Count.lean",
+    "start": "^theorem count_map_of_injective "
+  },
+  "bijective": {
+    "file": "Mathlib/Logic/Function/Defs.lean",
+    "start": "^def Bijective "
+  },
+  "equiv": {
+    "file": "Mathlib/Logic/Equiv/Defs.lean",
+    "start": "^structure Equiv "
+  },
+  "equiv_inj": {
+    "file": "Mathlib/Logic/Equiv/Defs.lean",
+    "start": "^theorem coe_fn_injective "
+  },
+  "tactic_ex1": {
+    "file": "Mathlib/Tactic/Basic.lean",
+    "start": "^example : ∀ a b : Nat, a = b → b = a"
+  },
+  "tactic_ex2": {
+    "file": "Mathlib/Tactic/Basic.lean",
+    "start": "^example : ∀ a b : Nat, a = b → ∀ c, b = c → a = c"
+  },
+  "elab_check": {
+    "file": "Mathlib/Tactic/Check.lean",
+    "start": "^elab tk:\"#check \""
+  },
+  "elab_generalize": {
+    "file": "Mathlib/Tactic/Generalize.lean",
+    "start": "^elab \"generalize"
+  },
+  "elab_basify": {
+    "file": "Mathlib/Tactic/Basify.lean",
+    "start": "^elab \"basify\""
+  },
+  "syntax_config": {
+    "file": "Mathlib/Tactic/ExtractGoal.lean",
+    "start": "^syntax config "
+  },
+  "syntax_observe": {
+    "file": "Mathlib/Tactic/Observe.lean",
+    "start": "^syntax \\(name := observe\\)"
+  },
+  "macro_rules": {
+    "file": "Mathlib/Tactic/WithoutCDot.lean",
+    "start": "^macro_rules"
+  },
+  "compile_def": {
+    "file": "Mathlib/Util/CompileInductive.lean",
+    "start": "^elab tk:\"compile_def% \""
+  },
+  "compile_inductive": {
+    "file": "Mathlib/Util/CompileInductive.lean",
+    "start": "^elab tk:\"compile_inductive% \""
+  },
+  "normnum_derive": {
+    "file": "Mathlib/Tactic/NormNum/Core.lean",
+    "start": "^def derive {α : Q\\(Type u\\)}"
+  },
+  "function_update": {
+    "file": "Mathlib/Logic/Function/Basic.lean",
+    "start": "^def update "
+  }
+}

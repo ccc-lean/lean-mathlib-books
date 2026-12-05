@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 21 章　專案結構與 Lake — Lean 4 詳解</title>
+<meta name="description" content="模組、依賴、mathlib 快取與工具鏈。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">Lean 4 詳解</a></h1>
+  <span class="sub">第 21 章　專案結構與 Lake</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch21.html">第 21 章</a>
+  <a class="btn" href="ch20.html">← 上章</a>
+  <a class="btn" href="ch22.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>21.1 專案結構 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">Lake 是 Lean 的專案管理與建置系統。</p>
+
+    <div class="box note">
+      <div class="hd">典型結構</div>
+      <div class="math-block">$$\texttt{MyProj/}\ \begin{cases}
+      \texttt{lakefile.lean / lakefile.toml} & \text{專案定義}\\
+      \texttt{lean-toolchain} & \text{指定 Lean 版本}\\
+      \texttt{MyProj/} & \text{原始碼（模組 = 檔案）}\\
+      \texttt{MyProj.lean} & \text{根模組：匯入所有子模組}\\
+      \texttt{.lake/} & \text{建置產物（不要手改）}
+      \end{cases}$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">模組與命名空間</div>
+      <p>檔案 <code>MyProj/Geom/Point.lean</code> 定義模組
+      <code>MyProj.Geom.Point</code>；模組名同時是命名空間。
+      根檔 <code>MyProj.lean</code> 必須 <code>import</code> 所有子模組，
+      否則使用者看不到它們。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">常用指令</div>
+      <div class="math-block">$$\texttt{lake build}\quad\texttt{lake env lean f.lean}\quad
+      \texttt{lake test}\quad\texttt{lake update}\quad\texttt{lake exe app}$$</div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>21.2 依賴與 mathlib <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">在 lakefile 中加入 mathlib</div>
+      <p><code>require mathlib from git "https://github.com/leanprover-community/mathlib4.git"</code>
+      然後執行 <code>lake exe cache get</code> 下載預編譯的快取——
+      這能把建置時間從數小時降到數分鐘。</p>
+      <p>這是使用 mathlib 的第一步，也是最重要的一步。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">匯入策略</div>
+      <p><code>import Mathlib</code> 匯入全部（慢）；
+      正式程式應只匯入需要的模組。
+      用 <code>#print axioms MyTheorem</code> 檢查一個定理依賴了哪些公理——
+      這是檢查「有沒有偷用經典邏輯或 <code>sorry</code>」的標準做法。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>連續 <code>import Mathlib</code> 會讓編譯變慢且浪費記憶體。
+      開發時用 <code>import Mathlib.Tactic</code> 之類的粗粒度匯入，
+      發佈前再收窄。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>21.3 工具鏈 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">日常工具</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>編輯器</strong>：VS Code 外掛提供符號資訊、hover 型別、
+          內建證明輔助；</li>
+        <li><strong>Loogle</strong>：以型別樣式搜尋 mathlib 引理；</li>
+        <li><strong>LeanSearch</strong>：自然語言搜尋 tactic 與定理；</li>
+        <li><strong>Verso</strong>：用 Lean 寫教材與網站（本系列書的目標形態之一）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">與其他語言的互操作</div>
+      <p>Lean 可編譯成 C；用 <code>@[extern]</code> 標記 FFI 函式；
+      也有 <code>lean4py</code> 之類的 Python 綁定。
+      這讓「數學核心用 Lean、外殼用其他語言」成為可行架構。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>21.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Lake 管專案、版本與依賴；模組 = 檔案 = 命名空間。</li>
+      <li>使用 mathlib 必先 <code>lake exe cache get</code>。</li>
+      <li><code>#print axioms</code> 是檢查定理純度的標準工具。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch20.html"><span class="lbl">← 第 20 章</span>演算法與複雜度</a>
+<a class="next" href="ch22.html"><span class="lbl">第 22 章 →</span>速查表</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>認識 Lean 4</a>
+<a href="ch02.html"><span class="n">02</span>語法與註解</a>
+<a href="ch03.html"><span class="n">03</span>型別、universe 與依賴型別</a>
+<a href="ch04.html"><span class="n">04</span>函式與引數</a>
+<a href="ch05.html"><span class="n">05</span>定義、命名空間與型別類</a>
+<a href="ch06.html"><span class="n">06</span>歸納型與模式匹配</a>
+<a href="ch07.html"><span class="n">07</span>型別類與 instance</a>
+<a href="ch08.html"><span class="n">08</span>高階函式與組合子</a>
+<a href="ch09.html"><span class="n">09</span>Option、Except 與錯誤處理</a>
+<a href="ch10.html"><span class="n">10</span>容器：List、Array、Finset</a>
+<a href="ch11.html"><span class="n">11</span>索引型別：Fin 與 Vector</a>
+<a href="ch12.html"><span class="n">12</span>Monad、IO 與狀態</a>
+<a href="ch13.html"><span class="n">13</span>命題與邏輯</a>
+<a href="ch14.html"><span class="n">14</span>互動式證明與 tactic</a>
+<a href="ch15.html"><span class="n">15</span>結構歸納與良基遞迴</a>
+<a href="ch16.html"><span class="n">16</span>自動化與反射</a>
+<a href="ch17.html"><span class="n">17</span>記號與宏</a>
+<a href="ch18.html"><span class="n">18</span>客製化 elaborator</a>
+<a href="ch19.html"><span class="n">19</span>Meta 程式設計</a>
+<a href="ch20.html"><span class="n">20</span>演算法與複雜度</a>
+<a href="ch21.html" class="active"><span class="n">21</span>專案結構與 Lake</a>
+<a href="ch22.html"><span class="n">22</span>速查表</a>
+<a href="ch23.html"><span class="n">23</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

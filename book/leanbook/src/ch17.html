@@ -1,0 +1,91 @@
+<section class="sec" id="s1">
+  <h2>17.1 記號 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把常用寫法變短。</p>
+
+    <div class="box note">
+      <div class="hd">四種記號</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>notation "a + b" => add a b</code>：全域記號；</li>
+        <li><code>infixl " ⊕ " => add</code>：中置記號；</li>
+        <li><code>prefix "!" => not</code>：前綴記號；</li>
+        <li><code>scoped notation</code>：只在特定命名空間內有效。</li>
+      </ul>
+      <p>記號是純粹的語法糖：它們在 elaboration 階段就展開成原本的項。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">中置 vs 前綴</div>
+      <p>中置記號用 <code>infixl</code>（左結合）或 <code>infixr</code>（右結合）指定結合性；
+      括號仍可覆寫。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>記號太多會讓程式難讀。
+      實務上：一個領域最多一兩個自訂記號，
+      其餘用標準名字。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>17.2 宏 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:macro_rules|對照：macro_rules——用樣式比對定義宏}}
+
+    <div class="box note">
+      <div class="hd">宏的三要素</div>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>樣式</strong>：反引號包住的語法骨架，如
+          <code>`(x + x)</code>；</li>
+        <li><strong>模板</strong>：展開成的項；</li>
+        <li><strong>衛生性</strong>：模板中引入的綁定不會抓到外層同名變數。</li>
+      </ul>
+      <p>第三點是關鍵：宏是「有意圖的」，不會造成捕捉變數的 bugs。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">macro vs 記號</div>
+      <p>記號是固定的字串替換；宏可以<strong>依內容</strong>決定展開方式
+      （依形狀匹配不同模板），因此更強大，也更難除錯。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>17.3 語法類別 <span class="tag">延伸</span></h2>
+  <div class="body">
+    {{lean:syntax_config|對照：syntax——定義新的語法類別}}
+
+    {{lean:syntax_observe|對照：一個帶可選參數的語法類別定義}}
+
+    <div class="box note">
+      <div class="hd">自訂語法的步驟</div>
+      <ol style="margin:.2rem 0 0">
+        <li>用 <code>syntax</code> 定義非終端符與文法；</li>
+        <li>用 <code>macro_rules</code> 或 <code>macro</code> 定義展開規則；</li>
+        <li>（進階）用 <code>elab</code> 定義真正改變 elaborator 行為的語法。</li>
+      </ol>
+      <p>前兩步就足以處理大多數「語法糖」需求。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">除錯技巧</div>
+      <p>用 <code>set_option trace.Meta.Tactic.simp.rewrite true</code>
+      追蹤展開過程；
+      用 <code>macro_rules</code> 的 <code>trace</code> 觀察比對到的樣式。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>17.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>記號是字串替換；宏是依內容比對的展開。</li>
+      <li>宏是衛生的，不會捕捉外層變數。</li>
+      <li>自訂語法：<code>syntax</code> + <code>macro_rules</code>；需要改變語義才用 <code>elab</code>。</li>
+    </ul>
+  </div>
+</section>

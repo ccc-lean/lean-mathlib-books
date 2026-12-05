@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>第 4 章　伽瑪瓦對應 — 伽瑪瓦理論</title>
+<title>第 4 章　伽羅瓦對應 — 伽羅瓦理論</title>
 <meta name="description" content="基本定理的完整證明：子群 ↔ 中間域，序反且互逆。">
 <link rel="stylesheet" href="../common.css">
 <script src="../common.js" defer></script>
@@ -11,8 +11,8 @@
 <body>
 
 <header>
-  <h1><a href="index.html" style="color:inherit;text-decoration:none">伽瑪瓦理論</a></h1>
-  <span class="sub">第 4 章　伽瑪瓦對應</span>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">伽羅瓦理論</a></h1>
+  <span class="sub">第 4 章　伽羅瓦對應</span>
   <span class="spacer"></span>
   <a class="btn" href="../index.html">全部書籍</a>
   <a class="btn" href="index.html">目錄</a>
@@ -30,7 +30,7 @@
 <section class="sec" id="s1">
   <h2>4.1 兩種「中間對象」 <span class="tag">定義</span></h2>
   <div class="body">
-    <p class="lead">伽瑪瓦對應說的是：<strong>中間域</strong>與 Galois 群的<strong>子群</strong>一對一對應，而且序相反。</p>
+    <p class="lead">伽羅瓦對應說的是：<strong>中間域</strong>與 Galois 群的<strong>子群</strong>一對一對應，而且序相反。</p>
 
     <div class="box def">
       <div class="hd">定義（中間域）</div>
@@ -84,10 +84,10 @@
 </section>
 
 <section class="sec" id="s2">
-  <h2>4.2 伽瑪瓦對應定理 <span class="tag">核心</span></h2>
+  <h2>4.2 伽羅瓦對應定理 <span class="tag">核心</span></h2>
   <div class="body">
     <div class="box thm">
-      <div class="hd">定理（伽瑪瓦基本定理）</div>
+      <div class="hd">定理（伽羅瓦基本定理）</div>
       <p>設 $L/K$ 是有限 Galois 擴張，$G = \operatorname{Gal}(L/K)$，$|G| = n$。則：</p>
       <ul style="margin:.2rem 0 0">
         <li>(i) 兩個映射</li>
@@ -206,7 +206,7 @@
     </div>
 
     <details class="lean">
-<summary>對照：中介域與子群的等價（伽瑪瓦對應）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/FieldTheory/Galois/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/FieldTheory/Galois/Basic.lean</a></summary>
+<summary>對照：中介域與子群的等價（伽羅瓦對應）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/FieldTheory/Galois/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/FieldTheory/Galois/Basic.lean</a></summary>
 <pre class="lean"><code><span class="kw">def</span> <span class="bi">intermediateFieldEquivSubgroup</span> [<span class="bi">FiniteDimensional</span> <span class="bi">F</span> <span class="bi">E</span>] [<span class="bi">IsGalois</span> <span class="bi">F</span> <span class="bi">E</span>] :
     <span class="bi">IntermediateField</span> <span class="bi">F</span> <span class="bi">E</span> ≃o (<span class="bi">Subgroup</span> <span class="bi">Gal</span>(<span class="bi">E</span>/<span class="bi">F</span>))ᵒᵈ <span class="kw">where</span>
   <span class="bi">toFun</span> := <span class="bi">OrderDual</span>.toDual ∘ <span class="bi">IntermediateField</span>.fixingSubgroup
@@ -317,7 +317,7 @@
   <div class="body">
     <ul>
       <li>固定子群 $\operatorname{Gal}(L/M)$ 與固定域 $L^H$：兩個序反的映射。</li>
-      <li><strong>伽瑪瓦基本定理</strong>：兩者互為逆映射（引理 B）。</li>
+      <li><strong>伽羅瓦基本定理</strong>：兩者互為逆映射（引理 B）。</li>
       <li>引理 A：$L/K$ Galois $\Rightarrow$ $L/M$ Galois。</li>
       <li>次數：$[L:M] = |\operatorname{Gal}(L/M)|$，$[M:K] = [G:\operatorname{Gal}(L/M)]$。</li>
       <li>引理 C：$M/K$ Galois $\iff \operatorname{Gal}(L/M) \trianglelefteq G$。</li>
@@ -347,18 +347,18 @@
        與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
   </div>
   <h3>全部章節</h3>
-  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>伽瑪瓦的問題</a>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>伽羅瓦的問題</a>
 <a href="ch02.html"><span class="n">02</span>域與擴張</a>
 <a href="ch03.html"><span class="n">03</span>可分性與分裂域</a>
-<a href="ch04.html" class="active"><span class="n">04</span>伽瑪瓦對應</a>
+<a href="ch04.html" class="active"><span class="n">04</span>伽羅瓦對應</a>
 <a href="ch05.html"><span class="n">05</span>可解群</a>
 <a href="ch06.html"><span class="n">06</span>準可解性定理</a>
 <a href="ch07.html"><span class="n">07</span>Abel–Ruffini</a>
 <a href="ch08.html"><span class="n">08</span>三次與四次方程</a>
-<a href="ch09.html"><span class="n">09</span>伽瑪瓦群是置換群</a>
+<a href="ch09.html"><span class="n">09</span>伽羅瓦群是置換群</a>
 <a href="ch10.html"><span class="n">10</span>函數域與 Kummer 理論</a>
-<a href="ch11.html"><span class="n">11</span>有限域與無窮伽瑪瓦</a>
-<a href="appA.html"><span class="n">A</span>mathlib 伽瑪瓦 API 導覽</a>
+<a href="ch11.html"><span class="n">11</span>有限域與無窮伽羅瓦</a>
+<a href="appA.html"><span class="n">A</span>mathlib 伽羅瓦 API 導覽</a>
 <a href="appB.html"><span class="n">B</span>進階主題與文獻</a></nav>
   <hr>
   <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>

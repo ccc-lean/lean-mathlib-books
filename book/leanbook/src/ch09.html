@@ -1,0 +1,75 @@
+<section class="sec" id="s1">
+  <h2>9.1 Option <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「可能沒有結果」寫進型別。</p>
+
+    {{lean:option_issome|對照：Option 的判定——是否為 some}}
+
+    <div class="box note">
+      <div class="hd">兩種風格</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>風格一</strong>：<code>Option α</code> + 模式匹配；</li>
+        <li><strong>風格二</strong>：<code>Except ε α</code>，失敗時攜帶原因。</li>
+      </ul>
+      <p>兩者都是「帶失敗資訊的容器」，
+      差別只在於是否說明「為什麼失敗」。</p>
+    </div>
+
+    {{lean:option_orelse|對照：orElse——失敗時的替代方案}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>9.2 Except 與 Either <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:exceptt|對照：ExceptT——把錯誤處理提升到效果之上}}
+
+    <div class="box note">
+      <div class="hd">為什麼要有 ExceptT</div>
+      <p>當你在 monad 上操作時，失敗也應該是效果的一部分。
+      <code>ExceptT ε m α</code> 就是「在 <code>m</code> 裡跑，
+      但可能以錯誤 <code>ε</code> 結束」。</p>
+      <p>有了它，<code>catch</code>、<code>try</code>、錯誤訊息的格式化
+      都有統一的介面，不必為每個 monad 重寫。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">設計原則</div>
+      <p>「找不到」是正常情況 → <code>Option</code>；
+      「出錯了而且使用者想知道原因」→ <code>Except</code>；
+      「程式有 bug」→ 直接讓它崩潰，不要用型別掩蓋。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>9.3 串接與短路 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">綁定的語義</div>
+      <p><code>bind</code> 的意思是「先做這件事，成功才做下一件」：
+      失敗時<strong>短路</strong>，後面的步驟完全不執行。</p>
+      <p>這讓錯誤處理程式碼讀起來像一段順序的步驟，
+      而不必到處寫 <code>if</code>。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p><code>Option.map</code> 與 <code>Option.bind</code> 語義不同：
+      前者把函式套用到值上（<code>none</code> 就保持 <code>none</code>），
+      後者的函式自己可能回傳 <code>none</code>。</p>
+      <p>選錯會讓「失敗資訊」遺失。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>9.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Option = 可能無結果；Except = 失敗帶原因。</li>
+      <li>bind 短路，讓錯誤流程像順序程式碼。</li>
+      <li>map 與 bind 的差異決定失敗資訊是否保留。</li>
+    </ul>
+  </div>
+</section>

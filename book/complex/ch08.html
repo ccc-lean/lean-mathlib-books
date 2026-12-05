@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 8 章　保角映射與 Möbius 變換 — 複分析</title>
+<meta name="description" content="保角、反射原理與雙曲幾何。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">複分析</a></h1>
+  <span class="sub">第 8 章　保角映射與 Möbius 變換</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch08.html">第 8 章</a>
+  <a class="btn" href="ch07.html">← 上章</a>
+  <a class="btn" href="ch09.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>8.1 保角映射 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「保持形狀」這件事精確化。</p>
+
+    <details class="lean">
+<summary>對照：一點處保角——可微且導數非零<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Conformal.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Conformal.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">DifferentiableAt</span>.conformalAt (h : <span class="bi">DifferentiableAt</span> ℂ f z) (hf' : deriv f z ≠ <span class="num">0</span>) :
+    <span class="bi">ConformalAt</span> f z := <span class="kw">by</span>
+  <span class="kw">rw</span> [conformalAt_iff_isConformalMap_fderiv, (h.hasFDerivAt.restrictScalars ℝ).fderiv]
+  <span class="kw">apply</span> <span class="bi">isConformalMap_complex_linear</span>
+  simpa only [<span class="bi">Ne</span>, <span class="bi">ContinuousLinearMap</span>.ext_ring_iff]</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：保角映射的刻畫——複線性或反複線性<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Conformal.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Conformal.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">isConformalMap_iff_is_complex_or_conj_linear</span> :
+    <span class="bi">IsConformalMap</span> g ↔
+      ((∃ map : ℂ →<span class="bi">L</span>[ℂ] ℂ, map.restrictScalars ℝ = g) ∨
+          ∃ map : ℂ →<span class="bi">L</span>[ℂ] ℂ, map.restrictScalars ℝ = g ∘<span class="bi">L</span> ↑conjCLE) ∧
+        g ≠ <span class="num">0</span> := <span class="kw">by</span>
+  <span class="kw">constructor</span>
+  · <span class="kw">exact</span> <span class="kw">fun</span> h =&gt; ⟨h.is_complex_or_conj_linear, h.ne_zero⟩
+  · rintro ⟨⟨map, <span class="kw">rfl</span>⟩ | ⟨map, hmap⟩, h₂⟩
+    · <span class="kw">refine</span> <span class="bi">isConformalMap_complex_linear</span> ?_
+      contrapose h₂ <span class="kw">with</span> w
+      <span class="kw">simp</span> only [w, restrictScalars_zero]
+    · <span class="kw">have</span> minor₁ : g = map.restrictScalars ℝ ∘<span class="bi">L</span> ↑conjCLE := <span class="kw">by</span>
+        ext1
+        <span class="kw">simp</span> only [hmap, <span class="bi">ContinuousLinearEquiv</span>.coe_coe, comp_apply, conjCLE_apply,
+          starRingEnd_self_apply]
+      <span class="kw">rw</span> [minor₁] <span class="kw">at</span> h₂ ⊢
+      <span class="kw">refine</span> <span class="bi">isConformalMap_complex_linear_conj</span> ?_
+      contrapose h₂ <span class="kw">with</span> w
+      <span class="kw">simp</span> only [w, restrictScalars_zero, zero_comp]</code></pre>
+</details>
+
+    <div class="box def">
+      <div class="hd">定義（保角）</div>
+      <p>$f$ 在 $z_0$ 保角，若它可微且 $f'(z_0)\ne0$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼「保角」這個名字</div>
+      <p>在 $z_0$ 附近，$f(z)\approx f(z_0)+f'(z_0)(z-z_0)$，
+      也就是「乘上一個複數」——
+      它把圖形<strong>旋轉並等比放大</strong>，不改變角度。</p>
+      <p>這就是「conformal（保角）」的含義。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">反解析的例子</div>
+      <p>$f(z)=\bar z$ 是可微（實意義下）但<strong>不</strong>是複可微：
+      它把角度<strong>反射</strong>而非旋轉，
+      所以不保角，只保「等角」（角度大小不變）。</p>
+      <p>這正是 Schwarz 反射原理的對稱性來源。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>8.2 Möbius 變換 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box def">
+      <div class="hd">定義（Möbius 變換）</div>
+      <div class="math-block">$$T(z)=\frac{az+b}{cz+d},\qquad ad-bc\ne0.$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它把球面變成自己</div>
+      <p>Möbius 變換把擴展複平面 $\hat{\mathbb C}=\mathbb C\cup\{\infty\}$
+      映成自身，且是雙射。</p>
+      <p>特別地：$T(z)=\frac{z-a}{1-\bar a z}$ 把 $\mathbb D$ 映成 $\mathbb D$，
+      是圓盤自同構的標準形式。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">上半平面與圓盤</div>
+      <p>$$T(z)=i\frac{1-z}{1+z}$$ 把單位圓盤映到上半平面。</p>
+      <p>因此上半平面的自同構群、圓盤的自同構群、
+      以及 $\mathrm{PSL}(2,\mathbb R)$ 是同一件事的三個面。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">雙曲幾何</div>
+      <p>在上半平面上定義雙曲距離：
+      $d(z,w)=2\,\text{arctanh}\left|\frac{z-w}{z-\bar w}\right|$。
+      Möbius 變換保持這個距離，所以它們是雙曲平面的等距變換。</p>
+      <p>這也解釋了為什麼 $\mathbb D$ 的自同構群在 $z\mapsto\frac{z-a}{1-\bar a z}$ 下
+      是传递的。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>「保角」與「等角」不同：
+      $z\mapsto\bar z$ 等角但反解析；
+      只有在討論<strong>解析</strong>映射時才談保角。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>8.3 反射原理 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">Schwarz 反射</div>
+      <p>若 $f$ 在上半平面全純且在實軸上取實值，
+      則可延拓為 $f(\bar z)=\overline{f(z)}$（下半平面）。</p>
+      <p>這把上半平面的問題<strong>翻倍</strong>成全平面的問題，
+      常常能大幅簡化。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">圓盤上的版本</div>
+      <p>若 $f$ 在單位圓盤全純且在圓周上取實值，
+      則 $f(z)=\overline{f(1/\bar z)}$ 給出外部的延拓。</p>
+      <p>這是「解析函數的 Schwarz 反射」的標準敘述。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>8.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>保角 = 可微且導數非零；$z\mapsto\bar z$ 反解析。</li>
+      <li>Möbius 變換是球面的雙射，保持雙曲距離。</li>
+      <li>Schwarz 反射把邊界問題翻倍成全平面的問題。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch07.html"><span class="lbl">← 第 7 章</span>最大模、Liouville 與 Schwarz</a>
+<a class="next" href="ch09.html"><span class="lbl">第 9 章 →</span>多項式與根</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>複數的結構</a>
+<a href="ch02.html"><span class="n">02</span>複指數</a>
+<a href="ch03.html"><span class="n">03</span>輻角與複對數</a>
+<a href="ch04.html"><span class="n">04</span>可微與解析</a>
+<a href="ch05.html"><span class="n">05</span>Cauchy 積分定理與公式</a>
+<a href="ch06.html"><span class="n">06</span>奇點與留數</a>
+<a href="ch07.html"><span class="n">07</span>最大模、Liouville 與 Schwarz</a>
+<a href="ch08.html" class="active"><span class="n">08</span>保角映射與 Möbius 變換</a>
+<a href="ch09.html"><span class="n">09</span>多項式與根</a>
+<a href="ch10.html"><span class="n">10</span>調和函數</a>
+<a href="ch11.html"><span class="n">11</span>積分形式與極限</a>
+<a href="ch12.html"><span class="n">12</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

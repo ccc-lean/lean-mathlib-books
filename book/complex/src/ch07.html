@@ -1,0 +1,102 @@
+<section class="sec" id="s1">
+  <h2>7.1 最大模原理 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">沒有最大值，只有「模的最大值」。</p>
+
+    {{lean:open_mapping|對照：開映射定理——非常數的全純函數把開集映成開集}}
+
+    <div class="box def">
+      <div class="hd">定理（最大模原理）</div>
+      <p>若 $f$ 在連通開集 $D$ 上全純，且 $|f|$ 在 $D$ 內某點達到局部最大值，
+      則 $f$ 在 $D$ 上為常數。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">複分析版極值原理</div>
+      <p>實分析：連續函數在緊集上取到最大值。</p>
+      <p>複分析：$|f|$ 也能取到最大值，但此時 $f$ 必須是<strong>常數</strong>。</p>
+      <p>所以最大值原理在複分析裡是「退化的」——
+      這正是複數世界沒有「大小」這回事的反映。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">開映射定理</div>
+      <p>若 $f$ 非常數且全純，則 $f$ 把每個開集映成開集。</p>
+      <p>這比最大模原理更有力：它說明全純映射
+      <strong>不會把區域壓扁</strong>（除非是常數）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>7.2 Liouville 定理與其應用 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:liouville|對照：Liouville 定理——導數有界的全純函數必為常數}}
+
+    <div class="box def">
+      <div class="hd">定理（Liouville）</div>
+      <p>若 $f$ 在 $\mathbb C$ 上全純且 $f'$ 有界，則 $f$ 為常數。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">推論</div>
+      <ul style="margin:.2rem 0 0">
+        <li>整個 $\mathbb C$ 上的有界全純函數必為常數；</li>
+        <li>多項式若在 $\mathbb C$ 上有界必為常數；</li>
+        <li><strong>Liouville 數</strong>：超越數的構造——用極限點製造非週期小數。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的想法</div>
+      <p>由 Cauchy 積分公式：
+      $|f'(z_0)|\le \frac{M}{r}$，其中 $M=\max_{|z-z_0|=r}|f|$。
+      令 $r\to\infty$，$f'$ 趨近 0。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>7.3 Schwarz 引理 <span class="tag">延伸</span></h2>
+  <div class="body">
+    {{lean:schwarz_deriv|對照：Schwarz 引理——映入單位圓的全純函數的導數被 1 控制}}
+
+    {{lean:schwarz_fderiv|對照：Frechet 導數版本——同樣的界}}
+
+    <div class="box def">
+      <div class="hd">定理（Schwarz 引理）</div>
+      <p>若 $f:\mathbb D\to\mathbb D$ 全純且 $f(0)=0$，則</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$|f(z)|\le|z|$；</li>
+        <li>$|f'(0)|\le1$；</li>
+        <li>若 $|f'(0)|=1$，則 $f(z)=e^{i\theta}z$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">自映射的群論</div>
+      <p>Aut$(\mathbb D)=f$ 與 $f'(0)=e^{i\theta}$ 一一對應；
+      自同構群同構於 $\mathrm{PSL}(2,\mathbb R)$ 的某個子群。</p>
+      <p>這是「雙曲幾何」的代數版本，
+      也是上半平面到單位圓的 Möbius 變換的來源。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>Schwarz 引理要求 <strong>映入</strong>單位圓（$|f(z)|\le1$），
+      映到<strong>邊界</strong>上則只能是常數
+      （由最大模原理）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>7.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>最大模原理：模有內部極大 ⟹ 常數；開映射定理是其加強。</li>
+      <li>Liouville：有界全純函數為常數。</li>
+      <li>Schwarz 引理給出 $\mathbb D$ 自映射的導數界與自同構群。</li>
+    </ul>
+  </div>
+</section>

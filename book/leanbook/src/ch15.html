@@ -1,0 +1,92 @@
+<section class="sec" id="s1">
+  <h2>15.1 結構歸納 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把命題拆到每個構造子。</p>
+
+    {{lean:list_reverse_rec|對照：以結構遞迴定義 list 反轉——資料導向遞迴的模板}}
+
+    <div class="box note">
+      <div class="hd">兩種歸納的對應</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>結構歸納</strong>：對歸納型 <code>T</code> 的每個構造子各證一項；
+          對應資料導向的 <code>rec</code>；</li>
+        <li><strong>數學歸納</strong>：對自然數的 <code>zero</code> 與 <code>succ</code>；
+          對應 <code>Nat.rec</code>。</li>
+      </ul>
+      <p>兩者是同一原理的兩個實例——數學歸納只是「自然數這個歸納型」的特例。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">寫法</div>
+      <p><code>induction l with</code>
+      <code>| nil => ...</code>
+      <code>| cons a as ih => ...</code>。</p>
+      <p><code>ih</code> 就是歸納假設。把它加進目標之前，
+      常常需要 <code>generalize</code> 或 <code>revert</code>，
+      因為歸納假設的形式必須是「對所有符合條件的 <code>l</code>」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>15.2 良基遞迴 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:wf_fix|對照：良基遞迴的運算子——由良基關係導出遞迴定義}}
+
+    {{lean:wf_induction|對照：良基歸納——對「嚴格下降」的序列做歸納}}
+
+    <div class="box def">
+      <div class="hd">定義（良基）</div>
+      <p>關係 $r$ 良基，若沒有無窮下降鏈 $x_0 r x_1 r x_2 r \cdots$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼需要它</div>
+      <p>有些遞迴不是「對資料結構的子結構」，
+      而是「對某個度量嚴格遞減」——例如排序、搜尋、終止性分析。
+      良基遞迴把「遞迴會終止」變成一個可檢查的引理。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>良基性必須<strong>證明</strong>，不能假設；
+      對 $\mathbb{R}$ 的 $<$ 不良基（可以無窮下降）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>15.3 互動與除錯 <span class="tag">延伸</span></h2>
+  <div class="body">
+    {{lean:reverse_cons|對照：反轉的結構引理——遞迴證明的第一步}}
+
+    <div class="box note">
+      <div class="hd">讀懂目標狀態</div>
+      <p>證明失敗時 Lean 顯示「目標狀態」：
+      目前要證明什麼、已知什麼。
+      讀懂它，是 Lean 技能的核心。</p>
+      <p>常用手法：<code>trace_state</code> 印出狀態、
+      <code>show</code> 把目標改寫成更好的形式、
+      <code>have h := ...</code> 先建立中間引理。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">不要硬湊</div>
+      <p>引理套不上通常表示<strong>命題寫法不同</strong>，
+      而不是引理錯了。
+      先把目標改寫成引理的形狀（<code>rw</code>、<code>show</code>），
+      通常比換引理有效。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>15.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>結構歸納 = 對構造子分別證明；數學歸納是它的特例。</li>
+      <li>良基遞迴處理「度量嚴格遞減」的遞迴。</li>
+      <li>讀懂目標狀態是多做除錯的捷徑。</li>
+    </ul>
+  </div>
+</section>

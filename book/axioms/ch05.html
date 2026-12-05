@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 5 章　拓撲公理 — 公理之書</title>
+<meta name="description" content="開集公理的非對稱性；T₀–T₄ 分離階梯；緊緻性的三種說法；一致空間。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">公理之書</a></h1>
+  <span class="sub">第 5 章　拓撲公理</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch05.html">第 5 章</a>
+  <a class="btn" href="ch04.html">← 上章</a>
+  <a class="btn" href="ch06.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>5.1 拓撲公理：開集是一個「族」</h2>
+  <div class="body">
+    <p class="lead">把「連續」說清楚，最省力的方式是換個視角：先說哪些集合是開的。</p>
+
+    <div class="box def">
+      <div class="hd">拓撲空間的公理</div>
+      <p>一個集合 $X$ 上的一族子集 $\mathcal{T}\subseteq\mathcal{P}(X)$ 是<strong>開集族</strong>，若：</p>
+      <ol style="margin:.2rem 0 0">
+        <li>$\emptyset\in\mathcal{T}$，$X\in\mathcal{T}$；</li>
+        <li>任意<strong>並集</strong>屬於 $\mathcal{T}$；</li>
+        <li>任意<strong>有限交</strong>屬於 $\mathcal{T}$。</li>
+      </ol>
+      <p>$(X,\mathcal{T})$ 叫<strong>拓撲空間</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼公理是這樣的</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>無限並</strong>要開，但<strong>無限交</strong>不必開。
+        這是整個拓撲學最核心的非對稱性。</li>
+        <li>為什麼？因為「開集」的直覺是「在每個點附近都留有餘裕」。
+        無限多個開集各自留一點餘裕，合起來仍然到處留餘裕；
+        但無限多個餘裕<strong>加起來可能趨近於零</strong>——
+        交就可能把點「夾死」。</li>
+        <li>例如 $\mathbb{R}$ 上 $(-1/n, 1/n)$ 的交是 $\{0\}$，
+        而 $\{0\}$ 不是開集。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：拓撲空間的公理<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/Defs/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/Defs/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">TopologicalSpace</span> (<span class="bi">X</span> : Type u) <span class="kw">where</span>
+  <span class="cm">/-- A predicate saying that a set is an open set. Use `IsOpen` in the root namespace instead. -/</span>
+  <span class="kw">protected</span> <span class="bi">IsOpen</span> : <span class="bi">Set</span> <span class="bi">X</span> → Prop
+  <span class="cm">/-- The set representing the whole space is an open set.</span>
+  <span class="bi">Use</span> `<span class="bi">isOpen_univ</span>` <span class="kw">in</span> the root <span class="kw">namespace</span> instead. -/
+  <span class="kw">protected</span> <span class="bi">isOpen_univ</span> : <span class="bi">IsOpen</span> univ
+  <span class="cm">/-- The intersection of two open sets is an open set. Use `IsOpen.inter` instead. -/</span>
+  <span class="kw">protected</span> isOpen_inter : ∀ s t, <span class="bi">IsOpen</span> s → <span class="bi">IsOpen</span> t → <span class="bi">IsOpen</span> (s ∩ t)
+  <span class="cm">/-- The union of a family of open sets is an open set.</span>
+  <span class="bi">Use</span> `<span class="bi">isOpen_sUnion</span>` <span class="kw">in</span> the root <span class="kw">namespace</span> instead. -/
+  <span class="kw">protected</span> <span class="bi">isOpen_sUnion</span> : ∀ s, (∀ t ∈ s, <span class="bi">IsOpen</span> t) → <span class="bi">IsOpen</span> (⋃₀ s)</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：不要把「開集」和「閉集」搞混</div>
+      <p>閉集的公理是<strong>完全對偶</strong>的：包含全體與空集、有限並、任意交。
+      一個常見錯誤是用「開集的補集是開集」來定義閉集——
+      那樣得到的會是 <strong>Boolean 代數</strong>，不是拓撲。</p>
+      <p>拓撲與 Boolean 代數的差別正是<strong>無限交</strong>那一條。
+      這個差別是實數直線和有限離散空間的根本區別。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>5.2 分離公理：從 T0 到 T4 的階梯</h2>
+  <div class="body">
+    <p class="lead">「能不能把兩點分開」有很多種程度，數學家把它們排成一條階梯。</p>
+
+    <div class="box def">
+      <div class="hd">分離公理</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>$T_0$</strong>（Kolmogorov）：任兩點至少有一個開集只含其中之一。</li>
+        <li><strong>$T_1$</strong>：任兩點各有一個開集不含另一點。</li>
+        <li><strong>$T_2$</strong>（Hausdorff）：任兩點有<strong>不相交</strong>的開集各含其一。</li>
+        <li><strong>$T_3$</strong>：$T_1$ + 每點有開鄰域，其邊界閉。</li>
+        <li><strong>$T_4$</strong>（正規）：$T_1$ + 閉集可用不相交開鄰域分離。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：Hausdorff（$T_2$）公理<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/Separation/Hausdorff.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/Separation/Hausdorff.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">T2Space</span> (<span class="bi">X</span> : Type u) [<span class="bi">TopologicalSpace</span> <span class="bi">X</span>] : Prop <span class="kw">where</span>
+  <span class="cm">/-- Every two points in a Hausdorff space admit disjoint open neighbourhoods. -/</span>
+  <span class="bi">t2</span> : <span class="bi">Pairwise</span> <span class="kw">fun</span> x y =&gt; ∃ u v : <span class="bi">Set</span> <span class="bi">X</span>, <span class="bi">IsOpen</span> u ∧ <span class="bi">IsOpen</span> v ∧ x ∈ u ∧ y ∈ v ∧ <span class="bi">Disjoint</span> u v</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">歷史沿革</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>1906 年，Fréchet。</strong>
+        最先把「連續」用「開集的逆像」定義，並研究 $T_1$ 空間。</li>
+        <li><strong>1914 年，Hausdorff。</strong>
+        《集合論基礎》裡定義了「點集空間」並要求 $T_2$。
+        這是拓撲學作為獨立學科的起點。</li>
+        <li><strong>1920–1930 年代，Tychonoff、Stone、Čech。</strong>
+        推廣了各種分離公理與 Stone–Čech 緊緻化。
+        Tychonoff 定理（乘積空間的緊緻性）是當時最戲劇性的結果之一，
+        而且證明需要<strong>選擇公理</strong>。</li>
+        <li><strong>1930 年代，Stone。</strong>
+        把 Boolean 代數的<strong> Stone 定理</strong>建立：每個 Boolean 代數都同構於某個集合的子集代數。
+        這與 Birkhoff 的格定理並列，是抽象化的兩大經典。</li>
+        <li><strong>1950–1960 年代，Dieudonné、Samuel。</strong>
+        開始系統研究<strong>哪些公理是「可省」的</strong>，
+        也就是本章第 3 節的主題。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>5.3 緊緻公理：連續函數把緊緻集映成緊緻集</h2>
+  <div class="body">
+    <p class="lead">「緊緻」有好幾種等價說法，但其中一種是公理式的。</p>
+
+    <div class="box def">
+      <div class="hd">三種說法</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>開覆公理</strong>（Heine–Borel）：任何開集覆蓋都有一個<strong>有限</strong>子覆蓋。</li>
+        <li><strong>序列公理</strong>：任何序列都有收斂子序列。</li>
+        <li><strong>極限點公理</strong>：任何無限子集有累積點。</li>
+      </ul>
+      <p>在 <strong>度量空間</strong>裡這三者等價（Bolzano–Weierstrass 定理）。
+      在一般拓撲空間裡<strong>不等價</strong>——這正是公理選擇的戰場。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：開覆形式的緊緻性<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/Defs/Filter.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/Defs/Filter.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">IsCompact</span> (s : <span class="bi">Set</span> <span class="bi">X</span>) :=
+  ∀ ⦃f⦄ [<span class="bi">NeBot</span> f], f ≤ 𝓟 s → ∃ x ∈ s, <span class="bi">ClusterPt</span> x f</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：緊緻空間（緊緻性是全域性質）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/Defs/Filter.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/Defs/Filter.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">CompactSpace</span> : Prop <span class="kw">where</span>
+  <span class="cm">/-- In a compact space, `Set.univ` is a compact set. -/</span>
+  <span class="bi">isCompact_univ</span> : <span class="bi">IsCompact</span> (<span class="bi">Set</span>.univ : <span class="bi">Set</span> <span class="bi">X</span>)</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">反例：序數空間 $[0,\omega_1]$</div>
+      <p>這是「序列緊緻但不是緊緻」的標準反例。</p>
+      <p>在序數空間 $[0,\omega_1]$ 中，任何<strong>可數</strong>子集都有上界，
+      所以任何序列都有收斂子序列——它<strong>序列緊緻</strong>。</p>
+      <p>但整個 $[0,\omega_1]$ <strong>不是緊緻</strong>：
+      用開區間 $[0,\alpha)$ 覆蓋它，沒有任何有限子覆能覆蓋到 $\omega_1$。</p>
+      <p>這個反例揭示：<strong>「可數」這個概念偷偷跑了進來</strong>。
+      在 ZFC 裡它跑得進來，因為我們有實數、有序列；
+      在沒有可數選擇公理的設定裡，「序列緊緻」與「緊緻」的差距會更明顯。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>5.4 公理的進化：從度量到一致空間</h2>
+  <div class="body">
+    <p class="lead">度量太強了。放棄「距離是數」，我們得到更一般的結構。</p>
+
+    <div class="box def">
+      <div class="hd">一致結構</div>
+      <p><strong>一致空間</strong>把「度量」的兩個部分拆開：
+      <strong>拓撲</strong>（哪些是開集）與<strong>一致性</strong>（哪些「 entourage」
+      說明兩點靠得多近）。</p>
+      <p>好處是它能描述「<strong>沒有距離函數</strong>，但仍然有收斂概念」的空間，
+      例如<strong>群的左不變一致結構</strong>——
+      這正是拓撲群的基礎。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：一致空間<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/UniformSpace/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/UniformSpace/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">UniformSpace</span> (α : Type u) extends <span class="bi">TopologicalSpace</span> α <span class="kw">where</span>
+  <span class="cm">/-- The uniformity filter. -/</span>
+  <span class="kw">protected</span> <span class="bi">uniformity</span> : <span class="bi">Filter</span> (α × α)
+  <span class="cm">/-- If `s ∈ uniformity`, then `Prod.swap ⁻¹' s ∈ uniformity`. -/</span>
+  <span class="kw">protected</span> <span class="bi">symm</span> : <span class="bi">Tendsto</span> Prod.swap <span class="bi">uniformity</span> <span class="bi">uniformity</span>
+  <span class="cm">/-- For every set `u ∈ uniformity`, there exists `v ∈ uniformity` such that `v ○ v ⊆ u`. -/</span>
+  <span class="kw">protected</span> <span class="bi">comp</span> : (<span class="bi">uniformity</span>.lift' <span class="kw">fun</span> s =&gt; s ○ s) ≤ <span class="bi">uniformity</span>
+  <span class="cm">/-- The uniformity agrees with the topology: the neighborhoods filter of each point `x`</span>
+  is equal to `<span class="bi">Filter</span>.comap (Prod.mk x) (𝓤 α)`. -/
+  <span class="kw">protected</span> <span class="bi">nhds_eq_comap_uniformity</span> (x : α) : 𝓝 x = comap (Prod.mk x) <span class="bi">uniformity</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：完全性——每個 Cauchy 濾子收斂<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/UniformSpace/Cauchy.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/UniformSpace/Cauchy.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">CompleteSpace</span> (α : Type u) [<span class="bi">UniformSpace</span> α] : Prop <span class="kw">where</span>
+  <span class="cm">/-- In a complete uniform space, every Cauchy filter converges. -/</span>
+  <span class="bi">complete</span> : ∀ {f : <span class="bi">Filter</span> α}, <span class="bi">Cauchy</span> f → ∃ x, f ≤ 𝓝 x</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：度量空間——一致結構的一個特例<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/MetricSpace/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/MetricSpace/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">MetricSpace</span> (α : Type u) : Type u extends <span class="bi">PseudoMetricSpace</span> α <span class="kw">where</span>
+  <span class="bi">eq_of_dist_eq_zero</span> : ∀ {x y : α}, dist x y = <span class="num">0</span> → x = y</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼「完全性」是公理而不是定理</div>
+      <p>「每個 Cauchy 序列收斂」在 $\mathbb{Q}$ 裡是<strong>假的</strong>——
+      $\mathbb{Q}$ 不完全。所以完全性必須是<strong>假設</strong>。</p>
+      <p>而「在一致空間裡 Cauchy 濾子收斂」是正確的一般版本：
+      <code>CompleteSpace</code> 就是這個公理。
+      它同時解釋了為什麼 $\mathbb{R}$ 的存在<strong>需要</strong>構造：
+      有理數不夠，必須擴充出一個完全的有序域。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：濾子——「趨近」的公理化描述<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Order/Filter/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Order/Filter/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Filter</span> (α : Type*) <span class="kw">where</span>
+  <span class="cm">/-- The set of sets that belong to the filter. -/</span>
+  <span class="bi">sets</span> : <span class="bi">Set</span> (<span class="bi">Set</span> α)
+  <span class="cm">/-- The set `Set.univ` belongs to any filter. -/</span>
+  <span class="bi">univ_sets</span> : <span class="bi">Set</span>.univ ∈ <span class="bi">sets</span>
+  <span class="cm">/-- If a set belongs to a filter, then its superset belongs to the filter as well. -/</span>
+  <span class="bi">sets_of_superset</span> {x y} : x ∈ <span class="bi">sets</span> → x ⊆ y → y ∈ <span class="bi">sets</span>
+  <span class="cm">/-- If two sets belong to a filter, then their intersection belongs to the filter as well. -/</span>
+  <span class="bi">inter_sets</span> {x y} : x ∈ <span class="bi">sets</span> → y ∈ <span class="bi">sets</span> → x ∩ y ∈ <span class="bi">sets</span></code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>5.5 本章要點</h2>
+  <div class="body">
+    <ul>
+      <li>開集公理的核心非對稱性：<strong>任意並開放，有限交才必須開</strong>。</li>
+      <li>分離公理 $T_0 \to T_1 \to T_2 \to T_3 \to T_4$ 是一條階梯，每一級換來一些性質。</li>
+      <li>緊緻性有開覆、序列、極限點三種說法；在度量空間等價，在一般拓撲空間<strong>不等價</strong>（序數空間反例）。</li>
+      <li>一致空間把度量拆成「拓撲」與「收斂」，是拓撲群的基礎。</li>
+      <li>完全性必須是公理，因為 $\mathbb{Q}$ 就不滿足它。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch04.html"><span class="lbl">← 第 4 章</span>序與格的公理</a>
+<a class="next" href="ch06.html"><span class="lbl">第 6 章 →</span>測度與機率公理</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>公理是什麼</a>
+<a href="ch02.html"><span class="n">02</span>群公理</a>
+<a href="ch03.html"><span class="n">03</span>環與域公理</a>
+<a href="ch04.html"><span class="n">04</span>序與格的公理</a>
+<a href="ch05.html" class="active"><span class="n">05</span>拓撲公理</a>
+<a href="ch06.html"><span class="n">06</span>測度與機率公理</a>
+<a href="ch07.html"><span class="n">07</span>範疇公理</a>
+<a href="ch08.html"><span class="n">08</span>線性空間與內積公理</a>
+<a href="ch09.html"><span class="n">09</span>流形與李代數公理</a>
+<a href="ch10.html"><span class="n">10</span>集合論公理</a>
+<a href="ch11.html"><span class="n">11</span>邏輯公理</a>
+<a href="ch12.html"><span class="n">12</span>公理系統的經濟學</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

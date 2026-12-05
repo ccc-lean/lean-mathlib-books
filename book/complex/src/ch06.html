@@ -1,0 +1,92 @@
+<section class="sec" id="s1">
+  <h2>6.1 奇點的分類 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「函數在這裡沒有定義」分類。</p>
+
+    <div class="box def">
+      <div class="hd">定義（孤立奇點）</div>
+      <p>$z_0$ 是 $f$ 的孤立奇點，若 $f$ 在 $z_0$ 的某個去心鄰域全純。</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>可去奇點</strong>：極限存在且有限；</li>
+        <li><strong>極點</strong>：模趨向無窮；</li>
+        <li><strong>本性奇點</strong>：其他情形。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">分類的定理</div>
+      <p>孤立奇點只有三種（極點、可去、本性），
+      而 Laurent 展開的形狀完全對應：
+      有限個負次項 → 極點；沒有負次項 → 可去；無窮多負次項 → 本性。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>6.2 Laurent 展開與留數 <span class="tag">核心</span></h2>
+  <div class="body">
+
+    {{lean:removable|對照：可去奇點的判準——去心鄰域可微且在中心連續，則可延拓為解析函數}}
+
+    <div class="box def">
+      <div class="hd">定義（Laurent 展開）</div>
+      <div class="math-block">$$f(z)=\sum_{n=-\infty}^{\infty}a_n(z-z_0)^n$$</div>
+      <p>在 $0<|z-z_0|<r$ 收斂。$a_{-1}$ 稱為 $z_0$ 處的<strong>留數</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">留數定理</div>
+      <p>若 $f$ 在 $D$ 上除有限個孤立奇點外全純，
+      則對閉曲線 $\gamma$（不經過奇點且在 $D$ 內）：</p>
+      <div class="math-block">$$\oint_\gamma f(z)\,dz=2\pi i\sum_{z_0}\operatorname{Res}(f,z_0).$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">留數定理的直覺</div>
+      <p>由 Cauchy 積分公式推廣而來：
+      把 $f$ 分解成「在 $\gamma$ 內全純的部分」+
+      「各奇點的主部」，
+      後者對 $\oint_\gamma$ 的貢獻恰為 $2\pi i$ 乘以留數。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>留數只依賴奇點的<strong>局部</strong>資訊，
+      但「哪些奇點在曲線內」是全域問題。
+      計算留數時常先做部分分式分解或找 $\frac{1}{z-z_0}$ 型的項。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>6.3 留數的計算 <span class="tag">延伸</span></h2>
+  <div class="body">
+
+    <div class="box note">
+      <div class="hd">常用技巧</div>
+      <ul style="margin:.2rem 0 0">
+        <li>一階極點：$\operatorname{Res}(f,z_0)=\lim_{z\to z_0}(z-z_0)f(z)$；</li>
+        <li>$n$ 階極點：$\operatorname{Res}(f,z_0)=\frac{1}{(n-1)!}\lim\frac{d^{n-1}}{dz^{n-1}}\big[(z-z_0)^nf(z)\big]$；</li>
+        <li>無窮遠點：$\operatorname{Res}(f,\infty)=-\sum_{\text{有限}} \operatorname{Res}(f,z_0)$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">留數與有理函數</div>
+      <p>有理函數的留數計算，最終依賴一件事：
+      復數域是代數閉的，所以分母總能分解成一次因子的乘積。
+      這把留數定理與第 9 章的代數基本定理連成一體。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>6.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>孤立奇點分三類：可去、極點、本性。</li>
+      <li>留數是 Laurent 展開的 $a_{-1}$ 係數。</li>
+      <li>留數定理把閉曲線積分化成留數之和。</li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,163 @@
+<section class="sec" id="s1">
+  <h2>4.1 序公理：從「不超過」到「全序」的四個層次</h2>
+  <div class="body">
+    <p class="lead">「$a\le b$」看起來只有一種，其實有四種強度不同的版本。</p>
+
+    <div class="box def">
+      <div class="hd">四個層次</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>預序</strong>（preorder）：$a\le a$（自反）、$a\le b\to b\le a\to a=b$（antisymmetric）、
+        $a\le b\to b\le c\to a\le c$（遞移）。<strong>允許</strong> $a\le b$ 且 $b\le a$ 但 $a\neq b$。</li>
+        <li><strong>偏序</strong>（partial order）：預序 + <strong>反自反</strong>（$a\le b\to b\le a\to a=b$）。
+        換言之，$a\le b$ 且 $b\le a$ 蘊含 $a=b$。</li>
+        <li><strong>全序</strong>（linear order）：偏序 + <strong>可比性</strong>：
+        任何兩個元素都可比較，$a\le b$ 或 $b\le a$。</li>
+        <li><strong>良序</strong>（well-order）：全序 + 每個非空子集有最小元。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要有「偏序」這一層</div>
+      <p>因為很多真實的結構<strong>天然就是偏序但不是全序</strong>：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>集合的<strong>包含序</strong>：$A\subseteq B$。
+        $\{1,2\}$ 與 $\{2,3\}$ 互不包含——不可比。</li>
+        <li>偏序集裡的<strong>可達序</strong>：圖論中的 $u\le v$ 表示「$u$ 能走到 $v$」。</li>
+        <li><strong>格的序</strong>：子格的包含關係。</li>
+        <li>偏序代數裡的<strong>子代數序</strong>。</li>
+      </ul>
+      <p>這些例子都無法用全序描述，因為「不可比」是它們的<strong>核心資訊</strong>。
+      把全序強加上去，就會丟掉真正重要的東西。</p>
+    </div>
+
+    {{lean:ax04_preorder|對照：預序}}
+
+    {{lean:ax04_partialorder|對照：偏序}}
+
+    {{lean:ax04_linearorder|對照：全序}}
+
+    <div class="box note">
+      <div class="hd">歷史沿革</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>1920 年代，Hilbert 與 Bernays。</strong>
+        把「序」抽象成二元關係，是邏輯學基礎研究的一部分。</li>
+        <li><strong>1930 年代， Birkhoff 的《格論》。</strong>
+        Birkhoff 證明「格」可以完全由它的<strong>序</strong>刻画，
+        不需要保留原有的集合操作。從此「格」成為一個序結構。</li>
+        <li><strong>1935–1940 年代，Tarski、McKenzie、Montgomery。</strong>
+        塔斯基學派建立了「<strong>格</strong>的公理化理論」，
+        並證明幾乎所有格都能嵌進一個完全格（completion theorem）。
+        這是公理化方法的典範：<strong>給出最小公理集，並證明它夠用</strong>。</li>
+        <li><strong>1960 年代，Lawvere。</strong>
+        Lawvere 用<strong>范畴論</strong>重新表述格理論，
+        指出「格」其實是「有兩種常值映射的范畴」——
+        這是後來「格是自伴隨範疇」理論的源頭。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>4.2 格公理：兩種運算，其實只需要一種</h2>
+  <div class="body">
+    <p class="lead">格是「有兩種操作、但它們互相決定」的結構。</p>
+
+    <div class="box def">
+      <div class="hd">格的公理</div>
+      <p>一個偏序集 $(L,\le)$，若每對元素都有<strong>最小上界</strong> $\vee$
+      與<strong>最大下界</strong> $\wedge$，就叫做<strong>格</strong>。</p>
+      <p>等價地，可以把它寫成兩個運算 + 公理：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$\wedge$ 與 $\vee$ 都<strong>交換</strong>；</li>
+        <li>$\wedge$ 與 $\vee$ 都<strong>結合</strong>；</li>
+        <li>$\wedge$ 與 $\vee$ <strong>互相吸收</strong>：
+        $a\wedge(a\vee b)=a$，$a\vee(a\wedge b)=a$。</li>
+      </ul>
+      <p>更進階：<strong>分配格</strong>再加 $a\wedge(b\vee c)=(a\wedge b)\vee(a\wedge c)$；
+      <strong>完全格</strong>則要求任意子集都有上界下确界（<code>⨆</code>、<code>⨅</code> 都存在）。</p>
+    </div>
+
+    {{lean:ax04_lattice|對照：格}}
+
+    {{lean:ax04_distriblattice|對照：分配格}}
+
+    {{lean:ax04_complete|對照：完全格}}
+
+    {{lean:ax04_bounded|對照：有界序}}
+
+    <div class="box note">
+      <div class="hd">為什麼吸收律是關鍵</div>
+      <p>吸收律 $a\wedge(a\vee b)=a$ 是整個公理系統的<strong>樞紐</strong>。
+      它保證「兩個運算互相決定」：一旦知道 $a\vee b$，就能用 $\wedge$ 把它拆回 $a,b$。</p>
+      <p>更深刻的版本是 Birkhoff 的定理：
+      <strong>每個格都同構於某個集合的子集格</strong>
+      （$\mathcal{P}(X)$ 的 $\subseteq$ 序）。
+      於是「格」這個抽象結構，其實<strong>完全由它的序決定</strong>——
+      這是抽象化的最高成就之一：
+      把兩個運算化約成一個序。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>4.3 反例與進化：Heyting 代數與 Boolean 代數</h2>
+  <div class="body">
+    <p class="lead">把「否定」加進格，會分裂出兩個截然不同的世界。</p>
+
+    <div class="box def">
+      <div class="hd">兩種「否定」</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>Boolean 代數</strong>：格 + 補運算 $\neg$，且 $\neg$ 滿足
+        De Morgan 律與 $\neg\neg a = a$。
+        這是<strong>古典邏輯</strong>的代數化。</li>
+        <li><strong>Heyting 代數</strong>：格 + 一個「蘊含」運算 $a\to b$，
+        滿足 $a\to b = \bigvee\{c : a\wedge c\le b\}$。
+        這是<strong>直覺主義邏輯</strong>的代數化。</li>
+      </ul>
+    </div>
+
+    {{lean:ax04_boolean|對照：Boolean 代數}}
+
+    {{lean:ax04_heyting|對照：Heyting 代數——直覺主義邏輯的代數}}
+
+    <div class="box note">
+      <div class="hd">反例：Heyting 代數裡的否定不是自己的否定</div>
+      <p>在 Boolean 代數裡 $\neg\neg a = a$，
+      所以「雙重否定等於原命題」。</p>
+      <p>在一般的 Heyting 代數裡<strong>沒有</strong>這條。
+      取 $a=0$，$\neg 0 = 1$，但 $\neg 1$ 通常<strong>不</strong>等於 $0$——
+      在邏輯裡這正是「雙重否定不成立」，
+      也就是直覺主義拒絕的那條思考律。</p>
+      <p>這就是為什麼<strong>不能</strong>把直覺主義邏輯塞進 Boolean 代數：
+      它們的公理真的不同，而這個不同<strong>可觀察</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">最小的公理集：塔斯基學派的工作</div>
+      <p>現代數學裡，「一個結構需要多少公理」是可以被<strong>精確提問</strong>的：
+      找出一組<strong>互相獨立</strong>的公理，
+      使得其他所有公理都能從它們推出。</p>
+      <p>mathlib 裡就有一個例子：
+      <code>Order.Frame.MinimalAxioms</code> 與
+      <code>CompletelyDistribLattice.MinimalAxioms</code>
+      提供了「frame」與「完全分配格」的<strong>最小公理版本</strong>，
+      並且證明了它們<strong>足以</strong>重建完整的結構。</p>
+    </div>
+
+    {{lean:ax04_frame_min|對照：frame 的最小公理系統}}
+
+    {{lean:ax04_cdl_min|對照：完全分配格的最小公理系統}}
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>4.4 本章要點</h2>
+  <div class="body">
+    <ul>
+      <li>序有四個強度層次：預序、偏序、全序、良序。偏序的存在是因為「不可比」本身是資訊。</li>
+      <li>格公理的核心是<strong>吸收律</strong>；Birkhoff 定理證明格完全由序決定。</li>
+      <li>加進「否定」會分裂出 Boolean 代數（古典）與 Heyting 代數（直覺主義），兩者真的不同。</li>
+      <li>現代公理化追求<strong>最小公理集</strong>：互相獨立，且足以重建整個結構。</li>
+    </ul>
+  </div>
+</section>

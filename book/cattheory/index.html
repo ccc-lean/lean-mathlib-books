@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>範疇論</title>
+<meta name="description" content="把「有哪些東西、它們怎麼連」本身當成研究對象">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1>範疇論</h1>
+  <span class="sub">把「有哪些東西、它們怎麼連」本身當成研究對象</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn current" href="index.html">目錄</a>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="intro">
+  <div class="hero">
+    <h2>範疇論</h2>
+    <p class="tagline">一切都是箭頭，一切都是自然性。</p>
+    <div class="math">$$\mathcal C\xrightarrow{F}\mathcal D,\qquad
+      \mathcal C(A,-)\cong\mathcal D(F(A),-)$$</div>
+    <div class="row">
+      <a class="btn current" href="ch01.html">從第 1 章開始</a>
+      <a class="btn" href="#chapters">直接看章節</a>
+    </div>
+  </div>
+
+  <p class="lead-in">這是一本<strong>以數學為主體</strong>的範疇論教科書。每一章先講清楚
+  「這個概念是什麼、為什麼會有它、它解決了什麼問題」，然後在旁邊附上
+  <strong>同一件事的 mathlib 原始碼</strong>——那些片段逐字取自
+  <code>Mathlib/CategoryTheory/</code>，<strong>預設收合起來，點一下才會出現</strong>。</p>
+
+  <div class="box note">
+    <div class="hd">這本書的三個特點</div>
+    <ol style="margin:.2rem 0 0">
+      <li><strong>先直覺，後公理。</strong>每一個新概念都先給「為什麼會需要它」的動機，再給形式定義，然後才是例子與陷阱。</li>
+      <li><strong>萬能性質貫穿全書。</strong>極限、積、伴隨、Yoneda 都是同一個模板：<em>用與所有測試的自然映射來刻畫對象</em>。</li>
+      <li><strong>可驗證。</strong>所有 Lean 片段逐字取自 mathlib 的 <code>Mathlib/CategoryTheory/</code>（<code>Category/</code>、<code>Functor/</code>、<code>Limits/</code>、<code>Adjunction/</code>、<code>Monoidal/</code>、<code>Yoneda.lean</code> 等），並連回 GitHub 原始碼。</li>
+    </ol>
+  </div>
+
+  <div class="howto">
+    <h3>怎麼用這份文件</h3>
+    <ul>
+      <li>每章開頭都有<strong>「本章要點」</strong>，讀完可以自己問自己：這些我會了嗎？</li>
+      <li>正文中的<strong>藍色框</strong>是重點提醒，<strong>綠色框</strong>是定義，
+      <strong>紫色框</strong>是定理，<strong>黃色框</strong>是例子，<strong>粉紅框</strong>是警告。</li>
+      <li>每個「▸ 對照：…」區塊都是<strong>收合</strong>的。
+      用右上角的「展開本章 Lean 程式碼」可以一次全開。</li>
+      <li>右側欄是本章目錄；捲動時會自動標示目前位置。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="chapters">
+  <h2>章節 17 章</h2>
+  <div class="body">
+    <p>建議從第 1 章一路讀下來；如果只想快速看過全貌，第 1 章、第 9 章、第 13 章。</p>
+    <div class="cards">
+  <a class="card" href="ch01.html">
+    <div class="card-head"><span class="n">01</span><span class="t">範疇是什麼</span></div>
+    <div class="card-body">把「有哪些東西、它們之間怎麼連」抽出來研究。</div>
+    <div class="card-foot"><span class="d">箭袋、資料與公理，以及對偶的想法。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch02.html">
+    <div class="card-head"><span class="n">02</span><span class="t">第一批判例</span></div>
+    <div class="card-body">最小的非平凡例子：只有恆等箭頭。</div>
+    <div class="card-foot"><span class="d">離散範疇、預序範疇、關係範疇與型別範疇。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch03.html">
+    <div class="card-head"><span class="n">03</span><span class="t">函子</span></div>
+    <div class="card-body">範疇之間的「映射」，要同時作用在物件與箭頭上。</div>
+    <div class="card-foot"><span class="d">作用在物件與箭頭上，並保持單位與複合。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch04.html">
+    <div class="card-head"><span class="n">04</span><span class="t">自然變換與卡瑞化</span></div>
+    <div class="card-body">把「兩個參數的函子」變成「一個參數的函子，回傳一個函子」。</div>
+    <div class="card-foot"><span class="d">自然性方形、垂直複合與雙參數函子的範疇版。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch05.html">
+    <div class="card-head"><span class="n">05</span><span class="t">同構與範疇等價</span></div>
+    <div class="card-body">範疇裡的「可逆箭頭」。</div>
+    <div class="card-foot"><span class="d">可逆箭頭、消去律與等價。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch06.html">
+    <div class="card-head"><span class="n">06</span><span class="t">範疇的範疇與對偶</span></div>
+    <div class="card-body">把「範疇」當成物件，「函子」當成箭頭。</div>
+    <div class="card-foot"><span class="d">Cat、函子範疇、對偶與群oid。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch07.html">
+    <div class="card-head"><span class="n">07</span><span class="t">極限與餘極限</span></div>
+    <div class="card-body">把「一堆東西一起看」變成一個範疇的物件。</div>
+    <div class="card-foot"><span class="d">錐、萬能性質與「存在」和「是」的區分。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch08.html">
+    <div class="card-head"><span class="n">08</span><span class="t">具體範疇與陪範疇</span></div>
+    <div class="card-body">把每個物件真的當成一個「值」。</div>
+    <div class="card-foot"><span class="d">值與函式、切片範疇與 Grothendieck 構造。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch09.html">
+    <div class="card-head"><span class="n">09</span><span class="t">伴隨</span></div>
+    <div class="card-body">把「左邊的問題」翻譯成「右邊的問題」，而且翻譯得完全 faithful。</div>
+    <div class="card-foot"><span class="d">同型等價、單位–餘單位與 Galois 連接。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch10.html">
+    <div class="card-head"><span class="n">10</span><span class="t">幺半範疇</span></div>
+    <div class="card-body">把「做某件事」也當成可以複合的東西。</div>
+    <div class="card-foot"><span class="d">張量、結合子、五邊形與三角形。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch11.html">
+    <div class="card-head"><span class="n">11</span><span class="t">編織與閉範疇</span></div>
+    <div class="card-body">允許把兩個張量「交換」而不改變結果。</div>
+    <div class="card-foot"><span class="d">Yang–Baxter、對稱性與內部 hom。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch12.html">
+    <div class="card-head"><span class="n">12</span><span class="t">預加性與阿貝爾範疇</span></div>
+    <div class="card-body">把每個同型集合變成阿貝爾群。</div>
+    <div class="card-foot"><span class="d">加法、核、餘核與像–餘像分解。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch13.html">
+    <div class="card-head"><span class="n">13</span><span class="t">Yoneda 引理</span></div>
+    <div class="card-body">用「和所有東西都有自然映射」來刻畫一個對象。</div>
+    <div class="card-foot"><span class="d">表示、萬能性質與「一切都是相對的」。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch14.html">
+    <div class="card-head"><span class="n">14</span><span class="t">雙範疇與偽範疇</span></div>
+    <div class="card-body">把「橫向」與「縱向」兩種複合分開。</div>
+    <div class="card-foot"><span class="d">兩種複合、幺范畴與字符串圖。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch15.html">
+    <div class="card-head"><span class="n">15</span><span class="t">導出函子</span></div>
+    <div class="card-body">沒有右伴隨時，就自己造一個「最像的」。</div>
+    <div class="card-foot"><span class="d">沒有右伴隨時的替代品與自由–遺忘。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch16.html">
+    <div class="card-head"><span class="n">16</span><span class="t">局部化與提升</span></div>
+    <div class="card-body">把某些箭頭「變成可逆的」，看範疇會變成什麼。</div>
+    <div class="card-foot"><span class="d">把箭頭變成可逆、分數計算與提升條件。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch17.html">
+    <div class="card-head"><span class="n">17</span><span class="t">附錄：學習路線與練習</span></div>
+    <div class="card-body"></div>
+    <div class="card-foot"><span class="d">四階段路線、讀 mathlib 的方式與練習題。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="stack">
+  <h2>這本書站在什麼基礎上 形式化</h2>
+  <div class="body">
+<p>本書需要第 1 冊《邏輯學》的蘊含、歸納原理與 Curry–Howard 對應。</p><p>第 3 冊《代數學》的群、幺半群、同態，是理解預加性與幺半範疇的基礎；第 4 冊《線性代數》的核、像、商會在第 12 章出現；第 11 冊《拓撲學》的局部化概念與第 16 章呼應。</p>
+  </div>
+</section>
+
+</div>
+</main>
+
+<aside class="side">
+  <h3>本書目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>範疇是什麼</a>
+<a href="ch02.html"><span class="n">02</span>第一批判例</a>
+<a href="ch03.html"><span class="n">03</span>函子</a>
+<a href="ch04.html"><span class="n">04</span>自然變換與卡瑞化</a>
+<a href="ch05.html"><span class="n">05</span>同構與範疇等價</a>
+<a href="ch06.html"><span class="n">06</span>範疇的範疇與對偶</a>
+<a href="ch07.html"><span class="n">07</span>極限與餘極限</a>
+<a href="ch08.html"><span class="n">08</span>具體範疇與陪範疇</a>
+<a href="ch09.html"><span class="n">09</span>伴隨</a>
+<a href="ch10.html"><span class="n">10</span>幺半範疇</a>
+<a href="ch11.html"><span class="n">11</span>編織與閉範疇</a>
+<a href="ch12.html"><span class="n">12</span>預加性與阿貝爾範疇</a>
+<a href="ch13.html"><span class="n">13</span>Yoneda 引理</a>
+<a href="ch14.html"><span class="n">14</span>雙範疇與偽範疇</a>
+<a href="ch15.html"><span class="n">15</span>導出函子</a>
+<a href="ch16.html"><span class="n">16</span>局部化與提升</a>
+<a href="ch17.html"><span class="n">17</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

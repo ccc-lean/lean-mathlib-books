@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 11 章　編織與閉範疇 — 範疇論</title>
+<meta name="description" content="Yang–Baxter、對稱性與內部 hom。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">範疇論</a></h1>
+  <span class="sub">第 11 章　編織與閉範疇</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch11.html">第 11 章</a>
+  <a class="btn" href="ch10.html">← 上章</a>
+  <a class="btn" href="ch12.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>11.1 編織 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">允許把兩個張量「交換」而不改變結果。</p>
+
+    <details class="lean">
+<summary>對照：BraidedCategory——帶有編織自然同構的幺半範疇<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Monoidal/Braided/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Monoidal/Braided/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">BraidedCategory</span> (<span class="bi">C</span> : Type u) [<span class="bi">Category</span>.{v} <span class="bi">C</span>] [<span class="bi">MonoidalCategory</span>.{v} <span class="bi">C</span>] <span class="kw">where</span>
+  <span class="cm">/-- The braiding natural isomorphism. -/</span>
+  <span class="bi">braiding</span> : ∀ <span class="bi">X</span> <span class="bi">Y</span> : <span class="bi">C</span>, <span class="bi">X</span> ⊗ <span class="bi">Y</span> ≅ <span class="bi">Y</span> ⊗ <span class="bi">X</span>
+  <span class="bi">braiding_naturality_right</span> :
+    ∀ (<span class="bi">X</span> : <span class="bi">C</span>) {<span class="bi">Y</span> <span class="bi">Z</span> : <span class="bi">C</span>} (f : <span class="bi">Y</span> ⟶ <span class="bi">Z</span>),
+      <span class="bi">X</span> ◁ f ≫ (<span class="bi">braiding</span> <span class="bi">X</span> <span class="bi">Z</span>).<span class="bi">hom</span> = (<span class="bi">braiding</span> <span class="bi">X</span> <span class="bi">Y</span>).<span class="bi">hom</span> ≫ f ▷ <span class="bi">X</span> := <span class="kw">by</span>
+    cat_disch
+  <span class="bi">braiding_naturality_left</span> :
+    ∀ {<span class="bi">X</span> <span class="bi">Y</span> : <span class="bi">C</span>} (f : <span class="bi">X</span> ⟶ <span class="bi">Y</span>) (<span class="bi">Z</span> : <span class="bi">C</span>),
+      f ▷ <span class="bi">Z</span> ≫ (<span class="bi">braiding</span> <span class="bi">Y</span> <span class="bi">Z</span>).<span class="bi">hom</span> = (<span class="bi">braiding</span> <span class="bi">X</span> <span class="bi">Z</span>).<span class="bi">hom</span> ≫ <span class="bi">Z</span> ◁ f := <span class="kw">by</span>
+    cat_disch
+  <span class="cm">/-- The first hexagon identity. -/</span>
+  <span class="bi">hexagon_forward</span> :
+    ∀ <span class="bi">X</span> <span class="bi">Y</span> <span class="bi">Z</span> : <span class="bi">C</span>,
+      (α_ <span class="bi">X</span> <span class="bi">Y</span> <span class="bi">Z</span>).<span class="bi">hom</span> ≫ (<span class="bi">braiding</span> <span class="bi">X</span> (<span class="bi">Y</span> ⊗ <span class="bi">Z</span>)).<span class="bi">hom</span> ≫ (α_ <span class="bi">Y</span> <span class="bi">Z</span> <span class="bi">X</span>).<span class="bi">hom</span> =
+        ((<span class="bi">braiding</span> <span class="bi">X</span> <span class="bi">Y</span>).<span class="bi">hom</span> ▷ <span class="bi">Z</span>) ≫ (α_ <span class="bi">Y</span> <span class="bi">X</span> <span class="bi">Z</span>).<span class="bi">hom</span> ≫ (<span class="bi">Y</span> ◁ (<span class="bi">braiding</span> <span class="bi">X</span> <span class="bi">Z</span>).<span class="bi">hom</span>) := <span class="kw">by</span>
+    cat_disch
+  <span class="cm">/-- The second hexagon identity. -/</span>
+  <span class="bi">hexagon_reverse</span> :
+    ∀ <span class="bi">X</span> <span class="bi">Y</span> <span class="bi">Z</span> : <span class="bi">C</span>,
+      (α_ <span class="bi">X</span> <span class="bi">Y</span> <span class="bi">Z</span>).<span class="bi">inv</span> ≫ (<span class="bi">braiding</span> (<span class="bi">X</span> ⊗ <span class="bi">Y</span>) <span class="bi">Z</span>).<span class="bi">hom</span> ≫ (α_ <span class="bi">Z</span> <span class="bi">X</span> <span class="bi">Y</span>).<span class="bi">inv</span> =
+        (<span class="bi">X</span> ◁ (<span class="bi">braiding</span> <span class="bi">Y</span> <span class="bi">Z</span>).<span class="bi">hom</span>) ≫ (α_ <span class="bi">X</span> <span class="bi">Z</span> <span class="bi">Y</span>).<span class="bi">inv</span> ≫ ((<span class="bi">braiding</span> <span class="bi">X</span> <span class="bi">Z</span>).<span class="bi">hom</span> ▷ <span class="bi">Y</span>) := <span class="kw">by</span>
+    cat_disch
+
+<span class="kw">attribute</span> [reassoc (attr := <span class="kw">simp</span>)]
+  <span class="bi">BraidedCategory</span>.<span class="bi">braiding_naturality_left</span>
+  <span class="bi">BraidedCategory</span>.<span class="bi">braiding_naturality_right</span>
+<span class="kw">attribute</span> [reassoc] <span class="bi">BraidedCategory</span>.<span class="bi">hexagon_forward</span> <span class="bi">BraidedCategory</span>.<span class="bi">hexagon_reverse</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：Yang–Baxter 方程——編織與結合子相容的條件<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Monoidal/Braided/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Monoidal/Braided/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">yang_baxter</span> (<span class="bi">X</span> <span class="bi">Y</span> <span class="bi">Z</span> : <span class="bi">C</span>) :
+    (α_ <span class="bi">X</span> <span class="bi">Y</span> <span class="bi">Z</span>).<span class="bi">inv</span> ≫ (β_ <span class="bi">X</span> <span class="bi">Y</span>).<span class="bi">hom</span> ▷ <span class="bi">Z</span> ≫ (α_ <span class="bi">Y</span> <span class="bi">X</span> <span class="bi">Z</span>).<span class="bi">hom</span> ≫
+    <span class="bi">Y</span> ◁ (β_ <span class="bi">X</span> <span class="bi">Z</span>).<span class="bi">hom</span> ≫ (α_ <span class="bi">Y</span> <span class="bi">Z</span> <span class="bi">X</span>).<span class="bi">inv</span> ≫ (β_ <span class="bi">Y</span> <span class="bi">Z</span>).<span class="bi">hom</span> ▷ <span class="bi">X</span> ≫ (α_ <span class="bi">Z</span> <span class="bi">Y</span> <span class="bi">X</span>).<span class="bi">hom</span> =
+      <span class="bi">X</span> ◁ (β_ <span class="bi">Y</span> <span class="bi">Z</span>).<span class="bi">hom</span> ≫ (α_ <span class="bi">X</span> <span class="bi">Z</span> <span class="bi">Y</span>).<span class="bi">inv</span> ≫ (β_ <span class="bi">X</span> <span class="bi">Z</span>).<span class="bi">hom</span> ▷ <span class="bi">Y</span> ≫
+      (α_ <span class="bi">Z</span> <span class="bi">X</span> <span class="bi">Y</span>).<span class="bi">hom</span> ≫ <span class="bi">Z</span> ◁ (β_ <span class="bi">X</span> <span class="bi">Y</span>).<span class="bi">hom</span> := <span class="kw">by</span>
+  <span class="kw">rw</span> [← braiding_tensor_right_hom_assoc <span class="bi">X</span> <span class="bi">Y</span> <span class="bi">Z</span>, ← cancel_mono (α_ <span class="bi">Z</span> <span class="bi">Y</span> <span class="bi">X</span>).<span class="bi">inv</span>]
+  repeat <span class="kw">rw</span> [assoc]
+  <span class="kw">rw</span> [<span class="bi">Iso</span>.hom_inv_id, comp_id, ← <span class="bi">braiding_naturality_right</span>, <span class="bi">braiding_tensor_right_hom</span>]</code></pre>
+</details>
+
+    <div class="box def">
+      <div class="hd">定義（編織範疇）</div>
+      <p>一個幺半範疇若配有自然同構
+      $c_{X,Y}:X\otimes Y\cong Y\otimes X$，
+      並滿足 Yang–Baxter 方程與相容性，稱為<strong>編織範疇</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Yang–Baxter 直覺</div>
+      <p>Yang–Baxter 方程說明「先交叉 A 再交叉 B」與
+      「先交叉 B 再交叉 A」是同一件事。</p>
+      <p>在拓撲裡，它是「穿越」與「繞動」互換的正確性條件；
+      在量子計算裡，它是 braid group 表示的關鍵恆等式。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>11.2 對稱範疇 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">對稱 vs 編織</div>
+      <p>若編織 $c$ 滿足 $c_{Y,X}\circ c_{X,Y}=\mathrm{id}$，
+      就稱為<strong>對稱</strong>。</p>
+      <p>典型例子：集合的直積、向量空間的直積（對稱幺半範疇）；
+      而「纏繞的」向量空間是編織但<strong>不</strong>對稱的——
+      交換會帶來符號。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">數學上的意義</div>
+      <p>對稱幺半範疇支撐了「餘代數」與「Hopf 代數」的理論；
+      編織幺半範疇支撐了「量子」的版本。</p>
+      <p>換句話說：Yang–Baxter 是「交叉一次」與「交叉兩次」的差別，
+      也就是古典世界與量子世界的差別。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>對稱性與「張量等於交換後」<strong>不是</strong>一回事：
+      編織是一個自然同構 $X\otimes Y\cong Y\otimes X$，
+      兩邊的物件不同，只是同構。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>11.3 封閉幺半範疇 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：閉幺半範疇——每個物件都有內部 hom<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Monoidal/Closed/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Monoidal/Closed/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">MonoidalClosed</span> (<span class="bi">C</span> : Type u) [<span class="bi">Category</span>.{v} <span class="bi">C</span>] [<span class="bi">MonoidalCategory</span>.{v} <span class="bi">C</span>] <span class="kw">where</span>
+  closed (<span class="bi">X</span> : <span class="bi">C</span>) : <span class="bi">Closed</span> <span class="bi">X</span> := <span class="kw">by</span> infer_instance
+
+<span class="kw">attribute</span> [instance_reducible, <span class="kw">instance</span> <span class="num">100</span>] <span class="bi">MonoidalClosed</span>.closed</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：內部 hom——把 $X\otimes-$ 變成 $Y$ 的右伴隨<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Monoidal/Closed/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Monoidal/Closed/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">internalHom</span> [<span class="bi">MonoidalClosed</span> <span class="bi">C</span>] : <span class="bi">C</span>ᵒᵖ ⥤ <span class="bi">C</span> ⥤ <span class="bi">C</span> <span class="kw">where</span>
+  obj <span class="bi">X</span> := <span class="bi">ihom</span> <span class="bi">X</span>.unop
+  map f := <span class="bi">pre</span> f.unop</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：閉幺半範疇中的卡瑞化<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Monoidal/Closed/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Monoidal/Closed/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">curry</span> : (<span class="bi">A</span> ⊗ <span class="bi">Y</span> ⟶ <span class="bi">X</span>) → (<span class="bi">Y</span> ⟶ <span class="bi">A</span> ⟶[<span class="bi">C</span>] <span class="bi">X</span>) :=
+  (<span class="bi">ihom</span>.<span class="bi">adjunction</span> <span class="bi">A</span>).homEquiv _ _</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：閉幺半範疇中的反卡瑞化<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Monoidal/Closed/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Monoidal/Closed/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">uncurry</span> : (<span class="bi">Y</span> ⟶ <span class="bi">A</span> ⟶[<span class="bi">C</span>] <span class="bi">X</span>) → (<span class="bi">A</span> ⊗ <span class="bi">Y</span> ⟶ <span class="bi">X</span>) :=
+  ((<span class="bi">ihom</span>.<span class="bi">adjunction</span> <span class="bi">A</span>).homEquiv _ _).symm</code></pre>
+</details>
+
+    <div class="box def">
+      <div class="hd">定義（閉幺半範疇）</div>
+      <p>一個幺半範疇若對每個 $A$，函子 $A\otimes-$ 都有右伴隨
+      $A\multimap-$，則為閉幺半範疇。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">內部 hom 的直覺</div>
+      <p>在 $\mathbf{Set}$ 中，$A\multimap B=B^A$（從 $A$ 到 $B$ 的函式集合），
+      這正是「把 $A$ 乘進去」的右伴隨。</p>
+      <p>在程式的世界觀裡，這就是「函式也是值」——
+      一個函式型別的語言通常帶有閉結構。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">指數律</div>
+      <p>閉幺半範疇裡有自然的同構
+      $(X\otimes Y)\multimap Z\cong X\multimap(Y\multimap Z)$，
+      對應到 Lean 的函式型別：$(X\times Y)\to Z\cong X\to(Y\to Z)$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>11.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>編織 = 可交換張量的自然同構；Yang–Baxter 保證相容。</li>
+      <li>對稱性要求兩次交換回到原點。</li>
+      <li>閉幺半範疇：每個 $A\otimes-$ 有右伴隨，即內部 hom。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch10.html"><span class="lbl">← 第 10 章</span>幺半範疇</a>
+<a class="next" href="ch12.html"><span class="lbl">第 12 章 →</span>預加性與阿貝爾範疇</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>範疇是什麼</a>
+<a href="ch02.html"><span class="n">02</span>第一批判例</a>
+<a href="ch03.html"><span class="n">03</span>函子</a>
+<a href="ch04.html"><span class="n">04</span>自然變換與卡瑞化</a>
+<a href="ch05.html"><span class="n">05</span>同構與範疇等價</a>
+<a href="ch06.html"><span class="n">06</span>範疇的範疇與對偶</a>
+<a href="ch07.html"><span class="n">07</span>極限與餘極限</a>
+<a href="ch08.html"><span class="n">08</span>具體範疇與陪範疇</a>
+<a href="ch09.html"><span class="n">09</span>伴隨</a>
+<a href="ch10.html"><span class="n">10</span>幺半範疇</a>
+<a href="ch11.html" class="active"><span class="n">11</span>編織與閉範疇</a>
+<a href="ch12.html"><span class="n">12</span>預加性與阿貝爾範疇</a>
+<a href="ch13.html"><span class="n">13</span>Yoneda 引理</a>
+<a href="ch14.html"><span class="n">14</span>雙範疇與偽範疇</a>
+<a href="ch15.html"><span class="n">15</span>導出函子</a>
+<a href="ch16.html"><span class="n">16</span>局部化與提升</a>
+<a href="ch17.html"><span class="n">17</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

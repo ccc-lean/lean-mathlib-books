@@ -1,0 +1,111 @@
+<section class="sec" id="s1">
+  <h2>13.1 萬能性質 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">用「和所有東西都有自然映射」來刻畫一個對象。</p>
+
+    <div class="box note">
+      <div class="hd">兩種風格</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>元素式</strong>：給定一個具體的 $X$，描述它能做什麼；</li>
+        <li><strong>萬能式</strong>：給定一個形狀的圖式，描述能裝進去的「容器」。</li>
+      </ul>
+      <p>範疇論偏愛萬能式：因為它與具體元素無關，
+      只依賴範疇的結構。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（表示）</div>
+      <p>一個函子 $F:\mathcal C\to\mathbf{Set}$ 稱為由 $A$ <strong>表示</strong>，
+      若 $F$ 自然同構於 $\mathcal C(A,-)$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼用 $\mathcal C(A,-)$</div>
+      <p>因為 $\mathcal C(A,-)(X)=\mathcal C(A,X)$ 正是
+      「從 $A$ 出發的所有映射」——$A$ 的「元素」在集合論中的表現。</p>
+      <p>所以「$F$ 被 $A$ 表示」意思是：
+      $F$ 只不過是 $A$ 的元素在換個方式看。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>13.2 Yoneda 引理 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:yoneda|對照：Yoneda 函子——把物件變成「從它出發的所有映射」}}
+
+    {{lean:coyoneda|對照：餘 Yoneda 函子——對偶版本}}
+
+    {{lean:yoneda_lemma|對照：Yoneda 引理——表示函子與其表示元的自然同構}}
+
+    {{lean:representable_by|對照：RepresentableBy——「由某個物件表示」這個條件本身}}
+
+    <div class="box def">
+      <div class="hd">Yoneda 引理</div>
+      <p>對任意 $F:\mathcal C\to\mathbf{Set}$，自然變換
+      $\mathcal C(A,-)\Rightarrow F$ 與 $F(A)$ 的元素一一對應，
+      且這個對應是自然的。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Yoneda 引理為什麼重要</div>
+      <ul style="margin:.2rem 0 0">
+        <li>它證明 <strong>自然同構</strong>只由自然變換決定——
+          兩個函子若對所有 $A$ 都有自然同構 $\mathcal C(A,-)\cong F$，
+          那它們就自然同構；</li>
+        <li>它證明「表示」是<strong>唯一到同構</strong>的：
+          若 $A$ 與 $A'$ 都表示 $F$，則 $A\cong A'$；</li>
+        <li>它說明范畴可以完全由它的「測試」決定——
+          這是范畴論「沒有元素」的哲學核心。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「一切都是相對的」</div>
+      <p>Yoneda 嵌入 $A\mapsto\mathcal C(A,-)$ 是完全忠實的：
+      若 $\mathcal C(A,-)\cong\mathcal C(B,-)$，則 $A\cong B$。</p>
+      <p>因此在範疇論中，「$A$ 是什麼」可以完全由
+      「別人如何看待 $A$」來回答——
+      這與集合論的根本分歧所在。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>13.3 陪範疇與 Yoneda <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">陪範疇的萬能性質</div>
+      <p>對 $F:\mathcal C\to\mathcal D$，陪範疇
+      $\mathcal C\downarrow\mathcal D$ 有投影 $p_1$，
+      而 $p_1$ 是<strong>左伴隨</strong>：</p>
+      <div class="math-block">$$\mathcal C(A,-)\;\cong\;\mathcal C\downarrow\mathcal D(A,p_1-)$$</div>
+      <p>這個等價就是「用陪範疇來檢驗」的具體形式。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">直積的萬能性質</div>
+      <p>同理，$\mathbf{Set}$ 中的直積由
+      $\mathbf{Set}(X\times Y,Z)\cong\mathbf{Set}(X,Z)\times\mathbf{Set}(Y,Z)$
+      刻畫——這是「乘積是萬有的」的範疇論版本。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>Yoneda 引理要求 $F$ 取值在 $\mathbf{Set}$；
+      對 $\mathbf{Ab}$ 之類的範疇，
+      對應的版本是「Yoneda 對偶」而不是同一個陳述。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>13.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>萬能性質用「與所有測試的自然映射」刻畫對象。</li>
+      <li>Yoneda 引理：表示函子的自然變換由元素決定；表示元唯一到同構。</li>
+      <li>Yoneda 嵌入完全忠實：對象由「他人如何看待它」決定。</li>
+    </ul>
+  </div>
+</section>

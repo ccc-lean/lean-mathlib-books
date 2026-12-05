@@ -98,12 +98,12 @@
     </div>
 
     <details class="lean">
-<summary>對照：否定全稱量詞<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
+<summary>對照：否定全稱量詞<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
 <pre class="lean"><code><span class="kw">theorem</span> <span class="bi">not_forall_not</span> {p : α → Prop} : (¬∀ x, ¬p x) ↔ ∃ x, p x := <span class="bi">Decidable</span>.<span class="bi">not_forall_not</span></code></pre>
 </details>
 
     <details class="lean">
-<summary>對照：否定存在量詞<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
+<summary>對照：否定存在量詞<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
 <pre class="lean"><code><span class="kw">theorem</span> <span class="bi">not_exists_not</span> {p : α → Prop} : (¬∃ x, ¬p x) ↔ ∀ x, p x := <span class="bi">Decidable</span>.<span class="bi">not_exists_not</span></code></pre>
 </details>
 
@@ -139,13 +139,13 @@
     這是第 6 章談前束範式時會再用到的結構。</p>
 
     <details class="lean">
-<summary>對照：全稱與否定的二分<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
+<summary>對照：全稱與否定的二分<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
 <pre class="lean"><code><span class="kw">theorem</span> <span class="bi">forall_or_exists_not</span> (<span class="bi">P</span> : α → Prop) : (∀ a, <span class="bi">P</span> a) ∨ ∃ a, ¬ <span class="bi">P</span> a := <span class="kw">by</span>
   <span class="kw">rw</span> [← <span class="bi">not_forall</span>]; <span class="kw">exact</span> <span class="bi">em</span> _</code></pre>
 </details>
 
     <details class="lean">
-<summary>對照：存在與否定的二分<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
+<summary>對照：存在與否定的二分<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
 <pre class="lean"><code><span class="kw">theorem</span> <span class="bi">exists_or_forall_not</span> (<span class="bi">P</span> : α → Prop) : (∃ a, <span class="bi">P</span> a) ∨ ∀ a, ¬ <span class="bi">P</span> a := <span class="kw">by</span>
   <span class="kw">rw</span> [← not_exists]; <span class="kw">exact</span> <span class="bi">em</span> _</code></pre>
 </details>
@@ -202,7 +202,7 @@
     </div>
 
     <details class="lean">
-<summary>對照：Skolem 化在 Lean 裡的樣貌<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
+<summary>對照：Skolem 化在 Lean 裡的樣貌<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
 <pre class="lean"><code><span class="kw">theorem</span> <span class="bi">skolem</span> {α : Sort u} {b : α → Sort v} {p : ∀ x, b x → Prop} : (∀ x, ∃ y, p x y) ↔ ∃ (f : ∀ x, b x), ∀ x, p x (f x) :=
   ⟨<span class="bi">axiomOfChoice</span>, <span class="kw">fun</span> ⟨f, hw⟩ (x) =&gt; ⟨f x, hw x⟩⟩</code></pre>
 </details>

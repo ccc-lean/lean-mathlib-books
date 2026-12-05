@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 23 章　附錄：學習路線與練習 — Lean 4 詳解</title>
+<meta name="description" content="官方文件地圖、四階段路線與練習題。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">Lean 4 詳解</a></h1>
+  <span class="sub">第 23 章　附錄：學習路線與練習</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch23.html">第 23 章</a>
+  <a class="btn" href="ch22.html">← 上章</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>23.1 官方文件地圖 <span class="tag">導論</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">四條主線</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>FPIL</strong>：Functional Programming in Lean——
+          給會寫程式、想學 Lean 的人；</li>
+        <li><strong>TPIL</strong>：Theorem Proving in Lean——
+          給想學互動式證明的人；</li>
+        <li><strong>MIL</strong>：Mathematics in Lean——
+          給數學家的形式化入門；</li>
+        <li><strong>Language Reference</strong>：語言的權威規格。</li>
+      </ul>
+      <p>本系列的《程式與證明》可與 FPIL／TPIL 對照閱讀；
+      《微分方程》《計算理論》等則可與 MIL 對照。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">互動式資源</div>
+      <ul style="margin:.2rem 0 0">
+        <li>Natural Number Game：用遊戲學會基本證明技巧；</li>
+        <li>Lean Game Server：一系列小遊戲涵蓋各種技巧；</li>
+        <li>Loogle：型別樣式搜尋；</li>
+        <li>LeanSearch：自然語言搜尋 tactic；</li>
+        <li>Livebook / Lean4Web：瀏覽器內執行 Lean。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>23.2 建議的學習路線 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：讀懂一個類別的定義——學習 mathlib 原始碼的入口<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Group/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Group/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Group</span> (<span class="bi">G</span> : Type*) extends <span class="bi">DivInvMonoid</span> <span class="bi">G</span> <span class="kw">where</span>
+  <span class="kw">protected</span> <span class="bi">inv_mul_cancel</span> : ∀ a : <span class="bi">G</span>, a⁻¹ * a = <span class="num">1</span>
+
+<span class="cm">/-- An `AddGroup` is an `AddMonoid` with a unary `-` satisfying `-a + a = 0`.</span>
+
+<span class="bi">There</span> is also a binary operation `-` such that `a - b = a + -b`,
+<span class="kw">with</span> a default so that `a - b = a + -b` holds <span class="kw">by</span> definition.
+
+<span class="bi">Use</span> `<span class="bi">AddGroup</span>.ofLeftAxioms` or `<span class="bi">AddGroup</span>.ofRightAxioms` to define an
+additive group <span class="kw">structure</span> on a type <span class="kw">with</span> the minimum proof obligations.
+-/</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：再看一個類別——比較兩者的公理風格<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Order/Defs/PartialOrder.lean" target="_blank" rel="noopener">mathlib/Mathlib/Order/Defs/PartialOrder.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">PartialOrder</span> (α : Type*) extends <span class="bi">Preorder</span> α <span class="kw">where</span>
+  <span class="kw">protected</span> <span class="bi">le_antisymm</span> : ∀ a b : α, a ≤ b → b ≤ a → a = b
+
+<span class="kw">attribute</span> [to_dual self (reorder := <span class="bi">le_antisymm</span> (<span class="num">3</span> <span class="num">4</span>))] <span class="bi">PartialOrder</span>.mk
+<span class="kw">attribute</span> [to_dual self (reorder := <span class="num">5</span> <span class="num">6</span>)] <span class="bi">PartialOrder</span>.<span class="bi">le_antisymm</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">四階段路線</div>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>語言</strong>（本書第 1–7 章）：綁定、型別、歸納型、類別；</li>
+        <li><strong>程式</strong>（第 8–12、20 章）：高階函式、容器、效果、演算法；</li>
+        <li><strong>證明</strong>（第 13–16、22 章）：邏輯、tactic、歸納、自動化；</li>
+        <li><strong>擴充</strong>（第 17–19 章）：記號、宏、elab、meta 程式設計。</li>
+      </ol>
+      <p>每一階段都配一個小專案：例如語言階段寫一個自己的
+      <code>Option</code> 與 <code>map</code>；證明階段寫一個排序的正確性。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>23.3 練習題 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">由易到難</div>
+      <ol style="margin:.2rem 0 0">
+        <li>寫一個自己的 <code>Option</code> 與它的 <code>map</code>／<code>bind</code>，並證明 <code>map id = id</code>；</li>
+        <li>定義 <code>MyList.map</code>（不用 <code>List.map</code>）並證明它與標準版等價；</li>
+        <li>寫一個 <code>foldl'</code>（嚴格折疊）並證明它與 <code>foldr</code> 在可交換結合的運算下等價；</li>
+        <li>用 <code>decide</code> 證明一個 20 元素的排列問題；</li>
+        <li>定義一個 macro，把 <code>f (g x)</code> 改寫為 <code>g' x</code>；</li>
+        <li>寫一個簡單的 tactic：把目標中的 <code>Nat.add</code> 換成 <code>Nat.succ</code> 形式。</li>
+      </ol>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一句話</div>
+      <p>Lean 的學習曲線陡峭，但回報是：
+      學會之後，你會開始用「可檢查」的方式思考每一個數學陳述。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>23.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>FPIL／TPIL／MIL／語言參考是四條不同的主線。</li>
+      <li>每個階段配一個小專案，是最快的進步方式。</li>
+      <li>讀 mathlib 原始碼是學會「數學家的 Lean」最有效的方法。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch22.html"><span class="lbl">← 第 22 章</span>速查表</a>
+<a class="next" href="index.html"><span class="lbl">讀完了 →</span>回到本書目錄</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>認識 Lean 4</a>
+<a href="ch02.html"><span class="n">02</span>語法與註解</a>
+<a href="ch03.html"><span class="n">03</span>型別、universe 與依賴型別</a>
+<a href="ch04.html"><span class="n">04</span>函式與引數</a>
+<a href="ch05.html"><span class="n">05</span>定義、命名空間與型別類</a>
+<a href="ch06.html"><span class="n">06</span>歸納型與模式匹配</a>
+<a href="ch07.html"><span class="n">07</span>型別類與 instance</a>
+<a href="ch08.html"><span class="n">08</span>高階函式與組合子</a>
+<a href="ch09.html"><span class="n">09</span>Option、Except 與錯誤處理</a>
+<a href="ch10.html"><span class="n">10</span>容器：List、Array、Finset</a>
+<a href="ch11.html"><span class="n">11</span>索引型別：Fin 與 Vector</a>
+<a href="ch12.html"><span class="n">12</span>Monad、IO 與狀態</a>
+<a href="ch13.html"><span class="n">13</span>命題與邏輯</a>
+<a href="ch14.html"><span class="n">14</span>互動式證明與 tactic</a>
+<a href="ch15.html"><span class="n">15</span>結構歸納與良基遞迴</a>
+<a href="ch16.html"><span class="n">16</span>自動化與反射</a>
+<a href="ch17.html"><span class="n">17</span>記號與宏</a>
+<a href="ch18.html"><span class="n">18</span>客製化 elaborator</a>
+<a href="ch19.html"><span class="n">19</span>Meta 程式設計</a>
+<a href="ch20.html"><span class="n">20</span>演算法與複雜度</a>
+<a href="ch21.html"><span class="n">21</span>專案結構與 Lake</a>
+<a href="ch22.html"><span class="n">22</span>速查表</a>
+<a href="ch23.html" class="active"><span class="n">23</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

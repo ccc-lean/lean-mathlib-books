@@ -1,0 +1,106 @@
+<section class="sec" id="s1">
+  <h2>8.1 具體範疇 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把每個物件真的當成一個「值」。</p>
+
+    {{lean:concrete_category|對照：具體範疇——物件是某個類型的元素，箭頭由函式給出}}
+
+    {{lean:concrete_to_type|對照：ToType——從具體範疇取出它底下的類型}}
+
+    {{lean:concrete_hom_equiv|對照：同型集合與函式集合之間的等價}}
+
+    <div class="box def">
+      <div class="hd">定義（具體範疇）</div>
+      <p>一個具體範疇是：一個類型 $C$、一個「底層類型」$FC$，
+      以及每對 $X,Y\in C$ 一個同型集合
+      $C(X,Y)\simeq (FX\to FY)$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要有這個抽象</div>
+      <p>因為很多自然的範疇其實是「某個類型的元素」，
+      箭頭則是那個類型上的函式：
+      群範疇、環範疇、模範疇、拓撲空間範疇……</p>
+      <p>把它抽成一個類別，好處是：
+      任何關於「具體範疇」的通用結果（例如極限的具體描述）
+      可以一次寫好、到處套用。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">遺忘函子</div>
+      <p>每個具體範疇都自然帶出一個函子 $\mathcal C\to\mathbf{Type}$：
+      物件 $X\mapsto FX$，箭頭 $f\mapsto f$（當作函式）。</p>
+      <p>這個函子幾乎從不忠實（多個箭頭可能對應同一個函式），
+      但它非常有用：它是第 12 章伴隨理論中的「左伴隨」候選。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>8.2 陪範疇 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:comma|對照：陪範疇——一對物件 $(A,B)$}}
+
+    {{lean:comma_morphism|對照：陪範疇中的箭頭——兩邊都相容的一對箭頭}}
+
+    {{lean:comma_category|對照：陪範疇的範疇結構}}
+
+    <div class="box def">
+      <div class="hd">定義（陪範疇）</div>
+      <p>給定兩個函子 $L:\mathcal A\to\mathcal B$、$R:\mathcal C\to\mathcal B$，
+      陪範疇 $(L\downarrow R)$ 的物件是 $(A,C)$，
+      箭頭 $(f,g):(A,C)\to(A',C')$ 滿足</p>
+      <div class="math-block">$$L(f)=R(g).$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">切片範疇</div>
+      <p>特例：取 $L=\mathrm{id}$、$R$ 為某個函子 $T:\mathcal C\to\mathcal B$，
+      得到切片範疇 $\mathcal C/T$，物件是 $(X,x:X\to TX)$。</p>
+      <p>這就是「在 $T$ 上方」的直覺：
+      拉回、纖維、導出函子都在切片範疇裡構造。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>陪範疇的箭頭要求的是<strong>兩個函子相等</strong>，
+      不是「互相兼容」——這使得陪範疇通常<strong>不是</strong>笛卡兒積範疇。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>8.3 Grothendieck 構造 <span class="tag">延伸</span></h2>
+  <div class="body">
+    {{lean:grothendieck|對照：Grothendieck 構造——把一個函子「纤维化」成新範疇}}
+
+    {{lean:elements|對照：元素範疇——把函子的每個值當成物件}}
+
+    <div class="box note">
+      <div class="hd">Grothendieck 構造的直覺</div>
+      <p>給定 $F:\mathcal C\to\mathcal D$，Grothendieck 構造 $\int F$ 的物件是
+      $(X,d:F(X))$，箭頭 $(f:\mathcal C\text{ 的 }X\to X',\ \delta)$ 滿足
+      $F(f)\circ\delta=\delta'$。</p>
+      <p>它是「把 $F$ 看成一個族，每個纖維各自成一個小範疇」的說法；
+      底範疇的資訊與纖維的資訊被分開保存。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">元素範疇</div>
+      <p>$\mathcal F$ 的元素範疇 $\mathcal F\!\downarrow\!\mathcal D$（記作
+      <code>Functor.Elements</code>）的物件是 $(X,d:F(X))$，
+      也就是元素範疇是 Grothendieck 構造的「去纖維」版本。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>8.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>具體範疇：物件是值、箭頭是函式；帶有遺忘函子。</li>
+      <li>陪範疇：箭頭要求兩個函子相等；切片是其中一個特例。</li>
+      <li>Grothendieck 構造把「族 + 纖維」組織成新範疇。</li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 2 章　複指數 — 複分析</title>
+<meta name="description" content="冪級數定義、週期性與單位圓。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">複分析</a></h1>
+  <span class="sub">第 2 章　複指數</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch02.html">第 2 章</a>
+  <a class="btn" href="ch01.html">← 上章</a>
+  <a class="btn" href="ch03.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>2.1 定義 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把 $e^z$ 定義成冪級數。</p>
+
+    <details class="lean">
+<summary>對照：複指數的定義——冪級數 $\sum z^n/n!$<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Exponential.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Exponential.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">exp</span> (z : ℂ) : ℂ :=
+  <span class="bi">CauSeq</span>.lim (<span class="bi">exp'</span> z)
+
+alias exp_def := <span class="bi">exp</span>.eq_def</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：指數律——$e^{z+w}=e^ze^w$<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Exponential.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Exponential.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">exp_add</span> : <span class="bi">exp</span> (x + y) = <span class="bi">exp</span> x * <span class="bi">exp</span> y := <span class="kw">by</span>
+  <span class="kw">have</span> hj : ∀ j : ℕ, (∑ m ∈ range j, (x + y) ^ m / m.factorial) =
+        ∑ i ∈ range j, ∑ k ∈ range (i + <span class="num">1</span>), x ^ k / k.factorial *
+          (y ^ (i - k) / (i - k).factorial) := <span class="kw">by</span>
+    <span class="kw">intro</span> j
+    <span class="kw">refine</span> <span class="bi">Finset</span>.sum_congr <span class="kw">rfl</span> <span class="kw">fun</span> m _ =&gt; ?_
+    <span class="kw">rw</span> [add_pow, div_eq_mul_inv, sum_mul]
+    <span class="kw">refine</span> <span class="bi">Finset</span>.sum_congr <span class="kw">rfl</span> <span class="kw">fun</span> <span class="bi">I</span> hi =&gt; ?_
+    <span class="kw">have</span> h₁ : (m.choose <span class="bi">I</span> : ℂ) ≠ <span class="num">0</span> :=
+      Nat.cast_ne_zero.<span class="num">2</span> (pos_iff_ne_zero.<span class="num">1</span> (Nat.choose_pos (Nat.le_of_lt_succ (mem_range.<span class="num">1</span> hi))))
+    <span class="kw">have</span> h₂ := Nat.choose_mul_factorial_mul_factorial (Nat.le_of_lt_succ &lt;| <span class="bi">Finset</span>.mem_range.<span class="num">1</span> hi)
+    <span class="kw">rw</span> [← h₂, Nat.cast_mul, Nat.cast_mul, mul_inv, mul_inv]
+    <span class="kw">simp</span> only [mul_left_comm (m.choose <span class="bi">I</span> : ℂ), mul_assoc, mul_left_comm (m.choose <span class="bi">I</span> : ℂ)⁻¹,
+      mul_comm (m.choose <span class="bi">I</span> : ℂ)]
+    <span class="kw">rw</span> [inv_mul_cancel₀ h₁]
+    <span class="kw">simp</span> [div_eq_mul_inv, mul_assoc, mul_left_comm]
+  simp_rw [<span class="bi">exp</span>, <span class="bi">exp'</span>, lim_mul_lim]
+  <span class="kw">apply</span> (lim_eq_lim_of_equiv _).symm
+  <span class="kw">simp</span> only [hj]
+  <span class="kw">exact</span> cauchy_product (<span class="bi">isCauSeq_norm_exp</span> x) (<span class="bi">isCauSeq_exp</span> y)</code></pre>
+</details>
+
+    <div class="box def">
+      <div class="hd">定義（複指數）</div>
+      <div class="math-block">$$e^z=\sum_{n=0}^{\infty}\frac{z^n}{n!}.$$</div>
+      <p>這個定義的好處是：它對<strong>所有</strong>複數都成立，
+      不需要任何分支選擇。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼用冪級數而不是「$e^x\cos y+i e^x\sin y$」</div>
+      <p>後者需要先證明兩者相等，反而繞遠路。
+      而冪級數定義立刻給出解析性（冪級數是解析函數），
+      也立刻給出 $e^{z+w}=e^ze^w$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Euler 公式是定理不是定義</div>
+      <p>$$e^{iy}=\cos y+i\sin y.$$</p>
+      <p>在 mathlib 裡這是從指數律與三角函數的定義推出的，
+      也是「$e^{iy}$ 把實軸繞成圓」的來源。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>2.2 指數的性質 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：$e^z$ 永遠不為零<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Exponential.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Exponential.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">exp_pos</span> (x : ℝ) : <span class="num">0</span> &lt; <span class="bi">exp</span> x :=
+  (le_total <span class="num">0</span> x).elim (lt_of_lt_of_le zero_lt_one ∘ <span class="bi">one_le_exp</span>) <span class="kw">fun</span> h =&gt; <span class="kw">by</span>
+    <span class="kw">rw</span> [← neg_neg x, <span class="bi">Real</span>.<span class="bi">exp_neg</span>]
+    <span class="kw">exact</span> inv_pos.<span class="num">2</span> (lt_of_lt_of_le zero_lt_one (<span class="bi">one_le_exp</span> (neg_nonneg.<span class="num">2</span> h)))
+
+@[bound]</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：$|e^z|=e^{\mathrm{Re}\,z}$——旋轉不改變大小，只放大<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Exponential.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Exponential.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">abs_exp</span> (x : ℝ) : |<span class="bi">exp</span> x| = <span class="bi">exp</span> x :=
+  abs_of_pos (<span class="bi">exp_pos</span> _)</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：單射性——$e^z=1$ 只在 $z=2\pi i k$ 發生<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Exponential.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Exponential.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">exp_injective</span> : <span class="bi">Function</span>.<span class="bi">Injective</span> <span class="bi">exp</span> :=
+  <span class="bi">exp_strictMono</span>.injective
+
+@[<span class="kw">simp</span>]</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：冪級數的誤差估計——用來證明解析性的工具<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Exponential.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Exponential.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">exp_bound</span> {x : ℂ} (hx : ‖x‖ ≤ <span class="num">1</span>) {n : ℕ} (hn : <span class="num">0</span> &lt; n) :
+    ‖<span class="bi">exp</span> x - ∑ m ∈ range n, x ^ m / m.factorial‖ ≤
+      ‖x‖ ^ n * ((n.succ : ℝ) * (n.factorial * n : ℝ)⁻¹) := <span class="kw">by</span>
+  <span class="kw">rw</span> [← lim_const (abv := norm) (∑ m ∈ range n, _), <span class="bi">exp</span>, sub_eq_add_neg,
+    ← lim_neg, lim_add, ← lim_norm]
+  <span class="kw">refine</span> lim_le (<span class="bi">CauSeq</span>.le_of_exists ⟨n, <span class="kw">fun</span> j hj =&gt; ?_⟩)
+  simp_rw [← sub_eq_add_neg]
+  change
+    ‖(∑ m ∈ range j, x ^ m / m.factorial) - ∑ m ∈ range n, x ^ m / m.factorial‖ ≤
+      ‖x‖ ^ n * ((n.succ : ℝ) * (n.factorial * n : ℝ)⁻¹)
+  <span class="kw">rw</span> [sum_range_sub_sum_range hj]
+  <span class="kw">calc</span>
+    ‖∑ m ∈ range j <span class="kw">with</span> n ≤ m, (x ^ m / m.factorial : ℂ)‖
+      = ‖∑ m ∈ range j <span class="kw">with</span> n ≤ m, (x ^ n * (x ^ (m - n) / m.factorial) : ℂ)‖ := <span class="kw">by</span>
+      congrm norm $(sum_congr <span class="kw">rfl</span> <span class="kw">fun</span> m hm =&gt; ?_)
+      <span class="kw">rw</span> [mem_filter, mem_range] <span class="kw">at</span> hm
+      <span class="kw">rw</span> [← mul_div_assoc, ← pow_add, add_tsub_cancel_of_le hm.<span class="num">2</span>]
+    _ ≤ ∑ m ∈ range j <span class="kw">with</span> n ≤ m, ‖x ^ n * (x ^ (m - n) / m.factorial)‖ :=
+      <span class="bi">IsAbsoluteValue</span>.abv_sum norm ..
+    _ ≤ ∑ m ∈ range j <span class="kw">with</span> n ≤ m, ‖x‖ ^ n * (<span class="num">1</span> / m.factorial) := <span class="kw">by</span>
+      simp_rw [<span class="bi">Complex</span>.norm_mul, <span class="bi">Complex</span>.norm_pow, <span class="bi">Complex</span>.norm_div, norm_natCast]
+      gcongr
+      <span class="kw">rw</span> [<span class="bi">Complex</span>.norm_pow]
+      <span class="kw">exact</span> pow_le_one₀ (norm_nonneg _) hx
+    _ = ‖x‖ ^ n * ∑ m ∈ range j <span class="kw">with</span> n ≤ m, (<span class="num">1</span> / m.factorial : ℝ) := <span class="kw">by</span>
+      <span class="kw">simp</span> [← mul_sum]
+    _ ≤ ‖x‖ ^ n * (n.succ * (n.factorial * n : ℝ)⁻¹) := <span class="kw">by</span>
+      gcongr
+      <span class="kw">exact</span> <span class="bi">sum_div_factorial_le</span> _ _ hn</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">週期性</div>
+      <p>$e^{z+2\pi i}=e^z$，所以指數函數不是單射。
+      它的「基本區域」是一個寬 $2\pi$ 的水平帶。</p>
+      <p>這就是為什麼複對數 $\log$ 必須「切開」平面：
+      否則 $\log$ 就不可能是全域函數。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">$|e^z|=e^{\mathrm{Re}z}$ 的重要性</div>
+      <p>這一個等式就給出：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$e^z$ 永不為零；</li>
+        <li>對 $z=x+iy$，$e^z$ 的模是 $e^x$、輻角是 $y$；</li>
+        <li>整個複平面上的指數映射把水平線段送到對數螺旋線。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>2.3 圓與參數化 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：單位圓——模為 1 的複數所成的群<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Circle.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Circle.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">Circle</span> : Type := <span class="bi">Submonoid</span>.unitSphere ℂ
+deriving <span class="bi">TopologicalSpace</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：圓上的指數映射——$t\mapsto e^{it}$<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Circle.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Circle.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">exp</span> : <span class="bi">C</span>(ℝ, <span class="bi">Circle</span>) <span class="kw">where</span>
+  <span class="bi">toFun</span> t := ⟨(t * <span class="bi">I</span>).<span class="bi">exp</span>, <span class="kw">by</span> <span class="kw">simp</span> [<span class="bi">Submonoid</span>.unitSphere, exp_mul_I, norm_cos_add_sin_mul_I]⟩
+  <span class="bi">continuous_toFun</span> := <span class="bi">Continuous</span>.subtype_mk (<span class="kw">by</span> fun_prop)
+    (<span class="kw">by</span> <span class="kw">simp</span> [<span class="bi">Submonoid</span>.unitSphere, exp_mul_I, norm_cos_add_sin_mul_I])
+
+@[<span class="kw">simp</span>, norm_cast]</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：圓群的指數律<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Circle.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Circle.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">exp_add</span> (x y : ℝ) : <span class="bi">exp</span> (x + y) = <span class="bi">exp</span> x * <span class="bi">exp</span> y :=
+  <span class="bi">Subtype</span>.ext &lt;| <span class="kw">by</span>
+    <span class="kw">simp</span> only [<span class="bi">coe_exp</span>, ofReal_add, add_mul, <span class="bi">Complex</span>.<span class="bi">exp_add</span>, coe_mul]</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：以圓心為中心、以半徑為尺度的圓周映射<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/SpecialFunctions/Complex/CircleMap.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/SpecialFunctions/Complex/CircleMap.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">circleMap</span> (c : ℂ) (<span class="bi">R</span> : ℝ) : ℝ → ℂ := <span class="kw">fun</span> θ =&gt; c + <span class="bi">R</span> * exp (θ * <span class="bi">I</span>)
+
+@[<span class="kw">simp</span>]</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：圓周映射落在球面上<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/SpecialFunctions/Complex/CircleMap.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/SpecialFunctions/Complex/CircleMap.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">circleMap_mem_sphere</span> (c : ℂ) {<span class="bi">R</span> : ℝ} (hR : <span class="num">0</span> ≤ <span class="bi">R</span>) (θ : ℝ) :
+    <span class="bi">circleMap</span> c <span class="bi">R</span> θ ∈ sphere c <span class="bi">R</span> := <span class="kw">by</span>
+  simpa only [abs_of_nonneg hR] using <span class="bi">circleMap_mem_sphere'</span> c <span class="bi">R</span> θ</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">圓群</div>
+      <p>把 $\mathbb{R}/\mathbb{Z}$ 識別為單位圓：
+      $t\bmod 1\mapsto e^{2\pi it}$。
+      這樣一來，「周長為 1 的圓」就成為一個群，
+      而三角函數的週期性變成群的結構。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>2.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>$e^z$ 由冪級數定義，全域無奇點。</li>
+      <li>$e^z\ne0$，$|e^z|=e^{\mathrm{Re}z}$，週期 $2\pi i$。</li>
+      <li>單位圓是群；$t\mapsto e^{it}$ 是標準參數化。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch01.html"><span class="lbl">← 第 1 章</span>複數的結構</a>
+<a class="next" href="ch03.html"><span class="lbl">第 3 章 →</span>輻角與複對數</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>複數的結構</a>
+<a href="ch02.html" class="active"><span class="n">02</span>複指數</a>
+<a href="ch03.html"><span class="n">03</span>輻角與複對數</a>
+<a href="ch04.html"><span class="n">04</span>可微與解析</a>
+<a href="ch05.html"><span class="n">05</span>Cauchy 積分定理與公式</a>
+<a href="ch06.html"><span class="n">06</span>奇點與留數</a>
+<a href="ch07.html"><span class="n">07</span>最大模、Liouville 與 Schwarz</a>
+<a href="ch08.html"><span class="n">08</span>保角映射與 Möbius 變換</a>
+<a href="ch09.html"><span class="n">09</span>多項式與根</a>
+<a href="ch10.html"><span class="n">10</span>調和函數</a>
+<a href="ch11.html"><span class="n">11</span>積分形式與極限</a>
+<a href="ch12.html"><span class="n">12</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

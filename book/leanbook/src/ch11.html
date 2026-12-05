@@ -1,0 +1,80 @@
+<section class="sec" id="s1">
+  <h2>11.1 索引型別 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把長度放進型別裡。</p>
+
+    {{lean:fin_equiv|對照：Fin n 等價於「小於 n 的自然數」的子型}}
+
+    <div class="box note">
+      <div class="hd">兩種等價的風格</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>Fin n</code>：以 <code>val : Fin n → Nat</code> 與
+          <code>isLt : val i < n</code> 定義；</li>
+        <li><code>{ i // i < n }</code>：子型。</li>
+      </ul>
+      <p>兩者等價，轉換是免費的（因為定義相同）。</p>
+    </div>
+
+    {{lean:vector_last|對照：Vector 的最後一個元素——長度在型別裡，不需要額外證明}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>11.2 Vector <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:vector_reverse|對照：Vector 的反轉——型別保證長度不變}}
+
+    <div class="box note">
+      <div class="hd">Vector 與 List 的取捨</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>List</strong>：長度是資料；可增長；操作常需處理空列表；</li>
+        <li><strong>Vector</strong>：長度是型別；操作常常零成本地「正確」；
+          但要構造特定長度的向量需要額外證明。</li>
+      </ul>
+      <p>在數學裡，固定長度的向量極常見（例如 <code>ℝ^n</code>），
+      所以 mathlib 大量使用 <code>Fin n → α</code> 與 <code>Vector α n</code>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">索引的用處</div>
+      <p>當運算依賴索引時（例如微分幾何裡的切向量叢），
+      索引讓「只在第 $i$ 個分量改變」這類操作有精確的型別：
+      <code>Function.update</code>。</p>
+    </div>
+
+    {{lean:function_update|對照：update——把函數在某一點的值改掉，其餘不動}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>11.3 結構遞迴與索引 <span class="tag">延伸</span></h2>
+  <div class="body">
+    {{lean:list_reverse_rec|對照：以結構遞迴定義 list 反轉——索引與資料的典型組合}}
+
+    <div class="box note">
+      <div class="hd">為什麼索引讓遞迴更難寫</div>
+      <p>若索引改變（如 <code>n+1</code>），則 motive 也要隨之改變，
+      這就是所謂的「依賴 motive」的遞迴。
+      Lean 會要求你寫出正確型別的遞迴子，
+      這是「把複雜度交給型別系統」的又一例。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">實務建議</div>
+      <p>不要為了「型別更強」而過度使用索引型別：
+      索引讓每個操作都要重新推導型別，撰寫成本很高。
+      建議：資料結構用 List，介面用 Vector 或 <code>Fin n → α</code>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>11.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Fin n 與子型 <code>{i // i < n}</code> 等價。</li>
+      <li>Vector 把長度寫進型別，換來零成本的操作。</li>
+      <li>索引型別提升表達力，也提升撰寫成本。</li>
+    </ul>
+  </div>
+</section>

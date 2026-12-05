@@ -1,0 +1,104 @@
+<section class="sec" id="s1">
+  <h2>3.1 輻角 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把一個複數寫成「大小 × 角度」。</p>
+
+    {{lean:arg_def|對照：輻角函數——值域 $(-\pi,\pi]$}}
+
+    {{lean:arg_range|對照：輻角的值域確實是 $(-\pi,\pi]$}}
+
+    {{lean:arg_same_ray|對照：同射線的判準——兩個複數同方向當且僅當其比值為非負實數}}
+
+    <div class="box def">
+      <div class="hd">定義（輻角）</div>
+      <p>對 $z\ne0$，輻角 $\arg z\in(-\pi,\pi]$ 滿足
+      $$\frac{z}{|z|}=\cos(\arg z)+i\sin(\arg z).$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼值域是 $(-\pi,\pi]$ 而不是 $[0,2\pi)$</div>
+      <p>兩種都可行；mathlib 選 $(-\pi,\pi]$，
+      因為它讓 $\arg$ 在上半平面連續、在負實軸上方連續。</p>
+      <p>但這樣一來，$\arg$ 在負實軸上<strong>不連續</strong>——
+      這正是「切開平面」的必要性所在。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>3.2 對數 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:log_def|對照：複對數——$\log z=\ln|z|+i\arg z$}}
+
+    {{lean:log_re|對照：對數的實部就是實對數}}
+
+    {{lean:arg_exp|對照：$\arg(e^{it})=t$（當 $t\in(-\pi,\pi]$）}}
+
+    {{lean:exp_log|對照：$e^{\log z}=z$（$z\ne0$）}}
+
+    {{lean:arg_equiv|對照：圓與區間 $(-\pi,\pi]$ 的等價——輻角是圓上的座標}}
+
+    {{lean:arg_of_exp|對照：指數與輻角互逆}}
+
+    {{lean:exp_eq_one_iff|對照：$e^z=1$ 當且僅當 $z=2\pi i k$}}
+
+    {{lean:log_exp|對照：$\log(e^w)=w$ 需要 $w$ 落在基本區域內}}
+
+    {{lean:log_zero|對照：$\log 0=0$——約定俗成的延拓}}
+
+    <div class="box note">
+      <div class="hd">對數的兩難</div>
+      <p>$\log$ 與 $\exp$ 是互逆的，但只在<strong>限定區域</strong>上互逆：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$e^{\log z}=z$ 對所有 $z\ne0$ 成立；</li>
+        <li>$\log(e^w)=w$ 只在 $-\pi<\mathrm{Im}\,w\le\pi$ 時成立。</li>
+      </ul>
+      <p>原因：$e^w$ 遺失了「繞了幾圈」的資訊，
+      而 $\log$ 只能選一個代表值。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>初等複分析常寫 $\log z=\ln|z|+i(\arg z+2\pi k)$（多值對數）。
+      但在 Lean 與嚴格數學裡，<code>Complex.log</code> 是<strong>單值</strong>函數，
+      值域固定在 $(-\pi,\pi]$。</p>
+      <p>多值對數需要另外用「$\log$ 加上 $2\pi i\mathbb Z$」來表達。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>3.3 指數與對數的導數 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:deriv_log|對照：對數的導數——$\frac{d}{dz}\log z=1/z$}}
+
+    {{lean:clog_deriv|對照：$\mathrm{clog}$ 的導數——在原點處以連續延拓}}
+
+    <div class="box note">
+      <div class="hd">為什麼 $\log$ 的導數是 $1/z$</div>
+      <p>因為 $\log(e^w)=w$（在基本區域內），
+      兩邊對 $w$ 微分並代入 $z=e^w$：</p>
+      <div class="math-block">$$\frac{1}{z}\cdot e^w=1\ \Longrightarrow\ \frac{1}{z}\cdot z=1.$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">$\mathrm{clog}$：連續的分支</div>
+      <p>因為 $\log$ 在負實軸上不連續，
+      有一個修正版 $\mathrm{clog}\,z=\log z-2\pi i\,\mathbf 1_{\mathrm{Im}\,z<0}$，
+      它是全域連續的，並且滿足
+      $\frac{d}{dz}\mathrm{clog}\,z=1/z$（$z\ne0$），
+      在 $0$ 處也可微且導數為 $0$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>3.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>$\arg$ 值域 $(-\pi,\pi]$；$\log z=\ln|z|+i\arg z$。</li>
+      <li>$e^{\log z}=z$ 恆成立；$\log(e^w)=w$ 需 $w$ 在基本區域。</li>
+      <li>$\frac{d}{dz}\log z=1/z$；$\mathrm{clog}$ 是全域連續的修正版。</li>
+    </ul>
+  </div>
+</section>

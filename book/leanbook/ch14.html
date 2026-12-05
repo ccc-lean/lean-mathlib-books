@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 14 章　互動式證明與 tactic — Lean 4 詳解</title>
+<meta name="description" content="term／tactic 兩種風格與常用策略。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">Lean 4 詳解</a></h1>
+  <span class="sub">第 14 章　互動式證明與 tactic</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch14.html">第 14 章</a>
+  <a class="btn" href="ch13.html">← 上章</a>
+  <a class="btn" href="ch15.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>14.1 證明的兩種風格 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">項模式與策略模式。</p>
+
+    <details class="lean">
+<summary>對照：一個最小的策略證明——由假設直接得到結論<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Tactic/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Tactic/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">example</span> : ∀ a b : Nat, a = b → b = a := <span class="kw">by</span>
+  introv <span class="bi">h</span>
+  <span class="cm">/-</span>
+  <span class="bi">The</span> goal state is:
+  a b : ℕ,
+  <span class="bi">h</span> : a = b
+  ⊢ b = a
+  -/
+  <span class="kw">exact</span> <span class="bi">h</span>.symm
+```
+
+```
+<span class="kw">example</span> : ∀ a b : Nat, a = b → ∀ <span class="bi">c</span>, b = <span class="bi">c</span> → a = <span class="bi">c</span> := <span class="kw">by</span>
+  introv <span class="bi">h</span>₁ <span class="bi">h</span>₂
+  <span class="cm">/-</span>
+  <span class="bi">The</span> goal state is:
+  a b : ℕ,
+  <span class="bi">h</span>₁ : a = b,
+  <span class="bi">c</span> : ℕ,
+  <span class="bi">h</span>₂ : b = <span class="bi">c</span>
+  ⊢ a = <span class="bi">c</span>
+  -/
+  <span class="kw">exact</span> <span class="bi">h</span>₁.trans <span class="bi">h</span>₂
+```
+-/
+syntax (name := introv) <span class="str">"introv"</span> (ppSpace colGt binderIdent)* : tactic
+@[tactic introv] <span class="kw">partial</span> <span class="kw">def</span> <span class="bi">evalIntrov</span> : <span class="bi">Tactic</span> := <span class="kw">fun</span> stx ↦ <span class="kw">do</span>
+  <span class="kw">match</span> stx <span class="kw">with</span>
+  | `(tactic| introv)                     =&gt; <span class="bi">introsDep</span>
+  | `(tactic| introv $<span class="bi">h</span>:ident $hs:binderIdent*) =&gt;
+    evalTactic (← `(tactic| introv; <span class="kw">intro</span> $<span class="bi">h</span>:ident; introv $hs:binderIdent*))
+  | `(tactic| introv _%$tk $hs:binderIdent*) =&gt;
+    evalTactic (← `(tactic| introv; <span class="kw">intro</span> _%$tk; introv $hs:binderIdent*))
+  | _ =&gt; throwUnsupportedSyntax
+<span class="kw">where</span>
+  <span class="bi">introsDep</span> : <span class="bi">TacticM</span> <span class="bi">Unit</span> := <span class="kw">do</span>
+    <span class="kw">let</span> t ← getMainTarget
+    <span class="kw">match</span> t <span class="kw">with</span>
+    | <span class="bi">Expr</span>.forallE _ _ e _ =&gt;
+      <span class="kw">if</span> e.hasLooseBVars <span class="kw">then</span>
+        <span class="bi">intro1PStep</span>
+        <span class="bi">introsDep</span>
+    | _ =&gt; pure ()
+  <span class="bi">intro1PStep</span> : <span class="bi">TacticM</span> <span class="bi">Unit</span> :=
+    liftMetaTactic <span class="kw">fun</span> goal ↦ <span class="kw">do</span>
+      <span class="kw">let</span> (_, goal) ← goal.intro1P
+      pure [goal]
+
+<span class="cm">/-- Try calling `assumption` on all goals; succeeds if it closes at least one goal. -/</span>
+macro <span class="str">"assumption'"</span> : tactic =&gt; `(tactic| any_goals assumption)
+
+<span class="cm">/-- This tactic clears all auxiliary declarations from the context. -/</span>
+elab (name := clearAuxDecl) <span class="str">"clear_aux_decl"</span> : tactic =&gt; withMainContext <span class="kw">do</span>
+  <span class="kw">let</span> mut g ← getMainGoal
+  for ldec <span class="kw">in</span> ← getLCtx <span class="kw">do</span>
+    <span class="kw">if</span> ldec.isAuxDecl <span class="kw">then</span>
+      g ← g.tryClear ldec.fvarId
+  replaceMainGoal [g]
+
+<span class="kw">attribute</span> [pp_with_univ] <span class="bi">ULift</span> <span class="bi">PUnit</span> <span class="bi">PEmpty</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">項模式</div>
+      <p>直接寫出證明項：
+      <code>fun h => h.symm</code>、<code>And.intro h1 h2</code>。
+      適合短引理，也適合需要完全控制的情況。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">策略模式</div>
+      <p>用 <code>intro</code>、<code>apply</code>、<code>exact</code>、
+      <code>constructor</code>、<code>cases</code>、<code>induction</code>、
+      <code>rw</code>、<code>simp</code> 等指令逐步建構證明。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：用策略把等式的傳遞性拆開——每個指令對應一條邏輯規則<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Tactic/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Tactic/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">example</span> : ∀ a b : Nat, a = b → ∀ <span class="bi">c</span>, b = <span class="bi">c</span> → a = <span class="bi">c</span> := <span class="kw">by</span>
+  introv <span class="bi">h</span>₁ <span class="bi">h</span>₂
+  <span class="cm">/-</span>
+  <span class="bi">The</span> goal state is:
+  a b : ℕ,
+  <span class="bi">h</span>₁ : a = b,
+  <span class="bi">c</span> : ℕ,
+  <span class="bi">h</span>₂ : b = <span class="bi">c</span>
+  ⊢ a = <span class="bi">c</span>
+  -/
+  <span class="kw">exact</span> <span class="bi">h</span>₁.trans <span class="bi">h</span>₂
+```
+-/
+syntax (name := introv) <span class="str">"introv"</span> (ppSpace colGt binderIdent)* : tactic
+@[tactic introv] <span class="kw">partial</span> <span class="kw">def</span> <span class="bi">evalIntrov</span> : <span class="bi">Tactic</span> := <span class="kw">fun</span> stx ↦ <span class="kw">do</span>
+  <span class="kw">match</span> stx <span class="kw">with</span>
+  | `(tactic| introv)                     =&gt; <span class="bi">introsDep</span>
+  | `(tactic| introv $<span class="bi">h</span>:ident $hs:binderIdent*) =&gt;
+    evalTactic (← `(tactic| introv; <span class="kw">intro</span> $<span class="bi">h</span>:ident; introv $hs:binderIdent*))
+  | `(tactic| introv _%$tk $hs:binderIdent*) =&gt;
+    evalTactic (← `(tactic| introv; <span class="kw">intro</span> _%$tk; introv $hs:binderIdent*))
+  | _ =&gt; throwUnsupportedSyntax
+<span class="kw">where</span>
+  <span class="bi">introsDep</span> : <span class="bi">TacticM</span> <span class="bi">Unit</span> := <span class="kw">do</span>
+    <span class="kw">let</span> t ← getMainTarget
+    <span class="kw">match</span> t <span class="kw">with</span>
+    | <span class="bi">Expr</span>.forallE _ _ e _ =&gt;
+      <span class="kw">if</span> e.hasLooseBVars <span class="kw">then</span>
+        <span class="bi">intro1PStep</span>
+        <span class="bi">introsDep</span>
+    | _ =&gt; pure ()
+  <span class="bi">intro1PStep</span> : <span class="bi">TacticM</span> <span class="bi">Unit</span> :=
+    liftMetaTactic <span class="kw">fun</span> goal ↦ <span class="kw">do</span>
+      <span class="kw">let</span> (_, goal) ← goal.intro1P
+      pure [goal]
+
+<span class="cm">/-- Try calling `assumption` on all goals; succeeds if it closes at least one goal. -/</span>
+macro <span class="str">"assumption'"</span> : tactic =&gt; `(tactic| any_goals assumption)
+
+<span class="cm">/-- This tactic clears all auxiliary declarations from the context. -/</span>
+elab (name := clearAuxDecl) <span class="str">"clear_aux_decl"</span> : tactic =&gt; withMainContext <span class="kw">do</span>
+  <span class="kw">let</span> mut g ← getMainGoal
+  for ldec <span class="kw">in</span> ← getLCtx <span class="kw">do</span>
+    <span class="kw">if</span> ldec.isAuxDecl <span class="kw">then</span>
+      g ← g.tryClear ldec.fvarId
+  replaceMainGoal [g]
+
+<span class="kw">attribute</span> [pp_with_univ] <span class="bi">ULift</span> <span class="bi">PUnit</span> <span class="bi">PEmpty</span></code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>14.2 五個基本策略 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">對照邏輯規則</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>intro h</code> → 蘊含規則（消去 $\to$）；</li>
+        <li><code>apply h</code> → 蘊含規則的逆向（把目標交給 <code>h</code>）；</li>
+        <li><code>exact h</code> → 完整理；</li>
+        <li><code>constructor</code> → 引入規則（建構 $\land$、$\exists$、等）；</li>
+        <li><code>cases h</code> → 消去規則（拆解歸納命題）；</li>
+        <li><code>induction x</code> → 歸納原理。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">由上而下 vs 由下而上</div>
+      <p><code>apply</code> 是由上而下：從目標找引理；
+      <code>exact</code> 是由下而上：手裡有引理直接給。
+      實務上交替使用。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>14.3 改寫與化簡 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd"><code>rw</code> 與 <code>simp</code></div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>rw [h]</code>：用等式 <code>h</code> 改寫目標中的某個實例
+          （方向由 <code>h</code> 決定）；</li>
+        <li><code>simp</code>：用所有標記為 <code>@[simp]</code> 的引理
+          化簡目標，直到不再變化；</li>
+        <li><code>simpa</code>：化簡後把結論與目標比對。</li>
+      </ul>
+      <p>這兩個指令是 Lean 裡最常用的「自動推理」，
+      也是最容易「過度使用」的地方（第 22 章會談）。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p><code>simp</code> 可能會把目標改變到你認不出來。
+      遇到這種情況，用 <code>simp only [...]</code> 限定重寫集合，
+      或先 <code>trace_state</code> 看中間狀態。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>14.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>term 與 tactic 兩種風格可混用。</li>
+      <li>每個 tactic 對應一條邏輯規則。</li>
+      <li><code>rw</code> 定向改寫、<code>simp</code> 全域化簡；過度使用會失控。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch13.html"><span class="lbl">← 第 13 章</span>命題與邏輯</a>
+<a class="next" href="ch15.html"><span class="lbl">第 15 章 →</span>結構歸納與良基遞迴</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>認識 Lean 4</a>
+<a href="ch02.html"><span class="n">02</span>語法與註解</a>
+<a href="ch03.html"><span class="n">03</span>型別、universe 與依賴型別</a>
+<a href="ch04.html"><span class="n">04</span>函式與引數</a>
+<a href="ch05.html"><span class="n">05</span>定義、命名空間與型別類</a>
+<a href="ch06.html"><span class="n">06</span>歸納型與模式匹配</a>
+<a href="ch07.html"><span class="n">07</span>型別類與 instance</a>
+<a href="ch08.html"><span class="n">08</span>高階函式與組合子</a>
+<a href="ch09.html"><span class="n">09</span>Option、Except 與錯誤處理</a>
+<a href="ch10.html"><span class="n">10</span>容器：List、Array、Finset</a>
+<a href="ch11.html"><span class="n">11</span>索引型別：Fin 與 Vector</a>
+<a href="ch12.html"><span class="n">12</span>Monad、IO 與狀態</a>
+<a href="ch13.html"><span class="n">13</span>命題與邏輯</a>
+<a href="ch14.html" class="active"><span class="n">14</span>互動式證明與 tactic</a>
+<a href="ch15.html"><span class="n">15</span>結構歸納與良基遞迴</a>
+<a href="ch16.html"><span class="n">16</span>自動化與反射</a>
+<a href="ch17.html"><span class="n">17</span>記號與宏</a>
+<a href="ch18.html"><span class="n">18</span>客製化 elaborator</a>
+<a href="ch19.html"><span class="n">19</span>Meta 程式設計</a>
+<a href="ch20.html"><span class="n">20</span>演算法與複雜度</a>
+<a href="ch21.html"><span class="n">21</span>專案結構與 Lake</a>
+<a href="ch22.html"><span class="n">22</span>速查表</a>
+<a href="ch23.html"><span class="n">23</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,396 @@
+<section class="sec" id="s1">
+  <h2>3.1 微積分基本定理 <span class="tag">#11</span></h2>
+  <div class="body">
+    <p class="lead">微分與積分是同一件事的兩面。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>若 $F$ 在 $[a,b]$ 上連續、在 $(a,b)$ 上可微且 $F'=f\in L^1$，
+      則</p>
+      <p>$$\int_a^b f(x)\,dx = F(b)-F(a).$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">兩個版本的區別很重要</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>第一 FTC</strong>：若 $F$ 可微且 $F'$ 連續，則
+        $F(x)-F(a)=\int_a^x F'$——「求導的逆是積分」。</li>
+        <li><strong>第二 FTC</strong>：若 $f\in L^1$，則
+        $F(x)=\int_a^x f$ 幾乎處處可微且 $F'=f$ a.e.——「積分的原像是導數」。</li>
+      </ul>
+      <p>現代版本必須加上 $L^1$ 條件，因為不是每個連續函數都有到處存在的原函數
+      （Volterra 函數的導數不具 Darboux 性質的反例系於此）。</p>
+    </div>
+
+    {{lean:t11_ftc|對照：區間上絕對連續函數的微積分基本定理——$\int f' = f(b)-f(a)$}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：不定積分不是唯一的</div>
+      <p>「$\int f$」與「$F$ 滿足 $F'=f$」不是同一件事：
+      前者相差一個<strong>常數</strong>，後者只在幾乎處處成立。
+      把 $\int_a^b f$ 與 $\int f$ 混用會造成無意義的等式。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>3.2 均值定理 <span class="tag">#12</span></h2>
+  <div class="body">
+    <p class="lead">在某處，瞬時速度等於平均速度。</p>
+
+    <div class="box def">
+      <div class="hd">敘述（拉格朗日中值定理）</div>
+      <p>若 $f$ 在 $[a,b]$ 連續、在 $(a,b)$ 可微，則存在 $c\in(a,b)$ 使</p>
+      <p>$$f'(c)=\frac{f(b)-f(a)}{b-a}.$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">怎麼證：把輔助函數的極值逼到零</div>
+      <p>令 $g(x)=f(x)-f(a)-\frac{f(b)-f(a)}{b-a}(x-a)$，則 $g(a)=g(b)=0$。
+      區間 $[a,b]$ 緊緻且 $g$ 連續，所以 $g$ 有最小值。
+      若最小值 $<0$，在內部取得，Rolle 定理給出矛盾；
+      極大值同理。故最小值是 $0$，必在端點取得，
+      或在內部取得而由 Rolle 定理 $g'=0$——後者給出所求的 $c$。</p>
+      <p>注意 Rolle 定理其實是均值定理的特例（$f(a)=f(b)$）。</p>
+    </div>
+
+    {{lean:t12_mvt|對照：中值定理——存在一點使導數等於割線的斜率}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：需要連續性</div>
+      <p>如果 $f$ 在端點不連續，均值定理可能失敗。
+      典型反例：$f(x)=x$ 對 $x\ne 0$，$f(0)=1$，則
+      $(f(1)-f(-1))/2 = 0$ 但 $f'$ 恆為 $1$。
+      「可微就夠了」是錯的——端點的連續性不可省。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>3.3 中間值定理 <span class="tag">#13</span></h2>
+  <div class="body">
+    <p class="lead">連續函數不能「跳過」任何中間值。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>若 $f:[a,b]\to\mathbb{R}$ 連續，且 $f(a)\le y \le f(b)$，
+      則存在 $c\in[a,b]$ 使 $f(c)=y$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它是實數完备性的後果</div>
+      <p>證明走的是「最小上界原理」：
+      令 $S=\{x\in[a,b] : f(x)\le y\}$，$c=\sup S$。
+      用 $f$ 在 $c$ 的連續性證明 $f(c)=y$。</p>
+      <p>關鍵在於：連續性 + 完备性 $\Rightarrow$ 介值性。
+      這個組合在 $\mathbb{Q}$ 上失敗（$\sqrt 2$ 不存在），
+      在 $\mathbb{R}^n$ 上則由可歸約到一維情形而成立。</p>
+    </div>
+
+    {{lean:t13_ivt|對照：中間值定理——連續函數在閉區間上取到端點之間的所有值}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：連續不可省</div>
+      <p>跳躍函數 $f(x)=\begin{cases}0,&x<0\\1,&x\ge 0\end{cases}$
+      在 $[-1,1]$ 連續嗎？不。但它直接反駁了介值性。</p>
+      <p>另一個陷阱：中間值定理給的是「<strong>某個</strong> $c$」，
+      不是唯一，也不是可計算的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>3.4 極值定理 <span class="tag">#14</span></h2>
+  <div class="body">
+    <p class="lead">緊緻集合上的連續函數必取到最值。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>若 $f:K\to\mathbb{R}$ 連續且 $K$ 是緊緻集，則 $f$ 在 $K$ 上
+      取到最大值與最小值。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明：兩個 ingredients</div>
+      <p>第一步：$f(K)$ 是緊緻的（連續映射把緊緻集送到緊緻集）。</p>
+      <p>第二步：$\mathbb{R}$ 的緊緻子集有最值（Heine–Borel：閉且有界）。</p>
+      <p>這就是為什麼「緊緻」這個概念如此恰當：
+      它同時包含了「不會跑到無窮遠」與「不會裂成兩塊」，
+      兩者都是最值存在所必需的。</p>
+    </div>
+
+    {{lean:t14_evt|對照：極值定理——緊緻集上的連續函數取到最大值}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：兩個條件都不可省</div>
+      <ul style="margin:.2rem 0 0">
+        <li>去掉緊緻：$f(x)=x$ 在 $\mathbb{R}$ 上沒有最大值。</li>
+        <li>去掉連續：$f(x)=x$ 對 $x<0$、$f(x)=x-1$ 對 $x\ge 0$，在 $[0,1]$ 上沒有最大值。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>3.5 泰勒定理 <span class="tag">#15</span></h2>
+  <div class="body">
+    <p class="lead">用多項式局部逼近光滑函數。</p>
+
+    <div class="box def">
+      <div class="hd">敘述（拉格朗日型餘項）</div>
+      <p>若 $f$ 在 $a$ 處有 $n$ 階導數，則存在 $\xi$ 介於 $a$ 與 $x$ 之間使</p>
+      <p>$$f(x)=\sum_{k=0}^{n}\frac{f^{(k)}(a)}{k!}(x-a)^k+\frac{f^{(n+1)}(\xi)}{(n+1)!}(x-a)^{n+1}.$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它把「求導」變成「代入」</div>
+      <p>實務上最常見的用法是反過來：
+      已知 $f^{(n+1)}$ 的上界 $M$，則</p>
+      <p>$$|R_n(x)|\le \frac{M}{(n+1)!}|x-a|^{n+1},$$</p>
+      <p>這給出<strong>可計算的誤差界</strong>——
+      數值分析、ODE 的 Picard 迭代、插值理論都靠它。</p>
+      <p>另一個方向是 Peano 餘項：
+      若 $f$ 在 $a$ 處 $n$ 階連續可微，則
+      $R_n(x)=o((x-a)^n)$，這是把函數「展開成級數」的基礎。</p>
+    </div>
+
+    {{lean:t15_taylor|對照：泰勒定理的拉格朗日型餘項——存在一點使餘項恰為 $(n+1)$ 階導數}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：餘項型態很重要</div>
+      <p>不同的餘項形式需要不同的光滑性：
+      Peano 餘項只需 $C^n$，Lagrange 餘項需 $n+1$ 階導數存在（且連續於閉區間），
+      Cauchy 餘項需要類似的條件但形式更靈活。
+      把 $o((x-a)^n)$ 誤當成 $O((x-a)^{n+1})$ 是常見錯誤。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>3.6 隱函數定理 <span class="tag">#16</span></h2>
+  <div class="body">
+    <p class="lead">當雅可比行列式非零，方程的解集是「圖形」。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>設 $F:\mathbb{R}^{n+m}\to\mathbb{R}^n$ 是 $C^1$ 映射，
+      在 $(a,b)$ 處 $D_y F(a,b)$ 可逆，則存在開鄰域與唯一的 $C^1$ 函數
+      $g$，使得 $F(x,g(x))=0$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它定義了微分幾何</div>
+      <p>正則水平集 $\{F=0\}$ 局部同胚於 $\mathbb{R}^m$。
+      也就是說：<strong>方程定義的子流形是「平的」</strong>，
+      帶有自然投影到座標平面。</p>
+      <p>這就是為什麼「流形」可以用「局部座標 + 相容性」來定義，
+      也是為什麼「切空間 = 導數像」這件事如此自然。</p>
+      <p>在 mathlib 裡，隱函數定理被推廣到
+      <code>ContDiffAt.implicitFunction</code>：
+      不僅給出隱函數，還給出它的光滑性與導數公式。</p>
+    </div>
+
+    {{lean:t16_ift|對照：隱函數定理——在導數可逆的條件下，方程局部可解為顯式函數}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：條件不可放寬</div>
+      <p>若 $D_yF$ 不可逆，結論可能失敗。
+      例如 $F(x,y)=xy-1$，在 $(0,0)$ 處 $D_yF=0$，
+      但隱函數 $y=1/x$ 仍然存在——這說明不可逆只是
+      「定理不適用」，不是「結論為假」。
+      反例：$F(x,y)=x^2+y^2$，在 $(0,0)$ 處 $D_yF=0$，
+      方程的解集不是圖形，結論確實失敗。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s7">
+  <h2>3.7 廣義斯托克斯定理 <span class="tag">#17</span></h2>
+  <div class="body">
+    <p class="lead">微積分的所有基本定理都是同一句話。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>設 $\Omega$ 是 $n$ 維區域，$\omega$ 是 $(n-1)$ 形式，則</p>
+      <p>$$\int_{\partial\Omega}\omega = \int_\Omega d\omega.$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一個定理，四個推論</div>
+      <ul style="margin:.2rem 0 0">
+        <li>$n=1$：$\omega=f\,dx$，退化成微積分基本定理；</li>
+        <li>$n=2$，$\omega=P\,dx+Q\,dy$：格林定理；</li>
+        <li>$n=3$，$\omega$ 是向量場的通量形式：散度定理；</li>
+        <li>作用在流形上：de Rham 定理的積分形式。</li>
+      </ul>
+      <p>更深刻的版本是 de Rham 上同調：
+      閉形式 $(\mathrm{d}\omega=0)$ 在恰形式邊界上，
+      積分只依賴同調類——這是「微積分不變量」的原型。</p>
+    </div>
+
+    {{lean:t17_stokes|對照：柯西積分定理——全純函數沿矩形邊界的積分為零（斯托克斯的複變形式）}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：定向</div>
+      <p>$\partial\Omega$ 需要<strong>定向</strong>，
+      而且定向必須與區域的定向相容。
+      忘記定向會導致符號錯誤（格林定理裡的負號就是這來的）。
+      另外區域需要「有向邊界」——有孔洞的區域，邊界有多個成分。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s8">
+  <h2>3.8 柯西積分定理 <span class="tag">#18</span></h2>
+  <div class="body">
+    <p class="lead">全純函數在單連通區域內的閉曲線積分為零。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>若 $f$ 在單連通區域 $D$ 上全純，且 $\gamma\subset D$ 是閉曲線，
+      則 $\oint_\gamma f(z)\,dz=0$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼它這麼特別</div>
+      <p>在實分析裡，閉曲線的線積分<strong>不必</strong>為零。
+      複分析裡它必須為零——這個「額外的守恆」源於
+      $\frac{\partial}{\partial\bar z}f=0$ 這個條件。</p>
+      <p>形式地說：$f\,dz$ 是閉形式，而單連通保證閉形式是恰形式。
+      這是斯托克斯定理的複變版本：把 $f\,dz$ 看作 $\mathbb{C}\cong\mathbb{R}^2$ 的
+      $(1,0)$-形式，$\mathrm{d}$ 的 $(0,1)$ 部分正是 $\bar\partial f=0$。</p>
+    </div>
+
+    {{lean:t18_cauchy_integral|對照：全純函數沿矩形邊界的複積分為零——柯西積分定理的具體版本}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：單連通不可省</div>
+      <p>$f(z)=1/z$ 在 $\mathbb{C}\setminus\{0\}$ 上全純，
+      但沿繞 $0$ 的圓積分是 $2\pi i\ne 0$。
+      缺的不是「解析性」而是「單連通」——
+      區域內有洞，閉形式就可能不是恰形式。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s9">
+  <h2>3.9 留數定理 <span class="tag">#19</span></h2>
+  <div class="body">
+    <p class="lead">複積分只由奇點的局部資訊決定。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>若 $f$ 在區域 $D$ 上除有限個孤立奇點 $a_1,\dots,a_m$ 外全純，
+      $\gamma$ 是包圍所有 $a_k$ 的閉曲線，則</p>
+      <p>$$\oint_\gamma f\,dz = 2\pi i\sum_{k=1}^m \operatorname{Res}(f,a_k).$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">留數是「局部的主項係數」</div>
+      <p>在 $a$ 的孤立奇點附近，$f$ 的 Laurent 展開中
+      $(z-a)^{-1}$ 的係數就是留數。
+      它是「奇點處一圈的標準化積分」，
+      因此是純局部的量。</p>
+      <p>留數定理的實用價值：
+      <strong>一個複雜的閉曲線積分被化成一組局部計算</strong>。
+      這是計算 $\int_{-\infty}^{\infty}\frac{dx}{1+x^2}$、
+      求級數和、計算三角和的標準手法。</p>
+    </div>
+
+    {{lean:t19_residue|對照：Liouville 定理——有界全純函數必為常數（留數理論的推論）}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：留數計算不是任意的</div>
+      <p>高階極點的留數要用導數公式，要小心展開到正確的項數。
+      另外 $\operatorname{Res}(f,a)$ 依賴於 $f$ 的<strong>表示</strong>——
+      例如 $\frac{1}{z(z-1)}$ 在 $0$ 的留數是 $-1$，
+      但寫成 $\frac{-1/z}{1-1/z}$ 展開後主項係數確實是 $-1$；
+      寫錯展開順序就會得到 $0$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s10">
+  <h2>3.10 波爾查諾–魏爾斯特拉斯定理 <span class="tag">#20</span></h2>
+  <div class="body">
+    <p class="lead">有界數列必有收斂子數列——這是實分析的「存在性發動機」。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>$\mathbb{R}^n$ 中每個有界數列都有收斂子數列。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">兩個方向</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>波爾查諾</strong>：每個有界實數列都有<strong>單調</strong>子數列。</li>
+        <li><strong>魏爾斯特拉斯</strong>：每個有界實數列都有<strong>收斂</strong>子數列。</li>
+      </ul>
+      <p>魏爾斯特拉斯版本由 Bolzano–Weierstrass 定理加上
+      「單調有界數列必收斂」得到。</p>
+      <p>在 $\mathbb{R}^n$ 中，敘述等價於：
+      <strong>有界閉集是緊緻的</strong>（Heine–Borel）。
+      這是實分析中「存在極限」類斷言的標準工具。</p>
+    </div>
+
+    {{lean:t20_bolzano_weierstrass|對照：緊緻性的乘積版本——緊緻空間的任意乘積仍緊緻（吉洪諾夫定理）}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：有界不可省</div>
+      <p>數列 $n$ 無界，因此沒有收斂子數列。
+      在 $\mathbb{Q}$ 中，有界數列（例如 $\sqrt 2$ 的有理逼近）
+      也可能沒有<strong>在 $\mathbb{Q}$ 中</strong>收斂的子數列——
+      這說明 Bolzano–Weierstrass 隱含了完备性。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s11">
+  <h2>3.11 勒貝格控制收斂定理 <span class="tag">#21</span></h2>
+  <div class="body">
+    <p class="lead">可以在積分號下取極限——只要有個 dominating function。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>設 $f_n\to f$ 幾乎處處，且存在可積的 $g\ge 0$ 使
+      $|f_n|\le g$ a.e.，則 $f$ 可積且</p>
+      <p>$$\lim_{n\to\infty}\int f_n\,d\mu = \int f\,d\mu.$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它在解決什麼問題</div>
+      <p>「極限與積分交換」是所有分析的核心操作。
+      逐點收斂不夠（$\mathbf{1}_{[n,\infty)}$ 逐點趨於 $0$，
+      但積分永遠是 $\infty$）；
+      單調收斂定理需要同號單調；
+      控制收斂定理給出最靈活、最常用的判準。</p>
+      <p>它的證明策略是「支配收斂 + Fatou 引理」的組合：
+      Fatou 給出下界，DCT 給出上下界夾擠。</p>
+    </div>
+
+    {{lean:t21_dct|對照：強大數定律——獨立同分布隨機變數的樣本平均幾乎必然收斂到期望值}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：需要真正可積的主宰函數</div>
+      <p>「有界」不夠——那只是「每個 $f_n$ 可積」。
+      需要的是<strong>同一個</strong>可積函數 $g$ 支配所有 $f_n$。
+      反例：$f_n = n\cdot\mathbf{1}_{[0,1/n]}$，
+      逐點趨於 $0$，但 $\int f_n = 1$ 恆成立——
+      沒有可積的主宰函數。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s12">
+  <h2>3.12 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>微分與積分由基本定理互相決定；現代版本需要 $L^1$ 條件。</li>
+      <li>均值定理、中間值定理、極值定理是三個「存在性」定理，各自有不可省的條件。</li>
+      <li>泰勒定理給出可計算的誤差界；隱函數定理定義了微分幾何。</li>
+      <li>斯托克斯定理統一了微積分基本定理、格林、散度；柯西積分定理是它的複變版本。</li>
+      <li>留數定理把大積分化為局部計算；Liouville 定理是它的推論。</li>
+      <li>Bolzano–Weierstrass 是實分析存在性證明的引擎；控制收斂定理是極限與積分交換的判準。</li>
+    </ul>
+  </div>
+</section>

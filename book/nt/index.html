@@ -6,40 +6,6 @@
 <title>數論</title>
 <meta name="description" content="從整除到費馬最後定理">
 <link rel="stylesheet" href="../common.css">
-<style>
-.hero{text-align:center;padding:2.6rem 1.2rem 1.8rem;border:1px solid var(--line);
-  border-radius:14px;background:var(--panel);margin-bottom:1.6rem}
-.hero h2{margin:0 0 .45rem;font-size:1.9rem;letter-spacing:.01em}
-.hero .tagline{color:var(--muted);font-size:1.02rem;margin:0 0 1.1rem}
-.hero .math{font-size:1.05rem;color:var(--accent);margin:.6rem 0 1.1rem}
-.hero .row{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:.4rem}
-
-.lead-in{max-width:44em;margin:0 auto 1.6rem;font-size:1.04rem}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:1rem;
-  max-width:1180px;margin:0 auto}
-a.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;
-  background:var(--bg);overflow:hidden;transition:border-color .15s,box-shadow .15s;
-  text-decoration:none;color:inherit}
-a.card:hover{border-color:var(--accent);box-shadow:var(--shadow)}
-.card-head{display:flex;align-items:baseline;gap:.55rem;padding:.65rem .9rem;
-  background:var(--panel);border-bottom:1px solid var(--line)}
-.card-head .n{font-family:"JetBrains Mono",Menlo,monospace;font-size:.72rem;color:var(--muted)}
-.card-head .t{font-weight:700;font-size:.98rem;font-family:"Noto Sans TC","PingFang TC",sans-serif}
-.card-body{padding:.75rem .9rem;flex:1;font-size:.88rem;
-  font-family:"Noto Sans TC","PingFang TC",sans-serif;line-height:1.7}
-.card-foot{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;
-  padding:.5rem .9rem;border-top:1px solid var(--line);background:var(--panel);
-  font-family:"Noto Sans TC","PingFang TC",sans-serif;font-size:.76rem;color:var(--muted)}
-.card-foot .go{margin-left:auto;color:var(--accent)}
-a.card:hover .card-foot .go{text-decoration:underline}
-
-.howto{max-width:52em;margin:2rem auto 0;border:1px solid var(--line);border-radius:12px;
-  background:var(--panel);padding:1.1rem 1.3rem}
-.howto h3{margin:.1rem 0 .6rem;font-size:1rem;font-family:"Noto Sans TC","PingFang TC",sans-serif}
-.howto ul{margin:.3rem 0;padding-left:1.3rem}
-.howto li{margin:.3rem 0;font-size:.93rem}
-@media(max-width:640px){.hero h2{font-size:1.35rem}}
-</style>
 <script src="../common.js" defer></script>
 </head>
 <body>
@@ -96,68 +62,68 @@ a.card:hover .card-foot .go{text-decoration:underline}
 </section>
 
 <section class="sec" id="chapters">
-  <h2>章節 <span class="tag">12 章</span></h2>
+  <h2>章節 12 章</h2>
   <div class="body">
     <p>建議從第 1 章一路讀下來；如果只想快速看過全貌，第 2 章、第 6 章、第 11 章。</p>
     <div class="cards">
   <a class="card" href="ch01.html">
     <div class="card-head"><span class="n">01</span><span class="t">整除與同餘</span></div>
-    <p>數論的第一個概念：能不能「整除」。</p>
+    <div class="card-body">數論的第一個概念：能不能「整除」。</div>
     <div class="card-foot"><span class="d">整除、Euclid 引理、gcd、互質與同餘運算律。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch02.html">
     <div class="card-head"><span class="n">02</span><span class="t">算術基本定理</span></div>
-    <p>不可再分的整數。</p>
+    <div class="card-body">不可再分的整數。</div>
     <div class="card-foot"><span class="d">質數、唯一分解、Euclid 與素數定理的敘述。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch03.html">
     <div class="card-head"><span class="n">03</span><span class="t">中國剩餘定理</span></div>
-    <p>求一個數同時滿足多個同餘條件。</p>
+    <div class="card-body">求一個數同時滿足多個同餘條件。</div>
     <div class="card-foot"><span class="d">同餘方程組、構造法與 $\mathbb{Z}/n\mathbb{Z}$。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch04.html">
     <div class="card-head"><span class="n">04</span><span class="t">費馬小定理與乘法階</span></div>
-    <p>「$p$ 除不盡自己」是一個極簡的整除事實。</p>
+    <div class="card-body">「$p$ 除不盡自己」是一個極簡的整除事實。</div>
     <div class="card-foot"><span class="d">費馬小定理、乘法階與 Euler 定理。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch05.html">
     <div class="card-head"><span class="n">05</span><span class="t">二次剩餘</span></div>
-    <p>哪些數是平方數？</p>
+    <div class="card-body">哪些數是平方數？</div>
     <div class="card-foot"><span class="d">Legendre 符號、Euler 判別法與補充律。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch06.html">
     <div class="card-head"><span class="n">06</span><span class="t">二次互反律</span></div>
-    <p>把「$a$ 模 $p$ 的剩餘性」換成「$p$ 模 $a$ 的剩餘性」。</p>
+    <div class="card-body">把「$a$ 模 $p$ 的剩餘性」換成「$p$ 模 $a$ 的剩餘性」。</div>
     <div class="card-foot"><span class="d">Gauss 引理、互反律與其應用。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch07.html">
     <div class="card-head"><span class="n">07</span><span class="t">原根與指標</span></div>
-    <p>把循環群結構放進模 $p$ 的乘法群。</p>
+    <div class="card-body">把循環群結構放進模 $p$ 的乘法群。</div>
     <div class="card-foot"><span class="d">原根的存在、指標與 Dirichlet 特徵。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch08.html">
     <div class="card-head"><span class="n">08</span><span class="t">二次型與類數</span></div>
-    <p>把二次方程「整數變數」地表示出來。</p>
+    <div class="card-body">把二次方程「整數變數」地表示出來。</div>
     <div class="card-foot"><span class="d">二元型、化約與 Gauss 的類群。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch09.html">
     <div class="card-head"><span class="n">09</span><span class="t">解析數論工具</span></div>
-    <p>把「只看 $n$ 的質因數分解」的函數系統化。</p>
+    <div class="card-body">把「只看 $n$ 的質因數分解」的函數系統化。</div>
     <div class="card-foot"><span class="d">算術函數、Dirichlet 生成級數、$\zeta$ 函數與 Euler 積。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch10.html">
     <div class="card-head"><span class="n">10</span><span class="t">Dirichlet 定理與解析方法</span></div>
-    <p>等差級數裡也有無窮多個質數。</p>
+    <div class="card-body">等差級數裡也有無窮多個質數。</div>
     <div class="card-foot"><span class="d">$L$ 函數、等差級數中的質數與非消失定理。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch11.html">
     <div class="card-head"><span class="n">11</span><span class="t">費馬大定理與 Wiles</span></div>
-    <p>沒有正整數解的方程，也是可以證明的事。</p>
+    <div class="card-body">沒有正整數解的方程，也是可以證明的事。</div>
     <div class="card-foot"><span class="d">Frey 曲線、Ribet 定理與模形式主定理。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch12.html">
     <div class="card-head"><span class="n">12</span><span class="t">附錄：$p$-進數與局部方法</span></div>
-    <p>把「無限多位的十進位」也當作數。</p>
+    <div class="card-body">把「無限多位的十進位」也當作數。</div>
     <div class="card-foot"><span class="d">$p$-進整數、Hensel 引理與局部—全域原則。</span><span class="go">開始閱讀 →</span></div>
   </a>
     </div>
@@ -165,7 +131,7 @@ a.card:hover .card-foot .go{text-decoration:underline}
 </section>
 
 <section class="sec" id="stack">
-  <h2>這本書站在什麼基礎上 <span class="tag">形式化</span></h2>
+  <h2>這本書站在什麼基礎上 形式化</h2>
   <div class="body">
 <p>本書需要第 2 冊《集合論》的等價關係與商集（用於同餘類），第 3 冊《代數學》的群、環與域。</p><p>第 11 冊《拓撲學》的連續性概念用於模形式的解析性質。</p>
   </div>
@@ -175,7 +141,7 @@ a.card:hover .card-foot .go{text-decoration:underline}
 </main>
 
 <aside class="side">
-  <h3>目錄</h3>
+  <h3>本書目錄</h3>
   <nav class="toc" id="toc"></nav>
   <hr>
   <h3>全部章節</h3>

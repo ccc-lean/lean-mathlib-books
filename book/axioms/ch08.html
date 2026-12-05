@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 8 章　線性空間與內積公理 — 公理之書</title>
+<meta name="description" content="模與向量空間；內積的對稱與正定；仿射空間為何不要原點。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">公理之書</a></h1>
+  <span class="sub">第 8 章　線性空間與內積公理</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch08.html">第 8 章</a>
+  <a class="btn" href="ch07.html">← 上章</a>
+  <a class="btn" href="ch09.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>8.1 線性空間公理：八條話說完「向量」</h2>
+  <div class="body">
+    <p class="lead">向量空間是抽象代數裡最簡單也最被低估的結構。</p>
+
+    <div class="box def">
+      <div class="hd">模的公理</div>
+      <p>一個交換加法群 $(M,+)$ 與一個環 $R$，加上一個作用 $R\times M\to M$，滿足：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>分配</strong>：$r\cdot(x+y)=r\cdot x+r\cdot y$，
+        $(r+s)\cdot x=r\cdot x+s\cdot x$；</li>
+        <li><strong>結合</strong>：$(rs)\cdot x=r\cdot(s\cdot x)$；</li>
+        <li><strong>單位</strong>：$1\cdot x=x$。</li>
+      </ul>
+      <p>當 $R$ 本身是<strong>域</strong>時，就叫<strong>向量空間</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要有「模」這一層</div>
+      <p>因為把 $R$ 從域放寬到環，會得到一批<strong>新的</strong>結構：
+      模 $R/I$（商模）、自由模 $R^{(X)}$、投射模、單射模。</p>
+      <p>在向量空間的世界裡，$R$ 是域，所以每個模都是自由模——
+      所有那些微妙的差別都消失了。
+      一旦 $R$ 是環，差別才出現，
+      而這些差別正是同調代數的素材。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：模的公理<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Module/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Module/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Module</span> (<span class="bi">R</span> : Type u) (<span class="bi">M</span> : Type v) [<span class="bi">Semiring</span> <span class="bi">R</span>] [<span class="bi">AddCommMonoid</span> <span class="bi">M</span>] extends
+  <span class="bi">DistribMulAction</span> <span class="bi">R</span> <span class="bi">M</span> <span class="kw">where</span>
+  <span class="cm">/-- Scalar multiplication distributes over addition from the right. -/</span>
+  <span class="kw">protected</span> <span class="bi">add_smul</span> : ∀ (r s : <span class="bi">R</span>) (x : <span class="bi">M</span>), (r + s) • x = r • x + s • x
+  <span class="cm">/-- Scalar multiplication by zero gives zero. -/</span>
+  <span class="kw">protected</span> <span class="bi">zero_smul</span> : ∀ x : <span class="bi">M</span>, (<span class="num">0</span> : <span class="bi">R</span>) • x = <span class="num">0</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：半範數賦值群——向量空間 + 距離<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Normed/Group/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Normed/Group/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">SeminormedAddCommGroup</span> (<span class="bi">E</span> : Type*) extends <span class="bi">Norm</span> <span class="bi">E</span>, <span class="bi">AddCommGroup</span> <span class="bi">E</span>,
+  <span class="bi">PseudoMetricSpace</span> <span class="bi">E</span> <span class="kw">where</span>
+  <span class="bi">dist</span> := <span class="kw">fun</span> x y =&gt; ‖-x + y‖
+  <span class="cm">/-- The distance function is induced by the norm. -/</span>
+  <span class="bi">dist_eq</span> : ∀ x y, <span class="bi">dist</span> x y = ‖-x + y‖ := <span class="kw">by</span> aesop
+
+<span class="cm">-- see Note [lower instance priority]</span>
+<span class="kw">attribute</span> [<span class="kw">instance</span> <span class="num">10</span>] <span class="bi">SeminormedAddCommGroup</span>.toAddCommGroup</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：賦範數空間<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Normed/Module/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Normed/Module/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">NormedSpace</span> (𝕜 : Type*) (<span class="bi">E</span> : Type*) [<span class="bi">NormedField</span> 𝕜] [<span class="bi">SeminormedAddCommGroup</span> <span class="bi">E</span>]
+    extends <span class="bi">Module</span> 𝕜 <span class="bi">E</span> <span class="kw">where</span>
+  <span class="kw">protected</span> <span class="bi">norm_smul_le</span> : ∀ (a : 𝕜) (b : <span class="bi">E</span>), ‖a • b‖ ≤ ‖a‖ * ‖b‖
+
+<span class="kw">attribute</span> [inherit_doc <span class="bi">NormedSpace</span>] <span class="bi">NormedSpace</span>.<span class="bi">norm_smul_le</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">歷史沿革</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>1840 年代，Grassmann 與 Hamilton。</strong>
+        「向量」最初只是幾何中的有向線段。Grassmann 的
+        <em>Ausdehnung einer Theorie</em>（1844）是第一部把線性代數
+        從幾何中抽離的著作。</li>
+        <li><strong>1880 年代，Lie 與 Killing。</strong>
+        連續群與其「線性化」——Lie 代數的想法。</li>
+        <li><strong>1900–1910 年代，Emmy Noether。</strong>
+        模的理論成為抽象代數的核心。
+        Noether 證明了 $R$ 上的模分類，本質上是 $R$ 的理想分類。</li>
+        <li><strong>1930–40 年代，Eilenberg 與 Mac Lane。</strong>
+        模與範疇首次被統一：模 $R$ 對應到「從 $R$ 範疇到 $k$-向量空間範疇的
+        左正合函子」，這是 $R$-模的<strong>內在</strong>描述。</li>
+        <li><strong>1950 年代，Dieudonné 與 Bourbaki。</strong>
+         Bourbaki 學派把模的理論系統化，
+        並把<strong>「自由模」</strong>提升為幾乎所有模的源頭。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>8.2 內積公理：把「長度 + 角度」合成一個東西</h2>
+  <div class="body">
+    <p class="lead">內積是把幾何塞回代數的關鍵裝置。</p>
+
+    <div class="box def">
+      <div class="hd">內積空間</div>
+      <p>一個向量空間 $E$ 上的雙線性形式 $\langle\cdot,\cdot\rangle:E\times E\to\mathbb{R}$，
+      滿足：</p>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>對稱</strong>：$\langle x,y\rangle=\langle y,x\rangle$；</li>
+        <li><strong>正定</strong>：$\langle x,x\rangle\ge0$，且等號成立當且僅當 $x=0$。</li>
+      </ol>
+      <p>范數由 $\|x\|=\sqrt{\langle x,x\rangle}$ 定義。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：內積空間<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/InnerProductSpace/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/InnerProductSpace/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">InnerProductSpace</span> (𝕜 : Type*) (<span class="bi">E</span> : Type*) [<span class="bi">RCLike</span> 𝕜] [<span class="bi">SeminormedAddCommGroup</span> <span class="bi">E</span>] extends
+    <span class="bi">NormedSpace</span> 𝕜 <span class="bi">E</span>, <span class="bi">Inner</span> 𝕜 <span class="bi">E</span> <span class="kw">where</span>
+  <span class="cm">/-- The inner product induces the norm. -/</span>
+  <span class="bi">norm_sq_eq_re_inner</span> : ∀ x : <span class="bi">E</span>, ‖x‖ ^ <span class="num">2</span> = re (<span class="bi">inner</span> x x)
+  <span class="cm">/-- The inner product is *Hermitian*, taking the `conj` swaps the arguments. -/</span>
+  <span class="bi">conj_inner_symm</span> : ∀ x y, conj (<span class="bi">inner</span> y x) = <span class="bi">inner</span> x y
+  <span class="cm">/-- The inner product is additive in the first coordinate. -/</span>
+  <span class="bi">add_left</span> : ∀ x y z, <span class="bi">inner</span> (x + y) z = <span class="bi">inner</span> x z + <span class="bi">inner</span> y z
+  <span class="cm">/-- The inner product is conjugate linear in the first coordinate. -/</span>
+  <span class="bi">smul_left</span> : ∀ x y r, <span class="bi">inner</span> (r • x) y = conj r * <span class="bi">inner</span> x y</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：歐氏空間——標準內積的 $\mathbb{R}^n$<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/InnerProductSpace/PiL2.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/InnerProductSpace/PiL2.lean</a></summary>
+<pre class="lean"><code><span class="kw">abbrev</span> <span class="bi">EuclideanSpace</span> (𝕜 : Type*) (n : Type*) : Type _ :=
+  <span class="bi">PiLp</span> <span class="num">2</span> <span class="kw">fun</span> _ : n =&gt; 𝕜</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼要「對稱」</div>
+      <p>因為<strong>角度</strong>在內積空間裡是
+      $\cos\theta=\frac{\langle u,v\rangle}{\|u\|\|v\|}$，
+      而餘弦是對稱的（$|\theta|=|\pi-\theta|$）。</p>
+      <p>如果不要求對稱，就得到<strong>雙線性型</strong>，它在代數幾何裡很重要
+      （例如 Frobenius 形式），但不再定義范數，也沒有「角度」。</p>
+      <p>這就是為什麼 mathlib 把
+      <code>InnerProductSpace</code> 與一般的 <code>BilinearForm</code> 分開——
+      兩者公理不同，能用的定理也不同。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>8.3 反例：正定性為什麼不能省</h2>
+  <div class="body">
+    <p class="lead">抽掉「正定」會得到一個有用但不同的東西。</p>
+
+    <div class="box def">
+      <div class="hd">雙線性型的三種等級</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>半正定</strong>：$\langle x,x\rangle\ge0$，
+        但允許 $\langle x,x\rangle=0$ 而 $x\neq0$。這給出<strong>半範數</strong>。</li>
+        <li><strong>不定</strong>：$\langle x,x\rangle$ 可以負。
+        這是 <strong>Minkowski 形式</strong>，它是相對論的數學基礎。</li>
+        <li><strong>退化</strong>：存在非零的「零向量」$\langle x,\cdot\rangle\equiv0$。</li>
+      </ul>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱：不定形式不能開根號</div>
+      <p>Minkowski 形式 $\langle x,y\rangle = x_0y_0 - x_1y_1 - x_2y_2$ 是對稱雙線性的，
+      但<strong>不是</strong>正定形式。所以它<strong>不</strong>給出內積空間，
+      也不給出通常的范數。</p>
+      <p>相對論裡用的是「時空間隔」這個<strong>二次型</strong>，不是距離。
+      把它誤當成距離會得到錯誤的結論
+      （例如以為「所有光速都一樣」是從公理來的，其實是從這裡來的）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$x^2+y^2=1$ 與退化的情形</div>
+      <p>考慮 $\mathbb{R}^2$ 上的雙線性形式
+      $\langle (x,y),(x',y')\rangle = xx'-yy'$。
+      它是對稱的，但 $\langle (1,0),(1,0)\rangle=1$、
+      $\langle (0,1),(0,1)\rangle=-1$——不定。</p>
+      <p>這個形式在雙曲幾何裡扮演著和 Euclid 形式一樣的角色。
+      「雙曲幾何不是拓撲不同，而是公理不同」這句話，在此得到具體意義。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>8.4 仿射空間：丢掉原點之後剩下什麼</h2>
+  <div class="body">
+    <p class="lead">向量空間有個惱人的特點：它假設了原點的存在。</p>
+
+    <div class="box def">
+      <div class="hd">仿射空間</div>
+      <p>一個仿射空間是<strong>非空集合</strong> $A$ 加上一個
+      <strong> Simply 記</strong> $\overrightarrow{A}=A\times A$，
+      滿足仿射公理。這裡沒有「零向量」——
+      只有<strong>位移</strong>（difference）與<strong>平移</strong>。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：仿射空間<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/AlgebraicGeometry/AffineSpace.lean" target="_blank" rel="noopener">mathlib/Mathlib/AlgebraicGeometry/AffineSpace.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">AffineSpace</span> (n : Type u) (<span class="bi">S</span> : <span class="bi">Scheme</span>.{u}) : <span class="bi">Scheme</span>.{u} :=
+  pullback (terminal.<span class="kw">from</span> <span class="bi">S</span>) (terminal.<span class="kw">from</span> (<span class="bi">Spec</span> ℤ[n]))</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：仿射單形——仿射空間裡最簡單的幾何體<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/LinearAlgebra/AffineSpace/Simplex/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/LinearAlgebra/AffineSpace/Simplex/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Simplex</span> (n : ℕ) <span class="kw">where</span>
+  <span class="bi">points</span> : Fin (n + <span class="num">1</span>) → <span class="bi">P</span>
+  <span class="bi">independent</span> : <span class="bi">AffineIndependent</span> k <span class="bi">points</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">歷史沿革：為什麼需要仿射幾何</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>1820 年代，von Staudt。</strong>
+        射影幾何中，「位置」比「方向」更重要，
+        這催生了仿射幾何。</li>
+        <li><strong>1870 年代，Klein。</strong>
+        幾何的「公理群」分類——以連續群分類幾何學。</li>
+        <li><strong>1920 年代，van der Waerden。</strong>
+        <em>Gruppen von linearen Transformationen</em>：
+        把仿射幾何還原成<strong>線性代數 + 群論</strong>。
+        從此仿射幾何不再是獨立的學科。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：為什麼「無原點」是實質的</div>
+      <p>在物理裡，位移是自然的（兩地之間的距離），
+      但「位置零」是約定的（選一個原點做座標）。
+      仿射幾何把這個約定拿掉，
+      於是「平移群 $\mathbb{R}^n\rtimes GL_n$」自然浮現——
+      而這正是狹義相對論中「洛倫茲群」的數學模型。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>8.5 本章要點</h2>
+  <div class="body">
+    <ul>
+      <li>模公理 = 交換加法群 + 環 + 分配/結合/單位；把 $R$ 從域放寬到環才產生同調代數的素材。</li>
+      <li>內積的兩條公理（對稱、正定）分別支撐「角度」與「長度」；正定不能省，因為不定形式是相對論的基礎。</li>
+      <li>仿射空間拿掉原點，得到位移與平移——這是狹義相對論的語言。</li>
+      <li>Van der Waerden 的工作顯示：幾何的公理差異往往可以還原成代數結構的差異。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch07.html"><span class="lbl">← 第 7 章</span>範疇公理</a>
+<a class="next" href="ch09.html"><span class="lbl">第 9 章 →</span>流形與李代數公理</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>公理是什麼</a>
+<a href="ch02.html"><span class="n">02</span>群公理</a>
+<a href="ch03.html"><span class="n">03</span>環與域公理</a>
+<a href="ch04.html"><span class="n">04</span>序與格的公理</a>
+<a href="ch05.html"><span class="n">05</span>拓撲公理</a>
+<a href="ch06.html"><span class="n">06</span>測度與機率公理</a>
+<a href="ch07.html"><span class="n">07</span>範疇公理</a>
+<a href="ch08.html" class="active"><span class="n">08</span>線性空間與內積公理</a>
+<a href="ch09.html"><span class="n">09</span>流形與李代數公理</a>
+<a href="ch10.html"><span class="n">10</span>集合論公理</a>
+<a href="ch11.html"><span class="n">11</span>邏輯公理</a>
+<a href="ch12.html"><span class="n">12</span>公理系統的經濟學</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

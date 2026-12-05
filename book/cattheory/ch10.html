@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 10 章　幺半範疇 — 範疇論</title>
+<meta name="description" content="張量、結合子、五邊形與三角形。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">範疇論</a></h1>
+  <span class="sub">第 10 章　幺半範疇</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch10.html">第 10 章</a>
+  <a class="btn" href="ch09.html">← 上章</a>
+  <a class="btn" href="ch11.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>10.1 幺半範疇的資料 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「做某件事」也當成可以複合的東西。</p>
+
+    <details class="lean">
+<summary>對照：MonoidalCategoryStruct——張量的資料部分<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Monoidal/Category.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Monoidal/Category.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">MonoidalCategoryStruct</span> (<span class="bi">C</span> : Type u) [𝒞 : <span class="bi">Category</span>.{v} <span class="bi">C</span>] <span class="kw">where</span>
+  <span class="cm">/-- curried tensor product of objects -/</span>
+  <span class="bi">tensorObj</span> : <span class="bi">C</span> → <span class="bi">C</span> → <span class="bi">C</span>
+  <span class="cm">/-- left whiskering for morphisms -/</span>
+  whiskerLeft (<span class="bi">X</span> : <span class="bi">C</span>) {<span class="bi">Y</span>₁ <span class="bi">Y</span>₂ : <span class="bi">C</span>} (f : <span class="bi">Y</span>₁ ⟶ <span class="bi">Y</span>₂) : <span class="bi">tensorObj</span> <span class="bi">X</span> <span class="bi">Y</span>₁ ⟶ <span class="bi">tensorObj</span> <span class="bi">X</span> <span class="bi">Y</span>₂
+  <span class="cm">/-- right whiskering for morphisms -/</span>
+  whiskerRight {<span class="bi">X</span>₁ <span class="bi">X</span>₂ : <span class="bi">C</span>} (f : <span class="bi">X</span>₁ ⟶ <span class="bi">X</span>₂) (<span class="bi">Y</span> : <span class="bi">C</span>) : <span class="bi">tensorObj</span> <span class="bi">X</span>₁ <span class="bi">Y</span> ⟶ <span class="bi">tensorObj</span> <span class="bi">X</span>₂ <span class="bi">Y</span>
+  <span class="cm">/-- Tensor product of identity maps is the identity: `𝟙 X₁ ⊗ₘ 𝟙 X₂ = 𝟙 (X₁ ⊗ X₂)` -/</span>
+  <span class="cm">-- By default, it is defined in terms of whiskerings.</span>
+  tensorHom {<span class="bi">X</span>₁ <span class="bi">Y</span>₁ <span class="bi">X</span>₂ <span class="bi">Y</span>₂ : <span class="bi">C</span>} (f : <span class="bi">X</span>₁ ⟶ <span class="bi">Y</span>₁) (g : <span class="bi">X</span>₂ ⟶ <span class="bi">Y</span>₂) : (<span class="bi">tensorObj</span> <span class="bi">X</span>₁ <span class="bi">X</span>₂ ⟶ <span class="bi">tensorObj</span> <span class="bi">Y</span>₁ <span class="bi">Y</span>₂) :=
+    whiskerRight f <span class="bi">X</span>₂ ≫ whiskerLeft <span class="bi">Y</span>₁ g
+  <span class="cm">/-- The tensor unity in the monoidal structure `𝟙_ C` -/</span>
+  <span class="bi">tensorUnit</span> (<span class="bi">C</span>) : <span class="bi">C</span>
+  <span class="cm">/-- The associator isomorphism `(X ⊗ Y) ⊗ Z ≃ X ⊗ (Y ⊗ Z)` -/</span>
+  <span class="bi">associator</span> : ∀ <span class="bi">X</span> <span class="bi">Y</span> <span class="bi">Z</span> : <span class="bi">C</span>, <span class="bi">tensorObj</span> (<span class="bi">tensorObj</span> <span class="bi">X</span> <span class="bi">Y</span>) <span class="bi">Z</span> ≅ <span class="bi">tensorObj</span> <span class="bi">X</span> (<span class="bi">tensorObj</span> <span class="bi">Y</span> <span class="bi">Z</span>)
+  <span class="cm">/-- The left unitor: `𝟙_ C ⊗ X ≃ X` -/</span>
+  <span class="bi">leftUnitor</span> : ∀ <span class="bi">X</span> : <span class="bi">C</span>, <span class="bi">tensorObj</span> <span class="bi">tensorUnit</span> <span class="bi">X</span> ≅ <span class="bi">X</span>
+  <span class="cm">/-- The right unitor: `X ⊗ 𝟙_ C ≃ X` -/</span>
+  <span class="bi">rightUnitor</span> : ∀ <span class="bi">X</span> : <span class="bi">C</span>, <span class="bi">tensorObj</span> <span class="bi">X</span> <span class="bi">tensorUnit</span> ≅ <span class="bi">X</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：MonoidalCategory——加上五邊形與三角形公理<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Monoidal/Category.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Monoidal/Category.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">MonoidalCategory</span> (<span class="bi">C</span> : Type u) [𝒞 : <span class="bi">Category</span>.{v} <span class="bi">C</span>] extends <span class="bi">MonoidalCategoryStruct</span> <span class="bi">C</span> <span class="kw">where</span>
+  <span class="bi">tensorHom_def</span> {<span class="bi">X</span>₁ <span class="bi">Y</span>₁ <span class="bi">X</span>₂ <span class="bi">Y</span>₂ : <span class="bi">C</span>} (f : <span class="bi">X</span>₁ ⟶ <span class="bi">Y</span>₁) (g : <span class="bi">X</span>₂ ⟶ <span class="bi">Y</span>₂) :
+    f ⊗ₘ g = (f ▷ <span class="bi">X</span>₂) ≫ (<span class="bi">Y</span>₁ ◁ g) := <span class="kw">by</span>
+      cat_disch
+  <span class="cm">/-- Tensor product of identity maps is the identity: `𝟙 X₁ ⊗ₘ 𝟙 X₂ = 𝟙 (X₁ ⊗ X₂)` -/</span>
+  <span class="bi">id_tensorHom_id</span> : ∀ <span class="bi">X</span>₁ <span class="bi">X</span>₂ : <span class="bi">C</span>, <span class="num">𝟙</span> <span class="bi">X</span>₁ ⊗ₘ <span class="num">𝟙</span> <span class="bi">X</span>₂ = <span class="num">𝟙</span> (<span class="bi">X</span>₁ ⊗ <span class="bi">X</span>₂) := <span class="kw">by</span> cat_disch
+  <span class="cm">/--</span>
+  <span class="bi">Composition</span> of <span class="bi">tensor</span> products is <span class="bi">tensor</span> product of compositions:
+  `(f₁ ⊗ₘ f₂) ≫ (g₁ ⊗ₘ g₂) = (f₁ ≫ g₁) ⊗ₘ (f₂ ≫ g₂)`
+  -/
+  <span class="bi">tensorHom_comp_tensorHom</span> :
+    ∀ {<span class="bi">X</span>₁ <span class="bi">Y</span>₁ <span class="bi">Z</span>₁ <span class="bi">X</span>₂ <span class="bi">Y</span>₂ <span class="bi">Z</span>₂ : <span class="bi">C</span>} (f₁ : <span class="bi">X</span>₁ ⟶ <span class="bi">Y</span>₁) (f₂ : <span class="bi">X</span>₂ ⟶ <span class="bi">Y</span>₂) (g₁ : <span class="bi">Y</span>₁ ⟶ <span class="bi">Z</span>₁) (g₂ : <span class="bi">Y</span>₂ ⟶ <span class="bi">Z</span>₂),
+      (f₁ ⊗ₘ f₂) ≫ (g₁ ⊗ₘ g₂) = (f₁ ≫ g₁) ⊗ₘ (f₂ ≫ g₂) := <span class="kw">by</span>
+    cat_disch
+  <span class="bi">whiskerLeft_id</span> : ∀ (<span class="bi">X</span> <span class="bi">Y</span> : <span class="bi">C</span>), <span class="bi">X</span> ◁ <span class="num">𝟙</span> <span class="bi">Y</span> = <span class="num">𝟙</span> (<span class="bi">X</span> ⊗ <span class="bi">Y</span>) := <span class="kw">by</span>
+    cat_disch
+  <span class="bi">id_whiskerRight</span> : ∀ (<span class="bi">X</span> <span class="bi">Y</span> : <span class="bi">C</span>), <span class="num">𝟙</span> <span class="bi">X</span> ▷ <span class="bi">Y</span> = <span class="num">𝟙</span> (<span class="bi">X</span> ⊗ <span class="bi">Y</span>) := <span class="kw">by</span>
+    cat_disch
+  <span class="cm">/-- Naturality of the associator isomorphism: `(f₁ ⊗ₘ f₂) ⊗ₘ f₃ ≃ f₁ ⊗ₘ (f₂ ⊗ₘ f₃)` -/</span>
+  <span class="bi">associator_naturality</span> :
+    ∀ {<span class="bi">X</span>₁ <span class="bi">X</span>₂ <span class="bi">X</span>₃ <span class="bi">Y</span>₁ <span class="bi">Y</span>₂ <span class="bi">Y</span>₃ : <span class="bi">C</span>} (f₁ : <span class="bi">X</span>₁ ⟶ <span class="bi">Y</span>₁) (f₂ : <span class="bi">X</span>₂ ⟶ <span class="bi">Y</span>₂) (f₃ : <span class="bi">X</span>₃ ⟶ <span class="bi">Y</span>₃),
+      ((f₁ ⊗ₘ f₂) ⊗ₘ f₃) ≫ (α_ <span class="bi">Y</span>₁ <span class="bi">Y</span>₂ <span class="bi">Y</span>₃).<span class="bi">hom</span> = (α_ <span class="bi">X</span>₁ <span class="bi">X</span>₂ <span class="bi">X</span>₃).<span class="bi">hom</span> ≫ (f₁ ⊗ₘ (f₂ ⊗ₘ f₃)) := <span class="kw">by</span>
+    cat_disch
+  <span class="cm">/--</span>
+  <span class="bi">Naturality</span> of the left unitor, commutativity of `𝟙_ <span class="bi">C</span> ⊗ <span class="bi">X</span> ⟶ 𝟙_ <span class="bi">C</span> ⊗ <span class="bi">Y</span> ⟶ <span class="bi">Y</span>` and `𝟙_ <span class="bi">C</span> ⊗ <span class="bi">X</span> ⟶ <span class="bi">X</span> ⟶ <span class="bi">Y</span>`
+  -/
+  <span class="bi">leftUnitor_naturality</span> :
+    ∀ {<span class="bi">X</span> <span class="bi">Y</span> : <span class="bi">C</span>} (f : <span class="bi">X</span> ⟶ <span class="bi">Y</span>), 𝟙_ _ ◁ f ≫ (λ_ <span class="bi">Y</span>).<span class="bi">hom</span> = (λ_ <span class="bi">X</span>).<span class="bi">hom</span> ≫ f := <span class="kw">by</span>
+    cat_disch
+  <span class="cm">/--</span>
+  <span class="bi">Naturality</span> of the right unitor: commutativity of `<span class="bi">X</span> ⊗ 𝟙_ <span class="bi">C</span> ⟶ <span class="bi">Y</span> ⊗ 𝟙_ <span class="bi">C</span> ⟶ <span class="bi">Y</span>` and `<span class="bi">X</span> ⊗ 𝟙_ <span class="bi">C</span> ⟶ <span class="bi">X</span> ⟶ <span class="bi">Y</span>`
+  -/
+  <span class="bi">rightUnitor_naturality</span> :
+    ∀ {<span class="bi">X</span> <span class="bi">Y</span> : <span class="bi">C</span>} (f : <span class="bi">X</span> ⟶ <span class="bi">Y</span>), f ▷ 𝟙_ _ ≫ (ρ_ <span class="bi">Y</span>).<span class="bi">hom</span> = (ρ_ <span class="bi">X</span>).<span class="bi">hom</span> ≫ f := <span class="kw">by</span>
+    cat_disch
+  <span class="cm">/--</span>
+  <span class="bi">The</span> <span class="bi">pentagon</span> identity relating the isomorphism between `<span class="bi">X</span> ⊗ (<span class="bi">Y</span> ⊗ (<span class="bi">Z</span> ⊗ <span class="bi">W</span>))` and `((<span class="bi">X</span> ⊗ <span class="bi">Y</span>) ⊗ <span class="bi">Z</span>) ⊗ <span class="bi">W</span>`
+  -/
+  <span class="bi">pentagon</span> :
+    ∀ <span class="bi">W</span> <span class="bi">X</span> <span class="bi">Y</span> <span class="bi">Z</span> : <span class="bi">C</span>,
+      (α_ <span class="bi">W</span> <span class="bi">X</span> <span class="bi">Y</span>).<span class="bi">hom</span> ▷ <span class="bi">Z</span> ≫ (α_ <span class="bi">W</span> (<span class="bi">X</span> ⊗ <span class="bi">Y</span>) <span class="bi">Z</span>).<span class="bi">hom</span> ≫ <span class="bi">W</span> ◁ (α_ <span class="bi">X</span> <span class="bi">Y</span> <span class="bi">Z</span>).<span class="bi">hom</span> =
+        (α_ (<span class="bi">W</span> ⊗ <span class="bi">X</span>) <span class="bi">Y</span> <span class="bi">Z</span>).<span class="bi">hom</span> ≫ (α_ <span class="bi">W</span> <span class="bi">X</span> (<span class="bi">Y</span> ⊗ <span class="bi">Z</span>)).<span class="bi">hom</span> := <span class="kw">by</span>
+    cat_disch
+  <span class="cm">/--</span>
+  <span class="bi">The</span> identity relating the isomorphisms between `<span class="bi">X</span> ⊗ (𝟙_ <span class="bi">C</span> ⊗ <span class="bi">Y</span>)`, `(<span class="bi">X</span> ⊗ 𝟙_ <span class="bi">C</span>) ⊗ <span class="bi">Y</span>` and `<span class="bi">X</span> ⊗ <span class="bi">Y</span>`
+  -/
+  <span class="bi">triangle</span> :
+    ∀ <span class="bi">X</span> <span class="bi">Y</span> : <span class="bi">C</span>, (α_ <span class="bi">X</span> (𝟙_ _) <span class="bi">Y</span>).<span class="bi">hom</span> ≫ <span class="bi">X</span> ◁ (λ_ <span class="bi">Y</span>).<span class="bi">hom</span> = (ρ_ <span class="bi">X</span>).<span class="bi">hom</span> ▷ <span class="bi">Y</span> := <span class="kw">by</span>
+    cat_disch
+
+<span class="kw">attribute</span> [reassoc] <span class="bi">MonoidalCategory</span>.<span class="bi">tensorHom_def</span>
+<span class="kw">attribute</span> [reassoc, <span class="kw">simp</span>] <span class="bi">MonoidalCategory</span>.<span class="bi">whiskerLeft_id</span>
+<span class="kw">attribute</span> [reassoc, <span class="kw">simp</span>] <span class="bi">MonoidalCategory</span>.<span class="bi">id_whiskerRight</span>
+<span class="kw">attribute</span> [reassoc (attr := <span class="kw">simp</span>)] <span class="bi">MonoidalCategory</span>.<span class="bi">tensorHom_comp_tensorHom</span>
+<span class="kw">attribute</span> [reassoc] <span class="bi">MonoidalCategory</span>.<span class="bi">associator_naturality</span>
+<span class="kw">attribute</span> [reassoc] <span class="bi">MonoidalCategory</span>.<span class="bi">leftUnitor_naturality</span>
+<span class="kw">attribute</span> [reassoc] <span class="bi">MonoidalCategory</span>.<span class="bi">rightUnitor_naturality</span>
+<span class="kw">attribute</span> [reassoc (attr := <span class="kw">simp</span>)] <span class="bi">MonoidalCategory</span>.<span class="bi">pentagon</span>
+<span class="kw">attribute</span> [reassoc (attr := <span class="kw">simp</span>)] <span class="bi">MonoidalCategory</span>.<span class="bi">triangle</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：五邊形公理——四個物件的兩種結合方式相等<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Monoidal/Category.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Monoidal/Category.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">Pentagon</span> {<span class="bi">C</span> : Type u} [<span class="bi">Category</span>.{v} <span class="bi">C</span>] [<span class="bi">MonoidalCategoryStruct</span> <span class="bi">C</span>]
+    (<span class="bi">Y</span>₁ <span class="bi">Y</span>₂ <span class="bi">Y</span>₃ <span class="bi">Y</span>₄ : <span class="bi">C</span>) : Prop :=
+  (α_ <span class="bi">Y</span>₁ <span class="bi">Y</span>₂ <span class="bi">Y</span>₃).<span class="bi">hom</span> ▷ <span class="bi">Y</span>₄ ≫ (α_ <span class="bi">Y</span>₁ (<span class="bi">Y</span>₂ ⊗ <span class="bi">Y</span>₃) <span class="bi">Y</span>₄).<span class="bi">hom</span> ≫ <span class="bi">Y</span>₁ ◁ (α_ <span class="bi">Y</span>₂ <span class="bi">Y</span>₃ <span class="bi">Y</span>₄).<span class="bi">hom</span> =
+    (α_ (<span class="bi">Y</span>₁ ⊗ <span class="bi">Y</span>₂) <span class="bi">Y</span>₃ <span class="bi">Y</span>₄).<span class="bi">hom</span> ≫ (α_ <span class="bi">Y</span>₁ <span class="bi">Y</span>₂ (<span class="bi">Y</span>₃ ⊗ <span class="bi">Y</span>₄)).<span class="bi">hom</span></code></pre>
+</details>
+
+    <div class="box def">
+      <div class="hd">定義（幺半範疇）</div>
+      <p>一個幺半範疇有：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>一個「單位」物件 $I$；</li>
+        <li>一個「張量」$X\otimes Y$（二元運算）；</li>
+        <li>自然同構 $(X\otimes Y)\otimes Z\cong X\otimes(Y\otimes Z)$（結合子）；</li>
+        <li>自然同構 $I\otimes X\cong X\cong X\otimes I$（左、右單位子）。</li>
+      </ul>
+      <p>公理：五邊形與三角形。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要有「幺半」這個詞</div>
+      <p>在代數中，幺半群是「有單位元的半群」。
+      幺半範疇就是「有單位元的范畴乘法結構」——
+      這裡的「乘法」是張量，箭頭扮演元素。</p>
+      <p>最著名的例子：向量空間的直積（monoidal category of $\mathbf{Ab}$）、
+      集合的直積、線性映射的複合。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>10.2 五邊形與三角形 <span class="tag">核心</span></h2>
+  <div class="body">
+
+    <div class="box note">
+      <div class="hd">一致性公理為什麼重要</div>
+      <p>有兩種「結合四個張量的方式」：
+      $(\!(X\otimes Y)\!\otimes Z)\!\otimes W$ 與
+      $X\otimes(Y\otimes(Z\otimes W))$。
+      五邊形公理說明它們相等。</p>
+      <p>三角形公理則說明單位元與結合子相容。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>五邊形看似「多餘」——它可以從別的定義推出來——
+      但在類別理論中，它<strong>不能</strong>從交換性推出；
+      必須單獨假設。</p>
+      <p>而「把張量順序交換」則需要額外的<strong>對稱</strong>或
+      <strong>編織</strong>結構（第 11 章）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>10.3 範例 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">三個基本例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>$\mathbf{Set}$</strong>：直積，單位是單元素集；</li>
+        <li><strong>$\mathbf{Vect}$</strong>：張量積，單位是 $\mathbb{R}$；</li>
+        <li><strong>$\mathbf{Ab}$</strong>：直積（因為直積與直和同構）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">幺半範疇與「雙範疇」</div>
+      <p>幺半範疇可以看成「只有一個物件的雙範疇」的推廣：
+      雙範疇有 1-形態（橫向複合）與 0-形態（縱向複合），
+      幺半範疇把 1-形態拿掉，只留縱向的二元運算。</p>
+      <p>這也是為什麼字符串圖（string diagram）在兩種情況都好用：
+      它們都是「只有平面合成、沒有繞線」的結構。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>10.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>幺半範疇 = 帶單位的張量 + 結合子 + 單位子。</li>
+      <li>五邊形與三角形是獨立的一致性公理。</li>
+      <li>Set、Vect、Ab 是三個基本例子。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch09.html"><span class="lbl">← 第 9 章</span>伴隨</a>
+<a class="next" href="ch11.html"><span class="lbl">第 11 章 →</span>編織與閉範疇</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>範疇是什麼</a>
+<a href="ch02.html"><span class="n">02</span>第一批判例</a>
+<a href="ch03.html"><span class="n">03</span>函子</a>
+<a href="ch04.html"><span class="n">04</span>自然變換與卡瑞化</a>
+<a href="ch05.html"><span class="n">05</span>同構與範疇等價</a>
+<a href="ch06.html"><span class="n">06</span>範疇的範疇與對偶</a>
+<a href="ch07.html"><span class="n">07</span>極限與餘極限</a>
+<a href="ch08.html"><span class="n">08</span>具體範疇與陪範疇</a>
+<a href="ch09.html"><span class="n">09</span>伴隨</a>
+<a href="ch10.html" class="active"><span class="n">10</span>幺半範疇</a>
+<a href="ch11.html"><span class="n">11</span>編織與閉範疇</a>
+<a href="ch12.html"><span class="n">12</span>預加性與阿貝爾範疇</a>
+<a href="ch13.html"><span class="n">13</span>Yoneda 引理</a>
+<a href="ch14.html"><span class="n">14</span>雙範疇與偽範疇</a>
+<a href="ch15.html"><span class="n">15</span>導出函子</a>
+<a href="ch16.html"><span class="n">16</span>局部化與提升</a>
+<a href="ch17.html"><span class="n">17</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

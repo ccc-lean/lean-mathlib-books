@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 1 章　範疇是什麼 — 範疇論</title>
+<meta name="description" content="箭袋、資料與公理，以及對偶的想法。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">範疇論</a></h1>
+  <span class="sub">第 1 章　範疇是什麼</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch01.html">第 1 章</a>
+  <a class="btn" href="ch02.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>1.1 為什麼需要範疇 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「有哪些東西、它們之間怎麼連」抽出來研究。</p>
+
+    <div class="box note">
+      <div class="hd">範疇論的提問方式</div>
+      <p>代數學常問「這個結構有什麼性質」；
+      範疇論換問「這個結構<strong>忽略內部細節</strong>之後，
+      它的<strong>映射之間</strong>有什麼性質」。</p>
+      <p>于是群、環、向量空間只是「有某些映射的東西」，
+      而映射之間的映射（函子）才是主角。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（quiver，箭袋）</div>
+      <p>一個類型 $V$ 上的箭袋（quiver）給每一對頂點 $(a,b)$ 一個類型 $a\to b$，
+      稱為從 $a$ 到 $b$ 的箭。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：箭袋——只有「箭的種類」，還沒有複合與單位<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Combinatorics/Quiver/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Combinatorics/Quiver/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Quiver</span> (<span class="bi">V</span> : Type u) <span class="kw">where</span>
+  <span class="cm">/-- The type of edges/arrows/morphisms between a given source and target. -/</span>
+  <span class="bi">Hom</span> : <span class="bi">V</span> → <span class="bi">V</span> → Type v
+
+<span class="kw">attribute</span> [to_dual self (reorder := <span class="num">3</span> <span class="num">4</span>)] <span class="bi">Quiver</span>.<span class="bi">Hom</span>
+<span class="kw">attribute</span> [to_dual self (reorder := <span class="bi">Hom</span> (<span class="num">1</span> <span class="num">2</span>))] <span class="bi">Quiver</span>.mk</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼先講箭袋</div>
+      <p>箭袋是範疇的「骨架」：它只說明有哪些箭，
+      卻不說箭如何複合。
+      範疇就是在箭袋上再加上<strong>單位</strong>與<strong>複合</strong>，
+      並要求它們滿足兩條公理。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>1.2 範疇的資料與公理 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：CategoryStruct——範疇的資料部分：單位與複合<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Category/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Category/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">CategoryStruct</span> (obj : Type u) : Type max u (v + <span class="num">1</span>) extends <span class="bi">Quiver</span>.{v} obj <span class="kw">where</span>
+  <span class="cm">/-- The identity morphism on an object. -/</span>
+  <span class="bi">id</span> : ∀ <span class="bi">X</span> : obj, <span class="bi">Hom</span> <span class="bi">X</span> <span class="bi">X</span>
+  <span class="cm">/-- Composition of morphisms in a category, written `f ≫ g`. -/</span>
+  <span class="bi">comp</span> : ∀ {<span class="bi">X</span> <span class="bi">Y</span> <span class="bi">Z</span> : obj}, (<span class="bi">X</span> ⟶ <span class="bi">Y</span>) → (<span class="bi">Y</span> ⟶ <span class="bi">Z</span>) → (<span class="bi">X</span> ⟶ <span class="bi">Z</span>)
+
+<span class="kw">attribute</span> [trans, to_dual self (reorder := <span class="bi">X</span> <span class="bi">Z</span>, <span class="num">6</span> <span class="num">7</span>)] <span class="bi">CategoryStruct</span>.<span class="bi">comp</span>
+<span class="kw">attribute</span> [to_dual self (reorder := <span class="bi">comp</span> (<span class="bi">X</span> <span class="bi">Z</span>, <span class="num">4</span> <span class="num">5</span>))] <span class="bi">CategoryStruct</span>.mk
+
+initialize_simps_projections <span class="bi">CategoryStruct</span> (-toQuiver_Hom, -<span class="bi">Hom</span>)</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：Category——加上兩條公理：單位律與結合律<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Category/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Category/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Category</span> (obj : Type u) : Type max u (v + <span class="num">1</span>) extends <span class="bi">CategoryStruct</span>.{v} obj <span class="kw">where</span>
+  <span class="cm">/-- Identity morphisms are left identities for composition. -/</span>
+  <span class="bi">id_comp</span> : ∀ {<span class="bi">X</span> <span class="bi">Y</span> : obj} (f : <span class="bi">X</span> ⟶ <span class="bi">Y</span>), <span class="num">𝟙</span> <span class="bi">X</span> ≫ f = f := <span class="kw">by</span> cat_disch
+  <span class="cm">/-- Identity morphisms are right identities for composition. -/</span>
+  <span class="bi">comp_id</span> : ∀ {<span class="bi">X</span> <span class="bi">Y</span> : obj} (f : <span class="bi">X</span> ⟶ <span class="bi">Y</span>), f ≫ <span class="num">𝟙</span> <span class="bi">Y</span> = f := <span class="kw">by</span> cat_disch
+  <span class="cm">/-- Composition in a category is associative. -/</span>
+  <span class="bi">assoc</span> : ∀ {<span class="bi">W</span> <span class="bi">X</span> <span class="bi">Y</span> <span class="bi">Z</span> : obj} (f : <span class="bi">W</span> ⟶ <span class="bi">X</span>) (g : <span class="bi">X</span> ⟶ <span class="bi">Y</span>) (h : <span class="bi">Y</span> ⟶ <span class="bi">Z</span>), (f ≫ g) ≫ h = f ≫ g ≫ h := <span class="kw">by</span>
+    cat_disch
+
+<span class="kw">attribute</span> [to_dual existing (attr := <span class="kw">simp</span>, grind =) <span class="bi">id_comp</span>] <span class="bi">Category</span>.<span class="bi">comp_id</span>
+<span class="kw">attribute</span> [<span class="kw">simp</span>, grind _=_] <span class="bi">Category</span>.<span class="bi">assoc</span>
+
+to_dual_for <span class="bi">Category</span>.<span class="bi">assoc</span> := (self.<span class="bi">assoc</span> h g f).symm
+
+initialize_simps_projections <span class="bi">Category</span> (-<span class="bi">Hom</span>)
+
+to_dual_for <span class="bi">Category</span>.mk := {}
+
+<span class="kw">example</span> {<span class="bi">C</span>} [<span class="bi">Category</span> <span class="bi">C</span>] {<span class="bi">X</span> <span class="bi">Y</span> : <span class="bi">C</span>} (f : <span class="bi">X</span> ⟶ <span class="bi">Y</span>) : <span class="num">𝟙</span> <span class="bi">X</span> ≫ f = f := <span class="kw">by</span> <span class="kw">simp</span>
+<span class="kw">example</span> {<span class="bi">C</span>} [<span class="bi">Category</span> <span class="bi">C</span>] {<span class="bi">X</span> <span class="bi">Y</span> : <span class="bi">C</span>} (f : <span class="bi">X</span> ⟶ <span class="bi">Y</span>) : f ≫ <span class="num">𝟙</span> <span class="bi">Y</span> = f := <span class="kw">by</span> <span class="kw">simp</span></code></pre>
+</details>
+
+    <div class="box def">
+      <div class="hd">定義（範疇）</div>
+      <p>一個範疇 $\mathcal C$ 由下列資料組成：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>對象的類型 $\mathrm{Ob}(\mathcal C)$；</li>
+        <li>對每對 $X,Y$ 一個同型集合 $\mathcal C(X,Y)$；</li>
+        <li>每個 $X$ 一個恆等映射 $\mathrm{id}_X \in \mathcal C(X,X)$；</li>
+        <li>每個 $f\in\mathcal C(X,Y)$、$g\in\mathcal C(Y,Z)$ 一個複合 $g\circ f\in\mathcal C(X,Z)$。</li>
+      </ul>
+      <p>公理只有三條：$\mathrm{id}_X\circ f=f$、$f\circ\mathrm{id}_Y=f$、$(h\circ g)\circ f=h\circ(g\circ f)$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Lean 的寫法：先資料、後公理</div>
+      <p>mathlib 把範疇拆成兩層：<code>CategoryStruct</code> 只放資料，
+      <code>Category</code> 再放公理。
+      這樣做的好處是：某些構造（例如「箭袋的對偶」）只需要資料層。</p>
+      <p>另外注意 <code>id</code> 與 <code>comp</code> 是<strong>欄位</strong>，
+      不是獨立的函式；這讓「從一個範疇建另一個」時可以逐欄複製。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>Lean 用<strong>箭頭方向</strong>的慣例：<code>f ≫ g</code> 表示「先 $f$ 後 $g$」。
+      數學書寫常見的 $g\circ f$（先 $g$ 後 $f$）恰好相反，
+      讀 mathlib 原始碼時務必先確認方向。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>1.3 對偶：把箭頭反過來 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">對偶範疇</div>
+      <p>把每個箭頭反向、複合順序反轉，就得到對偶範疇 $\mathcal C^{\mathrm{op}}$。
+      幾乎所有範疇論的定義都成對出現，
+      因為對偶是範疇論最基礎的對稱性。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>對偶不總是「同一個範疇」：$X\to Y$ 在對偶裡是 $Y\to X$，
+      連帶著$\mathcal C(X,Y)$ 變成 $\mathcal C^{\mathrm{op}}(Y,X)$。
+      因此「原范畴有極限」與「對偶有餘極限」是同一件事。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>1.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>箭袋 = 只有箭；範疇 = 箭袋 + 單位 + 複合 + 三條公理。</li>
+      <li>mathlib 把資料與公理拆成 <code>CategoryStruct</code> 與 <code>Category</code>。</li>
+      <li>複合方向：<code>f ≫ g</code> 是「先 $f$ 後 $g$」。</li>
+      <li>對偶把箭頭反向，是範疇論的基本對稱性。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="index.html"><span class="lbl">← 回到</span>本書目錄</a>
+<a class="next" href="ch02.html"><span class="lbl">第 2 章 →</span>第一批判例</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html" class="active"><span class="n">01</span>範疇是什麼</a>
+<a href="ch02.html"><span class="n">02</span>第一批判例</a>
+<a href="ch03.html"><span class="n">03</span>函子</a>
+<a href="ch04.html"><span class="n">04</span>自然變換與卡瑞化</a>
+<a href="ch05.html"><span class="n">05</span>同構與範疇等價</a>
+<a href="ch06.html"><span class="n">06</span>範疇的範疇與對偶</a>
+<a href="ch07.html"><span class="n">07</span>極限與餘極限</a>
+<a href="ch08.html"><span class="n">08</span>具體範疇與陪範疇</a>
+<a href="ch09.html"><span class="n">09</span>伴隨</a>
+<a href="ch10.html"><span class="n">10</span>幺半範疇</a>
+<a href="ch11.html"><span class="n">11</span>編織與閉範疇</a>
+<a href="ch12.html"><span class="n">12</span>預加性與阿貝爾範疇</a>
+<a href="ch13.html"><span class="n">13</span>Yoneda 引理</a>
+<a href="ch14.html"><span class="n">14</span>雙範疇與偽範疇</a>
+<a href="ch15.html"><span class="n">15</span>導出函子</a>
+<a href="ch16.html"><span class="n">16</span>局部化與提升</a>
+<a href="ch17.html"><span class="n">17</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

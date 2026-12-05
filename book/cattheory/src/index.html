@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<meta name="description" content="__SUBTITLE__">
+<link rel="stylesheet" href="__CSS__">
+<script src="__JS__" defer></script>
+</head>
+<body>
+
+<header>
+  <h1>__TITLE__</h1>
+  <span class="sub">__SUBTITLE__</span>
+  <span class="spacer"></span>
+  __NAVBUTTONS__
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="intro">
+  <div class="hero">
+    <h2>範疇論</h2>
+    <p class="tagline">一切都是箭頭，一切都是自然性。</p>
+    <div class="math">$$\mathcal C\xrightarrow{F}\mathcal D,\qquad
+      \mathcal C(A,-)\cong\mathcal D(F(A),-)$$</div>
+    <div class="row">
+      <a class="btn current" href="ch01.html">從第 1 章開始</a>
+      <a class="btn" href="#chapters">直接看章節</a>
+    </div>
+  </div>
+
+  <p class="lead-in">這是一本<strong>以數學為主體</strong>的範疇論教科書。每一章先講清楚
+  「這個概念是什麼、為什麼會有它、它解決了什麼問題」，然後在旁邊附上
+  <strong>同一件事的 mathlib 原始碼</strong>——那些片段逐字取自
+  <code>Mathlib/CategoryTheory/</code>，<strong>預設收合起來，點一下才會出現</strong>。</p>
+
+  <div class="box note">
+    <div class="hd">這本書的三個特點</div>
+    <ol style="margin:.2rem 0 0">
+      <li><strong>先直覺，後公理。</strong>每一個新概念都先給「為什麼會需要它」的動機，再給形式定義，然後才是例子與陷阱。</li>
+      <li><strong>萬能性質貫穿全書。</strong>極限、積、伴隨、Yoneda 都是同一個模板：<em>用與所有測試的自然映射來刻畫對象</em>。</li>
+      <li><strong>可驗證。</strong>所有 Lean 片段逐字取自 mathlib 的 <code>Mathlib/CategoryTheory/</code>（<code>Category/</code>、<code>Functor/</code>、<code>Limits/</code>、<code>Adjunction/</code>、<code>Monoidal/</code>、<code>Yoneda.lean</code> 等），並連回 GitHub 原始碼。</li>
+    </ol>
+  </div>
+
+  <div class="howto">
+    <h3>怎麼用這份文件</h3>
+    <ul>
+      <li>每章開頭都有<strong>「本章要點」</strong>，讀完可以自己問自己：這些我會了嗎？</li>
+      <li>正文中的<strong>藍色框</strong>是重點提醒，<strong>綠色框</strong>是定義，
+      <strong>紫色框</strong>是定理，<strong>黃色框</strong>是例子，<strong>粉紅框</strong>是警告。</li>
+      <li>每個「▸ 對照：…」區塊都是<strong>收合</strong>的。
+      用右上角的「展開本章 Lean 程式碼」可以一次全開。</li>
+      <li>右側欄是本章目錄；捲動時會自動標示目前位置。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="chapters">
+  <h2>章節 17 章</h2>
+  <div class="body">
+    <p>建議從第 1 章一路讀下來；如果只想快速看過全貌，第 1 章、第 9 章、第 13 章。</p>
+    <div class="cards">
+__CARDS__
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="stack">
+  <h2>這本書站在什麼基礎上 形式化</h2>
+  <div class="body">
+<p>本書需要第 1 冊《邏輯學》的蘊含、歸納原理與 Curry–Howard 對應。</p><p>第 3 冊《代數學》的群、幺半群、同態，是理解預加性與幺半範疇的基礎；第 4 冊《線性代數》的核、像、商會在第 12 章出現；第 11 冊《拓撲學》的局部化概念與第 16 章呼應。</p>
+  </div>
+</section>
+
+</div>
+</main>
+
+<aside class="side">
+  <h3>本書目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist">__CHAPLIST__</nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

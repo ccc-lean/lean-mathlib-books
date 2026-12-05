@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lean 4 詳解</title>
+<meta name="description" content="從語言到元程式設計的完整導覽">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1>Lean 4 詳解</h1>
+  <span class="sub">從語言到元程式設計的完整導覽</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn current" href="index.html">目錄</a>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="intro">
+  <div class="hero">
+    <h2>Lean 4 詳解</h2>
+    <p class="tagline">命題即型別，證明即程式。</p>
+    <div class="math">$$\texttt{Prop}\quad\text{與}\quad\texttt{Type}\qquad
+      P\to Q\ \equiv\ \texttt{Prop}\to\texttt{Prop}$$</div>
+    <div class="row">
+      <a class="btn current" href="ch01.html">從第 1 章開始</a>
+      <a class="btn" href="#chapters">直接看章節</a>
+    </div>
+  </div>
+
+  <p class="lead-in">這是一本<strong>以數學為主體</strong>的 Lean 4 教科書。每一章先講清楚
+  「這個概念是什麼、為什麼這樣定義、定理怎麼來的」，然後在旁邊附上
+  <strong>同一件事的 Lean 原始碼</strong>——那些片段逐字取自 Lean 核心與 mathlib，
+  <strong>預設收合起來，點一下才會出現</strong>。</p>
+
+  <div class="box note">
+    <div class="hd">這本書的三個特點</div>
+    <ol style="margin:.2rem 0 0">
+      <li><strong>先直覺，後公理。</strong>每一個新概念都先給「為什麼會需要它」的動機，再給形式定義，然後才是例子與陷阱。</li>
+      <li><strong>四條線一次打通。</strong>語言（第 1–7 章）、一般程式（第 8–12、20 章）、數學證明（第 13–16、22 章）、meta 程式設計（第 17–19 章）。</li>
+      <li><strong>可驗證。</strong>所有 Lean 片段逐字取自 Lean 核心（<code>Init/</code>）與 mathlib（<code>Mathlib/Data/</code>、<code>Mathlib/Tactic/</code>、<code>Mathlib/Logic/</code>），並連回 GitHub 原始碼。</li>
+    </ol>
+  </div>
+
+  <div class="howto">
+    <h3>怎麼用這份文件</h3>
+    <ul>
+      <li>每章開頭都有<strong>「本章要點」</strong>，讀完可以自己問自己：這些我會了嗎？</li>
+      <li>正文中的<strong>藍色框</strong>是重點提醒，<strong>綠色框</strong>是定義，
+      <strong>紫色框</strong>是定理，<strong>黃色框</strong>是例子，<strong>粉紅框</strong>是警告。</li>
+      <li>每個「▸ 對照：…」區塊都是<strong>收合</strong>的。
+      用右上角的「展開本章 Lean 程式碼」可以一次全開。</li>
+      <li>右側欄是本章目錄；捲動時會自動標示目前位置。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="chapters">
+  <h2>章節 23 章</h2>
+  <div class="body">
+    <p>建議從第 1 章一路讀下來；如果只想快速看過全貌，第 3 章、第 13 章、第 18 章。</p>
+    <div class="cards">
+  <a class="card" href="ch01.html">
+    <div class="card-head"><span class="n">01</span><span class="t">認識 Lean 4</span></div>
+    <div class="card-body">一個既是程式語言、又是定理證明器的東西。</div>
+    <div class="card-foot"><span class="d">Lean 是什麼、互動流程與工具鏈。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch02.html">
+    <div class="card-head"><span class="n">02</span><span class="t">語法與註解</span></div>
+    <div class="card-body">Lean 的語法核心：巢狀結構。</div>
+    <div class="card-foot"><span class="d">綁定、註解、字串、識別字與命令。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch03.html">
+    <div class="card-head"><span class="n">03</span><span class="t">型別、universe 與依賴型別</span></div>
+    <div class="card-body">資料與證明住在不同的宇宙。</div>
+    <div class="card-foot"><span class="d">兩種宇宙、命題即型別與 Curry–Howard 對照表。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch04.html">
+    <div class="card-head"><span class="n">04</span><span class="t">函式與引數</span></div>
+    <div class="card-body">函式是從型別到型別的映射。</div>
+    <div class="card-foot"><span class="d">函式型別、lambda、顯式／隱式引數。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch05.html">
+    <div class="card-head"><span class="n">05</span><span class="t">定義、命名空間與型別類</span></div>
+    <div class="card-body">四種定義方式，差別在於能不能用來計算。</div>
+    <div class="card-foot"><span class="d">四種定義、模式綁定、結構體與點記號。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch06.html">
+    <div class="card-head"><span class="n">06</span><span class="t">歸納型與模式匹配</span></div>
+    <div class="card-body">用「有哪些情況」定義資料。</div>
+    <div class="card-foot"><span class="d">構造子、窮盡性與結構分析。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch07.html">
+    <div class="card-head"><span class="n">07</span><span class="t">型別類與 instance</span></div>
+    <div class="card-body">把「有哪些運算」也當成參數。</div>
+    <div class="card-foot"><span class="d">類別設計、instance 搜尋與衍生。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch08.html">
+    <div class="card-head"><span class="n">08</span><span class="t">高階函式與組合子</span></div>
+    <div class="card-body">把函式當資料傳來傳去。</div>
+    <div class="card-foot"><span class="d">map／filter／foldr 與它們的代數引理。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch09.html">
+    <div class="card-head"><span class="n">09</span><span class="t">Option、Except 與錯誤處理</span></div>
+    <div class="card-body">把「可能沒有結果」寫進型別。</div>
+    <div class="card-foot"><span class="d">失敗的兩種表達與短路語義。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch10.html">
+    <div class="card-head"><span class="n">10</span><span class="t">容器：List、Array、Finset</span></div>
+    <div class="card-body">同樣的資料，不同的表示，效能差很多。</div>
+    <div class="card-foot"><span class="d">資料表示與效能取捨。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch11.html">
+    <div class="card-head"><span class="n">11</span><span class="t">索引型別：Fin 與 Vector</span></div>
+    <div class="card-body">把長度放進型別裡。</div>
+    <div class="card-foot"><span class="d">把長度放進型別。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch12.html">
+    <div class="card-head"><span class="n">12</span><span class="t">Monad、IO 與狀態</span></div>
+    <div class="card-body">把「做一件事」包成一個型別。</div>
+    <div class="card-foot"><span class="d">效果作為型別的一部分。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch13.html">
+    <div class="card-head"><span class="n">13</span><span class="t">命題與邏輯</span></div>
+    <div class="card-body">把邏輯記號翻譯成 Lean 的型別。</div>
+    <div class="card-foot"><span class="d">邏輯的譯碼、量詞順序與建構／經典。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch14.html">
+    <div class="card-head"><span class="n">14</span><span class="t">互動式證明與 tactic</span></div>
+    <div class="card-body">項模式與策略模式。</div>
+    <div class="card-foot"><span class="d">term／tactic 兩種風格與常用策略。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch15.html">
+    <div class="card-head"><span class="n">15</span><span class="t">結構歸納與良基遞迴</span></div>
+    <div class="card-body">把命題拆到每個構造子。</div>
+    <div class="card-foot"><span class="d">歸納原理的兩個版本與除錯。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch16.html">
+    <div class="card-head"><span class="n">16</span><span class="t">自動化與反射</span></div>
+    <div class="card-body">把常見的推理步驟交給電腦。</div>
+    <div class="card-foot"><span class="d">mathlib 的自動化工廠與三級反射。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch17.html">
+    <div class="card-head"><span class="n">17</span><span class="t">記號與宏</span></div>
+    <div class="card-body">把常用寫法變短。</div>
+    <div class="card-foot"><span class="d">notation、macro_rules 與語法類別。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch18.html">
+    <div class="card-head"><span class="n">18</span><span class="t">客製化 elaborator</span></div>
+    <div class="card-body">把表面語法變成核心項的那個程式。</div>
+    <div class="card-foot"><span class="d">elab 指令與自訂 tactic 的骨架。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch19.html">
+    <div class="card-head"><span class="n">19</span><span class="t">Meta 程式設計</span></div>
+    <div class="card-body">meta 程式操作的是「項的語法樹」，不是值。</div>
+    <div class="card-foot"><span class="d">Expr、環境、MetaM 與編譯期程式生成。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch20.html">
+    <div class="card-head"><span class="n">20</span><span class="t">演算法與複雜度</span></div>
+    <div class="card-body">把「它應該做什麼」寫成命題。</div>
+    <div class="card-foot"><span class="d">正確性規格、大 $O$ 敘述與從證明抽出程式。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch21.html">
+    <div class="card-head"><span class="n">21</span><span class="t">專案結構與 Lake</span></div>
+    <div class="card-body">Lake 是 Lean 的專案管理與建置系統。</div>
+    <div class="card-foot"><span class="d">模組、依賴、mathlib 快取與工具鏈。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch22.html">
+    <div class="card-head"><span class="n">22</span><span class="t">速查表</span></div>
+    <div class="card-body"></div>
+    <div class="card-foot"><span class="d">關鍵字、tactic、符號與常見錯誤。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch23.html">
+    <div class="card-head"><span class="n">23</span><span class="t">附錄：學習路線與練習</span></div>
+    <div class="card-body"></div>
+    <div class="card-foot"><span class="d">官方文件地圖、四階段路線與練習題。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="stack">
+  <h2>這本書站在什麼基礎上 形式化</h2>
+  <div class="body">
+<p>本書需要第 1 冊《邏輯學》的命題邏輯、蘊含與歸納原理。</p><p>第 2 冊《集合論》的外延性與等價類，第 3 冊《代數學》的類別與幺半群，是理解型別類與泛化的基礎；第 14 冊《程式與證明》提供更細的程式設計與 tactic 視角，可視為本書的先修或並行讀物。</p>
+  </div>
+</section>
+
+</div>
+</main>
+
+<aside class="side">
+  <h3>本書目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>認識 Lean 4</a>
+<a href="ch02.html"><span class="n">02</span>語法與註解</a>
+<a href="ch03.html"><span class="n">03</span>型別、universe 與依賴型別</a>
+<a href="ch04.html"><span class="n">04</span>函式與引數</a>
+<a href="ch05.html"><span class="n">05</span>定義、命名空間與型別類</a>
+<a href="ch06.html"><span class="n">06</span>歸納型與模式匹配</a>
+<a href="ch07.html"><span class="n">07</span>型別類與 instance</a>
+<a href="ch08.html"><span class="n">08</span>高階函式與組合子</a>
+<a href="ch09.html"><span class="n">09</span>Option、Except 與錯誤處理</a>
+<a href="ch10.html"><span class="n">10</span>容器：List、Array、Finset</a>
+<a href="ch11.html"><span class="n">11</span>索引型別：Fin 與 Vector</a>
+<a href="ch12.html"><span class="n">12</span>Monad、IO 與狀態</a>
+<a href="ch13.html"><span class="n">13</span>命題與邏輯</a>
+<a href="ch14.html"><span class="n">14</span>互動式證明與 tactic</a>
+<a href="ch15.html"><span class="n">15</span>結構歸納與良基遞迴</a>
+<a href="ch16.html"><span class="n">16</span>自動化與反射</a>
+<a href="ch17.html"><span class="n">17</span>記號與宏</a>
+<a href="ch18.html"><span class="n">18</span>客製化 elaborator</a>
+<a href="ch19.html"><span class="n">19</span>Meta 程式設計</a>
+<a href="ch20.html"><span class="n">20</span>演算法與複雜度</a>
+<a href="ch21.html"><span class="n">21</span>專案結構與 Lake</a>
+<a href="ch22.html"><span class="n">22</span>速查表</a>
+<a href="ch23.html"><span class="n">23</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "title": "複分析",
+  "subtitle": "複變函數論：把區域內的訊息搬到邊界上",
+  "tagline": "一切都是把邊界上的資料搬到內部。",
+  "math": "$f(z)=\\sum_{n=0}^{\\infty}\\frac{z^n}{n!},\\qquad f^{(n)}(z)=\\frac{n!}{2\\pi i}\\oint\\frac{f(\\zeta)}{(\\zeta-z)^{n+1}}d\\zeta$",
+  "desc": "複數的代數與幾何結構、複指數與複對數、輻角與多值性的問題、複可微與 Cauchy–Riemann 方程、解析性與冪級數展開、Cauchy 積分定理與積分公式、留數與奇點分類、最大模原理與開映射定理、Liouville 定理、Schwarz 引理與保角映射、Möbius 變換與雙曲幾何、代數基本定理與 Gauss–Lucas、調和函數與 Poisson 公式、Jensen 公式與值分布、保守與精確形式、局部一致收斂與 Hurwitz–Picard 定理。",
+  "leadin": "這是一本<strong>以數學為主體</strong>的複分析教科書。每一章先講清楚\n  「這個概念是什麼、為什麼會有它、它解決了什麼問題」，然後在旁邊附上\n  <strong>同一件事的 mathlib 原始碼</strong>——那些片段逐字取自\n  <code>Mathlib/Analysis/Complex/</code> 與\n  <code>Mathlib/Analysis/SpecialFunctions/Complex/</code>，\n  <strong>預設收合起來，點一下才會出現</strong>。",
+  "keypoints": "第 3 章、第 5 章、第 7 章",
+  "features": [
+    "<strong>先直覺，後公理。</strong>每一個新概念都先給「為什麼會需要它」的動機，再給形式定義，然後才是例子與陷阱。",
+    "<strong>一條主線貫穿全書。</strong>複分析的核心技術只有一個：<em>把區域內的訊息搬到邊界上，再用邊界上的代數或估計解決問題</em>。",
+    "<strong>可驗證。</strong>所有 Lean 片段逐字取自 mathlib 的 <code>Analysis/Complex/</code>（<code>CauchyIntegral.lean</code>、<code>Schwarz.lean</code>、<code>Liouville.lean</code>、<code>OpenMapping.lean</code>、<code>Harmonic/</code> 等）與 <code>SpecialFunctions/Complex/</code>，並連回 GitHub 原始碼。"
+  ],
+  "foundation": "<p>本書需要第 7 冊《分析學》的極限與連續性、第 8 冊《微積分》的微分與積分。</p><p>第 9 冊《向量微積分》的格林公式用於理解 Cauchy 積分定理與 Green 公式的關係；第 10 冊《測度論》的 Lebesgue 積分用於 Poisson 與 Jensen 公式；第 4 冊《線性代數》的行列式在多項式根的計數中會用到。</p>",
+  "chapters": [
+    ["ch01", "複數的結構", "代數、幾何與分析三種看法，以及共軛。"],
+    ["ch02", "複指數", "冪級數定義、週期性與單位圓。"],
+    ["ch03", "輻角與複對數", "分支的必要性、單值對數與導數。"],
+    ["ch04", "可微與解析", "Cauchy–Riemann 方程與「局部可微等於解析」的奇蹟。"],
+    ["ch05", "Cauchy 積分定理與公式", "閉曲線積分為零，內部值由邊界決定。"],
+    ["ch06", "奇點與留數", "可去、極點、本性與留數定理。"],
+    ["ch07", "最大模、Liouville 與 Schwarz", "三大定理與單位圓盤的自同構。"],
+    ["ch08", "保角映射與 Möbius 變換", "保角、反射原理與雙曲幾何。"],
+    ["ch09", "多項式與根", "代數基本定理與 Gauss–Lucas。"],
+    ["ch10", "調和函數", "Poisson 公式、Jensen 公式與值分布的入口。"],
+    ["ch11", "積分形式與極限", "保守與精確、Weierstrass 定理與 Picard。"],
+    ["ch12", "附錄：學習路線與練習", "四階段路線、讀 mathlib 的方式與練習題。"]
+  ]
+}

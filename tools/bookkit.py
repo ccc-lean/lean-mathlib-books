@@ -234,7 +234,7 @@ class Book:
             num = cid[3].upper() if cid.startswith('app') else '%02d' % (i + 1)
             cards.append('''  <a class="card" href="%s.html">
     <div class="card-head"><span class="n">%s</span><span class="t">%s</span></div>
-    <p>%s</p>
+    <div class="card-body">%s</div>
     <div class="card-foot"><span class="d">%s</span><span class="go">開始閱讀 →</span></div>
   </a>''' % (cid, num, ctitle, first, cdesc))
         page = open(src, encoding='utf-8').read()
@@ -251,6 +251,7 @@ class Book:
                              % self.asset_prefix)
         page = page.replace('__CHAPLIST__', self.chaplist())
         page = page.replace('__OTHERBOOKS__', '')
+        page = page.replace('__NCH__', str(len(self.chapters)))
         page = page.replace('__HOME_ALL__', self.asset_prefix + 'index.html')
         hero = re.search(r'<div class="hero">(.*?)</div>\s*</div>', page, re.S)
         if hero:

@@ -1,0 +1,93 @@
+<section class="sec" id="s1">
+  <h2>19.1 核心資料結構 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">meta 程式操作的是「項的語法樹」，不是值。</p>
+
+    <div class="box note">
+      <div class="hd">Expr 與 Syntax</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>Syntax</code>：解析後的語法樹（尚未推斷型別）；</li>
+        <li><code>Expr</code>：已推斷的核心項（帶型別資訊的運算式樹）。</li>
+      </ul>
+      <p>寫 tactic 時幾乎都操作 <code>Expr</code>；
+      寫 macro 時操作 <code>Syntax</code>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">三種 monad</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>MetaM</code>：核心操作（改變目標、查環境）；</li>
+        <li><code>TacticM</code>：在目標的語境中執行（自動處理 <code>focus</code>）；</li>
+        <li><code>TermElabM</code>：推斷一個項的型別。</li>
+      </ul>
+      <p>它們之間可以互相轉換（<code>liftMetaTactic</code>、
+      <code>liftTermElabM</code>）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>19.2 環境與狀態 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">Environment</div>
+      <p>環境存放所有已宣告的定義、定理與 instance。
+      meta 程式可以查詢它（<code>getConstInfo</code>、
+      <code>getFVar</code>），也可以加入新宣告（<code>addDecl</code>）。</p>
+      <p>這就是「程式可以生成程式」的地方：
+      一個 tactic 可以把新定理<strong>加入</strong>環境。</p>
+    </div>
+
+    {{lean:equiv_inj|對照：等價映射在函數上是單射——證明中「兩者其實一樣」的判準}}
+
+    <div class="box note">
+      <div class="hd">合成與 metavariable</div>      <p>推斷過程中會出現未確定的洞（metavariable）。
+      <code>synthesizeSyntheticMVars</code> 會不斷嘗試用 instance 搜尋
+      與 unification 把它們填滿，直到無法再推進。</p>
+      <p>當你在 VS Code 看到「此處有未確定的參數」時，
+      就是某個 metavariable 沒被合成。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>19.3 一個完整例子：編譯期程式生成 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:compile_def|對照：把一個定義轉成編譯器友善的形式}}
+
+    {{lean:compile_inductive|對照：把歸納型編譯成 recursor}}
+
+    <div class="box note">
+      <div class="hd">編譯器需要什麼</div>
+      <p>Lean 的編譯器（LLVM 後端）<strong>不</strong>支援：
+      帶依賴型別的歸納型、一般的 recursor、可變參考。</p>
+      <p>因此在產生程式碼之前，必須把這些「高階特徵」
+      <strong>降級</strong>成簡單的資料結構與迴圈。
+      這兩個 <code>elab</code> 指令就是執行這個降級的地方。</p>
+      <p>這解釋了兩個常見現象：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>帶型別的歸納型有時比簡單版本慢；</li>
+        <li><code>partial def</code> 與 <code>@[implemented_by]</code>
+          的行為與一般定義不同。</li>
+      </ul>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">不要硬猜</div>
+      <p>若你發現「明明是 O(n) 卻很慢」，
+      先看它是否依賴了需要降級的特性；
+      也可能是 instance 搜尋在執行期反覆發生。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>19.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Syntax 是語法樹，Expr 是已推斷的核心項。</li>
+      <li>MetaM／TacticM／TermElabM 三種 monad 對應三種工作。</li>
+      <li>環境可查詢也可擴充；編譯前需要把高階特徵降級。</li>
+    </ul>
+  </div>
+</section>

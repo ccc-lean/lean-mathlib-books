@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 4 章　自然變換與卡瑞化 — 範疇論</title>
+<meta name="description" content="自然性方形、垂直複合與雙參數函子的範疇版。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">範疇論</a></h1>
+  <span class="sub">第 4 章　自然變換與卡瑞化</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch04.html">第 4 章</a>
+  <a class="btn" href="ch03.html">← 上章</a>
+  <a class="btn" href="ch05.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>4.1 卡瑞化的函子版本 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「兩個參數的函子」變成「一個參數的函子，回傳一個函子」。</p>
+
+    <details class="lean">
+<summary>對照：函子範疇上的卡瑞化——把雙參數函子變成回傳函子的函子<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Functor/Currying.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Functor/Currying.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">curry</span> : (<span class="bi">C</span> × <span class="bi">D</span> ⥤ <span class="bi">E</span>) ⥤ <span class="bi">C</span> ⥤ <span class="bi">D</span> ⥤ <span class="bi">E</span> <span class="kw">where</span>
+  obj <span class="bi">F</span> := <span class="bi">curryObj</span> <span class="bi">F</span>
+  map <span class="bi">T</span> :=
+    { app := <span class="kw">fun</span> <span class="bi">X</span> =&gt;
+        { app := <span class="kw">fun</span> <span class="bi">Y</span> =&gt; <span class="bi">T</span>.app (<span class="bi">X</span>, <span class="bi">Y</span>)
+          naturality := <span class="kw">fun</span> <span class="bi">Y</span> <span class="bi">Y'</span> g =&gt; <span class="kw">by</span>
+            dsimp [<span class="bi">curryObj</span>]
+            <span class="kw">rw</span> [<span class="bi">NatTrans</span>.naturality] }
+      naturality := <span class="kw">fun</span> <span class="bi">X</span> <span class="bi">X'</span> f =&gt; <span class="kw">by</span>
+        ext; dsimp [<span class="bi">curryObj</span>]
+        <span class="kw">rw</span> [<span class="bi">NatTrans</span>.naturality] }
+
+<span class="cm">-- create projection simp lemmas even though this isn't a `{ .. }`.</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：反卡瑞化——把回傳函子的函子變回雙參數函子<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Functor/Currying.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Functor/Currying.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">uncurry</span> : (<span class="bi">C</span> ⥤ <span class="bi">D</span> ⥤ <span class="bi">E</span>) ⥤ <span class="bi">C</span> × <span class="bi">D</span> ⥤ <span class="bi">E</span> <span class="kw">where</span>
+  obj <span class="bi">F</span> :=
+    { obj := <span class="kw">fun</span> <span class="bi">X</span> =&gt; (<span class="bi">F</span>.obj <span class="bi">X</span>.<span class="num">1</span>).obj <span class="bi">X</span>.<span class="num">2</span>
+      map := <span class="kw">fun</span> {<span class="bi">X</span>} {<span class="bi">Y</span>} f =&gt; (<span class="bi">F</span>.map f.<span class="num">1</span>).app <span class="bi">X</span>.<span class="num">2</span> ≫ (<span class="bi">F</span>.obj <span class="bi">Y</span>.<span class="num">1</span>).map f.<span class="num">2</span> }
+  map <span class="bi">T</span> :=
+    { app := <span class="kw">fun</span> <span class="bi">X</span> =&gt; (<span class="bi">T</span>.app <span class="bi">X</span>.<span class="num">1</span>).app <span class="bi">X</span>.<span class="num">2</span>
+      naturality := <span class="kw">fun</span> <span class="bi">X</span> <span class="bi">Y</span> f =&gt; <span class="kw">by</span>
+        <span class="kw">simp</span> only [<span class="bi">Category</span>.assoc]
+        slice_lhs <span class="num">2</span> <span class="num">3</span> =&gt; <span class="kw">rw</span> [<span class="bi">NatTrans</span>.naturality]
+        slice_lhs <span class="num">1</span> <span class="num">2</span> =&gt; <span class="kw">rw</span> [← <span class="bi">NatTrans</span>.comp_app, <span class="bi">NatTrans</span>.naturality, <span class="bi">NatTrans</span>.comp_app]
+        <span class="kw">rw</span> [<span class="bi">Category</span>.assoc] }
+
+to_dual_for uncurry_obj_map := <span class="kw">by</span> <span class="kw">simp</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼這在範疇論裡特別重要</div>
+      <p>在 Lean 裡，卡瑞化就是把 <code>α → β → γ</code> 重新寫成
+      <code>α → (β → γ)</code>，只是把括號換個位置。</p>
+      <p>但在範疇論裡，「兩個參數」意味著<strong>兩個範疇</strong>：
+      從 <code>(C × D ⥤ E)</code> 到 <code>C ⥤ D ⥤ E</code>。
+      這使得「乘積範疇」與「函子範疇」之間產生對偶，
+      而第 13 章的 Yoneda 引理正是這條線的終點。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">乘積範疇</div>
+      <p>$(C\times D)$ 的物件是 $(X,Y)$，箭頭是 $(f,g)$。
+      有了它，卡瑞化就是「把 $(X,Y)$ 拆成兩個」的函子。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>4.2 自然變換 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：自然變換——兩個平行函子之間的「可互換」<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/NatTrans.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/NatTrans.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">NatTrans</span> (<span class="bi">F</span> <span class="bi">G</span> : <span class="bi">C</span> ⥤ <span class="bi">D</span>) : Type max u₁ v₂ <span class="kw">where</span>
+  <span class="cm">/-- The component of a natural transformation. -/</span>
+  app (<span class="bi">X</span> : <span class="bi">C</span>) : <span class="bi">F</span>.obj <span class="bi">X</span> ⟶ <span class="bi">G</span>.obj <span class="bi">X</span>
+  <span class="cm">/-- The naturality square for a given morphism. -/</span>
+  naturality ⦃<span class="bi">X</span> <span class="bi">Y</span> : <span class="bi">C</span>⦄ (f : <span class="bi">X</span> ⟶ <span class="bi">Y</span>) : <span class="bi">F</span>.map f ≫ app <span class="bi">Y</span> = app <span class="bi">X</span> ≫ <span class="bi">G</span>.map f := <span class="kw">by</span> cat_disch
+
+to_dual_for <span class="bi">NatTrans</span>.naturality := (self.naturality f).symm
+to_dual_for <span class="bi">NatTrans</span>.mk := { app }
+to_dual_for <span class="bi">NatTrans</span>.casesOn := t.casesOn <span class="kw">fun</span> app naturality ↦ mk app (<span class="kw">by</span> <span class="kw">simp</span> [naturality])
+
+<span class="cm">-- Rather arbitrarily, we say that the 'simpler' form is</span>
+<span class="cm">-- components of natural transformations moving earlier.</span>
+<span class="kw">attribute</span> [map (attr := reassoc (attr := <span class="kw">simp</span>))] <span class="bi">NatTrans</span>.naturality
+
+<span class="kw">attribute</span> [grind _=_] <span class="bi">NatTrans</span>.naturality
+
+@[to_dual self]</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：自然變換的相等由各個分量決定<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/NatTrans.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/NatTrans.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">congr_app</span> {<span class="bi">F</span> <span class="bi">G</span> : <span class="bi">C</span> ⥤ <span class="bi">D</span>} {α β : <span class="bi">NatTrans</span> <span class="bi">F</span> <span class="bi">G</span>} (h : α = β) (<span class="bi">X</span> : <span class="bi">C</span>) : α.app <span class="bi">X</span> = β.app <span class="bi">X</span> := <span class="kw">by</span>
+  cat_disch</code></pre>
+</details>
+
+    <div class="box def">
+      <div class="hd">定義（自然變換）</div>
+      <p>給定兩個函子 $F,G:\mathcal C\to\mathcal D$，
+      一個自然變換 $\alpha:F\Rightarrow G$ 是一族箭頭
+      $\alpha_X:F(X)\to G(X)$，滿足對每個 $f:X\to Y$：</p>
+      <div class="math-block">$$G(f)\circ\alpha_X=\alpha_Y\circ F(f).$$</div>
+      <p>這個等式叫<strong>自然性方形</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「自然」是什麼意思</div>
+      <p>自然變換不依賴於我們「選了哪一個」$X$：
+      它是一種<strong>與所有映射相容</strong>的選擇方式。</p>
+      <p>比方說，「取極限」這種操作若要對每個 $X$ 分別選一個極限，
+      卻不保證與映射相容，那就只是任選；
+      一旦相容，它就是自然的。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：恆等自然變換——每個分量都是恆等箭頭<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/NatTrans.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/NatTrans.lean</a></summary>
+<pre class="lean"><code><span class="kw">protected</span> <span class="kw">def</span> <span class="bi">id</span> (<span class="bi">F</span> : <span class="bi">C</span> ⥤ <span class="bi">D</span>) : <span class="bi">NatTrans</span> <span class="bi">F</span> <span class="bi">F</span> <span class="kw">where</span> app <span class="bi">X</span> := <span class="num">𝟙</span> (<span class="bi">F</span>.obj <span class="bi">X</span>)
+
+@[<span class="kw">simp</span>]</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：自然變換的垂直複合——分量是箭頭的複合<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/NatTrans.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/NatTrans.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">vcomp</span> (α : <span class="bi">NatTrans</span> <span class="bi">F</span> <span class="bi">G</span>) (β : <span class="bi">NatTrans</span> <span class="bi">G</span> <span class="bi">H</span>) : <span class="bi">NatTrans</span> <span class="bi">F</span> <span class="bi">H</span> <span class="kw">where</span>
+  app <span class="bi">X</span> := α.app <span class="bi">X</span> ≫ β.app <span class="bi">X</span>
+
+<span class="cm">-- functor_category will rewrite (vcomp α β) to (α ≫ β), so this is not a</span>
+<span class="cm">-- suitable simp lemma.  We will declare the variant vcomp_app' there.</span>
+@[to_dual self]</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>4.3 自然同構 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">自然同構</div>
+      <p>若自然變換的每個分量都是同構，就叫自然同構，
+      記作 $F\cong G$。</p>
+      <p>它比「同構」更強：兩個函子不只在每個點上同構，
+      而是「以相容的方式」同構。</p>
+      <p>例：集合的 $X\simeq Y\iff X+Y\simeq Y+X$，
+      這是一個自然同構 $X+Y\cong Y+X$。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>「每個分量都是同構」<strong>不</strong>蘊含「是自然同構」：
+      自然性還必須成立。
+      隨便挑同構通常會破壞自然性。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>4.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>卡瑞化把雙範疇參數變成單範疇參數 + 函子範疇。</li>
+      <li>自然變換 = 與所有映射相容的一族箭頭。</li>
+      <li>自然同構要求每個分量都是同構<strong>且</strong>自然性成立。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch03.html"><span class="lbl">← 第 3 章</span>函子</a>
+<a class="next" href="ch05.html"><span class="lbl">第 5 章 →</span>同構與範疇等價</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>範疇是什麼</a>
+<a href="ch02.html"><span class="n">02</span>第一批判例</a>
+<a href="ch03.html"><span class="n">03</span>函子</a>
+<a href="ch04.html" class="active"><span class="n">04</span>自然變換與卡瑞化</a>
+<a href="ch05.html"><span class="n">05</span>同構與範疇等價</a>
+<a href="ch06.html"><span class="n">06</span>範疇的範疇與對偶</a>
+<a href="ch07.html"><span class="n">07</span>極限與餘極限</a>
+<a href="ch08.html"><span class="n">08</span>具體範疇與陪範疇</a>
+<a href="ch09.html"><span class="n">09</span>伴隨</a>
+<a href="ch10.html"><span class="n">10</span>幺半範疇</a>
+<a href="ch11.html"><span class="n">11</span>編織與閉範疇</a>
+<a href="ch12.html"><span class="n">12</span>預加性與阿貝爾範疇</a>
+<a href="ch13.html"><span class="n">13</span>Yoneda 引理</a>
+<a href="ch14.html"><span class="n">14</span>雙範疇與偽範疇</a>
+<a href="ch15.html"><span class="n">15</span>導出函子</a>
+<a href="ch16.html"><span class="n">16</span>局部化與提升</a>
+<a href="ch17.html"><span class="n">17</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

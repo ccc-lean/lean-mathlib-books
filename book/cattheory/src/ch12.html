@@ -1,0 +1,91 @@
+<section class="sec" id="s1">
+  <h2>12.1 預加性範疇 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把每個同型集合變成阿貝爾群。</p>
+
+    {{lean:preadditive|對照：Preadditive——每個同型集合是阿貝爾群，且複合相容}}
+
+    {{lean:add_equiv|對照：加法與同型集合的等價}}
+
+    <div class="box def">
+      <div class="hd">定義（預加性範疇）</div>
+      <p>一個範疇若每個同型集合 $\mathcal C(X,Y)$ 都是阿貝爾群，
+      且複合對加法是雙線性的，則稱為<strong>預加性範疇</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要有「加法」</div>
+      <p>有了加法，才能談「核」（$f$ 的核是
+      $\{x\mid f(x)=0\}$）與「像」，
+      也就是線性代數的核心操作。</p>
+      <p>預加性範疇裡，箭頭可以相加（逐點相加），
+      這使得「短正合序列」等概念有了意義。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>12.2 阿貝爾範疇 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:abelian|對照：Abelian——預加性 + 每個箭頭都有核與餘核 + 像與餘像相容}}
+
+    <div class="box def">
+      <div class="hd">定義（阿貝爾範疇）</div>
+      <p>阿貝爾範疇是預加性範疇，且：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>每個單射有核，每個滿射有餘核；</li>
+        <li>核是滿射、餘核是單射；</li>
+        <li>像與餘像自然同構。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">最樸素的例子</div>
+      <p>阿貝爾群範疇就是阿貝爾範疇；
+      模範疇也是；而 $\mathbf{Ab}$ 本身是最小的非平凡例子。</p>
+      <p>阿貝爾範疇是同調代數的舞台：
+      導出函數、Ext 函數、推前都在此定義。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">抽象與具體</div>
+      <p>Freyd–Mitchell 定理說：任何阿貝爾範疇都同構於某個
+      $R$-模範疇（$R$ 是某個環）。</p>
+      <p>所以阿貝爾範疇理論「看起來很一般」，
+      實際上完全由線性代數控制。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>12.3 導出與分解 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">為什麼需要「分解」</div>
+      <p>在阿貝爾範疇裡，每個箭頭 $f$ 分解成
+      滿射 $\to$ 核 $\to$ 單射（像–餘像分解），
+      或等價地分成「核–像」分解。</p>
+      <p>導出函數 $L^n$ 就是「先取核 $n$ 次」再取餘像——
+      這個過程在一般的阿貝爾範疇裡是良定義的，
+      這正是「加法」的功勞。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>「核」在預加性範疇裡已經存在（不必有阿貝爾性），
+      但「餘核」需要阿貝爾範疇。
+      寫代數時要分清楚哪個假設提供了哪個概念。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>12.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>預加性：同型集合是阿貝爾群，複合雙線性。</li>
+      <li>阿貝爾範疇再加上核、餘核與像–餘像相容。</li>
+      <li>Freyd–Mitchell：阿貝爾範疇其實都是模範疇。</li>
+    </ul>
+  </div>
+</section>

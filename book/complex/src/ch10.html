@@ -1,0 +1,97 @@
+<section class="sec" id="s1">
+  <h2>10.1 調和函數 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">實部為調和函數的全純函數。</p>
+
+    {{lean:harmonic_analytic|對照：調和函數在某點解析——其調和性蘊含全純性}}
+
+    {{lean:harmonic_mean_value|對照：調和函數的均值原理——圓周平均值等於中心值}}
+
+    <div class="box def">
+      <div class="hd">定義（調和函數）</div>
+      <p>$u:\mathbb R^2\to\mathbb R$ 調和，若 $\Delta u=u_{xx}+u_{yy}=0$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">複分析與調和分析的對照</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>二維實</strong>：調和函數是拉普拉斯方程的解；</li>
+        <li><strong>一維複</strong>：全純函數的實部與虛部都是調和函數。</li>
+      </ul>
+      <p>更強的說法：若 $u$ 調和，則存在全純 $f$ 使
+      $u=\mathrm{Re}\,f$（在單連通區域上），
+      且 $\mathrm{Im}\,f$ 是 $u$ 的共軛調和函數。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>10.2 Poisson 積分與 Green 函數 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:poisson_kernel|對照：Poisson 核——上半平面調和函數由邊界值決定的權重}}
+
+    {{lean:herglotz_kernel|對照：Her glotz–Riesz 核——上半平面的共軭核}}
+
+    <div class="box def">
+      <div class="hd">Poisson 公式</div>
+      <p>若 $u$ 在上半平面調和且適當增長，則</p>
+      <div class="math-block">$$u(x+iy)=\frac{1}{\pi}\int_{-\infty}^{\infty}\frac{y\,f(t)}{(x-t)^2+y^2}\,dt,$$</div>
+      <p>其中 $f$ 是 $u$ 的邊界值。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼 Poisson 核重要</div>
+      <p>它是「上半平面到上半平面」的 Schwarz 積分公式：
+      把邊界上的全純函數延拓到內部。</p>
+      <p>也就是說，Poisson 積分與 Cauchy 積分公式是同一件事的
+      實值版本。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Jensen 公式 <span class="tag">延伸</span></div>
+      <p>把 Poisson 公式與對數結合，得到 Jensen 公式：
+      對 $|z|=r$ 上無零點的解析 $f$，
+      $$\log|f(0)|=\frac{1}{2\pi}\int\log|f(re^{it})|\,dt.$$</p>
+    </div>
+
+    {{lean:jensen|對照：Jensen 公式——解析函數的對數模的圓平均值等於中心值}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>10.3 Liouville 定理的調和版本 <span class="tag">延伸</span></h2>
+  <div class="body">
+    {{lean:harmonic_liouville|對照：有界的整個平面上調和函數必為常數}}
+
+    <div class="box note">
+      <div class="hd">兩種 Liouville 定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>全純版</strong>：$\mathbb C$ 上有界全純函數為常數；</li>
+        <li><strong>調和版</strong>：$\mathbb C$ 上有界調和函數為常數。</li>
+      </ul>
+      <p>調和版可以用 Poisson 公式證明：
+      對半平面上的有界調和函數，其值由邊界值決定，
+      而邊界上的有界函數是常數（否則平均值會被迫介於兩個不同值之間）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">值分布理論的入口</div>
+      <p>把「$|f|$ 在圓上的平均值」與「$f$ 在圓內的零點個數」聯繫起來的，
+      是 Jensen 公式；再進一步是 Nevanlinna 理論的
+      第一、第二主要定理。</p>
+    </div>
+
+    {{lean:cartan|對照：值分布理論——特徵函数等於圓平均值之和（Cartan 型公式）}}
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>10.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>全純函數的實部與虛部調和；單連通域上調和函數是某全純函數的實部。</li>
+      <li>Poisson 公式把上半平面調和函數由邊界值決定。</li>
+      <li>Jensen 公式連接零點個數與對數模平均值。</li>
+    </ul>
+  </div>
+</section>

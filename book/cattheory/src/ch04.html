@@ -1,0 +1,90 @@
+<section class="sec" id="s1">
+  <h2>4.1 卡瑞化的函子版本 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「兩個參數的函子」變成「一個參數的函子，回傳一個函子」。</p>
+
+    {{lean:curry|對照：函子範疇上的卡瑞化——把雙參數函子變成回傳函子的函子}}
+
+    {{lean:uncurry|對照：反卡瑞化——把回傳函子的函子變回雙參數函子}}
+
+    <div class="box note">
+      <div class="hd">為什麼這在範疇論裡特別重要</div>
+      <p>在 Lean 裡，卡瑞化就是把 <code>α → β → γ</code> 重新寫成
+      <code>α → (β → γ)</code>，只是把括號換個位置。</p>
+      <p>但在範疇論裡，「兩個參數」意味著<strong>兩個範疇</strong>：
+      從 <code>(C × D ⥤ E)</code> 到 <code>C ⥤ D ⥤ E</code>。
+      這使得「乘積範疇」與「函子範疇」之間產生對偶，
+      而第 13 章的 Yoneda 引理正是這條線的終點。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">乘積範疇</div>
+      <p>$(C\times D)$ 的物件是 $(X,Y)$，箭頭是 $(f,g)$。
+      有了它，卡瑞化就是「把 $(X,Y)$ 拆成兩個」的函子。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>4.2 自然變換 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:nattrans|對照：自然變換——兩個平行函子之間的「可互換」}}
+
+    {{lean:nattrans_congr|對照：自然變換的相等由各個分量決定}}
+
+    <div class="box def">
+      <div class="hd">定義（自然變換）</div>
+      <p>給定兩個函子 $F,G:\mathcal C\to\mathcal D$，
+      一個自然變換 $\alpha:F\Rightarrow G$ 是一族箭頭
+      $\alpha_X:F(X)\to G(X)$，滿足對每個 $f:X\to Y$：</p>
+      <div class="math-block">$$G(f)\circ\alpha_X=\alpha_Y\circ F(f).$$</div>
+      <p>這個等式叫<strong>自然性方形</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「自然」是什麼意思</div>
+      <p>自然變換不依賴於我們「選了哪一個」$X$：
+      它是一種<strong>與所有映射相容</strong>的選擇方式。</p>
+      <p>比方說，「取極限」這種操作若要對每個 $X$ 分別選一個極限，
+      卻不保證與映射相容，那就只是任選；
+      一旦相容，它就是自然的。</p>
+    </div>
+
+    {{lean:nattrans_id|對照：恆等自然變換——每個分量都是恆等箭頭}}
+
+    {{lean:nattrans_vcomp|對照：自然變換的垂直複合——分量是箭頭的複合}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>4.3 自然同構 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">自然同構</div>
+      <p>若自然變換的每個分量都是同構，就叫自然同構，
+      記作 $F\cong G$。</p>
+      <p>它比「同構」更強：兩個函子不只在每個點上同構，
+      而是「以相容的方式」同構。</p>
+      <p>例：集合的 $X\simeq Y\iff X+Y\simeq Y+X$，
+      這是一個自然同構 $X+Y\cong Y+X$。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>「每個分量都是同構」<strong>不</strong>蘊含「是自然同構」：
+      自然性還必須成立。
+      隨便挑同構通常會破壞自然性。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>4.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>卡瑞化把雙範疇參數變成單範疇參數 + 函子範疇。</li>
+      <li>自然變換 = 與所有映射相容的一族箭頭。</li>
+      <li>自然同構要求每個分量都是同構<strong>且</strong>自然性成立。</li>
+    </ul>
+  </div>
+</section>

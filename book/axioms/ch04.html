@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 4 章　序與格的公理 — 公理之書</title>
+<meta name="description" content="預序、偏序、全序、良序四層；格的吸收律；Heyting 與 Boolean 的分裂；最小公理集。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">公理之書</a></h1>
+  <span class="sub">第 4 章　序與格的公理</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch04.html">第 4 章</a>
+  <a class="btn" href="ch03.html">← 上章</a>
+  <a class="btn" href="ch05.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>4.1 序公理：從「不超過」到「全序」的四個層次</h2>
+  <div class="body">
+    <p class="lead">「$a\le b$」看起來只有一種，其實有四種強度不同的版本。</p>
+
+    <div class="box def">
+      <div class="hd">四個層次</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>預序</strong>（preorder）：$a\le a$（自反）、$a\le b\to b\le a\to a=b$（antisymmetric）、
+        $a\le b\to b\le c\to a\le c$（遞移）。<strong>允許</strong> $a\le b$ 且 $b\le a$ 但 $a\neq b$。</li>
+        <li><strong>偏序</strong>（partial order）：預序 + <strong>反自反</strong>（$a\le b\to b\le a\to a=b$）。
+        換言之，$a\le b$ 且 $b\le a$ 蘊含 $a=b$。</li>
+        <li><strong>全序</strong>（linear order）：偏序 + <strong>可比性</strong>：
+        任何兩個元素都可比較，$a\le b$ 或 $b\le a$。</li>
+        <li><strong>良序</strong>（well-order）：全序 + 每個非空子集有最小元。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要有「偏序」這一層</div>
+      <p>因為很多真實的結構<strong>天然就是偏序但不是全序</strong>：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>集合的<strong>包含序</strong>：$A\subseteq B$。
+        $\{1,2\}$ 與 $\{2,3\}$ 互不包含——不可比。</li>
+        <li>偏序集裡的<strong>可達序</strong>：圖論中的 $u\le v$ 表示「$u$ 能走到 $v$」。</li>
+        <li><strong>格的序</strong>：子格的包含關係。</li>
+        <li>偏序代數裡的<strong>子代數序</strong>。</li>
+      </ul>
+      <p>這些例子都無法用全序描述，因為「不可比」是它們的<strong>核心資訊</strong>。
+      把全序強加上去，就會丟掉真正重要的東西。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：預序<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Order/Defs/PartialOrder.lean" target="_blank" rel="noopener">mathlib/Mathlib/Order/Defs/PartialOrder.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Preorder</span> (α : Type*) extends <span class="bi">LE</span> α, <span class="bi">LT</span> α <span class="kw">where</span>
+  <span class="kw">protected</span> <span class="bi">le_refl</span> : ∀ a : α, a ≤ a
+  <span class="kw">protected</span> <span class="bi">le_trans</span> : ∀ a b c : α, a ≤ b → b ≤ c → a ≤ c
+  <span class="bi">lt</span> := <span class="kw">fun</span> a b =&gt; a ≤ b ∧ ¬b ≤ a
+  <span class="kw">protected</span> lt_iff_le_not_ge : ∀ a b : α, a &lt; b ↔ a ≤ b ∧ ¬b ≤ a := <span class="kw">by</span> <span class="kw">intros</span>; <span class="kw">rfl</span>
+
+<span class="kw">attribute</span> [to_dual self (reorder := <span class="bi">le_trans</span> (a c, <span class="num">4</span> <span class="num">5</span>), lt_iff_le_not_ge (a b))] <span class="bi">Preorder</span>.mk
+<span class="kw">attribute</span> [to_dual self (reorder := a c, <span class="num">6</span> <span class="num">7</span>)] <span class="bi">Preorder</span>.<span class="bi">le_trans</span>
+<span class="kw">attribute</span> [to_dual self] <span class="bi">Preorder</span>.lt_iff_le_not_ge</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：偏序<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Order/Defs/PartialOrder.lean" target="_blank" rel="noopener">mathlib/Mathlib/Order/Defs/PartialOrder.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">PartialOrder</span> (α : Type*) extends <span class="bi">Preorder</span> α <span class="kw">where</span>
+  <span class="kw">protected</span> <span class="bi">le_antisymm</span> : ∀ a b : α, a ≤ b → b ≤ a → a = b
+
+<span class="kw">attribute</span> [to_dual self (reorder := <span class="bi">le_antisymm</span> (<span class="num">3</span> <span class="num">4</span>))] <span class="bi">PartialOrder</span>.mk
+<span class="kw">attribute</span> [to_dual self (reorder := <span class="num">5</span> <span class="num">6</span>)] <span class="bi">PartialOrder</span>.<span class="bi">le_antisymm</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：全序<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Order/Defs/LinearOrder.lean" target="_blank" rel="noopener">mathlib/Mathlib/Order/Defs/LinearOrder.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">LinearOrder</span> (α : Type*) extends <span class="bi">PartialOrder</span> α, <span class="bi">Min</span> α, <span class="bi">Max</span> α, <span class="bi">Ord</span> α <span class="kw">where</span>
+  <span class="cm">/-- A linear order is total. -/</span>
+  <span class="kw">protected</span> <span class="bi">le_total</span> (a b : α) : a ≤ b ∨ b ≤ a
+  <span class="cm">/-- In a linearly ordered type, we assume the order relations are all decidable. -/</span>
+  <span class="bi">toDecidableLE</span> : <span class="bi">DecidableLE</span> α
+  <span class="cm">/-- In a linearly ordered type, we assume the order relations are all decidable. -/</span>
+  <span class="bi">toDecidableEq</span> : <span class="bi">DecidableEq</span> α := @decidableEqOfDecidableLE _ _ <span class="bi">toDecidableLE</span>
+  <span class="cm">/-- In a linearly ordered type, we assume the order relations are all decidable. -/</span>
+  <span class="bi">toDecidableLT</span> : <span class="bi">DecidableLT</span> α := @decidableLTOfDecidableLE _ _ <span class="bi">toDecidableLE</span>
+  <span class="bi">min</span> := <span class="kw">fun</span> a b =&gt; <span class="kw">if</span> a ≤ b <span class="kw">then</span> a <span class="kw">else</span> b
+  <span class="bi">max</span> := <span class="kw">fun</span> a b =&gt; <span class="kw">if</span> a ≤ b <span class="kw">then</span> b <span class="kw">else</span> a
+  <span class="cm">/-- The minimum function is equivalent to the one you get from `minOfLe`. -/</span>
+  <span class="kw">protected</span> min_def : ∀ a b, <span class="bi">min</span> a b = <span class="kw">if</span> a ≤ b <span class="kw">then</span> a <span class="kw">else</span> b := <span class="kw">by</span> <span class="kw">intros</span>; <span class="kw">rfl</span>
+  <span class="cm">/-- The minimum function is equivalent to the one you get from `maxOfLe`. -/</span>
+  <span class="kw">protected</span> max_def : ∀ a b, <span class="bi">max</span> a b = <span class="kw">if</span> a ≤ b <span class="kw">then</span> b <span class="kw">else</span> a := <span class="kw">by</span> <span class="kw">intros</span>; <span class="kw">rfl</span>
+  compare a b := compareOfLessAndEq a b
+  <span class="cm">/-- Comparison via `compare` is equal to the canonical comparison given decidable `&lt;` and `=`. -/</span>
+  <span class="bi">compare_eq_compareOfLessAndEq</span> : ∀ a b, compare a b = compareOfLessAndEq a b := <span class="kw">by</span>
+    compareOfLessAndEq_rfl
+
+<span class="kw">attribute</span> [to_dual existing] <span class="bi">LinearOrder</span>.toMax</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">歷史沿革</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>1920 年代，Hilbert 與 Bernays。</strong>
+        把「序」抽象成二元關係，是邏輯學基礎研究的一部分。</li>
+        <li><strong>1930 年代， Birkhoff 的《格論》。</strong>
+        Birkhoff 證明「格」可以完全由它的<strong>序</strong>刻画，
+        不需要保留原有的集合操作。從此「格」成為一個序結構。</li>
+        <li><strong>1935–1940 年代，Tarski、McKenzie、Montgomery。</strong>
+        塔斯基學派建立了「<strong>格</strong>的公理化理論」，
+        並證明幾乎所有格都能嵌進一個完全格（completion theorem）。
+        這是公理化方法的典範：<strong>給出最小公理集，並證明它夠用</strong>。</li>
+        <li><strong>1960 年代，Lawvere。</strong>
+        Lawvere 用<strong>范畴論</strong>重新表述格理論，
+        指出「格」其實是「有兩種常值映射的范畴」——
+        這是後來「格是自伴隨範疇」理論的源頭。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>4.2 格公理：兩種運算，其實只需要一種</h2>
+  <div class="body">
+    <p class="lead">格是「有兩種操作、但它們互相決定」的結構。</p>
+
+    <div class="box def">
+      <div class="hd">格的公理</div>
+      <p>一個偏序集 $(L,\le)$，若每對元素都有<strong>最小上界</strong> $\vee$
+      與<strong>最大下界</strong> $\wedge$，就叫做<strong>格</strong>。</p>
+      <p>等價地，可以把它寫成兩個運算 + 公理：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$\wedge$ 與 $\vee$ 都<strong>交換</strong>；</li>
+        <li>$\wedge$ 與 $\vee$ 都<strong>結合</strong>；</li>
+        <li>$\wedge$ 與 $\vee$ <strong>互相吸收</strong>：
+        $a\wedge(a\vee b)=a$，$a\vee(a\wedge b)=a$。</li>
+      </ul>
+      <p>更進階：<strong>分配格</strong>再加 $a\wedge(b\vee c)=(a\wedge b)\vee(a\wedge c)$；
+      <strong>完全格</strong>則要求任意子集都有上界下确界（<code>⨆</code>、<code>⨅</code> 都存在）。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：格<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Order/Defs/Lattice.lean" target="_blank" rel="noopener">mathlib/Mathlib/Order/Defs/Lattice.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Lattice</span> (α : Type u) extends <span class="bi">SemilatticeSup</span> α, <span class="bi">SemilatticeInf</span> α
+
+<span class="kw">attribute</span> [to_dual existing] <span class="bi">Lattice</span>.toSemilatticeInf
+
+to_dual_for <span class="bi">Lattice</span>.mk := {
+  <span class="bi">sup</span> := <span class="bi">inf</span>
+  <span class="bi">le_sup_left</span> := inf_le_left
+  <span class="bi">le_sup_right</span> := inf_le_right
+  <span class="bi">sup_le</span> a b c := le_inf c a b
+}
+
+to_dual_for <span class="bi">Lattice</span>.<span class="bi">inf</span> := self.<span class="bi">sup</span>
+to_dual_for <span class="bi">Lattice</span>.le_inf := self.<span class="bi">sup_le</span> b c a
+to_dual_for <span class="bi">Lattice</span>.inf_le_left := self.<span class="bi">le_sup_left</span> a b
+to_dual_for <span class="bi">Lattice</span>.inf_le_right := self.<span class="bi">le_sup_right</span> a b</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：分配格<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Order/Defs/Lattice.lean" target="_blank" rel="noopener">mathlib/Mathlib/Order/Defs/Lattice.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">DistribLattice</span> (α) extends <span class="bi">Lattice</span> α <span class="kw">where</span>
+  <span class="cm">/-- The infimum distributes over the supremum -/</span>
+  <span class="kw">protected</span> <span class="bi">le_sup_inf</span> : ∀ x y z : α, (x ⊔ y) ⊓ (x ⊔ z) ≤ x ⊔ y ⊓ z
+
+<span class="cm">-- See note [reducible non-instances]</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：完全格<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Order/CompleteLattice/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Order/CompleteLattice/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">CompleteLattice</span> (α : Type*) extends <span class="bi">Lattice</span> α, <span class="bi">CompleteSemilatticeSup</span> α,
+    <span class="bi">CompleteSemilatticeInf</span> α, <span class="bi">BoundedOrder</span> α
+
+<span class="kw">attribute</span> [to_dual existing] <span class="bi">CompleteLattice</span>.toCompleteSemilatticeInf <span class="bi">CompleteLattice</span>.toInfSet
+<span class="kw">attribute</span> [to_dual self (reorder := toSupSet toInfSet, <span class="bi">isLUB_sSup</span> <span class="bi">isGLB_sInf</span>)] <span class="bi">CompleteLattice</span>.mk
+
+<span class="cm">-- Shortcut instance to ensure that the path</span>
+<span class="cm">-- `CompleteLattice α → CompletePartialOrder α → PartialOrder α` isn't taken,</span>
+<span class="cm">-- as it tricks `#min_imports` into believing `Order.CompletePartialOrder` is a necessary import.</span>
+<span class="cm">-- See note [lower instance priority]</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：有界序<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Order/BoundedOrder/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Order/BoundedOrder/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">BoundedOrder</span> (α : Type u) [<span class="bi">LE</span> α] extends <span class="bi">OrderTop</span> α, <span class="bi">OrderBot</span> α
+
+<span class="kw">attribute</span> [to_dual self (reorder := <span class="num">3</span> <span class="num">4</span>)] <span class="bi">BoundedOrder</span>.mk
+<span class="kw">attribute</span> [to_dual existing] <span class="bi">BoundedOrder</span>.toOrderTop</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼吸收律是關鍵</div>
+      <p>吸收律 $a\wedge(a\vee b)=a$ 是整個公理系統的<strong>樞紐</strong>。
+      它保證「兩個運算互相決定」：一旦知道 $a\vee b$，就能用 $\wedge$ 把它拆回 $a,b$。</p>
+      <p>更深刻的版本是 Birkhoff 的定理：
+      <strong>每個格都同構於某個集合的子集格</strong>
+      （$\mathcal{P}(X)$ 的 $\subseteq$ 序）。
+      於是「格」這個抽象結構，其實<strong>完全由它的序決定</strong>——
+      這是抽象化的最高成就之一：
+      把兩個運算化約成一個序。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>4.3 反例與進化：Heyting 代數與 Boolean 代數</h2>
+  <div class="body">
+    <p class="lead">把「否定」加進格，會分裂出兩個截然不同的世界。</p>
+
+    <div class="box def">
+      <div class="hd">兩種「否定」</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>Boolean 代數</strong>：格 + 補運算 $\neg$，且 $\neg$ 滿足
+        De Morgan 律與 $\neg\neg a = a$。
+        這是<strong>古典邏輯</strong>的代數化。</li>
+        <li><strong>Heyting 代數</strong>：格 + 一個「蘊含」運算 $a\to b$，
+        滿足 $a\to b = \bigvee\{c : a\wedge c\le b\}$。
+        這是<strong>直覺主義邏輯</strong>的代數化。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：Boolean 代數<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Order/BooleanAlgebra/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Order/BooleanAlgebra/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">BooleanAlgebra</span> (α : Type u) extends
+    <span class="bi">DistribLattice</span> α, <span class="bi">Compl</span> α, <span class="bi">SDiff</span> α, <span class="bi">HImp</span> α, <span class="bi">Top</span> α, <span class="bi">Bot</span> α <span class="kw">where</span>
+  <span class="cm">/-- The infimum of `x` and `xᶜ` is at most `⊥` -/</span>
+  <span class="bi">inf_compl_le_bot</span> : ∀ x : α, x ⊓ xᶜ ≤ ⊥
+  <span class="cm">/-- The supremum of `x` and `xᶜ` is at least `⊤` -/</span>
+  <span class="bi">top_le_sup_compl</span> : ∀ x : α, ⊤ ≤ x ⊔ xᶜ
+  <span class="cm">/-- `⊤` is the greatest element -/</span>
+  <span class="bi">le_top</span> : ∀ a : α, a ≤ ⊤
+  <span class="cm">/-- `⊥` is the least element -/</span>
+  <span class="bi">bot_le</span> : ∀ a : α, ⊥ ≤ a
+  <span class="cm">/-- `x \ y` is equal to `x ⊓ yᶜ` -/</span>
+  <span class="bi">sdiff</span> := <span class="kw">fun</span> x y =&gt; x ⊓ yᶜ
+  <span class="cm">/-- `x ⇨ y` is equal to `y ⊔ xᶜ` -/</span>
+  <span class="bi">himp</span> := <span class="kw">fun</span> x y =&gt; y ⊔ xᶜ
+  <span class="cm">/-- `x \ y` is equal to `x ⊓ yᶜ` -/</span>
+  <span class="bi">sdiff_eq</span> : ∀ x y : α, x \ y = x ⊓ yᶜ := <span class="kw">by</span> aesop
+  <span class="cm">/-- `x ⇨ y` is equal to `y ⊔ xᶜ` -/</span>
+  <span class="bi">himp_eq</span> : ∀ x y : α, x ⇨ y = y ⊔ xᶜ := <span class="kw">by</span> aesop
+
+<span class="cm">-- see Note [lower instance priority]</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：Heyting 代數——直覺主義邏輯的代數<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Order/Heyting/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Order/Heyting/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">HeytingAlgebra</span> (α : Type*) extends <span class="bi">GeneralizedHeytingAlgebra</span> α, <span class="bi">OrderBot</span> α, <span class="bi">Compl</span> α <span class="kw">where</span>
+  <span class="cm">/-- `aᶜ` is defined as `a ⇨ ⊥` -/</span>
+  <span class="bi">himp_bot</span> (a : α) : a ⇨ ⊥ = aᶜ</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">反例：Heyting 代數裡的否定不是自己的否定</div>
+      <p>在 Boolean 代數裡 $\neg\neg a = a$，
+      所以「雙重否定等於原命題」。</p>
+      <p>在一般的 Heyting 代數裡<strong>沒有</strong>這條。
+      取 $a=0$，$\neg 0 = 1$，但 $\neg 1$ 通常<strong>不</strong>等於 $0$——
+      在邏輯裡這正是「雙重否定不成立」，
+      也就是直覺主義拒絕的那條思考律。</p>
+      <p>這就是為什麼<strong>不能</strong>把直覺主義邏輯塞進 Boolean 代數：
+      它們的公理真的不同，而這個不同<strong>可觀察</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">最小的公理集：塔斯基學派的工作</div>
+      <p>現代數學裡，「一個結構需要多少公理」是可以被<strong>精確提問</strong>的：
+      找出一組<strong>互相獨立</strong>的公理，
+      使得其他所有公理都能從它們推出。</p>
+      <p>mathlib 裡就有一個例子：
+      <code>Order.Frame.MinimalAxioms</code> 與
+      <code>CompletelyDistribLattice.MinimalAxioms</code>
+      提供了「frame」與「完全分配格」的<strong>最小公理版本</strong>，
+      並且證明了它們<strong>足以</strong>重建完整的結構。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：frame 的最小公理系統<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Order/CompleteBooleanAlgebra.lean" target="_blank" rel="noopener">mathlib/Mathlib/Order/CompleteBooleanAlgebra.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Order</span>.<span class="bi">Frame</span>.<span class="bi">MinimalAxioms</span> (α : Type u) [<span class="bi">CompleteLattice</span> α] <span class="kw">where</span>
+  inf_sSup_le_iSup_inf (a : α) (s : <span class="bi">Set</span> α) : a ⊓ sSup s ≤ ⨆ b ∈ s, a ⊓ b
+
+<span class="cm">/-- Structure containing the minimal axioms required to check that an order is a coframe. Do NOT</span>
+use, except for implementing `<span class="bi">Order</span>.<span class="bi">Coframe</span>` via `<span class="bi">Order</span>.<span class="bi">Coframe</span>.<span class="bi">ofMinimalAxioms</span>`.
+
+<span class="bi">This</span> <span class="kw">structure</span> omits the `sdiff`, `hnot` fields, which can be recovered using
+`<span class="bi">Order</span>.<span class="bi">Coframe</span>.<span class="bi">ofMinimalAxioms</span>`. -/
+@[to_dual <span class="bi">Frame</span>.<span class="bi">MinimalAxioms</span>]</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：完全分配格的最小公理系統<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Order/CompleteBooleanAlgebra.lean" target="_blank" rel="noopener">mathlib/Mathlib/Order/CompleteBooleanAlgebra.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">CompletelyDistribLattice</span>.<span class="bi">MinimalAxioms</span> (α : Type u) [<span class="bi">CompleteLattice</span> α] <span class="kw">where</span>
+  <span class="kw">protected</span> <span class="bi">iInf_iSup_eq</span> {ι : Type u} {κ : ι → Type u} (f : ∀ a, κ a → α) :
+    (⨅ a, ⨆ b, f a b) = ⨆ g : ∀ a, κ a, ⨅ a, f a (g a)</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>4.4 本章要點</h2>
+  <div class="body">
+    <ul>
+      <li>序有四個強度層次：預序、偏序、全序、良序。偏序的存在是因為「不可比」本身是資訊。</li>
+      <li>格公理的核心是<strong>吸收律</strong>；Birkhoff 定理證明格完全由序決定。</li>
+      <li>加進「否定」會分裂出 Boolean 代數（古典）與 Heyting 代數（直覺主義），兩者真的不同。</li>
+      <li>現代公理化追求<strong>最小公理集</strong>：互相獨立，且足以重建整個結構。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch03.html"><span class="lbl">← 第 3 章</span>環與域公理</a>
+<a class="next" href="ch05.html"><span class="lbl">第 5 章 →</span>拓撲公理</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>公理是什麼</a>
+<a href="ch02.html"><span class="n">02</span>群公理</a>
+<a href="ch03.html"><span class="n">03</span>環與域公理</a>
+<a href="ch04.html" class="active"><span class="n">04</span>序與格的公理</a>
+<a href="ch05.html"><span class="n">05</span>拓撲公理</a>
+<a href="ch06.html"><span class="n">06</span>測度與機率公理</a>
+<a href="ch07.html"><span class="n">07</span>範疇公理</a>
+<a href="ch08.html"><span class="n">08</span>線性空間與內積公理</a>
+<a href="ch09.html"><span class="n">09</span>流形與李代數公理</a>
+<a href="ch10.html"><span class="n">10</span>集合論公理</a>
+<a href="ch11.html"><span class="n">11</span>邏輯公理</a>
+<a href="ch12.html"><span class="n">12</span>公理系統的經濟學</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

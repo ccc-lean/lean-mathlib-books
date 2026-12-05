@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 2 章　第一批判例 — 範疇論</title>
+<meta name="description" content="離散範疇、預序範疇、關係範疇與型別範疇。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">範疇論</a></h1>
+  <span class="sub">第 2 章　第一批判例</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch02.html">第 2 章</a>
+  <a class="btn" href="ch01.html">← 上章</a>
+  <a class="btn" href="ch03.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>2.1 離散範疇 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">最小的非平凡例子：只有恆等箭頭。</p>
+
+    <details class="lean">
+<summary>對照：離散範疇——把一個類型包裝成「只有相等時才有箭」的範疇<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Discrete/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Discrete/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Discrete</span> (α : Type u₁) <span class="kw">where</span>
+  <span class="cm">/-- A wrapper for promoting any type to a category,</span>
+  <span class="kw">with</span> the only morphisms being equalities. -/
+  <span class="bi">as</span> : α
+
+@[<span class="kw">simp</span>]</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：離散範疇的範疇結構——恆等箭頭是唯一可能<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Discrete/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Discrete/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">instance</span> <span class="bi">discreteCategory</span> (α : Type u₁) : <span class="bi">SmallCategory</span> (<span class="bi">Discrete</span> α) <span class="kw">where</span>
+  <span class="bi">Hom</span> <span class="bi">X</span> <span class="bi">Y</span> := <span class="bi">Discrete</span>.<span class="bi">Hom</span> <span class="bi">X</span>.<span class="bi">as</span> <span class="bi">Y</span>.<span class="bi">as</span>
+  id _ := ⟨<span class="kw">rfl</span>⟩
+  comp {<span class="bi">X</span> <span class="bi">Y</span> <span class="bi">Z</span>} g f := <span class="kw">by</span>
+    <span class="kw">cases</span> <span class="bi">X</span>
+    <span class="kw">cases</span> <span class="bi">Y</span>
+    <span class="kw">cases</span> <span class="bi">Z</span>
+    rcases f <span class="kw">with</span> ⟨⟨⟩⟩
+    <span class="kw">exact</span> g</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼要有這個東西</div>
+      <p>任何類型 $\alpha$ 都可以變成一個範疇：物件是 $\alpha$ 的元素，
+      從 $a$ 到 $b$ 的箭存在若且唯若 $a=b$。</p>
+      <p>它是「把類型論的東西放進範疇論」的入口；
+      極限、餘極限、Yoneda 引理在這個範疇上的特例，
+      往往就是熟悉的集合論敘述。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：離散範疇上的函子——把每個函式變成一個函子<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Discrete/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Discrete/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">functor</span> {<span class="bi">I</span> : Type u₁} (<span class="bi">F</span> : <span class="bi">I</span> → <span class="bi">C</span>) : <span class="bi">Discrete</span> <span class="bi">I</span> ⥤ <span class="bi">C</span> <span class="kw">where</span>
+  <span class="bi">obj</span> := <span class="bi">F</span> ∘ <span class="bi">Discrete</span>.<span class="bi">as</span>
+  map {<span class="bi">X</span> <span class="bi">Y</span>} f := <span class="kw">by</span>
+    dsimp
+    rcases f <span class="kw">with</span> ⟨h⟩
+    <span class="kw">exact</span> <span class="bi">eqToHom</span> (congrArg _ h)</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>2.2 預序範疇 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：預序範疇——用「$x\le y$ 的證明」當作箭頭<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Category/Preorder.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Category/Preorder.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">homOfLE</span> {x y : <span class="bi">X</span>} (h : x ≤ y) : x ⟶ y :=
+  <span class="bi">ULift</span>.up (<span class="bi">PLift</span>.up h)
+
+@[inherit_doc <span class="bi">homOfLE</span>, to_dual self]</code></pre>
+</details>
+
+    <div class="box def">
+      <div class="hd">定義（預序範疇）</div>
+      <p>對預序 $(X,\le)$，定義範疇 $\mathcal P(X)$：
+      物件是 $X$ 的元素，$\mathcal P(X)(x,y)$ 是「$x\le y$ 的證明」，
+      複合是「≤ 的傳遞」。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼箭頭是「證明」而不是「布林值」</div>
+      <p>因為預序可以是非對稱的、可以有重複的證明。
+      用證明型別好處是：極限自動成為
+      「最大的下界」——因為每個下界都給出一個箭。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>2.3 關係範疇與型別範疇 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：關係範疇——箭頭是「關係」，複合是關係的合成<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Category/RelCat.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Category/RelCat.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">RelCat</span> :=
+  Type u
+deriving <span class="bi">Inhabited</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：Type 的範疇——箭頭是型別之間的函式<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Types/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Types/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">instance</span> <span class="bi">CategoryTheory</span>.types : <span class="bi">Category</span>.{u} (Type u) <span class="kw">where</span>
+  <span class="bi">Hom</span> := <span class="bi">Hom</span>
+  id <span class="bi">X</span> := ⟨.id <span class="bi">X</span>⟩
+  comp f g := ⟨g.<span class="bi">hom'</span>.comp f.<span class="bi">hom'</span>⟩
+
+<span class="cm">/--</span>
+<span class="bi">The</span> concrete category <span class="kw">instance</span> <span class="bi">on</span> `Type u`.
+
+<span class="bi">Note</span>: sometimes one needs to specify explicitly `(<span class="bi">CC</span> := <span class="kw">fun</span> <span class="bi">X</span> ↦ <span class="bi">X</span>)` to help typeclass inference.
+-/</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">三個基本範例的對照</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>離散範疇</strong>：箭 = 相等；</li>
+        <li><strong>預序範疇</strong>：箭 = 序關係的證明；</li>
+        <li><strong>關係範疇</strong>：箭 = 任意關係（可以多箭、可以不對稱）；</li>
+        <li><strong>型別範疇</strong>：箭 = 函式。</li>
+      </ul>
+      <p>它們的差別只在「箭的集合有多豐富」，
+      但在範疇論的眼中，這些差別會產生完全不同的性質。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>2.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>離散範疇：只有恆等箭頭；預序範疇：箭是 ≤ 的證明。</li>
+      <li>關係範疇：箭是關係；型別範疇：箭是函式。</li>
+      <li>「箭的豐富程度」決定了範疇能說出什麼。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch01.html"><span class="lbl">← 第 1 章</span>範疇是什麼</a>
+<a class="next" href="ch03.html"><span class="lbl">第 3 章 →</span>函子</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>範疇是什麼</a>
+<a href="ch02.html" class="active"><span class="n">02</span>第一批判例</a>
+<a href="ch03.html"><span class="n">03</span>函子</a>
+<a href="ch04.html"><span class="n">04</span>自然變換與卡瑞化</a>
+<a href="ch05.html"><span class="n">05</span>同構與範疇等價</a>
+<a href="ch06.html"><span class="n">06</span>範疇的範疇與對偶</a>
+<a href="ch07.html"><span class="n">07</span>極限與餘極限</a>
+<a href="ch08.html"><span class="n">08</span>具體範疇與陪範疇</a>
+<a href="ch09.html"><span class="n">09</span>伴隨</a>
+<a href="ch10.html"><span class="n">10</span>幺半範疇</a>
+<a href="ch11.html"><span class="n">11</span>編織與閉範疇</a>
+<a href="ch12.html"><span class="n">12</span>預加性與阿貝爾範疇</a>
+<a href="ch13.html"><span class="n">13</span>Yoneda 引理</a>
+<a href="ch14.html"><span class="n">14</span>雙範疇與偽範疇</a>
+<a href="ch15.html"><span class="n">15</span>導出函子</a>
+<a href="ch16.html"><span class="n">16</span>局部化與提升</a>
+<a href="ch17.html"><span class="n">17</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

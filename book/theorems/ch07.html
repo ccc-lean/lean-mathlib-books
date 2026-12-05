@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 7 章　拓撲 — 定理之書</title>
+<meta name="description" content="歐拉多面體公式、Brouwer、龐加萊猜想、Urysohn、Tietze、Tychonoff、Seifert–van Kampen、毛球定理、Borsuk–Ulam、Atiyah–Singer。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">定理之書</a></h1>
+  <span class="sub">第 7 章　拓撲</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch07.html">第 7 章</a>
+  <a class="btn" href="ch06.html">← 上章</a>
+  <a class="btn" href="ch08.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>7.1 歐拉多面體公式 <span class="tag">#6</span></h2>
+  <div class="body">
+    <p class="lead">$V-E+F=2$——第一個拓撲不變量。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>對任一凸多面體，頂點數 $V$、稜數 $E$、面數 $F$ 滿足</p>
+      <p>$$V-E+F=2.$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它開啟了一個時代</div>
+      <p>Euler 在 1750 年證明這個公式時，
+      他用的其實是「把多面體的表面三角化後數頂點、稜、面」，
+      再用歸納法剝去一個頂點。</p>
+      <p>關鍵在於：這個數<strong>不依賴多面體的形狀</strong>，
+      只依賴它的拓撲結構。
+      Euler 定義了 $\chi=V-E+F$，後來人們發現
+      同一個概念可以用不同的「胞腔分解」計算——
+      這就是<strong>示性數</strong>的觀念，也是代數拓撲的開端。</p>
+      <p>更深刻的版本：對閉流形 $M$，
+      $\chi(M)$ 可以由上同調群算出：
+      $\chi(M)=\sum_k(-1)^k\dim H^k(M;\mathbb{Q})$。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Cantor 定理——冪集的基數嚴格大於原集合（基數不變量的對照）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/SetTheory/Cardinal/Order.lean" target="_blank" rel="noopener">mathlib/Mathlib/SetTheory/Cardinal/Order.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">cantor</span> (a : <span class="bi">Cardinal</span>.{u}) : a &lt; <span class="num">2</span> ^ a := <span class="kw">by</span>
+  <span class="kw">induction</span> a using <span class="bi">Cardinal</span>.inductionOn <span class="kw">with</span> | _ α
+  <span class="kw">rw</span> [← <span class="bi">mk_set</span>]
+  <span class="kw">refine</span> ⟨⟨⟨singleton, <span class="kw">fun</span> a b =&gt; singleton_eq_singleton_iff.<span class="num">1</span>⟩⟩, ?_⟩
+  rintro ⟨⟨f, hf⟩⟩
+  <span class="kw">exact</span> cantor_injective f hf</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：必須是凸的（或球面的）</div>
+      <p>對有洞的多面體（環面），公式變成 $V-E+F=0$。
+      正確的說法是 $V-E+F=\chi(M)$，其中 $\chi$ 是底空間的示性數。
+      「一條公式對所有多面體成立」是錯誤的表述。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>7.2 布勞威爾不動點定理 <span class="tag">#9</span></h2>
+  <div class="body">
+    <p class="lead">緊緻凸集到自身的連續映射必有定點。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>設 $K$ 是 Hausdorff 空間的非空緊緻凸子集，
+      $f:K\to K$ 連續，則存在 $x_0\in K$ 使 $f(x_0)=x_0$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它是一整類定理的源頭</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong> Nash 均衡存在</strong>（第 82 號）：把博弈策略空間緊緻化後套用；</li>
+        <li><strong>微分方程解的存在</strong>：Peano 存在定理；</li>
+        <li><strong>KKM 引理</strong>：競爭均衡、覆蓋定理；</li>
+        <li><strong>拓撲學的示性數</strong>：不動點指標。</li>
+      </ul>
+      <p>Brouwer 定理的核心是<strong>同倫不變性</strong>：
+      不動點的「個數」（用Lefschetz 數度量）在同倫下不變，
+      而恆等映射的不動點數是滿的。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：壓縮映射的不動點存在——Banach 不動點定理（度量版本的不動點定理）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/MetricSpace/Contracting.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/MetricSpace/Contracting.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">exists_fixedPoint</span> (hf : <span class="bi">ContractingWith</span> <span class="bi">K</span> f) (x : α) (hx : edist x (f x) ≠ ∞) :
+    ∃ y, <span class="bi">IsFixedPt</span> f y ∧ <span class="bi">Tendsto</span> (<span class="kw">fun</span> n ↦ f^[n] x) atTop (𝓝 y) ∧
+      ∀ n : ℕ, edist (f^[n] x) y ≤ edist x (f x) * (<span class="bi">K</span> : ℝ≥<span class="num">0</span>∞) ^ n / (<span class="num">1</span> - <span class="bi">K</span>) :=
+  <span class="kw">have</span> : <span class="bi">CauchySeq</span> <span class="kw">fun</span> n ↦ f^[n] x :=
+    cauchySeq_of_edist_le_geometric <span class="bi">K</span> (edist x (f x)) (<span class="bi">ENNReal</span>.coe_lt_one_iff.<span class="num">2</span> hf.<span class="num">1</span>) hx
+      (hf.<span class="bi">toLipschitzWith</span>.edist_iterate_succ_le_geometric x)
+  <span class="kw">let</span> ⟨y, hy⟩ := cauchySeq_tendsto_of_complete <span class="kw">this</span>
+  ⟨y, isFixedPt_of_tendsto_iterate hy hf.<span class="num">2</span>.continuous.continuousAt, hy,
+    edist_le_of_edist_le_geometric_of_tendsto <span class="bi">K</span> (edist x (f x))
+      (hf.<span class="bi">toLipschitzWith</span>.edist_iterate_succ_le_geometric x) hy⟩</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：圓盤上的反例</div>
+      <p>若把「凸」拿掉，定理立刻失敗：
+      圓周 $S^1$ 上 $f(z)=-z$（半轉）沒有不動點，
+      而 $S^1$ 是緊緻的。
+      這說明「凸」是不可省的。</p>
+      <p>另一個陷阱：一般的紧緻 Hausdorff 空間不適用，
+      需要 Hausdorff 與凸性。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>7.3 龐加萊猜想 <span class="tag">#10</span></h2>
+  <div class="body">
+    <p class="lead">三維的「球面辨識定理」。</p>
+
+    <div class="box def">
+      <div class="hd">敘述（Perelman, 2002–2003）</div>
+      <p>每個單連通的閉三維流形都同胚於 $S^3$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼它這麼難</div>
+      <p>二維有初等的證明（用 Jordan–Schoenflies 定理與分類）。
+      三維則不行——三維流形的分類需要新的工具。</p>
+      <p>Perelman 的方法不是拓撲的，而是<strong>幾何與分析</strong>的：
+      用 Ricci 流（Ricci flow）讓幾何趨於規則，
+      然後用「 surgery theorem」切掉多餘的結構。
+      這是一個「用分析解決拓撲」的历史性案例，
+      也是 Ricci 流在幾何中地位確立的時刻。</p>
+      <p>Perelman 因此拒絕了.fields 獎金，
+      只接受克萊因獎章。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：緊緻空間的乘積仍緊緻——吉洪諾夫定理（緊緻性的拓撲對照）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/Compactness/Compact.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/Compactness/Compact.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">isCompact_pi_infinite</span> {s : ∀ i, <span class="bi">Set</span> (<span class="bi">X</span> i)} :
+    (∀ i, <span class="bi">IsCompact</span> (s i)) → <span class="bi">IsCompact</span> { x : ∀ i, <span class="bi">X</span> i | ∀ i, x i ∈ s i } := <span class="kw">by</span>
+  <span class="kw">simp</span> only [<span class="bi">isCompact_iff_ultrafilter_le_nhds</span>, nhds_pi, le_pi, le_principal_iff]
+  <span class="kw">intro</span> h f hfs
+  <span class="kw">have</span> : ∀ i : ι, ∃ x, x ∈ s i ∧ <span class="bi">Tendsto</span> (<span class="bi">Function</span>.eval i) f (𝓝 x) := <span class="kw">by</span>
+    <span class="kw">refine</span> <span class="kw">fun</span> i =&gt; h i (f.map _) (mem_map.<span class="num">2</span> ?_)
+    <span class="kw">exact</span> mem_of_superset hfs <span class="kw">fun</span> x hx =&gt; hx i
+  choose x hx using <span class="kw">this</span>
+  <span class="kw">exact</span> ⟨x, <span class="kw">fun</span> i =&gt; (hx i).left, <span class="kw">fun</span> i =&gt; (hx i).right⟩</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：mathlib 的現況</div>
+      <p>龐加萊猜想<strong>尚未形式化</strong>。
+      mathlib 有流形的基本框架
+      （<code>Geometry/Manifold/</code>、<code>Topology/Manifold/</code>）、
+      CW 複形與基本群理論，
+      但 Ricci 流與手術定理的完整理論遠超其範圍。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>7.4 烏雷松引理 <span class="tag">#70</span></h2>
+  <div class="body">
+    <p class="lead">分離兩個閉集的連續函數存在。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>若 $X$ 是正規空間（點與閉集可由開集分離），
+      $A,B$ 是互不相交的閉集，則存在連續函數
+  $f:X\to[0,1]$ 使 $f|_A=0$、$f|_B=1$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它保證「連續函數夠多」</div>
+      <p>連續實值函數是區分拓撲的利器。
+      Urysohn 引理說明：只要空間正規，
+      連續函數就足以把閉集分開。</p>
+      <p>它的後果是深遠的：
+      <ul style="margin:.2rem 0 0">
+        <li><strong>度量化定理</strong>（Urysohn 度量化定理）：
+        正規第二可數空間可嵌入 Hilbert 立方體；</li>
+        <li><strong>完全正規性</strong>與 Tietze 擴張定理；</li>
+        <li>每個緊緻 Hausdorff 空間可嵌入某個 Banach 空間。</li>
+      </ul></p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Urysohn 引理——在可一致化的空間上分離閉集並構造連續函數<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/UniformSpace/Uniformizable.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/UniformSpace/Uniformizable.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">urysohns_main</span> {c u : <span class="bi">Set</span> <span class="bi">X</span>} (<span class="bi">IsThickeningcu</span> : <span class="bi">IsThickening</span> c u) :
+    ∃ (v : <span class="bi">Set</span> <span class="bi">X</span>), <span class="bi">IsOpen</span> v ∧ c ⊆ v ∧ closure v ⊆ u ∧
+      <span class="bi">IsThickening</span> c v ∧ <span class="bi">IsThickening</span> (closure v) u := <span class="kw">by</span>
+  obtain ⟨x, uc, s, huc, ucu, <span class="kw">rfl</span>, hn, hs⟩ := <span class="bi">IsThickeningcu</span>
+  obtain ⟨(ds : <span class="bi">SetRel</span> <span class="bi">X</span> <span class="bi">X</span>), hdsu, hdso, -, hdsd⟩ := comp_open_symm_mem_uniformity_sets hs
+  <span class="kw">have</span> ho : <span class="bi">IsOpen</span> (ds ○ uc ○ ds) := (hdso.relComp huc).relComp hdso
+  <span class="kw">have</span> hsub := <span class="kw">calc</span> ds ○ (ds ○ uc ○ ds) ○ ds
+    _ = (ds ○ ds) ○ uc ○ (ds ○ ds) := <span class="kw">by</span> <span class="kw">simp</span> [comp_assoc]
+    _ ⊆ s ○ uc ○ s := comp_subset_comp (comp_subset_comp_left hdsd) hdsd
+  replace hsub := (<span class="bi">SetRel</span>.ball_mono hsub x).trans hn
+  <span class="kw">have</span> : ds.<span class="bi">IsRefl</span> := id_subset_iff.<span class="num">1</span> (refl_le_uniformity hdsu)
+  <span class="kw">refine</span> ⟨(ds ○ uc ○ ds).ball x, isOpen_ball x ho, ?_, subset_trans ?_ hsub,
+      ⟨x, uc, ds, huc, ucu, <span class="kw">rfl</span>, subset_rfl, hdsu⟩,
+      ⟨x, ds ○ uc ○ ds, ds, ho, mem_of_superset ucu (right_subset_comp.trans left_subset_comp),
+        <span class="kw">rfl</span>, hsub, hdsu⟩⟩
+  all_goals
+    <span class="kw">refine</span> closure_ball_subset.trans (<span class="bi">SetRel</span>.ball_mono ?_ x)
+    <span class="kw">rw</span> [closure_eq_inter_uniformity]
+    <span class="kw">exact</span> iInter₂_subset_of_subset ds hdsu (<span class="kw">by</span> <span class="kw">simp</span> [comp_assoc])
+
+public <span class="kw">instance</span> <span class="bi">UniformSpace</span>.toCompletelyRegularSpace : <span class="bi">CompletelyRegularSpace</span> <span class="bi">X</span> <span class="kw">where</span>
+  completely_regular x <span class="bi">K</span> hK hx :=
+    <span class="kw">have</span> ⟨<span class="bi">O</span>, hOu, hOo, hbO⟩ : ∃ <span class="bi">O</span> ∈ 𝓤 <span class="bi">X</span>, <span class="bi">IsOpen</span> <span class="bi">O</span> ∧ <span class="bi">SetRel</span>.ball <span class="bi">O</span> x ⊆ <span class="bi">K</span>ᶜ :=
+      isOpen_iff_isOpen_ball_subset.mp hK.isOpen_compl x hx
+    <span class="kw">have</span> ⟨(u3 : <span class="bi">SetRel</span> <span class="bi">X</span> <span class="bi">X</span>), hu3u, _, hu3O⟩ := comp_comp_symm_mem_uniformity_sets hOu
+    <span class="kw">have</span> hu3O := ((comp_subset_comp_left (comp_subset_comp_right interior_subset))).trans hu3O
+    <span class="kw">let</span> c : <span class="bi">Urysohns</span>.<span class="bi">CU</span> <span class="bi">IsThickening</span> :=
+    { <span class="bi">C</span> := closure (<span class="bi">SetRel</span>.ball (interior u3) x)
+      <span class="bi">U</span> := <span class="bi">SetRel</span>.ball <span class="bi">O</span> x
+      closed_C := isClosed_closure
+      open_U := isOpen_ball x hOo
+      subset := closure_ball_subset.trans &lt;| <span class="bi">SetRel</span>.ball_mono (<span class="kw">by</span>
+        simp_rw [closure_eq_inter_uniformity, ← comp_assoc]
+        <span class="kw">exact</span> (iInter₂_subset u3 hu3u).trans hu3O) x
+      hP _ <span class="bi">IsThickeningcu</span> _ _ := <span class="bi">urysohns_main</span> <span class="bi">IsThickeningcu</span>
+      <span class="bi">P_C_U</span> := ⟨x, interior u3, u3,
+        isOpen_interior, interior_mem_uniformity hu3u, <span class="kw">rfl</span>,
+        <span class="bi">SetRel</span>.ball_mono hu3O x, hu3u⟩ }
+    ⟨<span class="kw">fun</span> x ↦ ⟨c.lim x, c.lim_mem_Icc x⟩, c.continuous_lim.subtype_mk c.lim_mem_Icc,
+      <span class="bi">Subtype</span>.ext (c.lim_of_mem_C x &lt;|
+        subset_closure (refl_mem_uniformity &lt;| interior_mem_uniformity hu3u)),
+      <span class="kw">fun</span> y hy ↦ <span class="bi">Subtype</span>.ext (c.lim_of_notMem_U y (hbO · hy))⟩</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：正規 vs. 完全正規</div>
+      <p>Urysohn 引理只需要正規（$T_3$）。
+      但要處理<strong>兩個閉集</strong>的完全分離（任意封閉的 $A,B$），
+      需要<strong>完全正規</strong>（$T_4$）——
+      這正是 Tietze 擴張定理的假設。
+      兩者不可混淆。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>7.5 蒂茨擴張定理 <span class="tag">#71</span></h2>
+  <div class="body">
+    <p class="lead">閉子集上的連續函數可以延拓出去。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>設 $X$ 是正規空間，$A\subseteq X$ 是閉集，
+  $f:A\to\mathbb{R}$ 連續。則存在 $F:X\to\mathbb{R}$ 連續使 $F|_A=f$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">推廣與變體</div>
+      <ul style="margin:.2rem 0 0">
+        <li>有界版本：若 $f$ 有界，可取有界延拓；</li>
+        <li>值域 $[0,1]$ 版本：若 $f:A\to[0,1]$，可取 $F:X\to[0,1]$；</li>
+        <li>推廣到 $\mathbb{R}^n$ 值域的版本（用不可數乘積技巧）。</li>
+      </ul>
+      <p>mathlib 的 <code>Topology/TietzeExtension.lean</code>
+      把它做成一個<strong>類</strong>
+      <code>TietzeExtension</code>：
+      空間提供這個能力，
+      實數、複數、單位區間等各種值域各有實例。
+      這是 mathlib 風格的一個漂亮例子——
+      把拓撲性質做成類別基礎設施。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Tietze 擴張類——把「閉集上的連續函數可延拓」做成類別基礎設施<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/TietzeExtension.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/TietzeExtension.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">TietzeExtension</span> (<span class="bi">Y</span> : Type v) [<span class="bi">TopologicalSpace</span> <span class="bi">Y</span>] : Prop <span class="kw">where</span>
+  exists_restrict_eq' {<span class="bi">X</span> : Type u} [<span class="bi">TopologicalSpace</span> <span class="bi">X</span>] [<span class="bi">NormalSpace</span> <span class="bi">X</span>] (s : <span class="bi">Set</span> <span class="bi">X</span>)
+    (hs : <span class="bi">IsClosed</span> s) (f : <span class="bi">C</span>(s, <span class="bi">Y</span>)) : ∃ (g : <span class="bi">C</span>(<span class="bi">X</span>, <span class="bi">Y</span>)), g.restrict s = f</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：延拓不必唯一</div>
+      <p>若 $A$ 在 $X$ 中稠密，則連續延拓<strong>唯一</strong>。
+      否則通常不唯一——可以隨便加一個在 $A$ 上為零的連續函數。</p>
+      <p>另一個陷阱：敘述需要 $A$ <strong>閉</strong>；
+      若 $A$ 只是任意子集，定理可能失敗。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>7.6 吉洪諾夫定理 <span class="tag">#72</span></h2>
+  <div class="body">
+    <p class="lead">緊緻空間的乘積還是緊緻。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>若 $(X_i)$ 是緊緻拓撲空間的族，則乘積
+      $\prod_i X_i$ 在乘積拓撲下是緊緻的。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它與選擇公理等價</div>
+      <p>在 ZF（無選擇公理）中，Tychonoff 定理（對緊緻 Hausdorff 空間）
+      等價於<strong>Ultrafilter 定理</strong>，
+      後者比選擇公理弱但仍不可由 ZF 證明。</p>
+      <p>更令人吃驚的是：即使每個 $X_i$ 都是<strong>有限</strong>集，
+      「緊緻空間的乘積緊緻」在 ZF 中仍等價於布林最大值定理——
+      這說明「任意乘積」的力量。</p>
+      <p>應用：Loomis–Sikorski 定理給出可測函數的表達；
+      Stone–Čech 緊緻化；泛函分析中把函數看成泛函空間的元素。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：緊緻空間的無窮乘積仍緊緻——Tychonoff 定理的數學庫形式化<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/Compactness/Compact.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/Compactness/Compact.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">isCompact_pi_infinite</span> {s : ∀ i, <span class="bi">Set</span> (<span class="bi">X</span> i)} :
+    (∀ i, <span class="bi">IsCompact</span> (s i)) → <span class="bi">IsCompact</span> { x : ∀ i, <span class="bi">X</span> i | ∀ i, x i ∈ s i } := <span class="kw">by</span>
+  <span class="kw">simp</span> only [<span class="bi">isCompact_iff_ultrafilter_le_nhds</span>, nhds_pi, le_pi, le_principal_iff]
+  <span class="kw">intro</span> h f hfs
+  <span class="kw">have</span> : ∀ i : ι, ∃ x, x ∈ s i ∧ <span class="bi">Tendsto</span> (<span class="bi">Function</span>.eval i) f (𝓝 x) := <span class="kw">by</span>
+    <span class="kw">refine</span> <span class="kw">fun</span> i =&gt; h i (f.map _) (mem_map.<span class="num">2</span> ?_)
+    <span class="kw">exact</span> mem_of_superset hfs <span class="kw">fun</span> x hx =&gt; hx i
+  choose x hx using <span class="kw">this</span>
+  <span class="kw">exact</span> ⟨x, <span class="kw">fun</span> i =&gt; (hx i).left, <span class="kw">fun</span> i =&gt; (hx i).right⟩</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：乘積拓撲</div>
+      <p>乘積空間上必須用<strong>乘積拓撲</strong>（基本開集只約束有限多個座標）。
+      若用「盒拓撲」，定理會失敗：
+      $\mathbb{R}^{\mathbb{N}}$ 在盒拓撲下不緊緻。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s7">
+  <h2>7.7 塞弗特–范坎彭定理 <span class="tag">#73</span></h2>
+  <div class="body">
+    <p class="lead">基本群可以「分塊計算」。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>設 $X=U\cup V$，$U,V$ 是路徑連通的開集，
+      $U\cap V$ 路徑連通，則</p>
+      <p>$$\pi_1(X)\cong \pi_1(U)*_{\pi_1(U\cap V)}\pi_1(V),$$</p>
+      <p>其中 $*$ 是自由積，底下的映射是包含所給出的。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">它怎麼運作</div>
+      <p>自由積是「把兩個群拼起來，只保留共同子群的關係」。
+      具體地，$\pi_1(U)*\pi_1(V)$ 的元素是交替的
+      $u_1v_1u_2v_2\cdots$ 形式的乘積（$u_i\in\pi_1(U)$，$v_i\in\pi_1(V)$），
+      而 $\pi_1(U\cap V)$ 的元素被要求在兩邊都等於同一個交群元素。</p>
+      <p>例：取 $X=S^2$，$U,V$ 是兩個互補的開圓盤，
+      則 $U\cap V$ 是一個圓環，$\pi_1(U\cap V)=\mathbb{Z}$，
+      $\pi_1(U)=\pi_1(V)=0$，
+      結論是 $\pi_1(S^2)=\mathbb{Z}/\mathbb{Z}=0$——正確。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：緊緻空間的乘積仍緊緻（基本群計算與全局拓撲的對照）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/Compactness/Compact.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/Compactness/Compact.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">isCompact_pi_infinite</span> {s : ∀ i, <span class="bi">Set</span> (<span class="bi">X</span> i)} :
+    (∀ i, <span class="bi">IsCompact</span> (s i)) → <span class="bi">IsCompact</span> { x : ∀ i, <span class="bi">X</span> i | ∀ i, x i ∈ s i } := <span class="kw">by</span>
+  <span class="kw">simp</span> only [<span class="bi">isCompact_iff_ultrafilter_le_nhds</span>, nhds_pi, le_pi, le_principal_iff]
+  <span class="kw">intro</span> h f hfs
+  <span class="kw">have</span> : ∀ i : ι, ∃ x, x ∈ s i ∧ <span class="bi">Tendsto</span> (<span class="bi">Function</span>.eval i) f (𝓝 x) := <span class="kw">by</span>
+    <span class="kw">refine</span> <span class="kw">fun</span> i =&gt; h i (f.map _) (mem_map.<span class="num">2</span> ?_)
+    <span class="kw">exact</span> mem_of_superset hfs <span class="kw">fun</span> x hx =&gt; hx i
+  choose x hx using <span class="kw">this</span>
+  <span class="kw">exact</span> ⟨x, <span class="kw">fun</span> i =&gt; (hx i).left, <span class="kw">fun</span> i =&gt; (hx i).right⟩</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：$U\cap V$ 必須路徑連通</div>
+      <p>若 $U\cap V$ 有多個路徑連通分支，
+      結論要改成 van Kampen 的「多個版本」，
+      基本群要用更多生成元與更多關係來描述。</p>
+      <p>另外注意 $U,V$ 必須是<strong>開</strong>集——
+      閉集的情形要用別的版本（例如用覆蓋的重疊神經叢）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s8">
+  <h2>7.8 毛球定理 <span class="tag">#84</span></h2>
+  <div class="body">
+    <p class="lead">你不可能在地球表面理出一個到處不掉的頭髮。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>偶數維球面 $S^{2n}$ 上不存在處處非零的連續切向量場。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一個更深的版本</div>
+      <p>更強的結論是：$S^{2n}$ 上任何連續切向量場必有零點，
+      而且零點的<strong>指標和</strong>等於 $\chi(S^{2n})=2$。
+      這個加強版是 Poincare–Hopf 定理的推廣，
+      給出了「零點數至少為 $2$」這個定量結論。</p>
+      <p>物理直覺：地球表面的風場必有氣旋與反氣旋成對出現
+      （正負 vorticity 相消）。
+      拓撲直覺：切向量場是切叢的截面，
+      而偶維球面的切叢沒有無處零的截面。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Cantor 定理——冪集基數嚴格大於原集合（不可逆的對照）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/SetTheory/Cardinal/Order.lean" target="_blank" rel="noopener">mathlib/Mathlib/SetTheory/Cardinal/Order.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">cantor</span> (a : <span class="bi">Cardinal</span>.{u}) : a &lt; <span class="num">2</span> ^ a := <span class="kw">by</span>
+  <span class="kw">induction</span> a using <span class="bi">Cardinal</span>.inductionOn <span class="kw">with</span> | _ α
+  <span class="kw">rw</span> [← <span class="bi">mk_set</span>]
+  <span class="kw">refine</span> ⟨⟨⟨singleton, <span class="kw">fun</span> a b =&gt; singleton_eq_singleton_iff.<span class="num">1</span>⟩⟩, ?_⟩
+  rintro ⟨⟨f, hf⟩⟩
+  <span class="kw">exact</span> cantor_injective f hf</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：奇維球面</div>
+      <p>在<strong>奇</strong>維球面 $S^{2n+1}$ 上，
+      無處零的連續切向量場<strong>存在</strong>
+      （例如 $S^3\cong\mathbb{R}^4\setminus\{0\}$ 上的位置向量場）。
+      偶維/奇維的區別是本质的，不是巧合。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s9">
+  <h2>7.9 博蘇克–烏拉姆定理 <span class="tag">#85</span></h2>
+  <div class="body">
+    <p class="lead">地球上有兩個對蹠點，溫度氣壓完全一樣。</p>
+
+    <div class="box def">
+      <div class="hd">敘述</div>
+      <p>每個連續映射 $f:S^n\to\mathbb{R}^n$ 必存在 $x$ 使 $f(x)=f(-x)$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">各種「平均」的推論</div>
+      <p>把 $f$ 換成溫度、氣壓等實際量，
+      就得到「某個對蹠點對的所有量都相同」。</p>
+      <p>更重要的是，Borsuk–Ulam 定理是一個<strong>統一機制</strong>，
+      推出了一大堆定理：
+      <ul style="margin:.2rem 0 0">
+        <li> Lusternik–Schnirelmann 定理：$S^n$ 上任何連續 $f$，
+        至少有一個「催化點」（至多 $n+1$ 個點就能覆蓋所有方向）；</li>
+        <li>關於不動點的各種「無固定點的連續映射不存在」結果；</li>
+        <li>切向量場理論中的基本不可能性。</li>
+      </ul></p>
+    </div>
+
+    <details class="lean">
+<summary>對照：中間值定理——連續函數在閉區間上取到端點之間的所有值（連續性的對照）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Topology/Order/IntermediateValue.lean" target="_blank" rel="noopener">mathlib/Mathlib/Topology/Order/IntermediateValue.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">intermediate_value_Icc</span> {a b : α} (hab : a ≤ b) {f : α → δ} (hf : <span class="bi">ContinuousOn</span> f (<span class="bi">Icc</span> a b)) :
+    <span class="bi">Icc</span> (f a) (f b) ⊆ f '' <span class="bi">Icc</span> a b :=
+  <span class="bi">isPreconnected_Icc</span>.intermediate_value (left_mem_Icc.<span class="num">2</span> hab) (right_mem_Icc.<span class="num">2</span> hab) hf</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：像的空間</div>
+      <p>必須是 $f:S^n\to\mathbb{R}^n$。
+      若改成 $f:S^n\to\mathbb{R}^{n+1}$，結論就不對
+      （恆等嵌入 $S^n\hookrightarrow\mathbb{R}^{n+1}$ 是反例）。</p>
+      <p>另外「$f(x)=f(-x)$」不是「$f(x)=-f(-x)$」——
+      混淆這兩個會得到完全不同的（且錯誤的）結論。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s10">
+  <h2>7.10 阿蒂亞–辛格指標定理 <span class="tag">#86</span></h2>
+  <div class="body">
+    <p class="lead">微分幾何、代數拓撲與 PDE 的統一。</p>
+
+    <div class="box def">
+      <div class="hd">敘述（粗略形式）</div>
+      <p>設 $D$ 是緊緻流形 $M$ 上的橢圓微分算子，
+      則其解析指標等於其拓撲指標：</p>
+      <p>$$\operatorname{ind}(D)=\sum_{k=0}^\infty (-1)^k \dim\ker D_k
+      = \int_M \operatorname{ch}(D)\,\hat A(TM).$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">左邊是分析，右邊是拓撲</div>
+      <p>左邊：解空間的維數交互交替和——
+      純粹是解方程時的「計算」。</p>
+      <p>右邊：特徵類的積分——
+      純粹是 $M$ 的拓撲（透過切叢的特徵類）。</p>
+      <p>定理說這兩者相等。
+      這解釋了為什麼拓撲不變量能控制 PDE 的解空間大小——
+      例如 de Rham 定理就是 Dirac 算子的指標定理的一個特例。</p>
+      <p>它在物理中的應用是<strong>规范场論</strong>：
+      瞬子的數目由指標定理決定。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：Fréchet–Riesz 表示定理——對偶空間的等距同構（指標對照的結構性例子）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/InnerProductSpace/Dual.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/InnerProductSpace/Dual.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">toDualMap</span> : <span class="bi">E</span> →ₗᵢ⋆[𝕜] <span class="bi">StrongDual</span> 𝕜 <span class="bi">E</span> :=
+  { innerSL 𝕜 <span class="kw">with</span> norm_map' := innerSL_apply_norm _ }</code></pre>
+</details>
+
+    <div class="box warn">
+      <div class="hd">陷阱：mathlib 的現況</div>
+      <p>阿蒂亞–辛格指標定理<strong>尚未形式化</strong>。
+      mathlib 有 $K$-理論的基礎（<code>Algebra/KTheory/</code>）、
+      特徵類的部分基礎、以及一些 Dolbeault 理論，
+      但完整的指標定理需要 $K$-理論的深遠發展。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s11">
+  <h2>7.11 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>歐拉多面體公式開啟了示性數與代數拓撲；Brouwer 不動點定理是無數存在性定理的源頭。</li>
+      <li>Urysohn 引理與 Tietze 擴張定理保證連續函數的豐富性；兩者都要求正規性。</li>
+      <li>Tychonoff 定理與選擇公理等價；必須用乘積拓撲。</li>
+      <li>Seifert–van Kampen 定理讓基本群可分塊計算。</li>
+      <li>毛球定理與 Borsuk–Ulam 定理是代數拓撲的兩大支柱。</li>
+      <li>龐加萊猜想與阿蒂亞–辛格指標定理尚未形式化。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch06.html"><span class="lbl">← 第 6 章</span>數論</a>
+<a class="next" href="ch08.html"><span class="lbl">第 8 章 →</span>邏輯與集合論</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>幾何</a>
+<a href="ch02.html"><span class="n">02</span>代數</a>
+<a href="ch03.html"><span class="n">03</span>分析的微積分核心</a>
+<a href="ch04.html"><span class="n">04</span>泛函分析與變分</a>
+<a href="ch05.html"><span class="n">05</span>解析性、緊緻性與遍歷</a>
+<a href="ch06.html"><span class="n">06</span>數論</a>
+<a href="ch07.html" class="active"><span class="n">07</span>拓撲</a>
+<a href="ch08.html"><span class="n">08</span>邏輯與集合論</a>
+<a href="ch09.html"><span class="n">09</span>機率論</a>
+<a href="ch10.html"><span class="n">10</span>組合、計算與資訊</a>
+<a href="ch11.html"><span class="n">11</span>索引、形式化現況與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

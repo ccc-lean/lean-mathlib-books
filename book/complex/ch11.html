@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 11 章　積分形式與極限 — 複分析</title>
+<meta name="description" content="保守與精確、Weierstrass 定理與 Picard。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">複分析</a></h1>
+  <span class="sub">第 11 章　積分形式與極限</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch11.html">第 11 章</a>
+  <a class="btn" href="ch10.html">← 上章</a>
+  <a class="btn" href="ch12.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>11.1 曲線積分與原函數 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把實分析的線積分搬到複平面。</p>
+
+    <details class="lean">
+<summary>對照：IsConservativeOn——所有閉曲線上的積分為零<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/HasPrimitives.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/HasPrimitives.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">IsConservativeOn</span> (f : ℂ → <span class="bi">E</span>) (<span class="bi">U</span> : <span class="bi">Set</span> ℂ) : Prop :=
+  ∀ z w, <span class="bi">Rectangle</span> z w ⊆ <span class="bi">U</span> → <span class="bi">wedgeIntegral</span> z w f = - <span class="bi">wedgeIntegral</span> w z f
+
+<span class="cm">/-- A function `f` `IsExactOn` in `U` if it is the complex derivative of a function on `U`.</span>
+
+<span class="bi">In</span> complex <span class="kw">variable</span> theory, <span class="kw">this</span> is also referred to as <span class="str">"having a primitive"</span>. -/</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：IsExactOn——閉形式的精確性（有原函數）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/HasPrimitives.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/HasPrimitives.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">IsExactOn</span> (f : ℂ → <span class="bi">E</span>) (<span class="bi">U</span> : <span class="bi">Set</span> ℂ) : Prop :=
+  ∃ g, ∀ z ∈ <span class="bi">U</span>, <span class="bi">HasDerivAt</span> g (f z) z</code></pre>
+</details>
+
+    <div class="box def">
+      <div class="hd">定義（保守與精確）</div>
+      <p>一個微分形式 $\omega$ 稱為<strong>保守</strong>，
+      若沿每個閉曲線的積分為零；
+      稱為<strong>精確</strong>，若存在位能函數 $F$ 使 $\omega=dF$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要有這兩個概念</div>
+      <p>在 $\mathbb C$ 上，$f(z)\,dz$ 是精確的 ⟺ $f$ 有原函數。
+      這把「有原函數」變成一個<strong>局部</strong>的、可檢查的條件。</p>
+      <p>而 Cauchy 積分定理說：全純函數自動是保守的。
+      這是「局部可微 ⟹ 全域有原函數」的說法（需連通性）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>11.2 局部 uniform 收斂 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：局部一致收斂下對數導數的極限——Weierstrass 定理的核心<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/LocallyUniformLimit.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/LocallyUniformLimit.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">logDeriv_tendsto</span> {ι : Type*} {p : <span class="bi">Filter</span> ι} {f : ι → ℂ → ℂ} {g : ℂ → ℂ}
+    {s : <span class="bi">Set</span> ℂ} (hs : <span class="bi">IsOpen</span> s) {x : ℂ} (hx : x ∈ s) (hF : <span class="bi">TendstoLocallyUniformlyOn</span> f g p s)
+    (hf : ∀ᶠ n <span class="kw">in</span> p, <span class="bi">DifferentiableOn</span> ℂ (f n) s) (hg : g x ≠ <span class="num">0</span>) :
+    <span class="bi">Tendsto</span> (<span class="kw">fun</span> n ↦ logDeriv (f n) x) p (𝓝 (logDeriv g x)) :=
+  ((hF.deriv hf hs).tendsto_at hx).div (hF.tendsto_at hx) hg</code></pre>
+</details>
+
+    <div class="box def">
+      <div class="hd">定義（局部一致收斂）</div>
+      <p>$f_n\to f$ 局部一致，若對每個緊集 $K$，
+      $\sup_{z\in K}|f_n(z)-f(z)|\to0$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Weierstrass 定理</div>
+      <p>若全純函數序列在每個緊集上一致收斂，則極限函數仍全holm。</p>
+      <p>這是「解析性是封閉的」——與實分析的連續性不同，
+      實分析裡一致收斂只保證連續。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Hurwitz 定理</div>
+      <p>若 $f_n\to f$ 局部一致，且所有 $f_n$ 不取某值 $w_0$，
+      則 $f$ 也不取 $w_0$（除非 $f\equiv w_0$）。</p>
+      <p>它是最大模原理的極限版本，也是 Picard 定理的基礎。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>「局部一致」不能弱成「逐點」：
+      $f_n(z)=z^n$ 在單位圓盤內逐點收斂到一個不連續的函數，
+      而非解析函數。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>11.3 Hurwitz 與 Picard <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">Picard 定理</div>
+      <ul style="margin:.2rem 0 0">
+        <li>非恆定的全純函數至多省略一個值；</li>
+        <li>有本性奇點的全純函數在整個平面上取到每個值（至多一次例外）。</li>
+      </ul>
+      <p>這是「值分布」理論的頂峰：它說明全純函數的像幾乎是整個平面。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼這對數學家重要</div>
+      <p>Picard 定理的一個應用是證明某些方程
+      （如 $e^z=z$）有無限多個解——因為解對應全純函數的零點。</p>
+      <p>另一個應用是黎曼映射定理的證明思路。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>11.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>保守 = 閉曲線積分為零；精確 = 有位能函數。</li>
+      <li>局部一致收斂保持解析性（Weierstrass）。</li>
+      <li>Hurwitz 與 Picard 控制全純函數的取值。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch10.html"><span class="lbl">← 第 10 章</span>調和函數</a>
+<a class="next" href="ch12.html"><span class="lbl">第 12 章 →</span>附錄：學習路線與練習</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>複數的結構</a>
+<a href="ch02.html"><span class="n">02</span>複指數</a>
+<a href="ch03.html"><span class="n">03</span>輻角與複對數</a>
+<a href="ch04.html"><span class="n">04</span>可微與解析</a>
+<a href="ch05.html"><span class="n">05</span>Cauchy 積分定理與公式</a>
+<a href="ch06.html"><span class="n">06</span>奇點與留數</a>
+<a href="ch07.html"><span class="n">07</span>最大模、Liouville 與 Schwarz</a>
+<a href="ch08.html"><span class="n">08</span>保角映射與 Möbius 變換</a>
+<a href="ch09.html"><span class="n">09</span>多項式與根</a>
+<a href="ch10.html"><span class="n">10</span>調和函數</a>
+<a href="ch11.html" class="active"><span class="n">11</span>積分形式與極限</a>
+<a href="ch12.html"><span class="n">12</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

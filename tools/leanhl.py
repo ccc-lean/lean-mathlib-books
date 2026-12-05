@@ -205,7 +205,8 @@ def github_url(module):
     """
     path = repo_path(module)
     if module.startswith('core:'):
-        return '%s/%s' % (CORE_REPO_URL, path)
+        # Lean 4 倉庫的新版面：核心原始碼放在 src/ 之下（Init/Prelude.lean → src/Init/Prelude.lean）
+        return '%s/src/%s' % (CORE_REPO_URL, path)
     return '%s/blob/%s/%s' % (MATHLIB_REPO_URL, MATHLIB_BRANCH, path)
 
 

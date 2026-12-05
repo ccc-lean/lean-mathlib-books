@@ -56,7 +56,7 @@
     <p>在 Lean 裡，等價關係是一個類別：</p>
 
     <details class="lean">
-<summary>對照：等價關係（Setoid）<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
+<summary>對照：等價關係（Setoid）<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
 <pre class="lean"><code><span class="kw">class</span> <span class="bi">Setoid</span> (α : Sort u) <span class="kw">where</span>
   <span class="cm">/-- `x ≈ y` is the distinguished equivalence relation of a setoid. -/</span>
   <span class="bi">r</span> : α → α → Prop
@@ -128,7 +128,7 @@
     用 <code>Quotient.mk s a</code> 表示「$a$ 所在的類」。</p>
 
     <details class="lean">
-<summary>對照：商的基本等式<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
+<summary>對照：商的基本等式<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
 <pre class="lean"><code><span class="kw">theorem</span> <span class="bi">sound</span> {α : Sort u} {s : <span class="bi">Setoid</span> α} {a b : α} : a ≈ b → <span class="bi">Quotient</span>.<span class="bi">mk</span> s a = <span class="bi">Quotient</span>.<span class="bi">mk</span> s b :=
   <span class="bi">Quot</span>.<span class="bi">sound</span>
 
@@ -168,7 +168,7 @@ parameter.
     然後推出「對每個商元素，$P$ 成立」。</p>
 
     <details class="lean">
-<summary>對照：在商上做歸納<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
+<summary>對照：在商上做歸納<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
 <pre class="lean"><code><span class="kw">protected</span> <span class="kw">theorem</span> <span class="bi">ind</span> {α : Sort u} {s : <span class="bi">Setoid</span> α} {motive : <span class="bi">Quotient</span> s → Prop} : ((a : α) → motive (<span class="bi">Quotient</span>.<span class="bi">mk</span> s a)) → (q : <span class="bi">Quotient</span> s) → motive q :=
   <span class="bi">Quot</span>.<span class="bi">ind</span>
 

@@ -1,0 +1,96 @@
+<section class="sec" id="s1">
+  <h2>2.1 定義 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把 $e^z$ 定義成冪級數。</p>
+
+    {{lean:exp_def|對照：複指數的定義——冪級數 $\sum z^n/n!$}}
+
+    {{lean:exp_add|對照：指數律——$e^{z+w}=e^ze^w$}}
+
+    <div class="box def">
+      <div class="hd">定義（複指數）</div>
+      <div class="math-block">$$e^z=\sum_{n=0}^{\infty}\frac{z^n}{n!}.$$</div>
+      <p>這個定義的好處是：它對<strong>所有</strong>複數都成立，
+      不需要任何分支選擇。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼用冪級數而不是「$e^x\cos y+i e^x\sin y$」</div>
+      <p>後者需要先證明兩者相等，反而繞遠路。
+      而冪級數定義立刻給出解析性（冪級數是解析函數），
+      也立刻給出 $e^{z+w}=e^ze^w$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Euler 公式是定理不是定義</div>
+      <p>$$e^{iy}=\cos y+i\sin y.$$</p>
+      <p>在 mathlib 裡這是從指數律與三角函數的定義推出的，
+      也是「$e^{iy}$ 把實軸繞成圓」的來源。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>2.2 指數的性質 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:exp_pos|對照：$e^z$ 永遠不為零}}
+
+    {{lean:abs_exp|對照：$|e^z|=e^{\mathrm{Re}\,z}$——旋轉不改變大小，只放大}}
+
+    {{lean:exp_injective|對照：單射性——$e^z=1$ 只在 $z=2\pi i k$ 發生}}
+
+    {{lean:exp_bound|對照：冪級數的誤差估計——用來證明解析性的工具}}
+
+    <div class="box note">
+      <div class="hd">週期性</div>
+      <p>$e^{z+2\pi i}=e^z$，所以指數函數不是單射。
+      它的「基本區域」是一個寬 $2\pi$ 的水平帶。</p>
+      <p>這就是為什麼複對數 $\log$ 必須「切開」平面：
+      否則 $\log$ 就不可能是全域函數。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">$|e^z|=e^{\mathrm{Re}z}$ 的重要性</div>
+      <p>這一個等式就給出：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$e^z$ 永不為零；</li>
+        <li>對 $z=x+iy$，$e^z$ 的模是 $e^x$、輻角是 $y$；</li>
+        <li>整個複平面上的指數映射把水平線段送到對數螺旋線。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>2.3 圓與參數化 <span class="tag">延伸</span></h2>
+  <div class="body">
+    {{lean:circle_def|對照：單位圓——模為 1 的複數所成的群}}
+
+    {{lean:circle_exp|對照：圓上的指數映射——$t\mapsto e^{it}$}}
+
+    {{lean:circle_exp_add|對照：圓群的指數律}}
+
+    {{lean:circle_map|對照：以圓心為中心、以半徑為尺度的圓周映射}}
+
+    {{lean:circle_map_mem|對照：圓周映射落在球面上}}
+
+    <div class="box note">
+      <div class="hd">圓群</div>
+      <p>把 $\mathbb{R}/\mathbb{Z}$ 識別為單位圓：
+      $t\bmod 1\mapsto e^{2\pi it}$。
+      這樣一來，「周長為 1 的圓」就成為一個群，
+      而三角函數的週期性變成群的結構。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>2.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>$e^z$ 由冪級數定義，全域無奇點。</li>
+      <li>$e^z\ne0$，$|e^z|=e^{\mathrm{Re}z}$，週期 $2\pi i$。</li>
+      <li>單位圓是群；$t\mapsto e^{it}$ 是標準參數化。</li>
+    </ul>
+  </div>
+</section>

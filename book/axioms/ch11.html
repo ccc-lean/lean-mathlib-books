@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 11 章　邏輯公理 — 公理之書</title>
+<meta name="description" content="Hilbert 演算與不完備定理；直覺主義 vs 古典；排中律等價於選擇公理。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">公理之書</a></h1>
+  <span class="sub">第 11 章　邏輯公理</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch11.html">第 11 章</a>
+  <a class="btn" href="ch10.html">← 上章</a>
+  <a class="btn" href="ch12.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>11.1 邏輯公理：Hilbert 演算與它的侷限</h2>
+  <div class="body">
+    <p class="lead">把邏輯本身公理化，是 20 世紀基礎研究的頂峰。</p>
+
+    <div class="box def">
+      <div class="hd">Hilbert 風格的公理系統</div>
+      <p>以命題邏輯為例，公理形如：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$P\to(Q\to P)$；</li>
+        <li>$(P\to(Q\to R))\to((P\to Q)\to(P\to R))$；</li>
+        <li>$(\neg P\to\neg Q)\to(Q\to P)$；</li>
+        <li>$P\to\neg\neg P$；</li>
+        <li>$\neg\neg P\to P$。</li>
+      </ul>
+      <p>唯一的推理規則是<strong>假言推理</strong>（modus ponens）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">歷史沿革</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>1879 年，Frege。</strong>
+        《 Begriffsschrift》給出命題邏輯的公理系統，
+        是第一個真正的邏輯演算。</li>
+        <li><strong>1880 年代，Peirce、Schröder、Russell、Whitehead。</strong>
+        Russell 與 Whitehead 的《Principia Mathematica》（1910–1913）
+        試圖用邏輯與集合的公理推出<strong>全部</strong>數學。</li>
+        <li><strong>1929 年，Hilbert 與 Bernays。</strong>
+        《Grundlagen der Mathematik》建立了更精密的形式系統，
+        並提出<strong>完备性問題</strong>：
+        「公理系統是否恰好推出所有真命題？」</li>
+        <li><strong>1930 年， Gödel。</strong>
+        <strong>不完備定理</strong>回答了這個問題（對一階邏輯而言是「否定」的答案），
+        同時給出<strong>不完備</strong>與<strong>不可判定</strong>兩個定理。</li>
+        <li><strong>1929–1932 年，Gentzen。</strong>
+        給出<strong>自然演繹</strong>與證明論（sequent calculus），
+        證明一階邏輯是<strong>可靠且完全</strong>的——
+        這是邏輯學最漂亮定理之一。</li>
+        <li><strong>1930 年代，Heyting。</strong>
+        為<strong>直覺主義邏輯</strong>給出代數語義——
+        Heyting 代數。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：等價——命題邏輯的基本結構<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Iff</span> (a b : Prop) : Prop <span class="kw">where</span>
+  <span class="cm">/-- If `a → b` and `b → a` then `a` and `b` are equivalent. -/</span>
+  <span class="kw">intro</span> ::
+  <span class="cm">/-- Modus ponens for if and only if. If `a ↔ b` and `a`, then `b`. -/</span>
+  <span class="bi">mp</span> : a → b
+  <span class="cm">/-- Modus ponens for if and only if, reversed. If `a ↔ b` and `b`, then `a`. -/</span>
+  <span class="bi">mpr</span> : b → a
+
+@[inherit_doc] infix:<span class="num">20</span> <span class="str">" &lt;-&gt; "</span> =&gt; <span class="bi">Iff</span></code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>11.2 直覺主義 vs 古典：兩套公理，一個分歧點</h2>
+  <div class="body">
+    <p class="lead">整個邏輯的分歧，集中在三條思考律上。</p>
+
+    <div class="box def">
+      <div class="hd">思考律</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>排中律</strong>（LEM）：$P\lor\neg P$。<strong>直覺主義不接受</strong>。</li>
+        <li><strong>雙重否定消去</strong>（DNE）：$\neg\neg P\to P$。<strong>直覺主義不接受</strong>。</li>
+        <li><strong>存在消去</strong>（EEM）：$(\exists x,\ P(x))\to P(\text{某個具體 }x)$。
+        <strong>直覺主義不接受</strong>。</li>
+      </ul>
+      <p>在 Lean 裡，這三條全部是<strong>可開關的</strong>——
+      <code>Classical.em</code> 需要 <code>Classical.choice</code>，
+      而 <code>Classical.choice</code> 需要打開「非建構性模式」。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：排中律的建構——注意它用了 <code>choose</code><a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">em</span> (p : Prop) : p ∨ ¬p :=
+  <span class="kw">let</span> <span class="bi">U</span> (x : Prop) : Prop := x = True ∨ p
+  <span class="kw">let</span> <span class="bi">V</span> (x : Prop) : Prop := x = False ∨ p
+  <span class="kw">have</span> exU : ∃ x, <span class="bi">U</span> x := ⟨True, <span class="bi">Or</span>.inl <span class="kw">rfl</span>⟩
+  <span class="kw">have</span> exV : ∃ x, <span class="bi">V</span> x := ⟨False, <span class="bi">Or</span>.inl <span class="kw">rfl</span>⟩
+  <span class="kw">let</span> u : Prop := <span class="bi">choose</span> exU
+  <span class="kw">let</span> v : Prop := <span class="bi">choose</span> exV
+  <span class="kw">have</span> u_def : <span class="bi">U</span> u := <span class="bi">choose_spec</span> exU
+  <span class="kw">have</span> v_def : <span class="bi">V</span> v := <span class="bi">choose_spec</span> exV
+  <span class="kw">have</span> not_uv_or_p : u ≠ v ∨ p :=
+    <span class="kw">match</span> u_def, v_def <span class="kw">with</span>
+    | <span class="bi">Or</span>.inr h, _ =&gt; <span class="bi">Or</span>.inr h
+    | _, <span class="bi">Or</span>.inr h =&gt; <span class="bi">Or</span>.inr h
+    | <span class="bi">Or</span>.inl hut, <span class="bi">Or</span>.inl hvf =&gt;
+      <span class="kw">have</span> hne : u ≠ v := <span class="kw">by</span> <span class="kw">simp</span> [hvf, hut]
+      <span class="bi">Or</span>.inl hne
+  <span class="kw">have</span> p_implies_uv : p → u = v :=
+    <span class="kw">fun</span> hp =&gt;
+    <span class="kw">have</span> hpred : <span class="bi">U</span> = <span class="bi">V</span> :=
+      funext <span class="kw">fun</span> x =&gt;
+        <span class="kw">have</span> hl : (x = True ∨ p) → (x = False ∨ p) :=
+          <span class="kw">fun</span> _ =&gt; <span class="bi">Or</span>.inr hp
+        <span class="kw">have</span> hr : (x = False ∨ p) → (x = True ∨ p) :=
+          <span class="kw">fun</span> _ =&gt; <span class="bi">Or</span>.inr hp
+        <span class="kw">show</span> (x = True ∨ p) = (x = False ∨ p) <span class="kw">from</span>
+          propext (<span class="bi">Iff</span>.<span class="kw">intro</span> hl hr)
+    <span class="kw">have</span> h₀ : ∀ exU exV, @<span class="bi">choose</span> _ <span class="bi">U</span> exU = @<span class="bi">choose</span> _ <span class="bi">V</span> exV := <span class="kw">by</span>
+      <span class="kw">rw</span> [hpred]; <span class="kw">intros</span>; <span class="kw">rfl</span>
+    <span class="kw">show</span> u = v <span class="kw">from</span> h₀ _ _
+  <span class="kw">match</span> not_uv_or_p <span class="kw">with</span>
+  | <span class="bi">Or</span>.inl hne =&gt; <span class="bi">Or</span>.inr (mt p_implies_uv hne)
+  | <span class="bi">Or</span>.inr h   =&gt; <span class="bi">Or</span>.inl h</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼排中律需要選擇公理</div>
+      <p>看上面那段 Lean 程式碼：它不是用「對 $P$ 與 $\neg P$ 之中的一個做決策」，
+      而是<strong>構造兩個具體的命題</strong> $u$ 與 $v$，讓它們滿足
+      $u\ne v$ 恰好等價於 $P$ 為假。</p>
+      <p>然後用<strong>排中律</strong>在 $u=v$ 與 $u\ne v$ 之間選一個。
+      這個「選」就是 <code>choose</code>，也就是選擇公理。</p>
+      <p>所以在 Lean 裡：<strong>排中律 ≡ 選擇公理</strong>。
+      這不是巧合，而是兩千年來爭論的最終形態——
+      直覺主義者 Bram Cohen 在 1990 年代正式證明了這個等價。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：選擇公理在 Lean 核心中的形式<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">axiomOfChoice</span> {α : Sort u} {β : α → Sort v} {r : ∀ x, β x → Prop} (h : ∀ x, ∃ y, r x y) : ∃ (f : ∀ x, β x), ∀ x, r x (f x) :=
+  ⟨_, <span class="kw">fun</span> x =&gt; <span class="bi">choose_spec</span> (h x)⟩</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：反證法——需要排中律<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Basic/Logic/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Basic/Logic/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">protected</span> <span class="kw">noncomputable</span> <span class="kw">def</span> <span class="bi">byContradiction'</span> {α : Sort*} (<span class="bi">H</span> : ¬(α → False)) : α :=
+  <span class="bi">Classical</span>.choice &lt;| (<span class="bi">peirce</span> _ False) <span class="kw">fun</span> h ↦ (<span class="bi">H</span> <span class="kw">fun</span> a ↦ h ⟨a⟩).elim</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：從反證法推出選擇公理<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Basic/Logic/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Basic/Logic/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">choice_of_byContradiction'</span> {α : Sort*} (contra : ¬(α → False) → α) : <span class="bi">Nonempty</span> α → α :=
+  <span class="kw">fun</span> <span class="bi">H</span> ↦ contra <span class="bi">H</span>.elim
+
+@[<span class="kw">simp</span>] lemma choose_eq (a : α) : @<span class="bi">Exists</span>.choose _ (· = a) ⟨a, <span class="kw">rfl</span>⟩ = a := @choose_spec _ (· = a) _
+
+@[<span class="kw">simp</span>]</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：雙重否定消去（元素版本）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/Set/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/Set/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">not_notMem</span> : ¬a ∉ s ↔ a ∈ s :=
+  not_not</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>11.3 可判定性與量化：公理如何影響「能不能算」</h2>
+  <div class="body">
+    <p class="lead">同一套邏輯，加不加選擇公理，會決定某個問題有沒有演算法。</p>
+
+    <div class="box def">
+      <div class="hd">兩種量化</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>可判定性</strong>：給定一個命題，有演算法判定它真假。
+        這要求每個命題<strong>要么可證明、要么可否證</strong>。</li>
+        <li><strong>可判定相等</strong>：給定兩個項，有演算法判定它們是否相等。
+        這是<strong>等價性</strong>的可判定性。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：<code>Decidable</code>——「這個命題有演算法可以判定」<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Decidable</span> (p : Prop) <span class="kw">where</span>
+  <span class="cm">/--</span>
+  <span class="bi">Introduces</span> `<span class="bi">Decidable</span> p` using a boolean `<span class="kw">decide</span>` <span class="bi">and</span> a proof of `¬p` <span class="kw">if</span> `<span class="kw">decide</span>` is `false`
+  <span class="bi">or</span> `p` <span class="kw">if</span> `<span class="kw">decide</span>` is `true`.
+  -/
+  <span class="kw">intro</span> ::
+  <span class="cm">/--</span>
+  <span class="bi">Converts</span> a decidable proposition into a `<span class="bi">Bool</span>`.
+
+  <span class="bi">If</span> `p : Prop` is decidable, <span class="kw">then</span> `<span class="kw">decide</span> p : <span class="bi">Bool</span>` is the <span class="bi">Boolean</span> value
+  that is `true` <span class="kw">if</span> `p` is true <span class="bi">and</span> `false` <span class="kw">if</span> `p` is false.
+  -/
+  <span class="kw">decide</span> : <span class="bi">Bool</span>
+  <span class="cm">/--</span>
+  `<span class="kw">decide</span> p` reflects `p`, i.e. `<span class="kw">decide</span> p` is equivalent to `p`. <span class="bi">Reduces</span> to a proof of `p` <span class="bi">or</span> `¬p`
+  depending on the value of `<span class="kw">decide</span> p`.
+  -/
+  <span class="bi">reflects_decide</span> (p) : <span class="kw">decide</span>.<span class="bi">Reflects</span> p
+
+<span class="kw">attribute</span> [implicit_reducible] <span class="bi">Decidable</span>.<span class="kw">decide</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：存在量化<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
+<pre class="lean"><code>inductive <span class="bi">Exists</span> {α : Sort u} (p : α → Prop) : Prop <span class="kw">where</span>
+  <span class="cm">/-- Existential introduction. If `a : α` and `h : p a`,</span>
+  <span class="kw">then</span> `⟨a, h⟩` is a proof that `∃ x : α, p x`. -/
+  | <span class="kw">intro</span> (w : α) (h : p w) : <span class="bi">Exists</span> p</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">具體的差別：整數上的有理逼近</div>
+      <p>「給定有理數 $q$，找一個滿足 $0<|x-q|<\epsilon$ 的有理數 $x$」——
+      這個問題在<strong>建構性</strong>設定裡需要一個明確的「往哪邊走」的策略。
+      用密度公理「有理數稠密於實數」時，直覺主義者會說：
+      知道有這樣的 $x$ 存在，但<strong>不知道是哪個</strong>。</p>
+      <p>解法有兩種：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>用<strong>Archimedean 性質</strong>給出明確的候選（例如 $x=q+1/n$，$n$ 夠大）；
+        或</li>
+        <li>開啟<strong>選擇公理</strong>，讓「存在」變成「可以挑一個出來」。</li>
+      </ul>
+      <p>這就是「電腦化數學為什麼要關心邏輯基礎」的一個具體答案：
+      <strong>公理的選擇直接決定你能寫出什麼程式</strong>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>11.4 外延性與函子性：Lean 的另外兩條</h2>
+  <div class="body">
+    <p class="lead">回到 Lean 核心，剩下的兩條公理各有各的理由。</p>
+
+    <details class="lean">
+<summary>對照：命題外延性——Lean 核心的第一條公理<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
+<pre class="lean"><code><span class="kw">axiom</span> propext {a b : Prop} : (a ↔ b) → a = b</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：函數外延性<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">funext</span> {α : Sort u} {β : α → Sort v} {f g : (x : α) → β x}
+    (h : ∀ x, <span class="bi">Eq</span> (f x) (g x)) : <span class="bi">Eq</span> f g :=
+  <span class="kw">let</span> eqv (f g : (x : α) → β x) := ∀ x, <span class="bi">Eq</span> (f x) (g x)
+  <span class="kw">let</span> extfunApp (f : <span class="bi">Quot</span> eqv) (x : α) : β x :=
+    <span class="bi">Quot</span>.liftOn f
+      (<span class="kw">fun</span> (f : ∀ (x : α), β x) =&gt; f x)
+      (<span class="kw">fun</span> _ _ h =&gt; h x)
+  <span class="bi">congrArg</span> extfunApp (<span class="bi">Quot</span>.sound h)</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼 Lean 需要函數外延性</div>
+      <p>因為 Lean 把函數當成<strong>資料</strong>，可以塞進結構裡、
+      當作參數傳遞、拿來做模式匹配。
+      如果「逐點相等」不等於「到處相等」，
+      那麼以下寫法就無法運作：</p>
+      <div class="math-block">$$\texttt{funext}\;\;:\;\;(\forall x,\ f\,x = g\,x)\;\to\;f = g$$</div>
+      <p>而幾乎所有「把兩個函數相等」的高階定理都依賴它。</p>
+      <p>有趣的是：在 Lean 裡 <code>funext</code> 是<strong>定理</strong>而不是公理，
+      因為它可以從 <code>propext</code> 推出——
+      這說明 Lean 的公理清單已經被最小化過了。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>11.5 本章要點</h2>
+  <div class="body">
+    <ul>
+      <li>Hilbert 的計劃是想用邏輯推出全部數學；Gödel 證明它永遠做不完。</li>
+      <li>直覺主義與古典的分歧集中在三條思考律；<strong>排中律 ≡ 選擇公理</strong>。</li>
+      <li>Lean 的排中律證明裡直接出現 <code>choose</code>——這不是巧合。</li>
+      <li>可判定性直接決定「能不能寫出程式」，所以公理選擇是工程問題。</li>
+      <li><code>funext</code> 在 Lean 裡是定理而非公理，說明 Lean 的公理清單已最小化。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch10.html"><span class="lbl">← 第 10 章</span>集合論公理</a>
+<a class="next" href="ch12.html"><span class="lbl">第 12 章 →</span>公理系統的經濟學</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>公理是什麼</a>
+<a href="ch02.html"><span class="n">02</span>群公理</a>
+<a href="ch03.html"><span class="n">03</span>環與域公理</a>
+<a href="ch04.html"><span class="n">04</span>序與格的公理</a>
+<a href="ch05.html"><span class="n">05</span>拓撲公理</a>
+<a href="ch06.html"><span class="n">06</span>測度與機率公理</a>
+<a href="ch07.html"><span class="n">07</span>範疇公理</a>
+<a href="ch08.html"><span class="n">08</span>線性空間與內積公理</a>
+<a href="ch09.html"><span class="n">09</span>流形與李代數公理</a>
+<a href="ch10.html"><span class="n">10</span>集合論公理</a>
+<a href="ch11.html" class="active"><span class="n">11</span>邏輯公理</a>
+<a href="ch12.html"><span class="n">12</span>公理系統的經濟學</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

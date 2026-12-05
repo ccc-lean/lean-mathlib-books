@@ -3,49 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>伽瑪瓦理論</title>
+<title>伽羅瓦理論</title>
 <meta name="description" content="從根的對稱性到域的對應">
 <link rel="stylesheet" href="../common.css">
-<style>
-.hero{text-align:center;padding:2.6rem 1.2rem 1.8rem;border:1px solid var(--line);
-  border-radius:14px;background:var(--panel);margin-bottom:1.6rem}
-.hero h2{margin:0 0 .45rem;font-size:1.9rem;letter-spacing:.01em}
-.hero .tagline{color:var(--muted);font-size:1.02rem;margin:0 0 1.1rem}
-.hero .math{font-size:1.05rem;color:var(--accent);margin:.6rem 0 1.1rem}
-.hero .row{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:.4rem}
-
-.lead-in{max-width:44em;margin:0 auto 1.6rem;font-size:1.04rem}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:1rem;
-  max-width:1180px;margin:0 auto}
-a.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;
-  background:var(--bg);overflow:hidden;transition:border-color .15s,box-shadow .15s;
-  text-decoration:none;color:inherit}
-a.card:hover{border-color:var(--accent);box-shadow:var(--shadow)}
-.card-head{display:flex;align-items:baseline;gap:.55rem;padding:.65rem .9rem;
-  background:var(--panel);border-bottom:1px solid var(--line)}
-.card-head .n{font-family:"JetBrains Mono",Menlo,monospace;font-size:.72rem;color:var(--muted)}
-.card-head .t{font-weight:700;font-size:.98rem;font-family:"Noto Sans TC","PingFang TC",sans-serif}
-.card-body{padding:.75rem .9rem;flex:1;font-size:.88rem;
-  font-family:"Noto Sans TC","PingFang TC",sans-serif;line-height:1.7}
-.card-foot{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;
-  padding:.5rem .9rem;border-top:1px solid var(--line);background:var(--panel);
-  font-family:"Noto Sans TC","PingFang TC",sans-serif;font-size:.76rem;color:var(--muted)}
-.card-foot .go{margin-left:auto;color:var(--accent)}
-a.card:hover .card-foot .go{text-decoration:underline}
-
-.howto{max-width:52em;margin:2rem auto 0;border:1px solid var(--line);border-radius:12px;
-  background:var(--panel);padding:1.1rem 1.3rem}
-.howto h3{margin:.1rem 0 .6rem;font-size:1rem;font-family:"Noto Sans TC","PingFang TC",sans-serif}
-.howto ul{margin:.3rem 0;padding-left:1.3rem}
-.howto li{margin:.3rem 0;font-size:.93rem}
-@media(max-width:640px){.hero h2{font-size:1.35rem}}
-</style>
 <script src="../common.js" defer></script>
 </head>
 <body>
 
 <header>
-  <h1>伽瑪瓦理論</h1>
+  <h1>伽羅瓦理論</h1>
   <span class="sub">從根的對稱性到域的對應</span>
   <span class="spacer"></span>
   <a class="btn" href="../index.html">全部書籍</a>
@@ -59,7 +25,7 @@ a.card:hover .card-foot .go{text-decoration:underline}
 
 <section class="sec" id="intro">
   <div class="hero">
-    <h2>伽瑪瓦理論</h2>
+    <h2>伽羅瓦理論</h2>
     <p class="tagline">解方程的問題，被翻譯成了計數子群的問題。</p>
     <div class="math">$$\mathrm{Gal}(L/K) \;\cong\; \bigl\{H \le \mathrm{Gal}(L/K)\bigr\}^{\mathrm{op}} \;\longleftrightarrow\; \bigl\{K \subseteq M \subseteq L\bigr\}$$</div>
     <div class="row">
@@ -79,9 +45,9 @@ a.card:hover .card-foot .go{text-decoration:underline}
   <div class="box note">
     <div class="hd">這本書的三個特點</div>
     <ol style="margin:.2rem 0 0">
-      <li><strong>證明給你看。</strong>Artin 引理（用 Vandermonde 行列式）與伽瑪瓦基本定理在第 3、4 章逐步推導，每一步都標明用到了哪一條引理；不是「可以證明」的敷衍。</li>
+      <li><strong>證明給你看。</strong>Artin 引理（用 Vandermonde 行列式）與伽羅瓦基本定理在第 3、4 章逐步推導，每一步都標明用到了哪一條引理；不是「可以證明」的敷衍。</li>
       <li><strong>不只是五次的悲劇。</strong>這本書把「準可解性定理」當成主線：Abel–Ruffini 只是它的推論，而不是它的全部內容。</li>
-      <li><strong>專業但不封閉。</strong>有限域上的循環群、Kummer 理論、Krull 拓撲與絕對伽瑪瓦群都有專章，附錄 A 則把整個 mathlib 的伽瑪瓦 API 整理成一張地圖。</li>
+      <li><strong>專業但不封閉。</strong>有限域上的循環群、Kummer 理論、Krull 拓撲與絕對伽羅瓦群都有專章，附錄 A 則把整個 mathlib 的伽羅瓦 API 整理成一張地圖。</li>
     </ol>
   </div>
 
@@ -99,73 +65,73 @@ a.card:hover .card-foot .go{text-decoration:underline}
 </section>
 
 <section class="sec" id="chapters">
-  <h2>章節 <span class="tag">13 章</span></h2>
+  <h2>章節 13 章</h2>
   <div class="body">
     <p>建議從第 1 章一路讀下來；如果只想快速看過全貌，第 3 章（Artin 引理與基本定理）、第 6 章（準可解性）、第 7 章（Abel–Ruffini）是三個關鍵點。</p>
     <div class="cards">
   <a class="card" href="ch01.html">
-    <div class="card-head"><span class="n">01</span><span class="t">伽瑪瓦的問題</span></div>
-    <p>伽瑪瓦理論處理的是同一個問題：用根式解多項式方程，需要什麼條件？</p>
+    <div class="card-head"><span class="n">01</span><span class="t">伽羅瓦的問題</span></div>
+    <div class="card-body">伽羅瓦理論處理的是同一個問題：用根式解多項式方程，需要什麼條件？</div>
     <div class="card-foot"><span class="d">從「找公式」到「找對稱性」：一次翻譯，改變了整個問題的形狀。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch02.html">
     <div class="card-head"><span class="n">02</span><span class="t">域與擴張</span></div>
-    <p>伽瑪瓦理論的舞台是域：一個可以加、可以乘、每個非零元素都可以除的交換環。</p>
+    <div class="card-body">伽羅瓦理論的舞台是域：一個可以加、可以乘、每個非零元素都可以除的交換環。</div>
     <div class="card-foot"><span class="d">把「添加元素」形式化：最小多項式、次數、塔公式、單元素生成。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch03.html">
     <div class="card-head"><span class="n">03</span><span class="t">可分性與分裂域</span></div>
-    <p>不是所有多項式都值得研究：$x^2-1$ 在特徵 $2$ 的域裡是 $(x-1)^2$，它的「兩個根」其實是一個。</p>
+    <div class="card-body">不是所有多項式都值得研究：$x^2-1$ 在特徵 $2$ 的域裡是 $(x-1)^2$，它的「兩個根」其實是一個。</div>
     <div class="card-foot"><span class="d">什麼是「好」的根？形式導數、分裂域的正規性與 Artin 引理。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch04.html">
-    <div class="card-head"><span class="n">04</span><span class="t">伽瑪瓦對應</span></div>
-    <p>伽瑪瓦對應說的是：中間域與 Galois 群的子群一對一對應，而且序相反。</p>
+    <div class="card-head"><span class="n">04</span><span class="t">伽羅瓦對應</span></div>
+    <div class="card-body">伽羅瓦對應說的是：中間域與 Galois 群的子群一對一對應，而且序相反。</div>
     <div class="card-foot"><span class="d">基本定理的完整證明：子群 ↔ 中間域，序反且互逆。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch05.html">
     <div class="card-head"><span class="n">05</span><span class="t">可解群</span></div>
-    <p>「可解」的意思是：群可以一層一層地拆下去，每一層的商群都是交換群。</p>
+    <div class="card-body">「可解」的意思是：群可以一層一層地拆下去，每一層的商群都是交換群。</div>
     <div class="card-foot"><span class="d">導出群列：把「可解」定義成一個可以計算的物件。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch06.html">
     <div class="card-head"><span class="n">06</span><span class="t">準可解性定理</span></div>
-    <p>「用根式解」必須被定義得夠精確，否則定理就是空話。</p>
+    <div class="card-body">「用根式解」必須被定義得夠精確，否則定理就是空話。</div>
     <div class="card-foot"><span class="d">根式塔的精確定義，與「Galois 群可解」的等價。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch07.html">
     <div class="card-head"><span class="n">07</span><span class="t">Abel–Ruffini</span></div>
-    <p>Abel–Ruffini 說的不是「五次方程解不出」，而是「一般五次方程沒有一個只含參數與根式的公式」。</p>
+    <div class="card-body">Abel–Ruffini 說的不是「五次方程解不出」，而是「一般五次方程沒有一個只含參數與根式的公式」。</div>
     <div class="card-foot"><span class="d">為什麼 $S_5$ 不可解，以及五次方程為什麼無解。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch08.html">
     <div class="card-head"><span class="n">08</span><span class="t">三次與四次方程</span></div>
-    <p>把 Cardano 公式從頭推一遍，並看清它的每一步在群論裡是什麼。</p>
+    <div class="card-body">把 Cardano 公式從頭推一遍，並看清它的每一步在群論裡是什麼。</div>
     <div class="card-foot"><span class="d">Cardano 公式、casus irreducibilis 與 Ferrari 的預解式。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch09.html">
-    <div class="card-head"><span class="n">09</span><span class="t">伽瑪瓦群是置換群</span></div>
-    <p>Galois 群不只是一個抽象的群：它作用在多項式的根上，因此是一個置換群。</p>
+    <div class="card-head"><span class="n">09</span><span class="t">伽羅瓦群是置換群</span></div>
+    <div class="card-body">Galois 群不只是一個抽象的群：它作用在多項式的根上，因此是一個置換群。</div>
     <div class="card-foot"><span class="d">傳遞作用、判別式與 $S_n$ 的正規子群。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch10.html">
     <div class="card-head"><span class="n">10</span><span class="t">函數域與 Kummer 理論</span></div>
-    <p>到目前為止我們只處理代數擴張。函數域（例如 $\mathbb{Q}(t)$）把事情推向了新的層次。</p>
+    <div class="card-body">到目前為止我們只處理代數擴張。函數域（例如 $\mathbb{Q}(t)$）把事情推向了新的層次。</div>
     <div class="card-foot"><span class="d">超越擴張、超越基，以及用根式定理把 $K^*/K^{*n}$ 與單位根配對。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch11.html">
-    <div class="card-head"><span class="n">11</span><span class="t">有限域與無窮伽瑪瓦</span></div>
-    <p>有限域是 Galois 理論最乾淨的實驗室：它的 Galois 群永遠是循環群。</p>
+    <div class="card-head"><span class="n">11</span><span class="t">有限域與無窮伽羅瓦</span></div>
+    <div class="card-body">有限域是 Galois 理論最乾淨的實驗室：它的 Galois 群永遠是循環群。</div>
     <div class="card-foot"><span class="d">有限域上的循環 Galois 群、Frobenius，以及 Krull 拓撲。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="appA.html">
-    <div class="card-head"><span class="n">A</span><span class="t">mathlib 伽瑪瓦 API 導覽</span></div>
-    <p>這一章把整本書的數學對照到 mathlib 的具體檔案與宣告名。</p>
+    <div class="card-head"><span class="n">A</span><span class="t">mathlib 伽羅瓦 API 導覽</span></div>
+    <div class="card-body">這一章把整本書的數學對照到 mathlib 的具體檔案與宣告名。</div>
     <div class="card-foot"><span class="d">把整個 mathlib 的 Galois 開發整理成一張可查的地圖。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="appB.html">
     <div class="card-head"><span class="n">B</span><span class="t">進階主題與文獻</span></div>
-    <p>伽瑪瓦理論把「對稱」從幾何帶回了代數；而符號理論是它最深刻的延伸。</p>
+    <div class="card-body">伽羅瓦理論把「對稱」從幾何帶回了代數；而符號理論是它最深刻的延伸。</div>
     <div class="card-foot"><span class="d">符號、特設群、局部域、類域論，以及延伸閱讀。</span><span class="go">開始閱讀 →</span></div>
   </a>
     </div>
@@ -173,7 +139,7 @@ a.card:hover .card-foot .go{text-decoration:underline}
 </section>
 
 <section class="sec" id="stack">
-  <h2>這本書站在什麼基礎上 <span class="tag">形式化</span></h2>
+  <h2>這本書站在什麼基礎上 形式化</h2>
   <div class="body">
 <p>本書假設你已知：群的運算律、子群與正規子群、陪集定理（Lagrange）、群作用與軌道–穩定子定理；以及環、域、理想的基本概念。
 在本書系列的《代數學》中，這些分別是第 1～4 章與第 5 章的內容。</p><p>需要的另外一件事是<strong>線性代數</strong>：向量空間、基、維數、有限維向量空間上的線性映射。只用到最基本的那一層（第 4 章的 Artin 引理會用到 Vandermonde 行列式）。</p><p>第 1 章不需要任何預備知識——它是問題的歷史與動機，可以直接讀。</p>
@@ -184,22 +150,22 @@ a.card:hover .card-foot .go{text-decoration:underline}
 </main>
 
 <aside class="side">
-  <h3>目錄</h3>
+  <h3>本書目錄</h3>
   <nav class="toc" id="toc"></nav>
   <hr>
   <h3>全部章節</h3>
-  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>伽瑪瓦的問題</a>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>伽羅瓦的問題</a>
 <a href="ch02.html"><span class="n">02</span>域與擴張</a>
 <a href="ch03.html"><span class="n">03</span>可分性與分裂域</a>
-<a href="ch04.html"><span class="n">04</span>伽瑪瓦對應</a>
+<a href="ch04.html"><span class="n">04</span>伽羅瓦對應</a>
 <a href="ch05.html"><span class="n">05</span>可解群</a>
 <a href="ch06.html"><span class="n">06</span>準可解性定理</a>
 <a href="ch07.html"><span class="n">07</span>Abel–Ruffini</a>
 <a href="ch08.html"><span class="n">08</span>三次與四次方程</a>
-<a href="ch09.html"><span class="n">09</span>伽瑪瓦群是置換群</a>
+<a href="ch09.html"><span class="n">09</span>伽羅瓦群是置換群</a>
 <a href="ch10.html"><span class="n">10</span>函數域與 Kummer 理論</a>
-<a href="ch11.html"><span class="n">11</span>有限域與無窮伽瑪瓦</a>
-<a href="appA.html"><span class="n">A</span>mathlib 伽瑪瓦 API 導覽</a>
+<a href="ch11.html"><span class="n">11</span>有限域與無窮伽羅瓦</a>
+<a href="appA.html"><span class="n">A</span>mathlib 伽羅瓦 API 導覽</a>
 <a href="appB.html"><span class="n">B</span>進階主題與文獻</a></nav>
   <hr>
   <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>

@@ -1,0 +1,99 @@
+<section class="sec" id="s1">
+  <h2>1.1 為什麼需要範疇 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「有哪些東西、它們之間怎麼連」抽出來研究。</p>
+
+    <div class="box note">
+      <div class="hd">範疇論的提問方式</div>
+      <p>代數學常問「這個結構有什麼性質」；
+      範疇論換問「這個結構<strong>忽略內部細節</strong>之後，
+      它的<strong>映射之間</strong>有什麼性質」。</p>
+      <p>于是群、環、向量空間只是「有某些映射的東西」，
+      而映射之間的映射（函子）才是主角。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（quiver，箭袋）</div>
+      <p>一個類型 $V$ 上的箭袋（quiver）給每一對頂點 $(a,b)$ 一個類型 $a\to b$，
+      稱為從 $a$ 到 $b$ 的箭。</p>
+    </div>
+
+    {{lean:quiver|對照：箭袋——只有「箭的種類」，還沒有複合與單位}}
+
+    <div class="box note">
+      <div class="hd">為什麼先講箭袋</div>
+      <p>箭袋是範疇的「骨架」：它只說明有哪些箭，
+      卻不說箭如何複合。
+      範疇就是在箭袋上再加上<strong>單位</strong>與<strong>複合</strong>，
+      並要求它們滿足兩條公理。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>1.2 範疇的資料與公理 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:category_struct|對照：CategoryStruct——範疇的資料部分：單位與複合}}
+
+    {{lean:category|對照：Category——加上兩條公理：單位律與結合律}}
+
+    <div class="box def">
+      <div class="hd">定義（範疇）</div>
+      <p>一個範疇 $\mathcal C$ 由下列資料組成：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>對象的類型 $\mathrm{Ob}(\mathcal C)$；</li>
+        <li>對每對 $X,Y$ 一個同型集合 $\mathcal C(X,Y)$；</li>
+        <li>每個 $X$ 一個恆等映射 $\mathrm{id}_X \in \mathcal C(X,X)$；</li>
+        <li>每個 $f\in\mathcal C(X,Y)$、$g\in\mathcal C(Y,Z)$ 一個複合 $g\circ f\in\mathcal C(X,Z)$。</li>
+      </ul>
+      <p>公理只有三條：$\mathrm{id}_X\circ f=f$、$f\circ\mathrm{id}_Y=f$、$(h\circ g)\circ f=h\circ(g\circ f)$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Lean 的寫法：先資料、後公理</div>
+      <p>mathlib 把範疇拆成兩層：<code>CategoryStruct</code> 只放資料，
+      <code>Category</code> 再放公理。
+      這樣做的好處是：某些構造（例如「箭袋的對偶」）只需要資料層。</p>
+      <p>另外注意 <code>id</code> 與 <code>comp</code> 是<strong>欄位</strong>，
+      不是獨立的函式；這讓「從一個範疇建另一個」時可以逐欄複製。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>Lean 用<strong>箭頭方向</strong>的慣例：<code>f ≫ g</code> 表示「先 $f$ 後 $g$」。
+      數學書寫常見的 $g\circ f$（先 $g$ 後 $f$）恰好相反，
+      讀 mathlib 原始碼時務必先確認方向。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>1.3 對偶：把箭頭反過來 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">對偶範疇</div>
+      <p>把每個箭頭反向、複合順序反轉，就得到對偶範疇 $\mathcal C^{\mathrm{op}}$。
+      幾乎所有範疇論的定義都成對出現，
+      因為對偶是範疇論最基礎的對稱性。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>對偶不總是「同一個範疇」：$X\to Y$ 在對偶裡是 $Y\to X$，
+      連帶著$\mathcal C(X,Y)$ 變成 $\mathcal C^{\mathrm{op}}(Y,X)$。
+      因此「原范畴有極限」與「對偶有餘極限」是同一件事。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>1.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>箭袋 = 只有箭；範疇 = 箭袋 + 單位 + 複合 + 三條公理。</li>
+      <li>mathlib 把資料與公理拆成 <code>CategoryStruct</code> 與 <code>Category</code>。</li>
+      <li>複合方向：<code>f ≫ g</code> 是「先 $f$ 後 $g$」。</li>
+      <li>對偶把箭頭反向，是範疇論的基本對稱性。</li>
+    </ul>
+  </div>
+</section>

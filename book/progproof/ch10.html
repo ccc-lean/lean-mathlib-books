@@ -33,7 +33,7 @@
     <p class="lead">沒有副作用的函數最好推理；必要的副作用要有明確介面。</p>
 
     <details class="lean">
-<summary>對照：Monad 類——把「带回傳值的程式」抽象成一個型別<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<summary>對照：Monad 類——把「带回傳值的程式」抽象成一個型別<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
 <pre class="lean"><code><span class="kw">class</span> <span class="bi">Monad</span> (m : Type u → Type v) : Type (<span class="bi">max</span> (u+<span class="num">1</span>) v) extends <span class="bi">Applicative</span> m, <span class="bi">Bind</span> m <span class="kw">where</span>
   <span class="bi">map</span>      f x := <span class="bi">bind</span> x (<span class="bi">Function</span>.comp <span class="bi">pure</span> f)
   <span class="bi">seq</span>      f x := <span class="bi">bind</span> f <span class="kw">fun</span> y =&gt; <span class="bi">Functor</span>.<span class="bi">map</span> y (x ())
@@ -42,7 +42,7 @@
 </details>
 
     <details class="lean">
-<summary>對照：Functor——在上下文中映射函數<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<summary>對照：Functor——在上下文中映射函數<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
 <pre class="lean"><code><span class="kw">class</span> <span class="bi">Functor</span> (f : Type u → Type v) : Type (<span class="bi">max</span> (u+<span class="num">1</span>) v) <span class="kw">where</span>
   <span class="cm">/--</span>
   <span class="bi">Applies</span> a function inside a functor. <span class="bi">This</span> is used to overload the `&lt;$&gt;` operator.
@@ -98,7 +98,7 @@ the function to occur prior to those that produce the argument value.
   <h2>10.2 常見的幾種效應 <span class="tag">核心</span></h2>
   <div class="body">
     <details class="lean">
-<summary>對照：Except——攜帶錯誤訊息的結果型別<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<summary>對照：Except——攜帶錯誤訊息的結果型別<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
 <pre class="lean"><code><span class="bi">inductive</span> <span class="bi">Except</span> (ε : Type u) (α : Type v) <span class="kw">where</span>
   <span class="cm">/-- A failure value of type `ε` -/</span>
   | error : ε → <span class="bi">Except</span> ε α
@@ -109,12 +109,12 @@ the function to occur prior to those that produce the argument value.
 </details>
 
     <details class="lean">
-<summary>對照：Id——恆等 monad，把「程式」與「值」分開的骨架<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Control/Id.lean" target="_blank" rel="noopener">lean/Init/Control/Id.lean</a></summary>
+<summary>對照：Id——恆等 monad，把「程式」與「值」分開的骨架<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Control/Id.lean" target="_blank" rel="noopener">lean/Init/Control/Id.lean</a></summary>
 <pre class="lean"><code>@[expose, implicit_reducible] <span class="kw">def</span> <span class="bi">Id</span> (type : Type u) : Type u := type</code></pre>
 </details>
 
     <details class="lean">
-<summary>對照：StateT——把狀態與效果綁在一起<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Control/State.lean" target="_blank" rel="noopener">lean/Init/Control/State.lean</a></summary>
+<summary>對照：StateT——把狀態與效果綁在一起<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Control/State.lean" target="_blank" rel="noopener">lean/Init/Control/State.lean</a></summary>
 <pre class="lean"><code>@[expose, implicit_reducible] <span class="kw">def</span> <span class="bi">StateT</span> (σ : Type u) (m : Type u → Type v) (α : Type u) : Type (max u v) :=
   σ → m (α × σ)</code></pre>
 </details>

@@ -1,0 +1,96 @@
+<section class="sec" id="s1">
+  <h2>5.1 同構 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">範疇裡的「可逆箭頭」。</p>
+
+    {{lean:iso|對照：同構——有逆箭頭的箭頭}}
+
+    {{lean:iso_symm|對照：逆箭頭}}
+
+    {{lean:iso_trans|對照：同構的複合仍是同構}}
+
+    <div class="box def">
+      <div class="hd">定義（同構）</div>
+      <p>箭頭 $f:X\to Y$ 是同構，若存在 $g:Y\to X$ 使得
+      $g\circ f=\mathrm{id}_X$ 且 $f\circ g=\mathrm{id}_Y$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">與集合論的差別</div>
+      <p>在集合論中，可逆函數是<strong>雙射</strong>；
+      在範疇論中，同構是<strong>雙向都有逆</strong>——
+      這比「有逆」更強（有些範疇裡「有右逆」不等於「有左逆」）。</p>
+      <p>這就是為什麼 mathlib 要區分
+      <code>IsMono</code>／<code>IsSplitMono</code>／<code>IsIso</code>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>5.2 滿射與單射 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:epi|對照：滿射——右可消去}}
+
+    {{lean:mono|對照：單射——左可消去}}
+
+    <div class="box note">
+      <div class="hd">消去律版本的定義</div>
+      <p>$f$ 是滿射，若對所有 $g,h:Y\to Z$，
+      $f\circ g=f\circ h\Rightarrow g=h$；
+      單射則是 $g\circ f=h\circ f\Rightarrow g=h$。</p>
+      <p>這個定義的好處是：它<strong>只用到範疇的結構</strong>，
+      不需要提到任何「元素」。</p>
+    </div>
+
+    {{lean:split_epi|對照：分裂滿射——有右逆的滿射}}
+
+    {{lean:split_mono|對照：分裂單射——有左逆的單射}}
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>分裂滿射<strong>不必</strong>是同構：
+      例如整數上的「乘 $2$」是分裂滿射（以除 $2$ 為右逆），
+      但不是同構（乘 $2$ 沒有左逆）。</p>
+      <p>在集合論中不會發生這種事，
+      因為雙射有唯一的逆；範疇論裡則不然。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>5.3 範疇等價 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:equivalence|對照：範疇等價——兩個方向的函子，合成後是自然同構}}
+
+    {{lean:equivalence_mk|對照：由自然同構造出範疇等價}}
+
+    <div class="box def">
+      <div class="hd">定義（範疇等價）</div>
+      <p>$\mathcal C\simeq\mathcal D$ 若存在函子
+      $F:\mathcal C\to\mathcal D$、$G:\mathcal D\to\mathcal C$，
+      使得 $G\bullet F\cong\mathrm{id}_\mathcal C$、
+      $F\bullet G\cong\mathrm{id}_\mathcal D$（自然同構）。</p>
+    </div>
+
+    {{lean:fully_faithful|對照：完全忠實——每個同型集合的映射都是雙射}}
+
+    <div class="box note">
+      <div class="hd">等價 vs 同構</div>
+      <p>範疇等價比範疇同構弱，但保留了幾乎所有結構：
+      等價的範疇有相同的極限、餘極限、伴隨等。</p>
+      <p>例子：$\mathbf{Set}$ 與任何「集合的骨架」等價；
+      $\mathbf{Grp}$ 與其對偶不一般價，但 $\mathbf{Ab}$ 與 $\mathbf{Ab}^{\mathrm{op}}$ 等價。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>5.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>同構 = 雙向有逆；滿射／單射用消去律定義。</li>
+      <li>分裂滿／單射不等於同構。</li>
+      <li>範疇等價 = 雙向函子 + 自然同構；比同構弱但保留結構。</li>
+    </ul>
+  </div>
+</section>

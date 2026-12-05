@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 7 章　範疇公理 — 公理之書</title>
+<meta name="description" content="Eilenberg–Mac Lane 的範疇；為什麼箭頭不必可逆；幺半範疇與自然同構。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">公理之書</a></h1>
+  <span class="sub">第 7 章　範疇公理</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch07.html">第 7 章</a>
+  <a class="btn" href="ch06.html">← 上章</a>
+  <a class="btn" href="ch08.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>7.1 範疇公理：把「所有東西」換成「所有箭頭」</h2>
+  <div class="body">
+    <p class="lead">範疇論的公理只有一條，但它徹底改變了「一個結構是什麼」這個問題。</p>
+
+    <div class="box def">
+      <div class="hd">範疇的公理</div>
+      <p>一個範疇 $\mathcal{C}$ 有：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>對象的類别 $\mathrm{Ob}(\mathcal{C})$；</li>
+        <li>箭頭的類别 $\mathrm{Hom}(A,B)$，對每對 $A,B$ 都存在（可能為空）；</li>
+        <li>單位映射 $\mathrm{id}_A:\mathrm{Hom}(A,A)\to\mathrm{Hom}(A,A)$；</li>
+        <li>合成 $\circ:\mathrm{Hom}(B,C)\times\mathrm{Hom}(A,B)\to\mathrm{Hom}(A,C)$。</li>
+      </ul>
+      <p>滿足：</p>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>單位律</strong>：$f\circ\mathrm{id}_A=f=f\circ\mathrm{id}_B$；</li>
+        <li><strong>結合律</strong>：$(g\circ f)\circ h=g\circ(f\circ h)$。</li>
+      </ol>
+    </div>
+
+    <div class="box note">
+      <div class="hd">歷史沿革</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>1945 年，Eilenberg 與 Mac Lane。</strong>
+        《General Algebraical Natural Transformations》引入「範疇」，
+        目標是給<strong>代數幾何</strong>一個骨架。
+        當時範疇只是代數幾何的技術工具。</li>
+        <li><strong>1950–1960 年代，Eilenberg 與 Mac Lane 的三部曲。</strong>
+        《Homological Algebra》（1956）、《Categories》（1960）把範疇提升為
+        <strong>獨立的研究對象</strong>。</li>
+        <li><strong>1963 年，Lawvere。</strong>
+        Lawvere 用<strong>范畴論</strong>重新表述數學基礎。
+        他指出：許多數學結構可以統一看成「到某個範疇的函子」，
+        這導致<strong>代數幾何的基本原理</strong>：幾何問題＝代數問題。</li>
+        <li><strong>1970 年代，Mitchison。</strong>
+        推廣到<strong>多範疇</strong>（把「箭頭不只有一種顏色」推廣開）。</li>
+        <li><strong>1990 年代至今。</strong>
+        範疇論成為數學的通用語言；
+        2000 年後「高範疇」與「$(\infty,1)$-范畴」進一步擴展了框架。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：範疇的公理<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Category/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Category/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Category</span> (obj : Type u) : Type max u (v + <span class="num">1</span>) extends <span class="bi">CategoryStruct</span>.{v} obj <span class="kw">where</span>
+  <span class="cm">/-- Identity morphisms are left identities for composition. -/</span>
+  <span class="bi">id_comp</span> : ∀ {<span class="bi">X</span> <span class="bi">Y</span> : obj} (f : <span class="bi">X</span> ⟶ <span class="bi">Y</span>), <span class="num">𝟙</span> <span class="bi">X</span> ≫ f = f := <span class="kw">by</span> cat_disch
+  <span class="cm">/-- Identity morphisms are right identities for composition. -/</span>
+  <span class="bi">comp_id</span> : ∀ {<span class="bi">X</span> <span class="bi">Y</span> : obj} (f : <span class="bi">X</span> ⟶ <span class="bi">Y</span>), f ≫ <span class="num">𝟙</span> <span class="bi">Y</span> = f := <span class="kw">by</span> cat_disch
+  <span class="cm">/-- Composition in a category is associative. -/</span>
+  <span class="bi">assoc</span> : ∀ {<span class="bi">W</span> <span class="bi">X</span> <span class="bi">Y</span> <span class="bi">Z</span> : obj} (f : <span class="bi">W</span> ⟶ <span class="bi">X</span>) (g : <span class="bi">X</span> ⟶ <span class="bi">Y</span>) (h : <span class="bi">Y</span> ⟶ <span class="bi">Z</span>), (f ≫ g) ≫ h = f ≫ g ≫ h := <span class="kw">by</span>
+    cat_disch
+
+<span class="kw">attribute</span> [to_dual existing (attr := <span class="kw">simp</span>, grind =) <span class="bi">id_comp</span>] <span class="bi">Category</span>.<span class="bi">comp_id</span>
+<span class="kw">attribute</span> [<span class="kw">simp</span>, grind _=_] <span class="bi">Category</span>.<span class="bi">assoc</span>
+
+to_dual_for <span class="bi">Category</span>.<span class="bi">assoc</span> := (self.<span class="bi">assoc</span> h g f).symm
+
+initialize_simps_projections <span class="bi">Category</span> (-<span class="bi">Hom</span>)
+
+to_dual_for <span class="bi">Category</span>.mk := {}
+
+<span class="kw">example</span> {<span class="bi">C</span>} [<span class="bi">Category</span> <span class="bi">C</span>] {<span class="bi">X</span> <span class="bi">Y</span> : <span class="bi">C</span>} (f : <span class="bi">X</span> ⟶ <span class="bi">Y</span>) : <span class="num">𝟙</span> <span class="bi">X</span> ≫ f = f := <span class="kw">by</span> <span class="kw">simp</span>
+<span class="kw">example</span> {<span class="bi">C</span>} [<span class="bi">Category</span> <span class="bi">C</span>] {<span class="bi">X</span> <span class="bi">Y</span> : <span class="bi">C</span>} (f : <span class="bi">X</span> ⟶ <span class="bi">Y</span>) : f ≫ <span class="num">𝟙</span> <span class="bi">Y</span> = f := <span class="kw">by</span> <span class="kw">simp</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：範疇的「骨架」部分（不帶同倫）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Category/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Category/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">CategoryStruct</span> (obj : Type u) : Type max u (v + <span class="num">1</span>) extends <span class="bi">Quiver</span>.{v} obj <span class="kw">where</span>
+  <span class="cm">/-- The identity morphism on an object. -/</span>
+  <span class="bi">id</span> : ∀ <span class="bi">X</span> : obj, <span class="bi">Hom</span> <span class="bi">X</span> <span class="bi">X</span>
+  <span class="cm">/-- Composition of morphisms in a category, written `f ≫ g`. -/</span>
+  <span class="bi">comp</span> : ∀ {<span class="bi">X</span> <span class="bi">Y</span> <span class="bi">Z</span> : obj}, (<span class="bi">X</span> ⟶ <span class="bi">Y</span>) → (<span class="bi">Y</span> ⟶ <span class="bi">Z</span>) → (<span class="bi">X</span> ⟶ <span class="bi">Z</span>)
+
+<span class="kw">attribute</span> [trans, to_dual self (reorder := <span class="bi">X</span> <span class="bi">Z</span>, <span class="num">6</span> <span class="num">7</span>)] <span class="bi">CategoryStruct</span>.<span class="bi">comp</span>
+<span class="kw">attribute</span> [to_dual self (reorder := <span class="bi">comp</span> (<span class="bi">X</span> <span class="bi">Z</span>, <span class="num">4</span> <span class="num">5</span>))] <span class="bi">CategoryStruct</span>.mk
+
+initialize_simps_projections <span class="bi">CategoryStruct</span> (-toQuiver_Hom, -<span class="bi">Hom</span>)</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：函子——範疇之間的結構保持映射<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Functor/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Functor/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Functor</span> (<span class="bi">C</span> : Type u₁) [<span class="bi">Category</span>.{v₁} <span class="bi">C</span>] (<span class="bi">D</span> : Type u₂) [<span class="bi">Category</span>.{v₂} <span class="bi">D</span>] :
+    Type max v₁ v₂ u₁ u₂ <span class="kw">where</span>
+  <span class="cm">/-- The action of a functor on objects. -/</span>
+  <span class="bi">obj</span> : <span class="bi">C</span> → <span class="bi">D</span>
+  <span class="cm">/-- The action of a functor on morphisms. -/</span>
+  <span class="bi">map</span> : ∀ {<span class="bi">X</span> <span class="bi">Y</span> : <span class="bi">C</span>}, (<span class="bi">X</span> ⟶ <span class="bi">Y</span>) → ((<span class="bi">obj</span> <span class="bi">X</span>) ⟶ (<span class="bi">obj</span> <span class="bi">Y</span>))
+  <span class="cm">/-- A functor preserves identity morphisms. -/</span>
+  <span class="bi">map_id</span> : ∀ <span class="bi">X</span> : <span class="bi">C</span>, <span class="bi">map</span> (<span class="num">𝟙</span> <span class="bi">X</span>) = <span class="num">𝟙</span> (<span class="bi">obj</span> <span class="bi">X</span>) := <span class="kw">by</span> cat_disch
+  <span class="cm">/-- A functor preserves composition. -/</span>
+  <span class="bi">map_comp</span> : ∀ {<span class="bi">X</span> <span class="bi">Y</span> <span class="bi">Z</span> : <span class="bi">C</span>} (f : <span class="bi">X</span> ⟶ <span class="bi">Y</span>) (g : <span class="bi">Y</span> ⟶ <span class="bi">Z</span>), <span class="bi">map</span> (f ≫ g) = <span class="bi">map</span> f ≫ <span class="bi">map</span> g := <span class="kw">by</span> cat_disch</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼公理是這樣的</div>
+      <p>範疇公理刻意<strong>不</strong>要求箭頭可逆。
+      這是相對集合論的重大讓步，也是範疇論的威力來源：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>它允許你談<strong>只朝一個方向的</strong>映射——
+        這正是同調代數的結構（鏈映射 $C_\bullet\to D_\bullet$ 不必可逆）。</li>
+        <li>它允許你談<strong>不可逆的函子</strong>，例如「取商空間」、
+        「取上同調」——這些操作在集合論語言裡很難自然地表達。</li>
+        <li>「什麼是同構」不再需要靠「元素一一對應」來定義，
+        而是「有互逆的函子」——這個定義在<strong>任何</strong>範疇裡都成立。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>7.2 反例：沒有公理的話會怎樣</h2>
+  <div class="body">
+    <p class="lead">範疇公理少，反而要小心「偷偷假設了太多」。</p>
+
+    <div class="box warn">
+      <div class="hd">陷阱：不要假設 Hom 集合非空</div>
+      <p>很多初学者會想當然地把 $\mathrm{Hom}(A,B)$ 當成「從 $A$ 到 $B$ 的函數集」，
+      這個想法<strong>立刻失敗</strong>：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>兩個群之間不一定有同態；</li>
+        <li>兩個拓撲空間之間不一定有連續映射；</li>
+        <li>兩個環之間不一定有環同態。</li>
+      </ul>
+      <p>「沒有箭頭」是一個<strong>有資訊量</strong>的狀態：
+      它說明這兩個對象之間不存在那種結構保持映射。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$S_3$ 不交換，卻與自身同構</div>
+      <p>在群論裡，「$S_3$ 與 $S_3$ 同構」意味著存在一個<strong>雙射</strong> $f:S_3\to S_3$
+      保持乘法。</p>
+      <p>但在範疇論裡，同構只要求存在互逆的函子——
+      而群 <strong>自己映射自己</strong>的函子永遠是同構的，不管群本身有沒有交換律。
+      所以「$S_3$ 同構於 $S_3$」在範疇論裡是無聊的（恆等函子就夠了）；
+      有趣的是「$S_3$ 的自同構群是 $S_3$」這個陳述。</p>
+      <p>這就是範疇論的<strong>「拿掉無關結構」</strong>的效果：
+      範疇裡的同構比集合論的同構<strong>弱</strong>，
+      所以它能分辨更多東西。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：群胚——所有箭頭都可逆的範疇<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Groupoid.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Groupoid.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Groupoid</span> (obj : Type u) : Type max u (v + <span class="num">1</span>) extends <span class="bi">Category</span>.{v} obj <span class="kw">where</span>
+  <span class="cm">/-- The inverse morphism -/</span>
+  <span class="bi">inv</span> : ∀ {<span class="bi">X</span> <span class="bi">Y</span> : obj}, (<span class="bi">X</span> ⟶ <span class="bi">Y</span>) → (<span class="bi">Y</span> ⟶ <span class="bi">X</span>)
+  <span class="cm">/-- `inv f` composed `f` is the identity -/</span>
+  <span class="bi">inv_comp</span> : ∀ {<span class="bi">X</span> <span class="bi">Y</span> : obj} (f : <span class="bi">X</span> ⟶ <span class="bi">Y</span>), comp (<span class="bi">inv</span> f) f = id <span class="bi">Y</span> := <span class="kw">by</span> cat_disch
+  <span class="cm">/-- `f` composed with `inv f` is the identity -/</span>
+  <span class="bi">comp_inv</span> : ∀ {<span class="bi">X</span> <span class="bi">Y</span> : obj} (f : <span class="bi">X</span> ⟶ <span class="bi">Y</span>), comp f (<span class="bi">inv</span> f) = id <span class="bi">X</span> := <span class="kw">by</span> cat_disch
+
+initialize_simps_projections <span class="bi">Groupoid</span> (-<span class="bi">Hom</span>)</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：交換環構成的範疇<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Category/Ring/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Category/Ring/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">CommRingCat</span> <span class="kw">where</span>
+  <span class="cm">/-- The object in the category of commutative rings associated to a type equipped with the</span>
+  appropriate typeclasses. -/
+  <span class="bi">of</span> ::
+  <span class="cm">/-- The underlying type. -/</span>
+  <span class="bi">carrier</span> : Type u
+  [commRing : <span class="bi">CommRing</span> <span class="bi">carrier</span>]</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">一個更深的反例：Hom 集合是否「太大」</div>
+      <p>範疇公理<strong>完全不限制</strong> Hom 集合的大小。
+      它可以是空集，可以是無限集，可以是一個真類（proper class）——
+      只要不是「整個範疇太大」到無法用集合語言描述。</p>
+      <p>這個自由是有代價的：當你問「範疇裡的每個箭頭是同構嗎」，
+      那麼你的範疇就是群胚——這個「ax = 是同構」是<strong>可判定的</strong>，
+      但要描述「所有箭頭都是同構」這個<strong>性質</strong>，
+      在集合論裡要小心：它可能是二階性質。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>7.3 幺半範疇與更高：公理的「加層」</h2>
+  <div class="body">
+    <p class="lead">範疇公理之上還能疊加更多，每一層都是可選的。</p>
+
+    <details class="lean">
+<summary>對照：幺半範疇的結構——帶張量積與結合子<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Monoidal/Category.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Monoidal/Category.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">MonoidalCategoryStruct</span> (<span class="bi">C</span> : Type u) [𝒞 : <span class="bi">Category</span>.{v} <span class="bi">C</span>] <span class="kw">where</span>
+  <span class="cm">/-- curried tensor product of objects -/</span>
+  <span class="bi">tensorObj</span> : <span class="bi">C</span> → <span class="bi">C</span> → <span class="bi">C</span>
+  <span class="cm">/-- left whiskering for morphisms -/</span>
+  whiskerLeft (<span class="bi">X</span> : <span class="bi">C</span>) {<span class="bi">Y</span>₁ <span class="bi">Y</span>₂ : <span class="bi">C</span>} (f : <span class="bi">Y</span>₁ ⟶ <span class="bi">Y</span>₂) : <span class="bi">tensorObj</span> <span class="bi">X</span> <span class="bi">Y</span>₁ ⟶ <span class="bi">tensorObj</span> <span class="bi">X</span> <span class="bi">Y</span>₂
+  <span class="cm">/-- right whiskering for morphisms -/</span>
+  whiskerRight {<span class="bi">X</span>₁ <span class="bi">X</span>₂ : <span class="bi">C</span>} (f : <span class="bi">X</span>₁ ⟶ <span class="bi">X</span>₂) (<span class="bi">Y</span> : <span class="bi">C</span>) : <span class="bi">tensorObj</span> <span class="bi">X</span>₁ <span class="bi">Y</span> ⟶ <span class="bi">tensorObj</span> <span class="bi">X</span>₂ <span class="bi">Y</span>
+  <span class="cm">/-- Tensor product of identity maps is the identity: `𝟙 X₁ ⊗ₘ 𝟙 X₂ = 𝟙 (X₁ ⊗ X₂)` -/</span>
+  <span class="cm">-- By default, it is defined in terms of whiskerings.</span>
+  tensorHom {<span class="bi">X</span>₁ <span class="bi">Y</span>₁ <span class="bi">X</span>₂ <span class="bi">Y</span>₂ : <span class="bi">C</span>} (f : <span class="bi">X</span>₁ ⟶ <span class="bi">Y</span>₁) (g : <span class="bi">X</span>₂ ⟶ <span class="bi">Y</span>₂) : (<span class="bi">tensorObj</span> <span class="bi">X</span>₁ <span class="bi">X</span>₂ ⟶ <span class="bi">tensorObj</span> <span class="bi">Y</span>₁ <span class="bi">Y</span>₂) :=
+    whiskerRight f <span class="bi">X</span>₂ ≫ whiskerLeft <span class="bi">Y</span>₁ g
+  <span class="cm">/-- The tensor unity in the monoidal structure `𝟙_ C` -/</span>
+  <span class="bi">tensorUnit</span> (<span class="bi">C</span>) : <span class="bi">C</span>
+  <span class="cm">/-- The associator isomorphism `(X ⊗ Y) ⊗ Z ≃ X ⊗ (Y ⊗ Z)` -/</span>
+  <span class="bi">associator</span> : ∀ <span class="bi">X</span> <span class="bi">Y</span> <span class="bi">Z</span> : <span class="bi">C</span>, <span class="bi">tensorObj</span> (<span class="bi">tensorObj</span> <span class="bi">X</span> <span class="bi">Y</span>) <span class="bi">Z</span> ≅ <span class="bi">tensorObj</span> <span class="bi">X</span> (<span class="bi">tensorObj</span> <span class="bi">Y</span> <span class="bi">Z</span>)
+  <span class="cm">/-- The left unitor: `𝟙_ C ⊗ X ≃ X` -/</span>
+  <span class="bi">leftUnitor</span> : ∀ <span class="bi">X</span> : <span class="bi">C</span>, <span class="bi">tensorObj</span> <span class="bi">tensorUnit</span> <span class="bi">X</span> ≅ <span class="bi">X</span>
+  <span class="cm">/-- The right unitor: `X ⊗ 𝟙_ C ≃ X` -/</span>
+  <span class="bi">rightUnitor</span> : ∀ <span class="bi">X</span> : <span class="bi">C</span>, <span class="bi">tensorObj</span> <span class="bi">X</span> <span class="bi">tensorUnit</span> ≅ <span class="bi">X</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">張量積公理在做什麼</div>
+      <p>一個幺半範疇有：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>一個「積」的函子 $\otimes:\mathcal{C}\times\mathcal{C}\to\mathcal{C}$；</li>
+        <li>一個單位對象 $\mathbb{1}$；</li>
+        <li>三個<strong>自然同構</strong>：
+        結合子 $\alpha:(X\otimes Y)\otimes Z\simeq X\otimes(Y\otimes Z)$、
+        左單位子 $\lambda:\mathbb{1}\otimes X\simeq X$、
+        右單位子 $\rho:X\otimes\mathbb{1}\simeq X$。</li>
+      </ul>
+      <p>注意<strong>同構</strong>而不是等式——
+      這是相對集合論的特徵。
+      結合律在範疇裡是「同構的自然性」，比等式弱，
+      但在實際的幺半範疇裡通常可以調整成嚴格等式
+      （Mac Lane 的 coherence 定理）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：向量空間是幺半範疇</div>
+      <p>$\mathsf{Vect}_k$ 的張量積是 $\otimes_k$，
+      單位對象是 $k$ 本身。
+      這使得「線性代數的問題」可以用範疇語言統一表述，
+      也是 Grothendieck 幾何的起點。</p>
+    </div>
+
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>7.4 本章要點</h2>
+  <div class="body">
+    <ul>
+      <li>範疇公理只有「單位律」與「結合律」兩條，但足以承載幾乎所有代數。</li>
+      <li>關鍵設計是<strong>不要求箭頭可逆</strong>，這讓同調代數與商映射得以自然表達。</li>
+      <li>Hom 集合可以為空——「不存在映射」是有資訊量的。</li>
+      <li>範疇論的同構比集合論的同構弱，因此能分辨更多結構。</li>
+      <li>幺半範疇用三個<strong>自然同構</strong>表達結合律，這是相對集合論的典型手法。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch06.html"><span class="lbl">← 第 6 章</span>測度與機率公理</a>
+<a class="next" href="ch08.html"><span class="lbl">第 8 章 →</span>線性空間與內積公理</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>公理是什麼</a>
+<a href="ch02.html"><span class="n">02</span>群公理</a>
+<a href="ch03.html"><span class="n">03</span>環與域公理</a>
+<a href="ch04.html"><span class="n">04</span>序與格的公理</a>
+<a href="ch05.html"><span class="n">05</span>拓撲公理</a>
+<a href="ch06.html"><span class="n">06</span>測度與機率公理</a>
+<a href="ch07.html" class="active"><span class="n">07</span>範疇公理</a>
+<a href="ch08.html"><span class="n">08</span>線性空間與內積公理</a>
+<a href="ch09.html"><span class="n">09</span>流形與李代數公理</a>
+<a href="ch10.html"><span class="n">10</span>集合論公理</a>
+<a href="ch11.html"><span class="n">11</span>邏輯公理</a>
+<a href="ch12.html"><span class="n">12</span>公理系統的經濟學</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

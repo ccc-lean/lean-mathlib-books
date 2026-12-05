@@ -42,7 +42,7 @@
     </div>
 
     <details class="lean">
-<summary>對照：等價的對稱性<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
+<summary>對照：等價的對稱性<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
 <pre class="lean"><code><span class="kw">theorem</span> <span class="bi">iff_comm</span> : (a ↔ b) ↔ (b ↔ a) := <span class="bi">Iff</span>.<span class="bi">comm</span>
 
 @[<span class="bi">symm</span>] <span class="kw">theorem</span> <span class="bi">And</span>.<span class="bi">symm</span> : a ∧ b → b ∧ a := <span class="kw">fun</span> ⟨ha, hb⟩ =&gt; ⟨hb, ha⟩</code></pre>
@@ -67,7 +67,7 @@
     於是 $\neg p$ 和 $p$ 同時成立——但這不可能，因為真值只有一個。</p>
 
     <details class="lean">
-<summary>對照：命題不可能等價於自己的否定<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
+<summary>對照：命題不可能等價於自己的否定<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
 <pre class="lean"><code><span class="kw">theorem</span> <span class="bi">iff_not_self</span> : ¬(a ↔ ¬a) | <span class="bi">H</span> =&gt; <span class="kw">let</span> f h := <span class="bi">H</span>.<span class="num">1</span> h h; f (<span class="bi">H</span>.<span class="num">2</span> f)</code></pre>
 </details>
 
@@ -114,7 +114,7 @@
     <p>Lean 的排中律長這樣：</p>
 
     <details class="lean">
-<summary>對照：排中律<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
+<summary>對照：排中律<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
 <pre class="lean"><code><span class="kw">theorem</span> <span class="bi">em</span> (p : Prop) : p ∨ ¬p :=
   <span class="kw">let</span> <span class="bi">U</span> (x : Prop) : Prop := x = True ∨ p
   <span class="kw">let</span> <span class="bi">V</span> (x : Prop) : Prop := x = False ∨ p
@@ -190,7 +190,7 @@
     這讓排中律看起來像是可以避免的。真正的分別在無窮處。</p>
 
     <details class="lean">
-<summary>對照：每個命題要嘛等於真、要嘛等於假<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
+<summary>對照：每個命題要嘛等於真、要嘛等於假<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
 <pre class="lean"><code><span class="kw">theorem</span> <span class="bi">propComplete</span> (a : Prop) : a = True ∨ a = False :=
   <span class="kw">match</span> <span class="bi">em</span> a <span class="kw">with</span>
   | <span class="bi">Or</span>.inl ha =&gt; <span class="bi">Or</span>.inl (eq_true ha)
@@ -207,7 +207,7 @@
     <p class="lead">在 Lean 裡，$p \leftrightarrow q$ 不只是「它們真值相同」——它<strong>就是</strong> $p = q$。</p>
 
     <details class="lean">
-<summary>對照：命題的外延公理<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
+<summary>對照：命題的外延公理<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
 <pre class="lean"><code><span class="kw">axiom</span> propext {a b : Prop} : (a ↔ b) → a = b</code></pre>
 </details>
 

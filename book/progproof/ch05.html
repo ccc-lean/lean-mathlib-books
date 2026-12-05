@@ -33,7 +33,7 @@
     <p class="lead">每個命題都能判定——這是 Lean 的預設設定。</p>
 
     <details class="lean">
-<summary>對照：by_cases——依可判定性拆成兩種情形<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
+<summary>對照：by_cases——依可判定性拆成兩種情形<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
 <pre class="lean"><code>@[macro_inline] <span class="kw">def</span> <span class="bi">byCases</span> {q : Sort u} [dec : <span class="bi">Decidable</span> p] (h1 : p → q) (h2 : ¬p → q) : q :=
   <span class="kw">match</span> dec <span class="kw">with</span>
   | isTrue h  =&gt; h1 h

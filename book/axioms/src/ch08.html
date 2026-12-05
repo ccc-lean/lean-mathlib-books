@@ -1,0 +1,182 @@
+<section class="sec" id="s1">
+  <h2>8.1 線性空間公理：八條話說完「向量」</h2>
+  <div class="body">
+    <p class="lead">向量空間是抽象代數裡最簡單也最被低估的結構。</p>
+
+    <div class="box def">
+      <div class="hd">模的公理</div>
+      <p>一個交換加法群 $(M,+)$ 與一個環 $R$，加上一個作用 $R\times M\to M$，滿足：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>分配</strong>：$r\cdot(x+y)=r\cdot x+r\cdot y$，
+        $(r+s)\cdot x=r\cdot x+s\cdot x$；</li>
+        <li><strong>結合</strong>：$(rs)\cdot x=r\cdot(s\cdot x)$；</li>
+        <li><strong>單位</strong>：$1\cdot x=x$。</li>
+      </ul>
+      <p>當 $R$ 本身是<strong>域</strong>時，就叫<strong>向量空間</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要有「模」這一層</div>
+      <p>因為把 $R$ 從域放寬到環，會得到一批<strong>新的</strong>結構：
+      模 $R/I$（商模）、自由模 $R^{(X)}$、投射模、單射模。</p>
+      <p>在向量空間的世界裡，$R$ 是域，所以每個模都是自由模——
+      所有那些微妙的差別都消失了。
+      一旦 $R$ 是環，差別才出現，
+      而這些差別正是同調代數的素材。</p>
+    </div>
+
+    {{lean:ax08_module|對照：模的公理}}
+
+    {{lean:ax08_seminormed|對照：半範數賦值群——向量空間 + 距離}}
+
+    {{lean:ax08_normedspace|對照：賦範數空間}}
+
+    <div class="box note">
+      <div class="hd">歷史沿革</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>1840 年代，Grassmann 與 Hamilton。</strong>
+        「向量」最初只是幾何中的有向線段。Grassmann 的
+        <em>Ausdehnung einer Theorie</em>（1844）是第一部把線性代數
+        從幾何中抽離的著作。</li>
+        <li><strong>1880 年代，Lie 與 Killing。</strong>
+        連續群與其「線性化」——Lie 代數的想法。</li>
+        <li><strong>1900–1910 年代，Emmy Noether。</strong>
+        模的理論成為抽象代數的核心。
+        Noether 證明了 $R$ 上的模分類，本質上是 $R$ 的理想分類。</li>
+        <li><strong>1930–40 年代，Eilenberg 與 Mac Lane。</strong>
+        模與範疇首次被統一：模 $R$ 對應到「從 $R$ 範疇到 $k$-向量空間範疇的
+        左正合函子」，這是 $R$-模的<strong>內在</strong>描述。</li>
+        <li><strong>1950 年代，Dieudonné 與 Bourbaki。</strong>
+         Bourbaki 學派把模的理論系統化，
+        並把<strong>「自由模」</strong>提升為幾乎所有模的源頭。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>8.2 內積公理：把「長度 + 角度」合成一個東西</h2>
+  <div class="body">
+    <p class="lead">內積是把幾何塞回代數的關鍵裝置。</p>
+
+    <div class="box def">
+      <div class="hd">內積空間</div>
+      <p>一個向量空間 $E$ 上的雙線性形式 $\langle\cdot,\cdot\rangle:E\times E\to\mathbb{R}$，
+      滿足：</p>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>對稱</strong>：$\langle x,y\rangle=\langle y,x\rangle$；</li>
+        <li><strong>正定</strong>：$\langle x,x\rangle\ge0$，且等號成立當且僅當 $x=0$。</li>
+      </ol>
+      <p>范數由 $\|x\|=\sqrt{\langle x,x\rangle}$ 定義。</p>
+    </div>
+
+    {{lean:ax08_innerproduct|對照：內積空間}}
+
+    {{lean:ax08_euclidean|對照：歐氏空間——標準內積的 $\mathbb{R}^n$}}
+
+    <div class="box note">
+      <div class="hd">為什麼要「對稱」</div>
+      <p>因為<strong>角度</strong>在內積空間裡是
+      $\cos\theta=\frac{\langle u,v\rangle}{\|u\|\|v\|}$，
+      而餘弦是對稱的（$|\theta|=|\pi-\theta|$）。</p>
+      <p>如果不要求對稱，就得到<strong>雙線性型</strong>，它在代數幾何裡很重要
+      （例如 Frobenius 形式），但不再定義范數，也沒有「角度」。</p>
+      <p>這就是為什麼 mathlib 把
+      <code>InnerProductSpace</code> 與一般的 <code>BilinearForm</code> 分開——
+      兩者公理不同，能用的定理也不同。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>8.3 反例：正定性為什麼不能省</h2>
+  <div class="body">
+    <p class="lead">抽掉「正定」會得到一個有用但不同的東西。</p>
+
+    <div class="box def">
+      <div class="hd">雙線性型的三種等級</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>半正定</strong>：$\langle x,x\rangle\ge0$，
+        但允許 $\langle x,x\rangle=0$ 而 $x\neq0$。這給出<strong>半範數</strong>。</li>
+        <li><strong>不定</strong>：$\langle x,x\rangle$ 可以負。
+        這是 <strong>Minkowski 形式</strong>，它是相對論的數學基礎。</li>
+        <li><strong>退化</strong>：存在非零的「零向量」$\langle x,\cdot\rangle\equiv0$。</li>
+      </ul>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱：不定形式不能開根號</div>
+      <p>Minkowski 形式 $\langle x,y\rangle = x_0y_0 - x_1y_1 - x_2y_2$ 是對稱雙線性的，
+      但<strong>不是</strong>正定形式。所以它<strong>不</strong>給出內積空間，
+      也不給出通常的范數。</p>
+      <p>相對論裡用的是「時空間隔」這個<strong>二次型</strong>，不是距離。
+      把它誤當成距離會得到錯誤的結論
+      （例如以為「所有光速都一樣」是從公理來的，其實是從這裡來的）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：$x^2+y^2=1$ 與退化的情形</div>
+      <p>考慮 $\mathbb{R}^2$ 上的雙線性形式
+      $\langle (x,y),(x',y')\rangle = xx'-yy'$。
+      它是對稱的，但 $\langle (1,0),(1,0)\rangle=1$、
+      $\langle (0,1),(0,1)\rangle=-1$——不定。</p>
+      <p>這個形式在雙曲幾何裡扮演著和 Euclid 形式一樣的角色。
+      「雙曲幾何不是拓撲不同，而是公理不同」這句話，在此得到具體意義。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>8.4 仿射空間：丢掉原點之後剩下什麼</h2>
+  <div class="body">
+    <p class="lead">向量空間有個惱人的特點：它假設了原點的存在。</p>
+
+    <div class="box def">
+      <div class="hd">仿射空間</div>
+      <p>一個仿射空間是<strong>非空集合</strong> $A$ 加上一個
+      <strong> Simply 記</strong> $\overrightarrow{A}=A\times A$，
+      滿足仿射公理。這裡沒有「零向量」——
+      只有<strong>位移</strong>（difference）與<strong>平移</strong>。</p>
+    </div>
+
+    {{lean:ax08_affine|對照：仿射空間}}
+
+    {{lean:ax08_simplex|對照：仿射單形——仿射空間裡最簡單的幾何體}}
+
+    <div class="box note">
+      <div class="hd">歷史沿革：為什麼需要仿射幾何</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>1820 年代，von Staudt。</strong>
+        射影幾何中，「位置」比「方向」更重要，
+        這催生了仿射幾何。</li>
+        <li><strong>1870 年代，Klein。</strong>
+        幾何的「公理群」分類——以連續群分類幾何學。</li>
+        <li><strong>1920 年代，van der Waerden。</strong>
+        <em>Gruppen von linearen Transformationen</em>：
+        把仿射幾何還原成<strong>線性代數 + 群論</strong>。
+        從此仿射幾何不再是獨立的學科。</li>
+      </ul>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：為什麼「無原點」是實質的</div>
+      <p>在物理裡，位移是自然的（兩地之間的距離），
+      但「位置零」是約定的（選一個原點做座標）。
+      仿射幾何把這個約定拿掉，
+      於是「平移群 $\mathbb{R}^n\rtimes GL_n$」自然浮現——
+      而這正是狹義相對論中「洛倫茲群」的數學模型。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>8.5 本章要點</h2>
+  <div class="body">
+    <ul>
+      <li>模公理 = 交換加法群 + 環 + 分配/結合/單位；把 $R$ 從域放寬到環才產生同調代數的素材。</li>
+      <li>內積的兩條公理（對稱、正定）分別支撐「角度」與「長度」；正定不能省，因為不定形式是相對論的基礎。</li>
+      <li>仿射空間拿掉原點，得到位移與平移——這是狹義相對論的語言。</li>
+      <li>Van der Waerden 的工作顯示：幾何的公理差異往往可以還原成代數結構的差異。</li>
+    </ul>
+  </div>
+</section>

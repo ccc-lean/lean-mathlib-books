@@ -1,0 +1,86 @@
+<section class="sec" id="s1">
+  <h2>6.1 歸納型 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">用「有哪些情況」定義資料。</p>
+
+    <div class="box def">
+      <div class="hd">定義（歸納型）</div>
+      <p>一個型別由有限個構造子定義；每個值必是某個構造子的結果。</p>
+    </div>
+
+    {{lean:option|對照：Option——最簡單的歸納型}}
+
+    <div class="box note">
+      <div class="hd">為什麼用歸納型</div>
+      <p>因為它同時提供兩種能力：
+      <strong>建構</strong>（構造子造值）與
+      <strong>分析</strong>（<code>cases</code> 拆值）。
+      這兩者對應「演算法」與「歸納證明」，是同一件事的兩面。</p>
+    </div>
+
+    {{lean:inhabited|對照：Inhabited 類——「這個型別至少有一個值」的假設}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>6.2 模式匹配 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">兩種模式</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>無匹配</strong>：<code>match x with | pat => e</code>，</li>
+        <li><strong>有匹配</strong>：<code>fun | pat => e</code>（匿名函式）。</li>
+      </ul>
+      <p>兩者都要<strong>窮盡</strong>所有構造子，否則編譯錯誤。</p>
+    </div>
+
+    {{lean:option_bind|對照：以模式匹配定義的綁定——把 <code>Option</code> 串起來}}
+
+    <div class="box note">
+      <div class="hd">常見模式</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>Option</code>：<code>none</code> / <code>some x</code>；</li>
+        <li><code>Prod</code>：<code>(a, b)</code>；</li>
+        <li><code>Sigma</code>：<code>⟨x, h⟩</code>；</li>
+        <li><code>Exists</code>：<code>⟨x, hx⟩</code>（用 <code>rcases</code> 取得）；</li>
+        <li>相等性模式：<code>h : a = b</code> 會自動把 <code>b</code> 換成 <code>a</code>。</li>
+      </ul>
+    </div>
+
+    {{lean:list_map|對照：經典的結構遞迴——對列表逐元素套用函式}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>6.3 窮盡性與結構 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:list_filter|對照：過濾——模式匹配在資料處理中的典型用法}}
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>「窮盡性檢查」是依<strong>當下的</strong>建構子集合做的。
+      若之後擴充了型別（例如加入新的 <code>Option</code> 情形），
+      所有相關的模式匹配都會重新編譯失敗——這是好事：型別系統替你追蹤。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">相關性 <code>Bool</code> 與命題</div>
+      <p>函式回傳 <code>Bool</code> 還是 <code>Prop</code>？
+      在 Lean 裡兩者都可，但它們進入世界的方式不同：
+      <code>Bool</code> 可被 <code>decide</code> 計算，
+      <code>Prop</code> 才是可以證明的對象。
+      實務上：需要計算時用 <code>Bool</code>，需要推理時用 <code>Prop</code>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>6.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>歸納型 = 構造子的集合；建構與分析互補。</li>
+      <li>模式匹配必須窮盡，這是編譯期保證。</li>
+      <li><code>Bool</code> 與 <code>Prop</code> 分工：計算與推理。</li>
+    </ul>
+  </div>
+</section>

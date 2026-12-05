@@ -74,7 +74,7 @@
     <p>在 Lean 裡，這條原理的形狀非常乾淨：</p>
 
     <details class="lean">
-<summary>對照：自然數的歸納消去器<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Data/Nat/Basic.lean" target="_blank" rel="noopener">lean/Init/Data/Nat/Basic.lean</a></summary>
+<summary>對照：自然數的歸納消去器<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Data/Nat/Basic.lean" target="_blank" rel="noopener">lean/Init/Data/Nat/Basic.lean</a></summary>
 <pre class="lean"><code><span class="kw">protected</span> <span class="kw">abbrev</span> <span class="bi">recAux</span> {motive : <span class="bi">Nat</span> → Sort u} (zero : motive <span class="num">0</span>) (succ : (n : <span class="bi">Nat</span>) → motive n → motive (n + <span class="num">1</span>)) (t : <span class="bi">Nat</span>) : motive t :=
   <span class="bi">Nat</span>.rec zero succ t
 
@@ -146,7 +146,7 @@ case analysis principle for `<span class="bi">Nat</span>` <span class="kw">by</s
     </div>
 
     <details class="lean">
-<summary>對照：自然數的強遞迴（完全歸納法的工具）<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/WF.lean" target="_blank" rel="noopener">lean/Init/WF.lean</a></summary>
+<summary>對照：自然數的強遞迴（完全歸納法的工具）<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/WF.lean" target="_blank" rel="noopener">lean/Init/WF.lean</a></summary>
 <pre class="lean"><code>@[elab_as_elim] <span class="kw">protected</span> <span class="kw">noncomputable</span> <span class="kw">def</span> <span class="bi">strongRecOn</span>
     {motive : <span class="bi">Nat</span> → Sort u}
     (n : <span class="bi">Nat</span>)
@@ -193,7 +193,7 @@ case analysis principle for `<span class="bi">Nat</span>` <span class="kw">by</s
     </div>
 
     <details class="lean">
-<summary>對照：良基關係的定義<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/WF.lean" target="_blank" rel="noopener">lean/Init/WF.lean</a></summary>
+<summary>對照：良基關係的定義<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/WF.lean" target="_blank" rel="noopener">lean/Init/WF.lean</a></summary>
 <pre class="lean"><code>inductive <span class="bi">WellFounded</span> {α : Sort u} (r : α → α → Prop) : Prop <span class="kw">where</span>
   <span class="cm">/--</span>
   <span class="bi">If</span> all elements are <span class="bi">accessible</span> via `r`, <span class="kw">then</span> `r` is well-founded.
@@ -221,7 +221,7 @@ well-founded relations on the recursive function's parameters.
     </div>
 
     <details class="lean">
-<summary>對照：良基歸納法<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/WF.lean" target="_blank" rel="noopener">lean/Init/WF.lean</a></summary>
+<summary>對照：良基歸納法<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/WF.lean" target="_blank" rel="noopener">lean/Init/WF.lean</a></summary>
 <pre class="lean"><code><span class="kw">theorem</span> <span class="kw">induction</span> {<span class="bi">C</span> : α → Prop} (a : α) (h : ∀ x, (∀ y, r y x → <span class="bi">C</span> y) → <span class="bi">C</span> x) : <span class="bi">C</span> a :=
   <span class="bi">recursion</span> hwf a h</code></pre>
 </details>

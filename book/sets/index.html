@@ -6,40 +6,6 @@
 <title>集合論：從集合代數到 Cantor 定理</title>
 <meta name="description" content="一本以數學為主體、Lean 形式化為參照的教科書">
 <link rel="stylesheet" href="../common.css">
-<style>
-.hero{text-align:center;padding:2.6rem 1.2rem 1.8rem;border:1px solid var(--line);
-  border-radius:14px;background:var(--panel);margin-bottom:1.6rem}
-.hero h2{margin:0 0 .45rem;font-size:1.9rem;letter-spacing:.01em}
-.hero .tagline{color:var(--muted);font-size:1.02rem;margin:0 0 1.1rem}
-.hero .math{font-size:1.05rem;color:var(--accent);margin:.6rem 0 1.1rem}
-.hero .row{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:.4rem}
-
-.lead-in{max-width:44em;margin:0 auto 1.6rem;font-size:1.04rem}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:1rem;
-  max-width:1180px;margin:0 auto}
-a.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;
-  background:var(--bg);overflow:hidden;transition:border-color .15s,box-shadow .15s;
-  text-decoration:none;color:inherit}
-a.card:hover{border-color:var(--accent);box-shadow:var(--shadow)}
-.card-head{display:flex;align-items:baseline;gap:.55rem;padding:.65rem .9rem;
-  background:var(--panel);border-bottom:1px solid var(--line)}
-.card-head .n{font-family:"JetBrains Mono",Menlo,monospace;font-size:.72rem;color:var(--muted)}
-.card-head .t{font-weight:700;font-size:.98rem;font-family:"Noto Sans TC","PingFang TC",sans-serif}
-.card-body{padding:.75rem .9rem;flex:1;font-size:.88rem;
-  font-family:"Noto Sans TC","PingFang TC",sans-serif;line-height:1.7}
-.card-foot{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;
-  padding:.5rem .9rem;border-top:1px solid var(--line);background:var(--panel);
-  font-family:"Noto Sans TC","PingFang TC",sans-serif;font-size:.76rem;color:var(--muted)}
-.card-foot .go{margin-left:auto;color:var(--accent)}
-a.card:hover .card-foot .go{text-decoration:underline}
-
-.howto{max-width:52em;margin:2rem auto 0;border:1px solid var(--line);border-radius:12px;
-  background:var(--panel);padding:1.1rem 1.3rem}
-.howto h3{margin:.1rem 0 .6rem;font-size:1rem;font-family:"Noto Sans TC","PingFang TC",sans-serif}
-.howto ul{margin:.3rem 0;padding-left:1.3rem}
-.howto li{margin:.3rem 0;font-size:.93rem}
-@media(max-width:640px){.hero h2{font-size:1.35rem}}
-</style>
 <script src="../common.js" defer></script>
 </head>
 <body>
@@ -59,7 +25,7 @@ a.card:hover .card-foot .go{text-decoration:underline}
 
 <section class="sec" id="intro">
   <div class="hero">
-    <h2>集合論：從樸素的集合到 ZF</h2>
+    <h2>集合論</h2>
     <p class="tagline">集合是什麼？當它大到不能再大時會怎樣。</p>
     <div class="math">$$\text{外延公理} \;+\; \text{分離公理} \;+\; \text{選擇公理} = \mathrm{ZFC}$$</div>
     <div class="row">
@@ -101,68 +67,68 @@ a.card:hover .card-foot .go{text-decoration:underline}
 </section>
 
 <section class="sec" id="chapters">
-  <h2>章節 <span class="tag">12 章</span></h2>
+  <h2>章節 12 章</h2>
   <div class="body">
     <p>建議從第 1 章一路讀下來；如果只想快速看過全貌，第 4 章（等價關係與商）、第 6 章（選擇公理）、第 8 章（Cantor 對角線法）是三個關鍵點。</p>
     <div class="cards">
   <a class="card" href="ch01.html">
     <div class="card-head"><span class="n">01</span><span class="t">集合與外延公理</span></div>
-    <p>所有的數學，最後都要說到「哪些東西在一起」。</p>
+    <div class="card-body">所有的數學，最後都要說到「哪些東西在一起」。</div>
     <div class="card-foot"><span class="d">集合是一個謂詞，而外延公理說它完全由元素決定</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch02.html">
     <div class="card-head"><span class="n">02</span><span class="t">集合代數</span></div>
-    <p>四個運算，四個直覺，兩兩對偶。</p>
+    <div class="card-body">四個運算，四個直覺，兩兩對偶。</div>
     <div class="card-foot"><span class="d">交、並、補、冪集：布林代數的四個運算</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch03.html">
     <div class="card-head"><span class="n">03</span><span class="t">笛卡兒積與函數</span></div>
-    <p>要談「關係」，先要能把兩個東西放在一起。</p>
+    <div class="card-body">要談「關係」，先要能把兩個東西放在一起。</div>
     <div class="card-foot"><span class="d">函數就是一個集合——「恰好一個」的配對</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch04.html">
     <div class="card-head"><span class="n">04</span><span class="t">等價關係與商</span></div>
-    <p>「把相同的東西歸為一類」——這是數學裡最常見的動作。</p>
+    <div class="card-body">「把相同的東西歸為一類」——這是數學裡最常見的動作。</div>
     <div class="card-foot"><span class="d">把相同的東西捏成一團，以及在商上定義運算</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch05.html">
     <div class="card-head"><span class="n">05</span><span class="t">偏序、全序與格</span></div>
-    <p>有些集合的元素之間，「大小」只有部分意義——這就是偏序。</p>
+    <div class="card-body">有些集合的元素之間，「大小」只有部分意義——這就是偏序。</div>
     <div class="card-foot"><span class="d">「大小」的各種形狀，以及最小元與極小元之別</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch06.html">
     <div class="card-head"><span class="n">06</span><span class="t">選擇公理與 Zorn 引理</span></div>
-    <p>「從每個集合裡挑一個」——聽起來trivial，但它是 ZF 之外的選擇。</p>
+    <div class="card-body">「從每個集合裡挑一個」——聽起來trivial，但它是 ZF 之外的選擇。</div>
     <div class="card-foot"><span class="d">「挑一個」也能是一條定理</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch07.html">
     <div class="card-head"><span class="n">07</span><span class="t">序數與超限歸納</span></div>
-    <p>「良序」有很多種；序數是把它們分類的語言。</p>
+    <div class="card-body">「良序」有很多種；序數是把它們分類的語言。</div>
     <div class="card-foot"><span class="d">把良序分類的語言，以及兩種「大小」的差別</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch08.html">
     <div class="card-head"><span class="n">08</span><span class="t">基數與 Cantor 對角線法</span></div>
-    <p>「一樣大」的意思是：存在一個一一對應。</p>
+    <div class="card-body">「一樣大」的意思是：存在一個一一對應。</div>
     <div class="card-foot"><span class="d">數不完：冪集永遠比原集合大</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch09.html">
     <div class="card-head"><span class="n">09</span><span class="t">基數算術</span></div>
-    <p>基數的運算是「集合有多少個」的自然運算。</p>
+    <div class="card-body">基數的運算是「集合有多少個」的自然運算。</div>
     <div class="card-foot"><span class="d">加、乘、冪，以及 Aleph 與連續統</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch10.html">
     <div class="card-head"><span class="n">10</span><span class="t">ZF 公理與 rank</span></div>
-    <p>樸素的集合理論有兩條公理：外延與「任何性質都定義一個集合」。</p>
+    <div class="card-body">樸素的集合理論有兩條公理：外延與「任何性質都定義一個集合」。</div>
     <div class="card-foot"><span class="d">用「有限高度」換取無矛盾性</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch11.html">
     <div class="card-head"><span class="n">11</span><span class="t">連續性假設與獨立性</span></div>
-    <p>有一個問題，答案既不能證明也不能否證——而我們知道它是無關緊要的。</p>
+    <div class="card-body">有一個問題，答案既不能證明也不能否證——而我們知道它是無關緊要的。</div>
     <div class="card-foot"><span class="d">一個既不能證明也不能否證的問題</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch12.html">
     <div class="card-head"><span class="n">12</span><span class="t">附錄：從集合到類別</span></div>
-    <p>「所有集合的集合」不存在——這是一個可以被證明的矛盾。</p>
+    <div class="card-body">「所有集合的集合」不存在——這是一個可以被證明的矛盾。</div>
     <div class="card-foot"><span class="d">Russell 悖論，以及類別理論的解法</span><span class="go">開始閱讀 →</span></div>
   </a>
     </div>
@@ -170,7 +136,7 @@ a.card:hover .card-foot .go{text-decoration:underline}
 </section>
 
 <section class="sec" id="stack">
-  <h2>這本書站在什麼基礎上 <span class="tag">形式化</span></h2>
+  <h2>這本書站在什麼基礎上 形式化</h2>
   <div class="body">
     <p>書中每一個 Lean 片段都<strong>逐字</strong>取自 mathlib 與 Lean 核心。
     集合的基本運算取自 <code>Mathlib/Data/Set/</code>；
@@ -190,7 +156,7 @@ a.card:hover .card-foot .go{text-decoration:underline}
 </main>
 
 <aside class="side">
-  <h3>目錄</h3>
+  <h3>本書目錄</h3>
   <nav class="toc" id="toc"></nav>
   <hr>
   <h3>全部章節</h3>

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 18 章　客製化 elaborator — Lean 4 詳解</title>
+<meta name="description" content="elab 指令與自訂 tactic 的骨架。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">Lean 4 詳解</a></h1>
+  <span class="sub">第 18 章　客製化 elaborator</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch18.html">第 18 章</a>
+  <a class="btn" href="ch17.html">← 上章</a>
+  <a class="btn" href="ch19.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>18.1 什麼是 elaborator <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把表面語法變成核心項的那個程式。</p>
+
+    <div class="box note">
+      <div class="hd">elaborator 做的事</div>
+      <ol style="margin:.2rem 0 0">
+        <li>把語法（Syntax）解析成一個「未確定的項」；</li>
+        <li>推斷型別：把隱式參數補上、把 metavariable 實例化；</li>
+        <li>呼叫 instance 搜尋；</li>
+        <li>套用重寫（simp、rw 等）；</li>
+        <li>最後核對兩邊型別一致。</li>
+      </ol>
+      <p>所有「自動補上」的東西都發生在這裡——
+      所以當自動補錯時，錯的是 elaborator 的推斷。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">macro vs elab</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>macro</strong>：把語法換成另一段語法／項，之後照常推斷；</li>
+        <li><strong>elab</strong>：接管整個過程，可以做任意複雜的推斷與檢查。</li>
+      </ul>
+      <p>能用 macro 就用 macro；需要「根據型別決定行為」時才用 elab。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>18.2 定義一個指令 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：elab——定義一個新的指令，並在推導中呼叫 meta 程式<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Tactic/Check.lean" target="_blank" rel="noopener">mathlib/Mathlib/Tactic/Check.lean</a></summary>
+<pre class="lean"><code>elab tk:<span class="str">"#check "</span> colGt term:term : tactic =&gt; <span class="kw">do</span>
+  withoutModifyingStateWithInfoAndMessages &lt;| withMainContext &lt;|
+    <span class="bi">checkCoreAux</span> tk term (showImplicit := true)
+
+<span class="cm">/--</span>
+<span class="bi">The</span> `#check' t` tactic elaborates the term `t` and <span class="kw">then</span> pretty prints it <span class="kw">with</span> its type as `e : ty`.
+<span class="bi">In</span> contrast to `#check t`, we only pretty-print explicit arguments, and omit implicit or type <span class="kw">class</span>
+arguments. <span class="bi">Currently</span> <span class="kw">this</span> only works when `t` is the name of a declaration.
+
+<span class="bi">If</span> `t` is an identifier, <span class="kw">then</span> it pretty prints a type declaration form
+for the global constant `t` instead.
+<span class="bi">Use</span> `#check' (t)` to pretty print it as an elaborated expression.
+
+<span class="bi">Like</span> other `#check` commands, the `#check'` tactic allows stuck typeclass <span class="kw">instance</span> problems.
+<span class="bi">These</span> become metavariables <span class="kw">in</span> the output.
+-/
+elab tk:<span class="str">"#check' "</span> colGt term:term : tactic =&gt; <span class="kw">do</span>
+  withoutModifyingStateWithInfoAndMessages &lt;| withMainContext &lt;|
+    <span class="bi">checkCoreAux</span> tk term (showImplicit := false)</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">指令的三段式</div>
+      <div class="math-block">$$\texttt{elab}\ \text{語法}\ :\ \texttt{類別}\ \Rightarrow\ \texttt{do}\ \{\ \dots\ \}$$</div>
+      <p>語法部分決定「怎麼解析」；
+      類別決定「在哪裡執行」（<code>command</code>／<code>tactic</code>／
+      <code>term</code>）；<code>do</code> 區塊則是實際的 meta 程式。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>meta 程式裡的錯誤訊息對使用者不友善，
+      因為他們看到的是「內部錯誤」。
+      好的擴充應該用 <code>throwError</code> 給出可讀的訊息。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>18.3 一個策略指令 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：自訂 tactic——把等式兩邊一般化<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Tactic/Generalize.lean" target="_blank" rel="noopener">mathlib/Mathlib/Tactic/Generalize.lean</a></summary>
+<pre class="lean"><code>elab <span class="str">"generalize'"</span> h:ident <span class="str">" : "</span> t:term:<span class="num">51</span> <span class="str">" = "</span> x:ident : tactic =&gt; <span class="kw">do</span>
+  withMainContext <span class="kw">do</span>
+      <span class="kw">let</span> mut xIdents := #[]
+      <span class="kw">let</span> mut hIdents := #[]
+      <span class="kw">let</span> mut args := #[]
+      hIdents := hIdents.push h
+      <span class="kw">let</span> expr ← elabTerm t none
+      xIdents := xIdents.push x
+      args := args.push { hName? := h.getId, expr, xName? := x.getId : <span class="bi">GeneralizeArg</span> }
+      <span class="kw">let</span> hyps := #[]
+      <span class="kw">let</span> mvarId ← getMainGoal
+      mvarId.withContext <span class="kw">do</span>
+        <span class="kw">let</span> (_, newVars, mvarId) ← mvarId.generalizeHyp args hyps (transparency := default)
+        mvarId.withContext <span class="kw">do</span>
+          for v <span class="kw">in</span> newVars, id <span class="kw">in</span> xIdents ++ hIdents <span class="kw">do</span>
+            <span class="bi">Term</span>.addLocalVarInfo id (.fvar v)
+          replaceMainGoal [mvarId]</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：另一個自訂 tactic——把目標化為基底形式<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Tactic/Basify.lean" target="_blank" rel="noopener">mathlib/Mathlib/Tactic/Basify.lean</a></summary>
+<pre class="lean"><code>elab <span class="str">"basify"</span> : tactic =&gt; focus <span class="kw">do</span>
+  <span class="kw">let</span> (g, varsToElim) ← <span class="bi">generalizeAtoms</span> (← getMainGoal)
+  setGoals (← <span class="bi">basifyLoop</span> g varsToElim.toList)
+  evalTactic (← `(tactic| all_goals first
+    | <span class="kw">simp_all</span> only [basify_simp]
+    | <span class="kw">simp</span> only [basify_simp] <span class="kw">at</span> *
+    | skip))
+  setGoals (← (← getGoals).mapM <span class="kw">fun</span> g =&gt; <span class="kw">do</span> <span class="kw">return</span> ← <span class="bi">clearTrivialHypotheses</span> g)</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">寫 tactic 的骨架</div>
+      <div class="math-block">$$\texttt{elab "myTac" : tactic => \texttt{focus do}\ \{\ \dots\ \}$$</div>
+      <p>典型流程：
+      取得目標 (<code>liftMetaTactic</code>、<code>getMainGoal</code>)、
+      檢查目標形狀 (<code>whnf</code>、<code>isDefEq</code>)、
+      產生新目標 (<code>apply</code>、<code>mkLambdaFVars</code>)、
+      或直接關閉 (<code>closeMainGoalUsing</code>)。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">與 mathlib 的關係</div>
+      <p>mathlib 的所有 tactic 都是這樣寫的。
+      讀 <code>Mathlib/Tactic/</code> 下的原始碼，
+      是學習 meta 程式設計最好的途徑。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>18.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>elaborator 負責推斷、搜尋 instance、套用重寫。</li>
+      <li><code>elab</code> 定義新指令；能macro就macro。</li>
+      <li>tactic = 取得目標、檢查形狀、產生或關閉目標。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch17.html"><span class="lbl">← 第 17 章</span>記號與宏</a>
+<a class="next" href="ch19.html"><span class="lbl">第 19 章 →</span>Meta 程式設計</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>認識 Lean 4</a>
+<a href="ch02.html"><span class="n">02</span>語法與註解</a>
+<a href="ch03.html"><span class="n">03</span>型別、universe 與依賴型別</a>
+<a href="ch04.html"><span class="n">04</span>函式與引數</a>
+<a href="ch05.html"><span class="n">05</span>定義、命名空間與型別類</a>
+<a href="ch06.html"><span class="n">06</span>歸納型與模式匹配</a>
+<a href="ch07.html"><span class="n">07</span>型別類與 instance</a>
+<a href="ch08.html"><span class="n">08</span>高階函式與組合子</a>
+<a href="ch09.html"><span class="n">09</span>Option、Except 與錯誤處理</a>
+<a href="ch10.html"><span class="n">10</span>容器：List、Array、Finset</a>
+<a href="ch11.html"><span class="n">11</span>索引型別：Fin 與 Vector</a>
+<a href="ch12.html"><span class="n">12</span>Monad、IO 與狀態</a>
+<a href="ch13.html"><span class="n">13</span>命題與邏輯</a>
+<a href="ch14.html"><span class="n">14</span>互動式證明與 tactic</a>
+<a href="ch15.html"><span class="n">15</span>結構歸納與良基遞迴</a>
+<a href="ch16.html"><span class="n">16</span>自動化與反射</a>
+<a href="ch17.html"><span class="n">17</span>記號與宏</a>
+<a href="ch18.html" class="active"><span class="n">18</span>客製化 elaborator</a>
+<a href="ch19.html"><span class="n">19</span>Meta 程式設計</a>
+<a href="ch20.html"><span class="n">20</span>演算法與複雜度</a>
+<a href="ch21.html"><span class="n">21</span>專案結構與 Lake</a>
+<a href="ch22.html"><span class="n">22</span>速查表</a>
+<a href="ch23.html"><span class="n">23</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 1 章　複數的結構 — 複分析</title>
+<meta name="description" content="代數、幾何與分析三種看法，以及共軛。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">複分析</a></h1>
+  <span class="sub">第 1 章　複數的結構</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch01.html">第 1 章</a>
+  <a class="btn" href="ch02.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>1.1 複數的結構 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把 $\mathbb{R}^2$ 放進一個域裡。</p>
+
+    <details class="lean">
+<summary>對照：範數平方等於 $x\bar x+y\bar y$ 的恆等式<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Norm.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Norm.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">norm_mul_self_eq_normSq</span> (z : ℂ) : ‖z‖ * ‖z‖ = normSq z :=
+  <span class="bi">Real</span>.mul_self_sqrt (normSq_nonneg _)</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：範數平方的像——恰好是非負實數<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Norm.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Norm.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">range_normSq</span> : range normSq = <span class="bi">Ici</span> <span class="num">0</span> :=
+  <span class="bi">Subset</span>.antisymm (range_subset_iff.<span class="num">2</span> normSq_nonneg) <span class="kw">fun</span> x hx =&gt;
+    ⟨√x, <span class="kw">by</span> <span class="kw">rw</span> [normSq_ofReal, <span class="bi">Real</span>.mul_self_sqrt hx]⟩</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">複數的三種看法</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>代數</strong>：$\mathbb C=\mathbb R[i]$，$i^2=-1$；</li>
+        <li><strong>幾何</strong>：平面上的點 $(x,y)$；</li>
+        <li><strong>分析</strong>：$\mathbb R^2$ 上的一個範數化向量空間。</li>
+      </ul>
+      <p>複分析的力量來自於三者<strong>同時</strong>成立：
+      三角不等式給出分析工具，因式分解給出代數工具，
+      旋轉給出幾何直覺。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要有「連續線性映射」版本的 re / im</div>
+      <p>取實部、虛部都是 $\mathbb R$-線性的映射，
+      因此可以把它們寫成連續線性映射（CLM），
+      與實分析的工具無縫接軌。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：取實部作為連續線性映射<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">reCLM</span> : ℂ →<span class="bi">L</span>[ℝ] ℝ :=
+  reLm.mkContinuous <span class="num">1</span> <span class="kw">fun</span> x =&gt; <span class="kw">by</span> <span class="kw">simp</span> [abs_re_le_norm]
+
+@[continuity, fun_prop]</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：取虛部作為連續線性映射<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">imCLM</span> : ℂ →<span class="bi">L</span>[ℝ] ℝ :=
+  imLm.mkContinuous <span class="num">1</span> <span class="kw">fun</span> x =&gt; <span class="kw">by</span> <span class="kw">simp</span> [abs_im_le_norm]
+
+@[continuity, fun_prop]</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：把實數嵌入複數的連續線性映射<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">ofRealCLM</span> : ℝ →<span class="bi">L</span>[ℝ] ℂ :=
+  <span class="bi">ofRealLI</span>.toContinuousLinearMap
+
+@[<span class="kw">simp</span>]</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：共軛與加法的關係——$|z+w|$ 與 $|z-w|$ 的等價條件<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Arg.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Arg.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">norm_add_eq</span> (h : x.arg = y.arg) : ‖x + y‖ = ‖x‖ + ‖y‖ :=
+  (<span class="bi">sameRay_of_arg_eq</span> h).norm_add</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>1.2 共軛 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：共軛作為代數同構<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">conjCAE</span> : ℂ ≃<span class="bi">A</span>[ℝ] ℂ := { conjAe, <span class="bi">conjLIE</span>.toContinuousLinearEquiv <span class="kw">with</span> }
+
+<span class="cm">/-- Continuous linear equiv version of the conj function, from `ℂ` to `ℂ`.</span>
+
+<span class="bi">This</span> is an abbreviation for `<span class="bi">conjCAE</span>` coerced to a continuous linear map. -/</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：共軛保持距離——它是等距映射<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">isometry_conj</span> : <span class="bi">Isometry</span> (conj : ℂ → ℂ) :=
+  <span class="bi">conjLIE</span>.isometry
+
+@[<span class="kw">simp</span>]</code></pre>
+</details>
+
+    <div class="box def">
+      <div class="hd">定義（共軛）</div>
+      <p>對 $z=x+iy$，定義 $\bar z=x-iy$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">共軛的三種用法</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>代數</strong>：$\bar z$ 是 $z$ 在方程 $t^2-2xt+(x^2+y^2)=0$ 中的另一根；</li>
+        <li><strong>幾何</strong>：$\bar z$ 是關於實軸的鏡射；</li>
+        <li><strong>分析</strong>：$z$ 的範數是 $\sqrt{z\bar z}$。</li>
+      </ul>
+      <p>「是等距映射」這一點特別重要：
+      它說明共軛把解析函數變成<strong>反</strong>解析函數——
+      這是 Schwarz 反射原理的骨幹。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>1.3 從實分析到複分析 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">什麼會變，什麼不會</div>
+      <p>不會變：連續、可微、連續偏導數、連續性、Taylor 級數。</p>
+      <p>會變的：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>極值原理<strong>不成立</strong>（$\mathbb C$ 上沒有最大值）——改用最大模原理；</li>
+        <li>實變數的單調性<strong>不成立</strong>（複數沒有序）；</li>
+        <li>「偏導數存在」<strong>不夠</strong>——必須要求 Cauchy–Riemann 方程。</li>
+      </ul>
+      <p>複分析的主線就是：<strong>用 Cauchy–Riemann 方程取代偏導數條件</strong>，
+      然後一切實分析的結論都要重新檢查一遍。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>1.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>複數同時是代數、幾何與分析對象。</li>
+      <li>共軛是鏡射、等距映射與代數對合。</li>
+      <li>複分析用 Cauchy–Riemann 取代偏導數條件。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="index.html"><span class="lbl">← 回到</span>本書目錄</a>
+<a class="next" href="ch02.html"><span class="lbl">第 2 章 →</span>複指數</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html" class="active"><span class="n">01</span>複數的結構</a>
+<a href="ch02.html"><span class="n">02</span>複指數</a>
+<a href="ch03.html"><span class="n">03</span>輻角與複對數</a>
+<a href="ch04.html"><span class="n">04</span>可微與解析</a>
+<a href="ch05.html"><span class="n">05</span>Cauchy 積分定理與公式</a>
+<a href="ch06.html"><span class="n">06</span>奇點與留數</a>
+<a href="ch07.html"><span class="n">07</span>最大模、Liouville 與 Schwarz</a>
+<a href="ch08.html"><span class="n">08</span>保角映射與 Möbius 變換</a>
+<a href="ch09.html"><span class="n">09</span>多項式與根</a>
+<a href="ch10.html"><span class="n">10</span>調和函數</a>
+<a href="ch11.html"><span class="n">11</span>積分形式與極限</a>
+<a href="ch12.html"><span class="n">12</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

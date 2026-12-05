@@ -1,0 +1,74 @@
+<section class="sec" id="s1">
+  <h2>2.1 離散範疇 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">最小的非平凡例子：只有恆等箭頭。</p>
+
+    {{lean:discrete|對照：離散範疇——把一個類型包裝成「只有相等時才有箭」的範疇}}
+
+    {{lean:discrete_category|對照：離散範疇的範疇結構——恆等箭頭是唯一可能}}
+
+    <div class="box note">
+      <div class="hd">為什麼要有這個東西</div>
+      <p>任何類型 $\alpha$ 都可以變成一個範疇：物件是 $\alpha$ 的元素，
+      從 $a$ 到 $b$ 的箭存在若且唯若 $a=b$。</p>
+      <p>它是「把類型論的東西放進範疇論」的入口；
+      極限、餘極限、Yoneda 引理在這個範疇上的特例，
+      往往就是熟悉的集合論敘述。</p>
+    </div>
+
+    {{lean:discrete_functor|對照：離散範疇上的函子——把每個函式變成一個函子}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>2.2 預序範疇 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:preorder_hom|對照：預序範疇——用「$x\le y$ 的證明」當作箭頭}}
+
+    <div class="box def">
+      <div class="hd">定義（預序範疇）</div>
+      <p>對預序 $(X,\le)$，定義範疇 $\mathcal P(X)$：
+      物件是 $X$ 的元素，$\mathcal P(X)(x,y)$ 是「$x\le y$ 的證明」，
+      複合是「≤ 的傳遞」。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼箭頭是「證明」而不是「布林值」</div>
+      <p>因為預序可以是非對稱的、可以有重複的證明。
+      用證明型別好處是：極限自動成為
+      「最大的下界」——因為每個下界都給出一個箭。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>2.3 關係範疇與型別範疇 <span class="tag">延伸</span></h2>
+  <div class="body">
+    {{lean:relcat|對照：關係範疇——箭頭是「關係」，複合是關係的合成}}
+
+    {{lean:types_category|對照：Type 的範疇——箭頭是型別之間的函式}}
+
+    <div class="box note">
+      <div class="hd">三個基本範例的對照</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>離散範疇</strong>：箭 = 相等；</li>
+        <li><strong>預序範疇</strong>：箭 = 序關係的證明；</li>
+        <li><strong>關係範疇</strong>：箭 = 任意關係（可以多箭、可以不對稱）；</li>
+        <li><strong>型別範疇</strong>：箭 = 函式。</li>
+      </ul>
+      <p>它們的差別只在「箭的集合有多豐富」，
+      但在範疇論的眼中，這些差別會產生完全不同的性質。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>2.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>離散範疇：只有恆等箭頭；預序範疇：箭是 ≤ 的證明。</li>
+      <li>關係範疇：箭是關係；型別範疇：箭是函式。</li>
+      <li>「箭的豐富程度」決定了範疇能說出什麼。</li>
+    </ul>
+  </div>
+</section>

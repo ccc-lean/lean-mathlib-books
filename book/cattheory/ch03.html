@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 3 章　函子 — 範疇論</title>
+<meta name="description" content="作用在物件與箭頭上，並保持單位與複合。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">範疇論</a></h1>
+  <span class="sub">第 3 章　函子</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch03.html">第 3 章</a>
+  <a class="btn" href="ch02.html">← 上章</a>
+  <a class="btn" href="ch04.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>3.1 函子的定義 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">範疇之間的「映射」，要同時作用在物件與箭頭上。</p>
+
+    <details class="lean">
+<summary>對照：函子——作用在物件上、作用在箭頭上，並保持單位與複合<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Functor/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Functor/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Functor</span> (<span class="bi">C</span> : Type u₁) [<span class="bi">Category</span>.{v₁} <span class="bi">C</span>] (<span class="bi">D</span> : Type u₂) [<span class="bi">Category</span>.{v₂} <span class="bi">D</span>] :
+    Type max v₁ v₂ u₁ u₂ <span class="kw">where</span>
+  <span class="cm">/-- The action of a functor on objects. -/</span>
+  <span class="bi">obj</span> : <span class="bi">C</span> → <span class="bi">D</span>
+  <span class="cm">/-- The action of a functor on morphisms. -/</span>
+  <span class="bi">map</span> : ∀ {<span class="bi">X</span> <span class="bi">Y</span> : <span class="bi">C</span>}, (<span class="bi">X</span> ⟶ <span class="bi">Y</span>) → ((<span class="bi">obj</span> <span class="bi">X</span>) ⟶ (<span class="bi">obj</span> <span class="bi">Y</span>))
+  <span class="cm">/-- A functor preserves identity morphisms. -/</span>
+  <span class="bi">map_id</span> : ∀ <span class="bi">X</span> : <span class="bi">C</span>, <span class="bi">map</span> (<span class="num">𝟙</span> <span class="bi">X</span>) = <span class="num">𝟙</span> (<span class="bi">obj</span> <span class="bi">X</span>) := <span class="kw">by</span> cat_disch
+  <span class="cm">/-- A functor preserves composition. -/</span>
+  <span class="bi">map_comp</span> : ∀ {<span class="bi">X</span> <span class="bi">Y</span> <span class="bi">Z</span> : <span class="bi">C</span>} (f : <span class="bi">X</span> ⟶ <span class="bi">Y</span>) (g : <span class="bi">Y</span> ⟶ <span class="bi">Z</span>), <span class="bi">map</span> (f ≫ g) = <span class="bi">map</span> f ≫ <span class="bi">map</span> g := <span class="kw">by</span> cat_disch</code></pre>
+</details>
+
+    <div class="box def">
+      <div class="hd">定義（函子）</div>
+      <p>函子 $F:\mathcal C\to\mathcal D$ 由兩個映射組成：
+      物件的映射 $F:\mathrm{Ob}(\mathcal C)\to\mathrm{Ob}(\mathcal D)$，
+      箭頭的映射 $F:\mathcal C(X,Y)\to\mathcal D(FX,FY)$，
+      並滿足</p>
+      <div class="math-block">$$F(\mathrm{id}_X)=\mathrm{id}_{FX},\qquad
+        F(g\circ f)=F(g)\circ F(f).$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要有「保持單位」</div>
+      <p>因為若不要求，<code>map</code> 可以把恆等箭頭送到任意箭頭，
+      那麼「結構被保留」這個想法就破滅了。</p>
+      <p>這兩條公理正是範疇論版的「同態」定義：
+      函子就是保持複合的映射。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>3.2 恆等函子與複合 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：恆等函子——把每個箭頭送給自己<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Functor/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Functor/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">protected</span> <span class="kw">def</span> <span class="bi">id</span> : <span class="bi">C</span> ⥤ <span class="bi">C</span> <span class="kw">where</span>
+  <span class="bi">obj</span> <span class="bi">X</span> := <span class="bi">X</span>
+  <span class="bi">map</span> f := f</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：函子的複合——先 $F$ 再 $G$<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Functor/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Functor/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">comp</span> (<span class="bi">F</span> : <span class="bi">C</span> ⥤ <span class="bi">D</span>) (<span class="bi">G</span> : <span class="bi">D</span> ⥤ <span class="bi">E</span>) : <span class="bi">C</span> ⥤ <span class="bi">E</span> <span class="kw">where</span>
+  <span class="bi">obj</span> <span class="bi">X</span> := <span class="bi">G</span>.<span class="bi">obj</span> (<span class="bi">F</span>.<span class="bi">obj</span> <span class="bi">X</span>)
+  <span class="bi">map</span> f := <span class="bi">G</span>.<span class="bi">map</span> (<span class="bi">F</span>.<span class="bi">map</span> f)</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：複合函子作用在箭頭上的行為<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Functor/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Functor/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">comp_map</span> (<span class="bi">F</span> : <span class="bi">C</span> ⥤ <span class="bi">D</span>) (<span class="bi">G</span> : <span class="bi">D</span> ⥤ <span class="bi">E</span>) {<span class="bi">X</span> <span class="bi">Y</span> : <span class="bi">C</span>} (f : <span class="bi">X</span> ⟶ <span class="bi">Y</span>) :
+    (<span class="bi">F</span> ⋙ <span class="bi">G</span>).<span class="bi">map</span> f = <span class="bi">G</span>.<span class="bi">map</span> (<span class="bi">F</span>.<span class="bi">map</span> f) := <span class="kw">rfl</span>
+
+<span class="cm">-- These are not simp lemmas because rewriting along equalities between functors</span>
+<span class="cm">-- is not necessarily a good idea.</span>
+<span class="cm">-- Natural isomorphisms are also provided in `Whiskering.lean`.</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：恆等函子作用在箭頭上的行為<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Functor/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Functor/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">id_map</span> {<span class="bi">X</span> <span class="bi">Y</span> : <span class="bi">C</span>} (f : <span class="bi">X</span> ⟶ <span class="bi">Y</span>) : (<span class="num">𝟭</span> <span class="bi">C</span>).<span class="bi">map</span> f = f := <span class="kw">rfl</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">函子範疇</div>
+      <p>有了恆等與複合，<strong>範疇自己</strong>也成為一個範疇：
+      物件是範疇，箭頭是函子，複合是函子的複合。</p>
+      <p>這是「範疇論可以自我套用」的第一個例子，
+      也是第 6 章的主題。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>3.3 常見的函子 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：常值函子——把所有物件送到同一個，所有箭頭送到恆等箭頭<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Functor/Const.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Functor/Const.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">const</span> : <span class="bi">C</span> ⥤ <span class="bi">J</span> ⥤ <span class="bi">C</span> <span class="kw">where</span>
+  obj <span class="bi">X</span> :=
+    { obj := <span class="kw">fun</span> _ =&gt; <span class="bi">X</span>
+      map := <span class="kw">fun</span> _ =&gt; <span class="num">𝟙</span> <span class="bi">X</span> }
+  map {<span class="bi">X</span> <span class="bi">Y</span>} f := { app := <span class="kw">fun</span> _ =&gt; f }
+
+<span class="kw">attribute</span> [to_dual self] const_obj_map
+<span class="kw">attribute</span> [to_dual self (reorder := <span class="bi">X</span> <span class="bi">Y</span>)] const_map_app</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：宇宙提升函子——把物件搬到高一階的宇宙裡<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/CategoryTheory/Category/ULift.lean" target="_blank" rel="noopener">mathlib/Mathlib/CategoryTheory/Category/ULift.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">ULift</span>.upFunctor : <span class="bi">C</span> ⥤ <span class="bi">ULift</span>.{u₂} <span class="bi">C</span> <span class="kw">where</span>
+  <span class="bi">obj</span> := <span class="bi">ULift</span>.up
+  map f := f</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">「遺忘」與「自由」</div>
+      <p>範疇論中最有用的函子往往是這兩種：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>遺忘函子</strong>：忘掉結構（例如從群範疇忘到集合範疇）；</li>
+        <li><strong>自由函子</strong>：自由地構造結構（例如自由群、Yoneda 函子）。</li>
+      </ul>
+      <p>兩者互為伴隨（第 12 章），這是範疇論最深刻的對稱之一。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>「遺忘函子」通常<strong>不是</strong>函子！
+      例如從「群」到「集合」，把群忘成底層集合再取恆等箭頭，
+      就無法保持複合（乘法變成集合的恆等映射）。</p>
+      <p>正確的做法是把它拆成
+      <em>遺忘函子</em>（到 <code>Type</code>）與
+      <em>群結構的函子</em>（群同態）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>3.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>函子 = 物件映射 + 箭頭映射，並保持單位與複合。</li>
+      <li>恆等函子與複合讓「範疇的範疇」成立。</li>
+      <li>遺忘函子常常需要拆成兩步才真的是函子。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch02.html"><span class="lbl">← 第 2 章</span>第一批判例</a>
+<a class="next" href="ch04.html"><span class="lbl">第 4 章 →</span>自然變換與卡瑞化</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>範疇是什麼</a>
+<a href="ch02.html"><span class="n">02</span>第一批判例</a>
+<a href="ch03.html" class="active"><span class="n">03</span>函子</a>
+<a href="ch04.html"><span class="n">04</span>自然變換與卡瑞化</a>
+<a href="ch05.html"><span class="n">05</span>同構與範疇等價</a>
+<a href="ch06.html"><span class="n">06</span>範疇的範疇與對偶</a>
+<a href="ch07.html"><span class="n">07</span>極限與餘極限</a>
+<a href="ch08.html"><span class="n">08</span>具體範疇與陪範疇</a>
+<a href="ch09.html"><span class="n">09</span>伴隨</a>
+<a href="ch10.html"><span class="n">10</span>幺半範疇</a>
+<a href="ch11.html"><span class="n">11</span>編織與閉範疇</a>
+<a href="ch12.html"><span class="n">12</span>預加性與阿貝爾範疇</a>
+<a href="ch13.html"><span class="n">13</span>Yoneda 引理</a>
+<a href="ch14.html"><span class="n">14</span>雙範疇與偽範疇</a>
+<a href="ch15.html"><span class="n">15</span>導出函子</a>
+<a href="ch16.html"><span class="n">16</span>局部化與提升</a>
+<a href="ch17.html"><span class="n">17</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

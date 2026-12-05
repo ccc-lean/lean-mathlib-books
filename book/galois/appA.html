@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>附錄 A　mathlib 伽瑪瓦 API 導覽 — 伽瑪瓦理論</title>
+<title>附錄 A　mathlib 伽羅瓦 API 導覽 — 伽羅瓦理論</title>
 <meta name="description" content="把整個 mathlib 的 Galois 開發整理成一張可查的地圖。">
 <link rel="stylesheet" href="../common.css">
 <script src="../common.js" defer></script>
@@ -11,8 +11,8 @@
 <body>
 
 <header>
-  <h1><a href="index.html" style="color:inherit;text-decoration:none">伽瑪瓦理論</a></h1>
-  <span class="sub">附錄 A　mathlib 伽瑪瓦 API 導覽</span>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">伽羅瓦理論</a></h1>
+  <span class="sub">附錄 A　mathlib 伽羅瓦 API 導覽</span>
   <span class="spacer"></span>
   <a class="btn" href="../index.html">全部書籍</a>
   <a class="btn" href="index.html">目錄</a>
@@ -28,7 +28,7 @@
 <div class="prose">
 
 <section class="sec" id="s1">
-  <h2>A.1 一張地圖：mathlib 的伽瑪瓦檔案 <span class="tag">導覽</span></h2>
+  <h2>A.1 一張地圖：mathlib 的伽羅瓦檔案 <span class="tag">導覽</span></h2>
   <div class="body">
     <p class="lead">這一章把整本書的數學對照到 mathlib 的具體檔案與宣告名。</p>
 
@@ -44,7 +44,7 @@
         <li><code>Mathlib/FieldTheory/SplittingField/</code>：分裂域的建構
           （<code>Polynomial.SplittingField</code>、<code>Polynomial.IsSplittingField</code>）。</li>
         <li><code>Mathlib/FieldTheory/Galois/Basic.lean</code>：<strong>核心</strong>——
-          <code>IsGalois</code>、固定域與固定子群、伽瑪瓦對應。</li>
+          <code>IsGalois</code>、固定域與固定子群、伽羅瓦對應。</li>
         <li><code>Mathlib/FieldTheory/Galois/IsGaloisGroup.lean</code>：
           <code>IsGaloisGroup</code>（以「作用 + 固定域」刻畫 Galois 群）、
           <code>intermediateFieldEquivSubgroup</code>。</li>
@@ -54,7 +54,7 @@
         <li><code>Mathlib/FieldTheory/Galois/GaloisClosure.lean</code>：
           <code>FiniteGaloisIntermediateField</code>（把 Galois 中間域做成一個型別）。</li>
         <li><code>Mathlib/FieldTheory/Galois/Infinite.lean</code>、<code>Profinite.lean</code>：
-          無窮伽瑪瓦理論與 Krull 拓撲。</li>
+          無窮伽羅瓦理論與 Krull 拓撲。</li>
         <li><code>Mathlib/FieldTheory/KummerExtension.lean</code>：Kummer 理論的具體版本。</li>
         <li><code>Mathlib/FieldTheory/AbelRuffini.lean</code>：Abel–Ruffini 定理（方向一）。</li>
         <li><code>Mathlib/GroupTheory/Solvable.lean</code>：可解群與導出群列。</li>
@@ -102,7 +102,7 @@
 </section>
 
 <section class="sec" id="s3">
-  <h2>A.3 伽瑪瓦對應在 mathlib 中 <span class="tag">API</span></h2>
+  <h2>A.3 伽羅瓦對應在 mathlib 中 <span class="tag">API</span></h2>
   <div class="body">
     <div class="box note">
       <div class="hd">有限情形</div>
@@ -112,14 +112,14 @@
         <li><code>IntermediateField.fixedField H</code>：$H$ 的固定域；</li>
         <li><code>IntermediateField.fixingSubgroup_fixedField</code>：$\operatorname{Gal}(L/L^H) = H$；</li>
         <li><code>IsGalois.intermediateFieldEquivSubgroup</code>：
-          <strong>伽瑪瓦對應本身</strong>，型別是
+          <strong>伽羅瓦對應本身</strong>，型別是
           <code>IntermediateField F E ≃o (Subgroup Gal(E/F))ᵒᵈ</code>
           （序反的等價）。</li>
         <li><code>IsGalois.card_fixingSubgroup_eq_finrank</code>：
           $[L:M] = |\operatorname{Gal}(L/M)|$（第 4 章的次數公式）；</li>
         <li><code>IsGalois.card_aut_eq_finrank</code>：$|\operatorname{Gal}(L/K)| = [L:K]$（第 3.5 節）。</li>
       </ul>
-      <p>關鍵設計：把「伽瑪瓦對應」做成一個<strong>等價</strong>（equivalence），
+      <p>關鍵設計：把「伽羅瓦對應」做成一個<strong>等價</strong>（equivalence），
       於是第 4 章的每一條定理都變成等價的推論——
       例如由 $M \le M'$ 立刻得到 $\operatorname{Gal}(L/M') \le \operatorname{Gal}(L/M)$。</p>
     </div>
@@ -132,14 +132,14 @@
         <li><code>IntermediateFieldEquivClosedSubgroup</code>：
           <code>IntermediateField k K ≃o (ClosedSubgroup Gal(K/k))ᵒᵈ</code>；</li>
         <li><code>GaloisInsertionIntermediateFieldClosedSubgroup</code>：
-          同一件事的 <code>GaloisInsertion</code> 版本（更貼近「伽瑪瓦插入」的語言）；</li>
+          同一件事的 <code>GaloisInsertion</code> 版本（更貼近「伽羅瓦插入」的語言）；</li>
         <li><code>InfiniteGalois.isOpen_iff_finite</code>：
           中間域有限 $\iff$ 固定子群是開的（第 11.4 節 (iii)）。</li>
       </ul>
     </div>
 
     <details class="lean">
-<summary>對照：無窮情形的伽瑪瓦對應（閉子群）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/FieldTheory/Galois/Infinite.lean" target="_blank" rel="noopener">mathlib/Mathlib/FieldTheory/Galois/Infinite.lean</a></summary>
+<summary>對照：無窮情形的伽羅瓦對應（閉子群）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/FieldTheory/Galois/Infinite.lean" target="_blank" rel="noopener">mathlib/Mathlib/FieldTheory/Galois/Infinite.lean</a></summary>
 <pre class="lean"><code><span class="kw">def</span> <span class="bi">IntermediateFieldEquivClosedSubgroup</span> [<span class="bi">IsGalois</span> k <span class="bi">K</span>] :
     <span class="bi">IntermediateField</span> k <span class="bi">K</span> ≃o (<span class="bi">ClosedSubgroup</span> <span class="bi">Gal</span>(<span class="bi">K</span>/k))ᵒᵈ <span class="kw">where</span>
   toFun <span class="bi">L</span> := ⟨<span class="bi">L</span>.fixingSubgroup, fixingSubgroup_isClosed <span class="bi">L</span>⟩
@@ -214,11 +214,11 @@
       <div class="hd">建議的探索順序</div>
       <ol style="margin:.2rem 0 0">
         <li>先讀 <code>Mathlib/FieldTheory/Galois/Basic.lean</code> 的文件註解（module doc），
-          它本身就是一份精煉的伽瑪瓦理論摘要。</li>
+          它本身就是一份精煉的伽羅瓦理論摘要。</li>
         <li>再讀 <code>Mathlib/FieldTheory/Galois/IsGaloisGroup.lean</code>：
           它從「作用 + 固定域」的抽象刻畫出發，是最通用的一層。</li>
         <li>然後是 <code>Mathlib/FieldTheory/Galois/Abelian.lean</code> 與
-          <code>Sylow.lean</code>：它們示範如何用伽瑪瓦對應把群論定理搬到域論。</li>
+          <code>Sylow.lean</code>：它們示範如何用伽羅瓦對應把群論定理搬到域論。</li>
         <li>最後是 <code>Mathlib/FieldTheory/AbelRuffini.lean</code> 與
           <code>Mathlib/GroupTheory/Solvable.lean</code>。</li>
       </ol>
@@ -237,7 +237,7 @@
 
     <div class="box note">
       <div class="hd">與其他書的關係</div>
-      <p>本系列的《代數學》第 8、9 章給出伽瑪瓦理論的<strong>概覽</strong>；
+      <p>本系列的《代數學》第 8、9 章給出伽羅瓦理論的<strong>概覽</strong>；
       本書是它的<strong>專著版本</strong>：把概覽裡略去的 Artin 引理、
       基本定理的證明、準可解性定理的兩個方向全部補上，
       並延伸到 Kummer 理論與 Krull 拓撲。</p>
@@ -248,7 +248,7 @@
 </div>
 
 <div class="chapnav">
-<a href="ch11.html"><span class="lbl">← 第 11 章</span>有限域與無窮伽瑪瓦</a>
+<a href="ch11.html"><span class="lbl">← 第 11 章</span>有限域與無窮伽羅瓦</a>
 <a class="next" href="appB.html"><span class="lbl">附錄 B →</span>進階主題與文獻</a>
 </div>
 </main>
@@ -266,18 +266,18 @@
        與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
   </div>
   <h3>全部章節</h3>
-  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>伽瑪瓦的問題</a>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>伽羅瓦的問題</a>
 <a href="ch02.html"><span class="n">02</span>域與擴張</a>
 <a href="ch03.html"><span class="n">03</span>可分性與分裂域</a>
-<a href="ch04.html"><span class="n">04</span>伽瑪瓦對應</a>
+<a href="ch04.html"><span class="n">04</span>伽羅瓦對應</a>
 <a href="ch05.html"><span class="n">05</span>可解群</a>
 <a href="ch06.html"><span class="n">06</span>準可解性定理</a>
 <a href="ch07.html"><span class="n">07</span>Abel–Ruffini</a>
 <a href="ch08.html"><span class="n">08</span>三次與四次方程</a>
-<a href="ch09.html"><span class="n">09</span>伽瑪瓦群是置換群</a>
+<a href="ch09.html"><span class="n">09</span>伽羅瓦群是置換群</a>
 <a href="ch10.html"><span class="n">10</span>函數域與 Kummer 理論</a>
-<a href="ch11.html"><span class="n">11</span>有限域與無窮伽瑪瓦</a>
-<a href="appA.html" class="active"><span class="n">A</span>mathlib 伽瑪瓦 API 導覽</a>
+<a href="ch11.html"><span class="n">11</span>有限域與無窮伽羅瓦</a>
+<a href="appA.html" class="active"><span class="n">A</span>mathlib 伽羅瓦 API 導覽</a>
 <a href="appB.html"><span class="n">B</span>進階主題與文獻</a></nav>
   <hr>
   <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>

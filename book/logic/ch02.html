@@ -87,7 +87,7 @@ F & T
     </div>
 
     <details class="lean">
-<summary>對照：雙重否定引入<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
+<summary>對照：雙重否定引入<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
 <pre class="lean"><code><span class="kw">theorem</span> <span class="bi">not_not_intro</span> {p : Prop} (h : p) : ¬ ¬ p :=
   <span class="kw">fun</span> hn : ¬ p =&gt; hn h
 
@@ -132,12 +132,12 @@ F & T
     </div>
 
     <details class="lean">
-<summary>對照：德摩根律（合取）<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
+<summary>對照：德摩根律（合取）<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
 <pre class="lean"><code><span class="kw">theorem</span> <span class="bi">not_and_iff_not_or_not</span> : ¬(a ∧ b) ↔ ¬a ∨ ¬b := <span class="bi">Decidable</span>.<span class="bi">not_and_iff_not_or_not</span></code></pre>
 </details>
 
     <details class="lean">
-<summary>對照：德摩根律（析取）<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/PropLemmas.lean" target="_blank" rel="noopener">lean/Init/PropLemmas.lean</a></summary>
+<summary>對照：德摩根律（析取）<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/PropLemmas.lean" target="_blank" rel="noopener">lean/Init/PropLemmas.lean</a></summary>
 <pre class="lean"><code>@[<span class="kw">simp</span>] <span class="kw">theorem</span> <span class="bi">not_or</span> : ¬(p ∨ q) ↔ ¬p ∧ ¬q := <span class="bi">or_imp</span></code></pre>
 </details>
 
@@ -173,14 +173,14 @@ F & T
     你可以按照任何順序排列它們，不必擔心括號。</p>
 
     <details class="lean">
-<summary>對照：合取的交換律<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
+<summary>對照：合取的交換律<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
 <pre class="lean"><code><span class="kw">theorem</span> <span class="bi">and_comm</span> : a ∧ b ↔ b ∧ a := <span class="bi">And</span>.<span class="bi">comm</span>
 
 @[<span class="bi">symm</span>] <span class="kw">theorem</span> <span class="bi">Or</span>.<span class="bi">symm</span> : a ∨ b → b ∨ a := .<span class="bi">rec</span> .inr .inl</code></pre>
 </details>
 
     <details class="lean">
-<summary>對照：合取的結合律<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/SimpLemmas.lean" target="_blank" rel="noopener">lean/Init/SimpLemmas.lean</a></summary>
+<summary>對照：合取的結合律<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/SimpLemmas.lean" target="_blank" rel="noopener">lean/Init/SimpLemmas.lean</a></summary>
 <pre class="lean"><code><span class="kw">theorem</span> <span class="bi">and_assoc</span> : (a ∧ b) ∧ c ↔ a ∧ (b ∧ c) :=
   <span class="bi">Iff</span>.<span class="kw">intro</span> (<span class="kw">fun</span> ⟨⟨ha, hb⟩, hc⟩ =&gt; ⟨ha, hb, hc⟩)
             (<span class="kw">fun</span> ⟨ha, hb, hc⟩ =&gt; ⟨⟨ha, hb⟩, hc⟩)</code></pre>

@@ -1,0 +1,85 @@
+<section class="sec" id="s1">
+  <h2>2.1 綁定與註解 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">Lean 的語法核心：巢狀結構。</p>
+
+    <div class="box note">
+      <div class="hd">四種括號</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>( )</code>：括住項；</li>
+        <li><code>[ ]</code>：型別類假設、陣列字面量；</li>
+        <li><code>{ }</code>：結構體字面量、隱式引數；</li>
+        <li><code>⟨ ⟩</code>：匿名構造子（角度括號）。</li>
+      </ul>
+      <p>所有括號都可省略，只要解析器能靠空白與優先級分清楚。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">註解</div>
+      <p><code>-- 行註解</code>；<code>/- ... -/</code> 區塊註解（可巢狀）；
+      <code>/-- ... -/</code> 文件註解，會出現在 <code>#check</code> 的輸出裡。</p>
+    </div>
+
+    {{lean:char|對照：字元是資料型別的一例——字面量 <code>'a'</code>}}
+
+    <div class="box note">
+      <div class="hd">縮排</div>
+      <p>縮排對 Lean 的解析<strong>有意義</strong>：
+      它決定 <code>do</code> 區塊、<code>where</code> 子句、
+      結構體欄位的歸屬。這與多數語言不同，必須小心對齊。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>2.2 註解與字串 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:string|對照：字串型別——<code>"hello"</code> 的型別}}
+
+    <div class="box note">
+      <div class="hd">字串與 <code>String</code></div>
+      <p>Lean's <code>String</code> 是不可變的 UTF-8 序列；
+      大量字串操作（例如切片）會配置新的記憶體。</p>
+      <p>對效能敏感的程式，mathlib 提供 <code>Substring</code> 與
+      <code>ByteArray</code> 之類的零複製視圖。</p>
+    </div>
+
+    {{lean:string_length|對照：<code>String.length</code>——字串長度（以字元計）}}
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>2.3 識別字與命令 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:id|對照：恆等函數——最簡單的函式，也是多態的標準例子}}
+
+    <div class="box note">
+      <div class="hd">命令（command）</div>
+      <p>檔案裡除了定義，還有命令：<code>import</code>、<code>namespace</code>、
+      <code>section</code>、<code>variable</code>、<code>open</code>、
+      <code>instance</code>、<code>deriving</code>。</p>
+      <p>命令不是項，不能被當成值傳來傳去——
+      這是「宣告語言」與「表達語言」的分工。</p>
+    </div>
+
+    {{lean:propext|對照：命題的外延性——邏輯的基本等價原理}}
+
+    <div class="box warn">
+      <div class="hd">為什麼外延性要小心</div>
+      <p><code>propext</code> 把「邏輯上等價的命題」視為「相同的命題」。
+      在建構性邏輯裡它很強（等於說命題是集合），
+      在經典邏輯中則是極其自然的前提。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>2.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>巢狀括號 + 縮排決定結構。</li>
+      <li>註解三種：行、區塊、文件。</li>
+      <li>命令負責宣告（import/namespace/instance），項負責運算。</li>
+    </ul>
+  </div>
+</section>

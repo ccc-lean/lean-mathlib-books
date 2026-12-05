@@ -1,0 +1,91 @@
+<section class="sec" id="s1">
+  <h2>1.1 Lean 是什麼 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">一個既是程式語言、又是定理證明器的東西。</p>
+
+    <div class="box note">
+      <div class="hd">兩種用法</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>寫程式</strong>：像 Haskell 一樣的函式式語言，帶型別類、monad、垃圾回收；</li>
+        <li><strong>寫證明</strong>：每個定理都是一個型別為 <code>Prop</code> 的項。</li>
+      </ul>
+      <p>兩者不是兩套東西：<strong>命題即型別，證明即程式</strong>
+      （Curry–Howard 對應）。這是理解 Lean 的唯一入口。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（命題與證明）</div>
+      <p>命題是 <code>Prop</code> 裡的型別；證明是該型別的一個值。</p>
+    </div>
+
+    {{lean:decidable|對照：每個命題都可判定——這是 Lean 的預設假設}}
+
+    {{lean:eq|對照：等式是歸納命題的一個實例}}
+
+    <div class="box note">
+      <div class="hd">為什麼要有「可判定」這個預設</div>
+      <p>因為它讓「寫程式算出一個答案」與「寫出一個證明」可以互相轉換：
+      有了 <code>Decidable p</code>，就有程式 <code>decide</code>；
+      有了 <code>decide p = true</code>，就有 <code>p</code> 的建構性證明。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>1.2 互動流程 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">四個必備指令</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>#check e</code>：查一個名稱的型別；</li>
+        <li><code>#eval e</code>：執行並顯示結果；</li>
+        <li><code>#print e</code>：顯示定義（展開成項）；</li>
+        <li><code>#reduce e</code>：把項歸約到底。</li>
+      </ul>
+      <p>它們是 Lean 的「顯微鏡」：寫任何程式之前先用 <code>#check</code> 看型別。</p>
+    </div>
+
+    {{lean:decidable_bycases|對照：依可判定性拆成兩種情形——證明與程式的共同橋樑}}
+
+    <div class="box warn">
+      <div class="hd">常見誤解</div>
+      <p><code>#eval</code> 是在解譯器裡執行；正式程式要
+      <code>def main : IO Unit := ...</code> 再編譯。
+      而證明的「執行」由 <code>decide</code> 與編譯器共同完成。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>1.3 從哪裡開始 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">官方資源地圖</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>FPIL</strong>（Functional Programming in Lean）：給會寫程式的人；</li>
+        <li><strong>TPIL</strong>（Theorem Proving in Lean）：給想學證明的人；</li>
+        <li><strong>MIL</strong>（Mathematics in Lean）：給數學家的形式化入門；</li>
+        <li><strong>Language Reference</strong>：語言的權威規格。</li>
+      </ul>
+      <p>本書的定位：把這四條線合成一本中文的、可逐段對照原始碼的完整導覽。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">工具鏈</div>
+      <p>編譯器 <code>lean</code>、專案管理 <code>lake</code>、
+      編輯器外掛（VS Code / emacs）、符號搜尋 Loogle、
+      數學資料庫 mathlib。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>1.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Lean = 函式式語言 + 定理證明器，命題即型別。</li>
+      <li>可判定性是預設假設，也是「算」與「證」的橋。</li>
+      <li>先用 <code>#check</code>／<code>#eval</code>／<code>#print</code> 觀察，再動手寫。</li>
+    </ul>
+  </div>
+</section>

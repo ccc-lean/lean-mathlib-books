@@ -1,0 +1,214 @@
+<section class="sec" id="s1">
+  <h2>12.1 公理系統的「經濟學」：獨立性與最小性</h2>
+  <div class="body">
+    <p class="lead">一個公理系統好不好，有兩個技術標準：每條都不可省，而且夠用。</p>
+
+    <div class="box def">
+      <div class="hd">兩個標準</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>獨立性</strong>（independence）：任何一條公理都不能由其餘公理推出。
+        這保證「每條公理都有存在的必要」。</li>
+        <li><strong>最小性</strong>（minimality）：公理集足夠小——
+        能刪掉的就刪掉。這保證「沒有冗餘的假設」。</li>
+      </ul>
+      <p>兩者合起來，就是希爾伯特在 1899 年對幾何提出的要求。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">Eilenberg–Steenrod 公理：歷史上的典範</div>
+      <p>1942 年，Eilenberg 與 Steenrod 發表
+      <em>Foundations of the Theory of Homology</em>，
+      給出了同調理論的<strong>公理</strong>：</p>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>同變性</strong>（homotopy invariance）；</li>
+        <li><strong>精確性</strong>（exactness）：長正合序列；</li>
+        <li><strong>切除</strong>（excision）；</li>
+        <li><strong>可加性</strong>（additivity）：對不交並；</li>
+        <li><strong>維數公理</strong>（dimension）：$H_n(\mathrm{pt})=0$ 對 $n>0$。</li>
+      </ol>
+      <p>他們證明了：任何滿足這五條的函子，
+      在<strong>單連通</strong>空間上與奇異同調一致（唯一性定理）。
+      這五條公理就是<strong>同調理論的定義</strong>——
+      而同調理論有許多彼此獨立的實例（$K$-同調、Gromov–Floyd、Sheaf 理論）。</p>
+    </div>
+
+    {{lean:ax13_es_pretheory|對照：同調前理論的資料——公理化的「資料層」}}
+
+    {{lean:ax13_es_dim|對照：維數公理}}
+
+    {{lean:ax13_eilenberg|對照：額外（extraordinary）Eilenberg–Steenrod 理論}}
+
+    <div class="box note">
+      <div class="hd">「額外」的由來：維數公理不是必須的</div>
+      <p>如果去掉維數公理，得到的是「<strong>額外</strong>的 Eilenberg–Steenrod 理論」，
+      例如<strong>黎曼–澤姆pler–希爾伯特向量</strong>（把流形映到某個固定的向量空間）
+      或<strong>局部系統</strong>。</p>
+      <p>這個術語現在有點誤導——「額外」原本的意思是
+      「<strong>除了</strong>維數公理之外的所有公理都滿足」，
+      後來卻被讀成「更高級的」。</p>
+      <p>這個例子完美說明了公理化的核心手法：
+      <strong>把一條公理拿出來，就得到一個更大的類別</strong>；
+      這個類別裡的成員往往是新的、有用的東西。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>12.2 從公理到結構：類別與實例的分工</h2>
+  <div class="body">
+    <p class="lead">公理化在程式裡的樣子，是「類別 + 實例」的分工。</p>
+
+    <div class="box note">
+      <div class="hd">三個層次</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>公理</strong>：一個 <code>class</code>（或 <code>structure</code>），
+        列出必須滿足的條件。</li>
+        <li><strong>結構</strong>：具體滿足公理的對象，通常是一個
+        <code>structure</code>，含資料與證明。</li>
+        <li><strong>實例</strong>：<code>instance</code>——
+        說明「這個類型的這個東西符合那組公理」。</li>
+      </ul>
+      <p>這個分工的好處是：<strong>定理只對公理敘述，實例只提供資料</strong>。
+      於是「有限群上的一個定理」會自動適用於所有有限群，
+      不必重新證明。</p>
+    </div>
+
+    {{lean:ax12_subgroup|對照：子群——公理 + 資料的典型結構}}
+
+    {{lean:ax12_subring|對照：子環}}
+
+    {{lean:ax12_subsemiring|對照：子半環}}
+
+    {{lean:ax12_submodule|對照：子模}}
+
+    {{lean:ax12_setlike|對照：<code>SetLike</code>——「像集合一樣」的抽象介面}}
+
+    {{lean:ax12_bracket|對照：括號記號——把一個運算抽象成結構的一部分}}
+
+    <div class="box ex">
+      <div class="hd">例子：<code>SetLike</code> 的威力</div>
+      <p><code>SetLike A B</code> 表示「$A$ 可以像 $B$ 的子集那樣操作」。
+      介面上只有一個 <code>coee</code>（內嵌）與幾個公理。</p>
+      <p>於是：理想（Ideal）、子模（Submodule）、分次子環——
+      這些看上去不同的東西，全都可以用<strong>同一套引理</strong>來處理。
+      證明「$I\cap J$ 是 $I$ 的子理想」只需要寫一次，
+      對所有 <code>SetLike</code> 結構都成立。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>12.3 同構與同胚：什麼算「同一個東西」</h2>
+  <div class="body">
+    <p class="lead">公理化最終要回答一個問題：兩個結構何時是同一個？</p>
+
+    {{lean:ax12_equiv|對照：等價——雙射 + 保持結構}}
+
+    {{lean:ax12_latticehom|對照：格同態}}
+
+    {{lean:ax12_orderhom|對照：序同態}}
+
+    <div class="box note">
+      <div class="hd">三種「同構」的哲學差異</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>元素式</strong>（集合論）：兩個結構之間有個雙射，
+        把運算搬過去。</li>
+        <li><strong>結構式</strong>（範疇論）：兩個結構之間有個同構，
+        方向可以不一樣（<strong>互逆</strong>）。</li>
+        <li><strong>內涵式</strong>（同胚、同胚類）：結構本身<strong>不</strong>是重點，
+        重點是它們屬於同一個<strong>同構類</strong>。</li>
+      </ul>
+      <p>第三種是 19 世紀的革命：<strong>分類問題</strong>成為數學的主軸。
+      Topological 與 Homotopy 這兩門學科的存在理由，
+      就是「我們想按照同胚類（或同倫類）來分類空間」。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：如何用同構不變性證明定理</div>
+      <p>「圖的<strong>自同構群</strong>的大小」是<strong>不變量</strong>——
+      它在同構下不變。所以要證明兩個圖不同胚，
+      只要找出它們自同構群大小不同即可。</p>
+      <p>這就是「用不變量分類」這個方法的核心：
+      <strong>公理決定了什麼是自然量</strong>，
+      而自然量在同構下不變，於是能用來區分。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>12.4 良基與無窮遞降：公理裡的「無」</h2>
+  <div class="body">
+    <p class="lead">有時候公理的作用是<strong>排除</strong>某種無窮下降。</p>
+
+    {{lean:ax12_wellfounded|對照：良基性——遞歸資料的核心公理}}
+
+    {{lean:ax12_iswellfounded|對照：良基關係}}
+
+    {{lean:ax12_existsunique|對照：存在唯一性}}
+
+    <div class="box note">
+      <div class="hd">良基公理在做什麼</div>
+      <p>良基性說：不存在無窮下降的序列
+      $x_0 > x_1 > x_2 > \cdots$。</p>
+      <p>它是<strong>遞迴定義</strong>的合法性保證：
+      「對一個良基集定義一個函子 $f$，令 $F(x)=f(x,F(\text{更小的元素}))$」——
+      這個定義是合法的，因為每次遞歸都走向更小的元素，
+      必定終止。</p>
+      <p>Well-founded recursion 是 Lean 裡最重要的工具之一，
+      幾乎所有歸納法都是它的一個特例。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱：良基性不是「所有集合都良序」</div>
+      <p>「每個集合都可以良序化」正是<strong>選擇公理</strong>的等價陳述之一。
+      在沒有 AC 的設定裡，有些集合<strong>不是</strong>良序的。</p>
+      <p>所以：<strong>良基公理</strong>（給定一個關係，斷言它是良基的）
+      與 <strong>良序定理</strong>（每個集合都能被良序）完全是兩回事。
+      前者是每個具體結構的性質，後者是全域的選擇原理。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>12.5 公理的進化：從「一個例子」到「一個定理」</h2>
+  <div class="body">
+    <p class="lead">抽象化的最後一步，是把「這個例子」變成「這一整類例子」。</p>
+
+    {{lean:ax13_fieldaxiom|對照：模型論裡的域公理}}
+
+    {{lean:ax13_homogeneous|對照：齊次理想——公理如何產生可用的結構}}
+
+    <div class="box note">
+      <div class="hd">模型論的視角</div>
+      <p>一階語言裡的「域」公理（第 2 章那些）可以作為一個<strong>公理集</strong>
+      <code>FieldAxiom</code> 寫下來。這個公理集的用處是：
+      <strong>任何滿足它的結構都自動獲得所有域的定理</strong>。</p>
+      <p>這就是「公理化」在邏輯裡的最終形態：
+      不只是給出定理，而是給出<strong>定理的適用的邊界</strong>。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：一個只有公理才會說清楚的事</div>
+      <p>「每個域都有個乘法群 $\mathbb{F}^\times$」——這在<strong>任何</strong>域裡都成立，
+      不只是實數或複數。</p>
+      <p>「$x^2=1$ 在 $\mathbb{F}$ 中只有 $\pm1$ 兩個解」——
+      這需要 $\mathrm{char}\,\mathbb{F}\neq2$；
+      在 $\mathbb{F}_2$ 裡 $-1=1$，解只有一個。</p>
+      <p><strong>公理化的價值就在於把「什麼時候成立」說清楚</strong>，
+      而不是只給一個孤立的定理。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s6">
+  <h2>12.6 本章要點</h2>
+  <div class="body">
+    <ul>
+      <li>好公理系統的兩個技術標準：<strong>獨立性</strong>（每條都不可省）與<strong>最小性</strong>（沒有多餘的）。</li>
+      <li>Eilenberg–Steenrod 五公理是史上公理化的典範；拿掉維數公理得到「額外理論」這個更大的類別。</li>
+      <li>在程式中，公理 = class，結構 = structure，實例 = instance；三者分工讓定理只寫一次。</li>
+      <li>「什麼算同一個東西」有三個層次：元素式、範疇式（同構）、類別式（同胚類）。</li>
+      <li>良基公理是遞迴的合法性保證；但「每個集合可良序化」則是選擇公理——兩者不可混同。</li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,93 @@
+<section class="sec" id="s1">
+  <h2>4.1 可微與 Cauchy–Riemann <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把實微分換成一個複導數。</p>
+
+    <div class="box def">
+      <div class="hd">定義（複可微）</div>
+      <p>$f:\mathbb C\to\mathbb C$ 在 $z_0$ 可微，若極限</p>
+      <div class="math-block">$$\lim_{h\to0}\frac{f(z_0+h)-f(z_0)}{h}$$</div>
+      <p>存在（與路徑無關）。此時記 $f'(z_0)$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">Cauchy–Riemann 方程</div>
+      <p>若 $f=u+iv$ 可微，則</p>
+      <div class="math-block">$$u_x=v_y,\qquad u_y=-v_x.$$</div>
+      <p>反之，若 $u,v$ 連續可微且滿足此方程，則 $f$ 可微，
+      且 $f'=u_x+iv_x$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼 Cauchy–Riemann 是關鍵</div>
+      <p>它把「兩個方向的偏導數相等」包裝成一個<strong>一階</strong>條件。
+      有了它，就能做「沿路徑積分」的技巧：
+      沿兩條不同路徑的積分相等（因為閉曲線上的被積函數是全純的），
+      這在實分析裡完全沒有對應物。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>4.2 解析函數 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:analytic_iff_diff|對照：解析性的判準——局部可微就等於解析（冪級數展開）}}
+
+    {{lean:analytic_at_iff|對照：在一點解析——最終可微就夠了}}
+
+    <div class="box def">
+      <div class="hd">定義（解析）</div>
+      <p>$f$ 在開集 $U$ 上<strong>解析</strong>，若它在 $U$ 的每點都有收斂的冪級數展開。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一個驚人的定理</div>
+      <p>「局部可微」與「解析」是<strong>等價</strong>的！
+      在實分析裡這絕不成立：$|x|^3$ 處處可微卻沒有冪級數展開。</p>
+      <p>複分析的這個「 miracle 」說明：
+      可微性比我們想像的強得多。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>mathlib 用 <code>AnalyticOn</code> 與 <code>AnalyticAt</code> 表達解析性，
+      用 <code>DifferentiableOn</code> 表達可微性。
+      因為兩者等價，實務上通常用<strong>可微</strong>那一側的引理，
+      因為它們更貼近微積分工具。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>4.3 全純函數的初等性質 <span class="tag">延伸</span></h2>
+  <div class="body">
+    {{lean:analytic_clog|對照：$\mathrm{clog}$ 在每點都解析——即使在原點附近}}
+
+    {{lean:analytic_cpow|對照：複冪——用 $\exp(w\log z)$ 定義，故在該分支上解析}}
+
+    <div class="box note">
+      <div class="hd">基本運算保持解析性</div>
+      <p>和、商（分母不為零）、複合、逐點冪都保持解析。
+      證明一律用「解析 = 局部可微 = 局部有冪級數」這個等價鏈。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd"> Wirtinger 導數</div>
+      <p>另一套工具：定義
+      $\partial_z=\frac12(\partial_x-i\partial_y)$、$\partial_{\bar z}=\frac12(\partial_x+i\partial_y)$。</p>
+      <p>可微 ⟺ $\partial_{\bar z}f=0$。
+      這個形式在多變量複分析與幾何中特別方便。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>4.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>複可微的極限必須與路徑無關；等價於 Cauchy–Riemann。</li>
+      <li>局部可微 ⟺ 解析——複分析的「奇蹟」。</li>
+      <li>和、商、複合、冪都保持解析性。</li>
+    </ul>
+  </div>
+</section>

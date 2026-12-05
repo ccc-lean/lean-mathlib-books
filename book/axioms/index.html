@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>公理之書</title>
+<meta name="description" content="各領域的公理：為何如此設計、歷史沿革、反例與進化">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1>公理之書</h1>
+  <span class="sub">各領域的公理：為何如此設計、歷史沿革、反例與進化</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn current" href="index.html">目錄</a>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="intro">
+  <div class="hero">
+    <h2>公理之書</h2>
+    <p class="tagline">每一條假設，都有它的來歷、它的代價，和它的反例。</p>
+    <div class="math">$$\text{群}\;\subset\;\text{環}\;\subset\;\text{域}\qquad
+      \mathcal{T}\;\text{：任意並閉、有限交閉}\qquad
+      P\Big(\bigcup_n A_n\Big)=\sum_n P(A_n)\qquad
+      \mathrm{ZFC}\vdash\neg\mathrm{CH}$$</div>
+    <div class="row">
+      <a class="btn current" href="ch01.html">從第 1 章開始</a>
+      <a class="btn" href="#chapters">直接看章節</a>
+    </div>
+  </div>
+
+  <p class="lead-in">這是一本<strong>以公理為主體</strong>的數學書。
+  從群的四條公理到 ZFC 的分離公理，從拓撲的開集公理到 Kolmogorov 的三條公理——
+  每個領域都有自己的一套「基石」，而這些基石<strong>不是憑空落下來的</strong>：
+  它們各自有<strong>歷史沿革</strong>（是誰、為什麼、在什麼困境下提出來的）、
+  有<strong>設計理由</strong>（每一條公理支撐哪個具體操作）、
+  有<strong>反例</strong>（抽掉它會壞掉什麼）、
+  也有<strong>進化的足跡</strong>（後人如何修正、擴充、甚至推翻它）。</p>
+
+  <div class="box note">
+    <div class="hd">這本書的四個特點</div>
+    <ol style="margin:.2rem 0 0">
+      <li><strong>每個公理都問「為什麼是這樣」。</strong>
+      公理不是天上掉下來的清單；每一條都是某個歷史困境的產物。
+      本書對每組公理都給出<strong>設計理由</strong>——
+      它們分別支撐哪些具體操作、哪些定理。</li>
+      <li><strong>每個公理都配反例。</strong>
+      公理系統最好的辯護是「不這樣就會出反例」。
+      本書用 $\mathbb{Z}/4\mathbb{Z}$、序數空間 $[0,\omega_1]$、
+      $S_3$、Minkowski 形式等具體例子說明：
+      抽掉哪一條、會有什麼壞處。</li>
+      <li><strong>每個公理都有進化史。</strong>
+      群公理如何從 Galois 的方程可解性長出來；
+      拓撲公理如何從 Hausdorff 的《集合論基礎》長出來；
+      集合論公理如何被 Russell 悖論逼成「相對分離」；
+      幾何公理如何被 Lobachevsky、Bolyai、Riemann 一路改寫。</li>
+      <li><strong>公理是可以「讀」的。</strong>
+      本書把 mathlib 裡對應的類別定義逐字搬出來：
+      <code>Group</code>、<code>Field</code>、<code>LinearOrder</code>、
+      <code>TopologicalSpace</code>、<code>Measure</code>、<code>Category</code>——
+      你會看到「歐幾里得的公理」在今天<strong>長什麼樣子</strong>。
+      片段預設收合，點一下才出現。</li>
+    </ol>
+  </div>
+
+  <div class="box note">
+    <div class="hd">閱讀順序</div>
+    <p>第 1 章是全書的鑰匙（公理 vs 定義 vs 定理、公理化的三個時代、
+    Lean 的三條半公理），建議先讀。
+    第 2–9 章是各領域的主線，可以按興趣跳讀；
+    第 10–12 章（集合論、邏輯基礎、公理系統的經濟學）則是<strong>元層次</strong>的內容，
+    它們回答「我們憑什麼相信這些公理」。</p>
+  </div>
+
+  <div class="howto">
+    <h3>怎麼用這份文件</h3>
+    <ul>
+      <li>每章開頭都有<strong>「本章要點」</strong>，讀完可以自己問自己：這些我會了嗎？</li>
+      <li>正文中的<strong>藍色框</strong>是重點提醒，<strong>綠色框</strong>是定義，
+      <strong>紫色框</strong>是定理，<strong>黃色框</strong>是例子，<strong>粉紅框</strong>是警告。</li>
+      <li>每個「▸ 對照：…」區塊都是<strong>收合</strong>的。
+      用右上角的「展開本章 Lean 程式碼」可以一次全開。</li>
+      <li>右側欄是本章目錄；捲動時會自動標示目前位置。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="chapters">
+  <h2>章節 12 章</h2>
+  <div class="body">
+    <p>建議從第 1 章一路讀下來；如果只想快速看過全貌，第 1 章、第 3 章、第 12 章是三個關鍵點。</p>
+    <div class="cards">
+  <a class="card" href="ch01.html">
+    <div class="card-head"><span class="n">01</span><span class="t">公理是什麼</span></div>
+    <div class="card-body">數學的每一步推理，都只有三種來源：憑空假設、從已知推出、或是給名字。</div>
+    <div class="card-foot"><span class="d">公理、定義、定理的分野；公理化的三個時代；Lean 的三條半公理。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch02.html">
+    <div class="card-head"><span class="n">02</span><span class="t">群公理</span></div>
+    <div class="card-body">群公理是數學史上第一個被完整抽象化的結構，出現得很晚。</div>
+    <div class="card-foot"><span class="d">從 Galois 的方程可解性到抽象群；四條公理、每條的反例、加法與乘法的對稱層級。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch03.html">
+    <div class="card-head"><span class="n">03</span><span class="t">環與域公理</span></div>
+    <div class="card-body">把加法和乘法放進同一個集合，第一個問題就是：它們怎麼互相約束？</div>
+    <div class="card-foot"><span class="d">分配律作為唯一黏合劑；整環→域→代數閉包的階梯；零因子的破壞力。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch04.html">
+    <div class="card-head"><span class="n">04</span><span class="t">序與格的公理</span></div>
+    <div class="card-body">「$a\le b$」看起來只有一種，其實有四種強度不同的版本。</div>
+    <div class="card-foot"><span class="d">預序、偏序、全序、良序四層；格的吸收律；Heyting 與 Boolean 的分裂；最小公理集。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch05.html">
+    <div class="card-head"><span class="n">05</span><span class="t">拓撲公理</span></div>
+    <div class="card-body">把「連續」說清楚，最省力的方式是換個視角：先說哪些集合是開的。</div>
+    <div class="card-foot"><span class="d">開集公理的非對稱性；T₀–T₄ 分離階梯；緊緻性的三種說法；一致空間。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch06.html">
+    <div class="card-head"><span class="n">06</span><span class="t">測度與機率公理</span></div>
+    <div class="card-body">概率公理化的歷史，是一個「把直覺逼到角落」的故事。</div>
+    <div class="card-foot"><span class="d">Kolmogorov 三公理與其歷史；Carathéodory 擴張；σ-代數該多大才合適。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch07.html">
+    <div class="card-head"><span class="n">07</span><span class="t">範疇公理</span></div>
+    <div class="card-body">範疇論的公理只有一條，但它徹底改變了「一個結構是什麼」這個問題。</div>
+    <div class="card-foot"><span class="d">Eilenberg–Mac Lane 的範疇；為什麼箭頭不必可逆；幺半範疇與自然同構。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch08.html">
+    <div class="card-head"><span class="n">08</span><span class="t">線性空間與內積公理</span></div>
+    <div class="card-body">向量空間是抽象代數裡最簡單也最被低估的結構。</div>
+    <div class="card-foot"><span class="d">模與向量空間；內積的對稱與正定；仿射空間為何不要原點。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch09.html">
+    <div class="card-head"><span class="n">09</span><span class="t">流形與李代數公理</span></div>
+    <div class="card-body">流形的公理設計只有一個目標：讓局部計算可以像在歐氏空間裡一樣做。</div>
+    <div class="card-foot"><span class="d">Hausdorff 與第二可數為何必需；切空間的內在定義；李群與李代數。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch10.html">
+    <div class="card-head"><span class="n">10</span><span class="t">集合論公理</span></div>
+    <div class="card-body">20 世紀數學最嚴重的一次危機，直接催生了現代公理化。</div>
+    <div class="card-foot"><span class="d">Russell 悖論、ZF 與 ZFC；選擇公理為何不顯然；連續統假設與不可判定性。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch11.html">
+    <div class="card-head"><span class="n">11</span><span class="t">邏輯公理</span></div>
+    <div class="card-body">把邏輯本身公理化，是 20 世紀基礎研究的頂峰。</div>
+    <div class="card-foot"><span class="d">Hilbert 演算與不完備定理；直覺主義 vs 古典；排中律等價於選擇公理。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+  <a class="card" href="ch12.html">
+    <div class="card-head"><span class="n">12</span><span class="t">公理系統的經濟學</span></div>
+    <div class="card-body">一個公理系統好不好，有兩個技術標準：每條都不可省，而且夠用。</div>
+    <div class="card-foot"><span class="d">獨立性與最小性；Eilenberg–Steenrod 公理；類別/實例分工；同構的哲學。</span><span class="go">開始閱讀 →</span></div>
+  </a>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="stack">
+  <h2>這本書站在什麼基礎上 形式化</h2>
+  <div class="body">
+    <p>本書的每一個 Lean 片段都<strong>逐字取自</strong>
+    <code>mathlib4/Mathlib/**/*.lean</code> 或 Lean 4 核心的 <code>Init/*.lean</code>，
+    沒有任何改寫。它們是各領域「公理在今天的樣子」：</p>
+    <div class="math-block">$$
+    \underbrace{\texttt{class Group}}_{\text{第 2 章：群公理}}\qquad
+    \underbrace{\texttt{class Field}}_{\text{第 3 章：域公理}}\qquad
+    \underbrace{\texttt{class LinearOrder}}_{\text{第 4 章：序公理}}\qquad
+    \underbrace{\texttt{class TopologicalSpace}}_{\text{第 5 章：拓撲公理}}$$</div>
+    <p>值得注意的是：mathlib 的類別階層本身就是一部<strong>公理化的歷史</strong>。
+    <code>Group extends DivInvMonoid</code> 這個聲明，
+    把 19 世紀的群公理直接寫成繼承鏈；
+    <code>Order.Frame.MinimalAxioms</code> 則是塔arski學派
+    「最小公理集」工作的直接後代。</p>
+    <p>數學背景方面，建議配合第 10 冊《代數學》、
+    第 19 冊《拓撲學》、第 20 冊《測度論》與第 21 冊《機率統計》閱讀；
+    Lean 方面則可參考第 2 冊《Lean 4 詳解》與第 6 冊《mathlib 導覽》。</p>
+    <p class="small">程式碼片段按需取自 <code>mathlib4/Mathlib/</code> 與 Lean 核心 <code>Init/</code>。</p>
+  </div>
+</section>
+
+</div>
+</main>
+
+<aside class="side">
+  <h3>本書目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>公理是什麼</a>
+<a href="ch02.html"><span class="n">02</span>群公理</a>
+<a href="ch03.html"><span class="n">03</span>環與域公理</a>
+<a href="ch04.html"><span class="n">04</span>序與格的公理</a>
+<a href="ch05.html"><span class="n">05</span>拓撲公理</a>
+<a href="ch06.html"><span class="n">06</span>測度與機率公理</a>
+<a href="ch07.html"><span class="n">07</span>範疇公理</a>
+<a href="ch08.html"><span class="n">08</span>線性空間與內積公理</a>
+<a href="ch09.html"><span class="n">09</span>流形與李代數公理</a>
+<a href="ch10.html"><span class="n">10</span>集合論公理</a>
+<a href="ch11.html"><span class="n">11</span>邏輯公理</a>
+<a href="ch12.html"><span class="n">12</span>公理系統的經濟學</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

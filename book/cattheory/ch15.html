@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 15 章　導出函子 — 範疇論</title>
+<meta name="description" content="沒有右伴隨時的替代品與自由–遺忘。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">範疇論</a></h1>
+  <span class="sub">第 15 章　導出函子</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch15.html">第 15 章</a>
+  <a class="btn" href="ch14.html">← 上章</a>
+  <a class="btn" href="ch16.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>15.1 導出函子 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">沒有右伴隨時，就自己造一個「最像的」。</p>
+
+    <div class="box note">
+      <div class="hd">導出函子的想法</div>
+      <p>若 $F:\mathcal C\to\mathcal D$ 有右伴隨，那麼
+      $F$ 自動保持餘極限。</p>
+      <p>當 $F$ 沒有右伴隨時，我們仍可以問：
+      「$F$ 的餘極限作用是什麼」——
+      答案就是左導出函子 $L_0F$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">自由–遺忘</div>
+      <p>最經典的例子：集合的遺忘函子
+      $U:\mathbf{Grp}\to\mathbf{Set}$ 沒有右伴隨
+      （因為不是每個集合都是群）。</p>
+      <p>但 $U$ 有左伴隨 $F$，即「自由群」；
+      而 <strong>自由群上的左導出就是群本身的遺忘</strong>——
+      這是「模的左導出 = 遺忘」的強大結論。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">如何計算左導出</div>
+      <p>在阿貝爾範疇中：
+      $L_0F$ = 先取核，再取像：
+      $\operatorname{im}\circ\ker$。</p>
+      <p>在一般的阿貝爾範疇裡，
+      這個組合是良定義的，因為核與像是「自然」的。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>15.2 陪範疇與切片 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">導出函子的構造</div>
+      <p>左導出 $L_0F$ 是在切片範疇
+      $\mathcal D/F$（或陪範疇）上構造的：</p>
+      <ol style="margin:.2rem 0 0">
+        <li>對每個 $X$，考慮陪範疇中的物件 $(X,f:F(X))$；</li>
+        <li>取這個陪範疇的某個「分量」（初物件或餘初物件）；</li>
+        <li>組合成一個新的函子。</li>
+      </ol>
+      <p>這就是為什麼第 8 章的陪範疇如此重要：
+      它是導出函子的施工現場。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">右導出</div>
+      <p>對偶地，右導出 $R^nF$ 在對偶的切片範疇上構造，
+      對應到「先取餘核、再取餘像」。</p>
+      <p>同調代數中的
+      $\operatorname{Tor}$、$\operatorname{Ext}$、Ext 函數，
+      都是這些導出函數的特例。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>15.3 抽象與計算 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">抽象定理往往給出計算方法</div>
+      <p>「導出函子理論是範疇的」這個事實，
+      意味著所有關於阿貝爾範疇的敘述都可以搬到任何
+      阿貝爾範疇上——包括那些我們完全看不懂內部的。</p>
+      <p>這是「抽象化換來可攜性」的典型例子。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>左導出的存在需要「足夠多餘極限」之類的假設
+      （如存在 $F$ 的某類陪範疇有初物件）。
+      假設不足時，導出只「部分存在」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>15.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>沒有右伴隨時，左導出扮演「替代品」。</li>
+      <li>左導出 = 核∘像；右導出 = 餘像∘餘核（在阿貝爾範疇中）。</li>
+      <li>導出函子在陪範疇／切片範疇上構造。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch14.html"><span class="lbl">← 第 14 章</span>雙範疇與偽範疇</a>
+<a class="next" href="ch16.html"><span class="lbl">第 16 章 →</span>局部化與提升</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>範疇是什麼</a>
+<a href="ch02.html"><span class="n">02</span>第一批判例</a>
+<a href="ch03.html"><span class="n">03</span>函子</a>
+<a href="ch04.html"><span class="n">04</span>自然變換與卡瑞化</a>
+<a href="ch05.html"><span class="n">05</span>同構與範疇等價</a>
+<a href="ch06.html"><span class="n">06</span>範疇的範疇與對偶</a>
+<a href="ch07.html"><span class="n">07</span>極限與餘極限</a>
+<a href="ch08.html"><span class="n">08</span>具體範疇與陪範疇</a>
+<a href="ch09.html"><span class="n">09</span>伴隨</a>
+<a href="ch10.html"><span class="n">10</span>幺半範疇</a>
+<a href="ch11.html"><span class="n">11</span>編織與閉範疇</a>
+<a href="ch12.html"><span class="n">12</span>預加性與阿貝爾範疇</a>
+<a href="ch13.html"><span class="n">13</span>Yoneda 引理</a>
+<a href="ch14.html"><span class="n">14</span>雙範疇與偽範疇</a>
+<a href="ch15.html" class="active"><span class="n">15</span>導出函子</a>
+<a href="ch16.html"><span class="n">16</span>局部化與提升</a>
+<a href="ch17.html"><span class="n">17</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

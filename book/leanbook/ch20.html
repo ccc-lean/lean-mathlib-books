@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 20 章　演算法與複雜度 — Lean 4 詳解</title>
+<meta name="description" content="正確性規格、大 $O$ 敘述與從證明抽出程式。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">Lean 4 詳解</a></h1>
+  <span class="sub">第 20 章　演算法與複雜度</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch20.html">第 20 章</a>
+  <a class="btn" href="ch19.html">← 上章</a>
+  <a class="btn" href="ch21.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>20.1 演算法與規格 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「它應該做什麼」寫成命題。</p>
+
+    <details class="lean">
+<summary>對照：插入排序——以有序插入為核心的排序<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/List/Sort.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/List/Sort.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">insertionSort</span> : List α → List α := foldr (<span class="bi">orderedInsert</span> r) []
+
+@[<span class="kw">simp</span>, grind =]</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">排序的正確性三件套</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>有序</strong>：兩兩比較正確；</li>
+        <li><strong>排列</strong>：元素（含重複）不增不減；</li>
+        <li><strong>終止</strong>：結構遞迴保證。</li>
+      </ul>
+      <p>三者缺一不可——只證明「有序」會漏掉「排序成垃圾」的錯誤。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：有序插入在元素較大時的引理——排序正確性的核心步驟<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/List/Sort.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/List/Sort.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">orderedInsert_of_not_le</span> {a b : α} (l : List α) (h : ¬ a ≼ b) :
+    <span class="bi">orderedInsert</span> r a (b :: l) = b :: <span class="bi">orderedInsert</span> r a l := dite_eq_right h</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：空列表排序的引理——邊界情形<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/List/Sort.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/List/Sort.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">insertionSort_nil</span> : [].<span class="bi">insertionSort</span> r = [] := .refl _
+
+@[<span class="kw">simp</span>, grind =] <span class="kw">theorem</span> <span class="bi">insertionSort_cons</span> (a : α) (l : List α) :
+    (a :: l).<span class="bi">insertionSort</span> r = <span class="bi">orderedInsert</span> r a (<span class="bi">insertionSort</span> r l) := .refl _
+
+<span class="cm">-- A quick check that insertionSort is stable:</span>
+<span class="kw">example</span> :
+    <span class="bi">insertionSort</span> (<span class="kw">fun</span> m n =&gt; m / <span class="num">10</span> ≤ n / <span class="num">10</span>) [<span class="num">5</span>, <span class="num">27</span>, <span class="num">221</span>, <span class="num">95</span>, <span class="num">17</span>, <span class="num">43</span>, <span class="num">7</span>, <span class="num">2</span>, <span class="num">98</span>, <span class="num">567</span>, <span class="num">23</span>, <span class="num">12</span>] =
+      [<span class="num">5</span>, <span class="num">7</span>, <span class="num">2</span>, <span class="num">17</span>, <span class="num">12</span>, <span class="num">27</span>, <span class="num">23</span>, <span class="num">43</span>, <span class="num">95</span>, <span class="num">98</span>, <span class="num">221</span>, <span class="num">567</span>] := <span class="kw">rfl</span></code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>20.2 複雜度敘述 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：計數與長度的關係——一個可證的複雜度敘述<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/List/Count.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/List/Count.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">count_lt_length_iff</span> {a : α} : l.count a &lt; l.length ↔ ∃ b ∈ l, b ≠ a := <span class="kw">by</span> <span class="kw">simp</span> [count]</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：單射映射保持計數——計數引理的典型<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/List/Count.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/List/Count.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">count_map_of_injective</span> [<span class="bi">BEq</span> β] [<span class="bi">LawfulBEq</span> β] (l : List α) (f : α → β)
+    (hf : <span class="bi">Function</span>.<span class="bi">Injective</span> f) (x : α) : count (f x) (map f l) = count x l := <span class="kw">by</span>
+  <span class="kw">simp</span> only [count, countP_map]
+  unfold <span class="bi">Function</span>.comp
+  <span class="kw">simp</span> only [hf.beq_eq]</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">大 $O$ 的寫法</div>
+      <p>「存在常數 $C,k$ 使得對所有 $n$，
+      執行步數 $\le C n^k + k'$」。
+      必須說明對哪個參數、哪個步數模型。</p>
+      <p>麻煩在於：程式語言的 big-step 語義與真實機器的差距。
+      mathlib 目前沒有通用的大 $O$ 框架，因此多數複雜度結果仍是敘述性的。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">大 $O$ 運算的陷阱</div>
+      <p>$O(f)\cdot O(g)=O(fg)$ 在 $f,g\ge0$ 時成立；
+      但 $O(f-g)$ 對 $f-g$ 可能失效（誤差會相消放大）。
+      這是分析中常見的「$O(1)$ 誤差在相減時爆炸」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>20.3 從證明到程式 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：反轉是對合的——一個可直接執行的正確性定理<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Data/List/Lemmas.lean" target="_blank" rel="noopener">lean/Init/Data/List/Lemmas.lean</a></summary>
+<pre class="lean"><code>@[<span class="kw">simp</span>, grind =] <span class="kw">theorem</span> <span class="bi">reverse_reverse</span> (as : List α) : as.reverse.reverse = as := <span class="kw">by</span>
+  <span class="kw">simp</span> only [reverse]; <span class="kw">rw</span> [<span class="bi">reverseAux_reverseAux_nil</span>]; <span class="kw">rfl</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">Curry–Howard 的實踐</div>
+      <p>在 Lean 裡，「寫程式」與「寫證明」是同一個動作的兩面：
+      你定義一個函式，同時它的型別就是它的規格。</p>
+      <p>因此「先寫型別，再寫實作」不只是風格，而是語言的邏輯必然：
+      沒有型別的函式根本無法宣告。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">從定理抽出程式</div>
+      <p>建構性證明可以抽出程式：
+      命題 <code>p</code> 的建構性證明裡含有 <code>Decidable p</code>，
+      於是 <code>decide</code> 就能算出答案。</p>
+      <p>這就是「用 Lean 寫可信任的程式」的理論基礎：
+      證明與執行程式來自同一份規格。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>20.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>正確性 = 前置條件 + 後置條件；排序要證三件事。</li>
+      <li>複雜度是不等式命題；大 $O$ 運算有陷阱。</li>
+      <li>建構性證明可抽出程式：證明與程式同源。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch19.html"><span class="lbl">← 第 19 章</span>Meta 程式設計</a>
+<a class="next" href="ch21.html"><span class="lbl">第 21 章 →</span>專案結構與 Lake</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>認識 Lean 4</a>
+<a href="ch02.html"><span class="n">02</span>語法與註解</a>
+<a href="ch03.html"><span class="n">03</span>型別、universe 與依賴型別</a>
+<a href="ch04.html"><span class="n">04</span>函式與引數</a>
+<a href="ch05.html"><span class="n">05</span>定義、命名空間與型別類</a>
+<a href="ch06.html"><span class="n">06</span>歸納型與模式匹配</a>
+<a href="ch07.html"><span class="n">07</span>型別類與 instance</a>
+<a href="ch08.html"><span class="n">08</span>高階函式與組合子</a>
+<a href="ch09.html"><span class="n">09</span>Option、Except 與錯誤處理</a>
+<a href="ch10.html"><span class="n">10</span>容器：List、Array、Finset</a>
+<a href="ch11.html"><span class="n">11</span>索引型別：Fin 與 Vector</a>
+<a href="ch12.html"><span class="n">12</span>Monad、IO 與狀態</a>
+<a href="ch13.html"><span class="n">13</span>命題與邏輯</a>
+<a href="ch14.html"><span class="n">14</span>互動式證明與 tactic</a>
+<a href="ch15.html"><span class="n">15</span>結構歸納與良基遞迴</a>
+<a href="ch16.html"><span class="n">16</span>自動化與反射</a>
+<a href="ch17.html"><span class="n">17</span>記號與宏</a>
+<a href="ch18.html"><span class="n">18</span>客製化 elaborator</a>
+<a href="ch19.html"><span class="n">19</span>Meta 程式設計</a>
+<a href="ch20.html" class="active"><span class="n">20</span>演算法與複雜度</a>
+<a href="ch21.html"><span class="n">21</span>專案結構與 Lake</a>
+<a href="ch22.html"><span class="n">22</span>速查表</a>
+<a href="ch23.html"><span class="n">23</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

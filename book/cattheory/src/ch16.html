@@ -1,0 +1,88 @@
+<section class="sec" id="s1">
+  <h2>16.1 局部化 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把某些箭頭「變成可逆的」，看範疇會變成什麼。</p>
+
+    <div class="box note">
+      <div class="hd">局部化的直覺</div>
+      <p>在集合論中，我們常說「在 $S$ 上取局部化」：
+      把可逆元素都變成可逆。</p>
+      <p>範疇論裡的 Gabriel–Zisman 局部化做的是同樣的事：
+      選一組箭頭 $W$，把它們變成同構，
+      得到新的範疇 $\mathcal C[W^{-1}]$。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">典型例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li>把某個函子「局部化」，好讓它變成一個右伴隨；</li>
+        <li>在群范畴中把所有元素變成可逆，得到「群胚」；</li>
+        <li>把某個範疇局部化，得到它的「完完全整」版本。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>16.2 幺范畴與偽范畴的局部化 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">局部化與幺范畴</div>
+      <p>若範疇有幺結構，局部化通常也保留幺結構；
+      若有雙幺結構，也有對應的局部化定理。</p>
+      <p>這讓我們可以「改造」一個幺范畴，
+      卻保留張量與單位的基本性質。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">分數計算</div>
+      <p>局部化的另一個方向是「分數」：
+      允許分式 $f/g$，其中 $g$ 屬於被局部化的箭頭集合。</p>
+      <p>在 $\mathbf{Ring}$ 中把 $0$ 之外的元素局部化，
+      就得到 $\mathbf{Q}$；在 $\mathbf{Ab}$ 中把所有非零整數局部化，
+      得到 $\mathbf{Q}$-向量空間。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>局部化可能讓範疇「爆炸」：
+      若被局部化的箭頭集合太大（例如包含所有箭頭），
+      結果可能退化。</p>
+      <p>而且局部化一般<strong>不</strong>保持極限——
+      這與「保持極限」的函子性質形成有趣的對比。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>16.3 提升與下降 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">局部化與提升</div>
+      <p>局部化之後最重要的問題是：
+      「原範疇裡的東西能提升回去嗎？」</p>
+      <p>「提升條件」（lifting condition）描述了哪些箭頭能被提升；
+      不同條件給出不同的局部化。</p>
+      <p>在幾何中，這對應「把一般映射變成有限射影映射」之類的技術。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼範疇論在這裡特別有力</div>
+      <p>因為局部化是<strong>范畴性</strong>的操作：
+      不需要描述元素，只需要描述箭頭與同構。</p>
+      <p>因此幾何學家可以把「把某類箭頭變成可逆」這件事，
+      做成一個純範疇論的構造，然後在具體的幾何裡使用它。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>16.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>局部化把選定的箭頭變成同構，得到新範疇。</li>
+      <li>分數計算是局部化的具體版本（$\mathbf{Ring}\to\mathbf{Q}$）。</li>
+      <li>局部化一般不保持極限；提升條件描述哪些構造能回到原範疇。</li>
+    </ul>
+  </div>
+</section>

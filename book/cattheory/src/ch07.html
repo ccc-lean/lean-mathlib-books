@@ -1,0 +1,101 @@
+<section class="sec" id="s1">
+  <h2>7.1 錐與餘錐 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「一堆東西一起看」變成一個範疇的物件。</p>
+
+    <div class="box note">
+      <div class="hd">形狀（shape）</div>
+      <p>一個範疇 $J$（形狀）用來描述「索引的形狀」。
+      一個 $J$-形狀的圖式（diagram）是函子 $F:J\to\mathcal C$。</p>
+      <p>最簡單的例子：離散範疇給出「一族物件」；
+      一條鏈給出「一個序列」。</p>
+    </div>
+
+    <div class="box def">
+      <div class="hd">定義（錐）</div>
+      <p>對圖式 $F:J\to\mathcal C$，一個錐是
+      一個物件 $P$ 與一族箭頭 $P\to F(j)$，對每個 $j\to j'$ 相容。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">極限的直覺</div>
+      <p>極限是「把所有 $F(j)$ 一起裝進去的最小容器」：
+      任何其他容器都有一個唯一的箭頭指向它。</p>
+      <p>在集合論中：交（對集合）、最大下界（對預序）、
+      等化子（對 $f,g$）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>7.2 極限的形式定義 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:is_limit|對照：IsLimit——任何錐都有唯一的箭頭指向它}}
+
+    {{lean:is_colimit|對照：IsColimit——任何餘錐都有唯一的箭頭從它指出}}
+
+    {{lean:has_limit|對照：HasLimit——極限存在}}
+
+    {{lean:has_colimit|對照：HasColimit——餘極限存在}}
+
+    <div class="box def">
+      <div class="hd">定義（極限）</div>
+      <p>一個錐 $t$ 是 $F$ 的極限，若對每個錐 $s$ 存在唯一箭頭
+      $s\to t$（且該箭頭滿足相容性條件）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「存在」與「是」的分離</div>
+      <p>mathlib 把兩件事分開：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><code>IsLimit F t</code>：某個具體的錐 $t$ 是極限；</li>
+        <li><code>HasLimit F</code>：存在某個極限。</li>
+      </ul>
+      <p>好處是「極限存在」與「極限唯一到同構」可以分別使用；
+      壞處是使用時要多寫一層 <code>Classical.choice</code>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">極限唯一到同構</div>
+      <p>若 $t$ 與 $t'$ 都是極限，它們之間有唯一的同構。
+      這是「極限存在」的<strong>結果</strong>，不是定義——
+      所以 mathlib 提供了 <code>limit.conePointUniqueUpToIso</code> 之類的引理。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>7.3 常見的極限 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">一覽</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>積</strong>：兩元族 $X,Y$ 的共同「容器」（集合的直積）；</li>
+        <li><strong>等化子</strong>：$f,g:X\to Y$ 的「最大相等部分」；</li>
+        <li><strong>拉回</strong>：$f:X\to Z$、$g:Y\to Z$ 的「共同來源」；</li>
+        <li><strong>推前</strong>：拉回的對偶。</li>
+      </ul>
+      <p>它們都是同一個模板：
+      「給定一個形狀的圖式，找一個特殊的對象使得映射可以分解」。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>極限與餘極限是<strong>對偶</strong>概念：
+      極限用「$s\to t$」，餘極限用「$t\to s$」。
+      記號 $f\gg g$ 的方向使得這兩者在 Lean 裡長得完全相反，
+      很容易看錯。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>7.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>圖式 = 從形狀範疇出發的函子；錐 = 頂點 + 相容的箭頭。</li>
+      <li>極限：每個錐有唯一箭頭指向它；餘極限方向相反。</li>
+      <li><code>IsLimit</code>（是）與 <code>HasLimit</code>（存在）分開定義。</li>
+    </ul>
+  </div>
+</section>

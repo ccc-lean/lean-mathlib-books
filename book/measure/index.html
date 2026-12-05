@@ -6,40 +6,6 @@
 <title>測度論</title>
 <meta name="description" content="從長度到機率">
 <link rel="stylesheet" href="../common.css">
-<style>
-.hero{text-align:center;padding:2.6rem 1.2rem 1.8rem;border:1px solid var(--line);
-  border-radius:14px;background:var(--panel);margin-bottom:1.6rem}
-.hero h2{margin:0 0 .45rem;font-size:1.9rem;letter-spacing:.01em}
-.hero .tagline{color:var(--muted);font-size:1.02rem;margin:0 0 1.1rem}
-.hero .math{font-size:1.05rem;color:var(--accent);margin:.6rem 0 1.1rem}
-.hero .row{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:.4rem}
-
-.lead-in{max-width:44em;margin:0 auto 1.6rem;font-size:1.04rem}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:1rem;
-  max-width:1180px;margin:0 auto}
-a.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;
-  background:var(--bg);overflow:hidden;transition:border-color .15s,box-shadow .15s;
-  text-decoration:none;color:inherit}
-a.card:hover{border-color:var(--accent);box-shadow:var(--shadow)}
-.card-head{display:flex;align-items:baseline;gap:.55rem;padding:.65rem .9rem;
-  background:var(--panel);border-bottom:1px solid var(--line)}
-.card-head .n{font-family:"JetBrains Mono",Menlo,monospace;font-size:.72rem;color:var(--muted)}
-.card-head .t{font-weight:700;font-size:.98rem;font-family:"Noto Sans TC","PingFang TC",sans-serif}
-.card-body{padding:.75rem .9rem;flex:1;font-size:.88rem;
-  font-family:"Noto Sans TC","PingFang TC",sans-serif;line-height:1.7}
-.card-foot{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;
-  padding:.5rem .9rem;border-top:1px solid var(--line);background:var(--panel);
-  font-family:"Noto Sans TC","PingFang TC",sans-serif;font-size:.76rem;color:var(--muted)}
-.card-foot .go{margin-left:auto;color:var(--accent)}
-a.card:hover .card-foot .go{text-decoration:underline}
-
-.howto{max-width:52em;margin:2rem auto 0;border:1px solid var(--line);border-radius:12px;
-  background:var(--panel);padding:1.1rem 1.3rem}
-.howto h3{margin:.1rem 0 .6rem;font-size:1rem;font-family:"Noto Sans TC","PingFang TC",sans-serif}
-.howto ul{margin:.3rem 0;padding-left:1.3rem}
-.howto li{margin:.3rem 0;font-size:.93rem}
-@media(max-width:640px){.hero h2{font-size:1.35rem}}
-</style>
 <script src="../common.js" defer></script>
 </head>
 <body>
@@ -96,73 +62,73 @@ a.card:hover .card-foot .go{text-decoration:underline}
 </section>
 
 <section class="sec" id="chapters">
-  <h2>章節 <span class="tag">13 章</span></h2>
+  <h2>章節 13 章</h2>
   <div class="body">
     <p>建議從第 1 章一路讀下來；如果只想快速看過全貌，第 3 章、第 8 章、第 11 章。</p>
     <div class="cards">
   <a class="card" href="ch01.html">
     <div class="card-head"><span class="n">01</span><span class="t">為什麼要測度</span></div>
-    <p>「長度、面積、體積」看起來很自然，但要嚴格定義它們不容易。</p>
+    <div class="card-body">「長度、面積、體積」看起來很自然，但要嚴格定義它們不容易。</div>
     <div class="card-foot"><span class="d">測度公理、外測度的動機與不可測集合的存在。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch02.html">
     <div class="card-head"><span class="n">02</span><span class="t">σ-代數</span></div>
-    <p>我們要挑出一族「可以討論大小」的集合。</p>
+    <div class="card-body">我們要挑出一族「可以討論大小」的集合。</div>
     <div class="card-foot"><span class="d">可測集合族、Borel σ-代數與生成的 σ-代數。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch03.html">
     <div class="card-head"><span class="n">03</span><span class="t">Carathéodory 可測性</span></div>
-    <p>先給所有集合一個「上界」，再問哪些上界是精確的。</p>
+    <div class="card-body">先給所有集合一個「上界」，再問哪些上界是精確的。</div>
     <div class="card-foot"><span class="d">外測度、切開條件與測度的構造。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch04.html">
     <div class="card-head"><span class="n">04</span><span class="t">Lebesgue 測度</span></div>
-    <p>Lebesgue 測度是「標準化」到區間長度的測度。</p>
+    <div class="card-body">Lebesgue 測度是「標準化」到區間長度的測度。</div>
     <div class="card-foot"><span class="d">區間測度、平移不變性與 a.e. 等價。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch05.html">
     <div class="card-head"><span class="n">05</span><span class="t">Riemann 與 Lebesgue 積分</span></div>
-    <p>Riemann 積分靠「分割區間、取上下和」，優雅但脆弱。</p>
+    <div class="card-body">Riemann 積分靠「分割區間、取上下和」，優雅但脆弱。</div>
     <div class="card-foot"><span class="d">兩種積分的比較、各自的適用範圍。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch06.html">
     <div class="card-head"><span class="n">06</span><span class="t">可測函數</span></div>
-    <p>把「連續」換成「可測」。</p>
+    <div class="card-body">把「連續」換成「可測」。</div>
     <div class="card-foot"><span class="d">水平集預像、a.e. 概念與閉包性質。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch07.html">
     <div class="card-head"><span class="n">07</span><span class="t">Lebesgue 積分</span></div>
-    <p>先處理最簡單的函數：只取有限多個值的函數。</p>
+    <div class="card-body">先處理最簡單的函數：只取有限多個值的函數。</div>
     <div class="card-foot"><span class="d">簡單函數、非負積分與可積性。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch08.html">
     <div class="card-head"><span class="n">08</span><span class="t">收斂定理與 $L^p$</span></div>
-    <p>把極限搬到積分號裡，需要謹慎。</p>
+    <div class="card-body">把極限搬到積分號裡，需要謹慎。</div>
     <div class="card-foot"><span class="d">MCT、Fatou、DCT 與 L^p 空間。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch09.html">
     <div class="card-head"><span class="n">09</span><span class="t">乘積測度與 Fubini</span></div>
-    <p>把兩個維度的測度合成一個。</p>
+    <div class="card-body">把兩個維度的測度合成一個。</div>
     <div class="card-foot"><span class="d">Tonelli、Fubini 與多重積分的基礎。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch10.html">
     <div class="card-head"><span class="n">10</span><span class="t">複測度</span></div>
-    <p>有些「測度」可以取負值：記帳、方向、變化率。</p>
+    <div class="card-body">有些「測度」可以取負值：記帳、方向、變化率。</div>
     <div class="card-foot"><span class="d">帶符號測度、變差與 Jordan 分解。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch11.html">
     <div class="card-head"><span class="n">11</span><span class="t">Radon–Nikodym 定理</span></div>
-    <p>若 $\nu\ll\mu$，能否把 $\nu$ 寫成對 $\mu$ 的「密度」？</p>
+    <div class="card-body">若 $\nu\ll\mu$，能否把 $\nu$ 寫成對 $\mu$ 的「密度」？</div>
     <div class="card-foot"><span class="d">絕對連續性、密度與 Lebesgue 分解。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch12.html">
     <div class="card-head"><span class="n">12</span><span class="t">測度與對偶</span></div>
-    <p>能不能用「連續函數」完全決定一個測度？</p>
+    <div class="card-body">能不能用「連續函數」完全決定一個測度？</div>
     <div class="card-foot"><span class="d">Riesz–Markov 定理與測度對偶方法論。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch13.html">
     <div class="card-head"><span class="n">13</span><span class="t">附錄：機率基礎</span></div>
-    <p>概率論就是「測度空間 + 某個函數」的別名。</p>
+    <div class="card-body">概率論就是「測度空間 + 某個函數」的別名。</div>
     <div class="card-foot"><span class="d">隨機變數、期望、條件機率與獨立性。</span><span class="go">開始閱讀 →</span></div>
   </a>
     </div>
@@ -170,7 +136,7 @@ a.card:hover .card-foot .go{text-decoration:underline}
 </section>
 
 <section class="sec" id="stack">
-  <h2>這本書站在什麼基礎上 <span class="tag">形式化</span></h2>
+  <h2>這本書站在什麼基礎上 形式化</h2>
   <div class="body">
 <p>本書需要第 2 冊《集合論》的 $\sigma$-代數與可數性，第 5 冊《分析》的極限與級數。</p><p>第 11 冊《拓撲學》的局部緊緻空間用於第 12 章的 Riesz–Markov 定理。</p>
   </div>
@@ -180,7 +146,7 @@ a.card:hover .card-foot .go{text-decoration:underline}
 </main>
 
 <aside class="side">
-  <h3>目錄</h3>
+  <h3>本書目錄</h3>
   <nav class="toc" id="toc"></nav>
   <hr>
   <h3>全部章節</h3>

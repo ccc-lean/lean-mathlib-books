@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 8 章　高階函式與組合子 — Lean 4 詳解</title>
+<meta name="description" content="map／filter／foldr 與它們的代數引理。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">Lean 4 詳解</a></h1>
+  <span class="sub">第 8 章　高階函式與組合子</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch08.html">第 8 章</a>
+  <a class="btn" href="ch07.html">← 上章</a>
+  <a class="btn" href="ch09.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>8.1 高階函式 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把函式當資料傳來傳去。</p>
+
+    <details class="lean">
+<summary>對照：折疊——把函式套用到整個資料結構<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Data/List/Basic.lean" target="_blank" rel="noopener">lean/Init/Data/List/Basic.lean</a></summary>
+<pre class="lean"><code>@[specialize] <span class="kw">def</span> <span class="bi">foldr</span> (f : α → β → β) (init : β) : (l : List α) → β
+  | []     =&gt; init
+  | a :: l =&gt; f a (<span class="bi">foldr</span> f init l)
+
+@[<span class="kw">simp</span>, grind =] <span class="kw">theorem</span> <span class="bi">foldr_nil</span> : [].<span class="bi">foldr</span> f b = b := <span class="kw">rfl</span>
+@[<span class="kw">simp</span>, grind =] <span class="kw">theorem</span> <span class="bi">foldr_cons</span> {a} {l : List α} {f : α → β → β} {b} :
+    (a :: l).<span class="bi">foldr</span> f b = f a (l.<span class="bi">foldr</span> f b) := <span class="kw">rfl</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">三個基本組合子</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>map f</code>：逐元素套用；</li>
+        <li><code>filter p</code>：保留滿足條件者；</li>
+        <li><code>foldr f z</code>：把資料結構塌縮成一個值。</li>
+      </ul>
+      <p>幾乎所有列表演算法都能用它們拼出來——
+      這是函式式程式設計的核心效率來源。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：mapM——把效果提升到列表上的版本<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Data/List/Control.lean" target="_blank" rel="noopener">lean/Init/Data/List/Control.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">mapM</span> {m : Type u → Type v} [<span class="bi">Monad</span> m] {α : Type w} {β : Type u} (f : α → m β) (as : List α) : m (List β) :=
+  <span class="kw">let</span> rec @[specialize] loop
+    | [],      bs =&gt; pure bs.reverse
+    | a :: as, bs =&gt; <span class="kw">do</span> loop as ((← f a)::bs)
+  loop as []
+
+<span class="cm">/--</span>
+<span class="bi">Applies</span> the applicative action `f` on every element <span class="kw">in</span> the list, left-to-right, and returns the list
+of results.
+
+<span class="bi">If</span> `m` is also a `<span class="bi">Monad</span>`, <span class="kw">then</span> using `<span class="bi">mapM</span>` can be more efficient.
+
+<span class="bi">See</span> `List.<span class="bi">forA</span>` for the variant that discards the results. <span class="bi">See</span> `List.<span class="bi">mapM</span>` for the variant that
+works <span class="kw">with</span> `<span class="bi">Monad</span>`.
+
+<span class="bi">This</span> function is not tail-recursive, so it may fail <span class="kw">with</span> a stack overflow on long lists.
+-/
+@[specialize]</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>8.2 點自由與組合子 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：map 與 map 的合成律——高階函式的代數<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Data/List/Lemmas.lean" target="_blank" rel="noopener">lean/Init/Data/List/Lemmas.lean</a></summary>
+<pre class="lean"><code>@[<span class="kw">simp</span>] <span class="kw">theorem</span> <span class="bi">map_map</span> {g : β → γ} {f : α → β} {l : List α} :
+    map g (map f l) = map (g ∘ f) l := <span class="kw">by</span> <span class="kw">induction</span> l &lt;;&gt; <span class="kw">simp_all</span>
+
+grind_pattern <span class="bi">map_map</span> =&gt; map g (map f l) <span class="kw">where</span>
+  g =/= List.reverse
+  f =/= List.reverse</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：map id 是恆等——「單位律」在高階函式裡的樣貌<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Data/List/Lemmas.lean" target="_blank" rel="noopener">lean/Init/Data/List/Lemmas.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">map_id</span> (l : List α) : map (id : α → α) l = l := <span class="kw">by</span>
+  <span class="kw">induction</span> l &lt;;&gt; <span class="kw">simp_all</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">點自由 <code>∘</code></div>
+      <p><code>(f ∘ g) x = f (g x)</code>。
+      點自由風格讓「函式的函式」寫起來像一般運算，
+      特別適合管道：<code>l.filter p ∘ l.map f</code>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要有這些引理</div>
+      <p>因為證明會用到它們。數學家寫「對所有 $x$，
+      $f(g(x)) = h(x)$」時，並不想每次都展開歸納；
+      有 <code>List.map_map</code> 這樣的引理，證明就能直接重寫。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>8.3 常見的高階模式 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：map 不改變長度——效能與正確性都要的引理<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Data/List/Lemmas.lean" target="_blank" rel="noopener">lean/Init/Data/List/Lemmas.lean</a></summary>
+<pre class="lean"><code>@[<span class="kw">simp</span>, grind =] <span class="kw">theorem</span> <span class="bi">length_map</span> {as : List α} (f : α → β) : (as.map f).length = as.length := <span class="kw">by</span>
+  <span class="kw">induction</span> as <span class="kw">with</span>
+  | nil =&gt; <span class="kw">simp</span> [List.map]
+  | cons _ as ih =&gt; <span class="kw">simp</span> [List.map, ih]
+
+@[<span class="kw">simp</span>] <span class="kw">theorem</span> <span class="bi">isEmpty_map</span> {l : List α} {f : α → β} : (l.map f).isEmpty = l.isEmpty := <span class="kw">by</span>
+  <span class="kw">cases</span> l &lt;;&gt; <span class="kw">simp</span>
+
+@[<span class="kw">simp</span>, grind =] <span class="kw">theorem</span> <span class="bi">getElem</span>?_map {f : α → β} : ∀ {l : List α} {i : Nat}, (map f l)[i]? = Option.map f l[i]?
+  | [], _ =&gt; <span class="kw">rfl</span>
+  | _ :: _, <span class="num">0</span> =&gt; <span class="kw">by</span> <span class="kw">simp</span>
+  | _ :: l, i+<span class="num">1</span> =&gt; <span class="kw">by</span> <span class="kw">simp</span> [<span class="bi">getElem</span>?_map]
+
+<span class="cm">-- The argument `f : α → β` is explicit, to facilitate rewriting from right to left.</span>
+@[<span class="kw">simp</span>, grind =] <span class="kw">theorem</span> <span class="bi">getElem_map</span> (f : α → β) {l} {i : Nat} {h : i &lt; (map f l).length} :
+    (map f l)[i] = f (l[i]'(<span class="bi">length_map</span> f ▸ h)) :=
+  Option.some.inj &lt;| <span class="kw">by</span> <span class="kw">rw</span> [← <span class="bi">getElem</span>?_eq_getElem, <span class="bi">getElem</span>?_map, <span class="bi">getElem</span>?_eq_getElem]; <span class="kw">rfl</span>
+
+@[<span class="kw">simp</span>] <span class="kw">theorem</span> <span class="bi">map_id_fun</span> : map (id : α → α) = id := <span class="kw">by</span>
+  funext l
+  <span class="kw">induction</span> l &lt;;&gt; <span class="kw">simp_all</span>
+
+<span class="cm">/-- `map_id_fun'` differs from `map_id_fun` by representing the identity function as a lambda, rather than `id`. -/</span>
+@[<span class="kw">simp</span>] <span class="kw">theorem</span> <span class="bi">map_id_fun'</span> : map (<span class="kw">fun</span> (a : α) =&gt; a) = id := <span class="bi">map_id_fun</span>
+
+<span class="cm">-- This is not a `@[simp]` lemma because `map_id_fun` will apply.</span>
+<span class="cm">-- The argument `l : List α` is explicit to allow rewriting from right to left.</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：雙射——map 與 filter 組合時常用的性質描述<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Logic/Function/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Logic/Function/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">Bijective</span> (f : α → β) :=
+  <span class="bi">Injective</span> f ∧ <span class="bi">Surjective</span> f</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：連接的結合律——列表代數的基本引理<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Data/List/Basic.lean" target="_blank" rel="noopener">lean/Init/Data/List/Basic.lean</a></summary>
+<pre class="lean"><code>@[<span class="kw">simp</span>] <span class="kw">theorem</span> <span class="bi">append_assoc</span> (as bs cs : List α) : (as ++ bs) ++ cs = as ++ (bs ++ cs) := <span class="kw">by</span>
+  <span class="kw">induction</span> as <span class="kw">with</span>
+  | nil =&gt; <span class="kw">rfl</span>
+  | cons a as ih =&gt; <span class="kw">simp</span> [ih]
+
+grind_pattern <span class="bi">append_assoc</span> =&gt; (as ++ bs) ++ cs <span class="kw">where</span>
+  as =/= []; bs =/= []; cs =/= []
+
+grind_pattern <span class="bi">append_assoc</span> =&gt; as ++ (bs ++ cs) <span class="kw">where</span>
+  as =/= []; bs =/= []; cs =/= []</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">「過濾 + 折疊」的組合</div>
+      <p>最常見的清單演算法寫法：
+      <code>l.filter p</code> 篩出想要的，
+      再 <code>foldr</code> 累加；
+      或 <code>map f</code> 轉換後 <code>foldr</code> 求和。</p>
+      <p>這些組合子的引理（長度、單射性等）是演算法正確性證明的基礎，
+      也是第 20 章「演算法與複雜度」的主題。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>8.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>map／filter／foldr 是列表的三個基本組合子。</li>
+      <li>高階函式的代數引理（map_map、map_id）是證明的工具。</li>
+      <li>演算法＝組合子的拼接，正確性＝引理的應用。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch07.html"><span class="lbl">← 第 7 章</span>型別類與 instance</a>
+<a class="next" href="ch09.html"><span class="lbl">第 9 章 →</span>Option、Except 與錯誤處理</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>認識 Lean 4</a>
+<a href="ch02.html"><span class="n">02</span>語法與註解</a>
+<a href="ch03.html"><span class="n">03</span>型別、universe 與依賴型別</a>
+<a href="ch04.html"><span class="n">04</span>函式與引數</a>
+<a href="ch05.html"><span class="n">05</span>定義、命名空間與型別類</a>
+<a href="ch06.html"><span class="n">06</span>歸納型與模式匹配</a>
+<a href="ch07.html"><span class="n">07</span>型別類與 instance</a>
+<a href="ch08.html" class="active"><span class="n">08</span>高階函式與組合子</a>
+<a href="ch09.html"><span class="n">09</span>Option、Except 與錯誤處理</a>
+<a href="ch10.html"><span class="n">10</span>容器：List、Array、Finset</a>
+<a href="ch11.html"><span class="n">11</span>索引型別：Fin 與 Vector</a>
+<a href="ch12.html"><span class="n">12</span>Monad、IO 與狀態</a>
+<a href="ch13.html"><span class="n">13</span>命題與邏輯</a>
+<a href="ch14.html"><span class="n">14</span>互動式證明與 tactic</a>
+<a href="ch15.html"><span class="n">15</span>結構歸納與良基遞迴</a>
+<a href="ch16.html"><span class="n">16</span>自動化與反射</a>
+<a href="ch17.html"><span class="n">17</span>記號與宏</a>
+<a href="ch18.html"><span class="n">18</span>客製化 elaborator</a>
+<a href="ch19.html"><span class="n">19</span>Meta 程式設計</a>
+<a href="ch20.html"><span class="n">20</span>演算法與複雜度</a>
+<a href="ch21.html"><span class="n">21</span>專案結構與 Lake</a>
+<a href="ch22.html"><span class="n">22</span>速查表</a>
+<a href="ch23.html"><span class="n">23</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

@@ -6,40 +6,6 @@
 <title>線性代數</title>
 <meta name="description" content="從矩陣到特徵值">
 <link rel="stylesheet" href="../common.css">
-<style>
-.hero{text-align:center;padding:2.6rem 1.2rem 1.8rem;border:1px solid var(--line);
-  border-radius:14px;background:var(--panel);margin-bottom:1.6rem}
-.hero h2{margin:0 0 .45rem;font-size:1.9rem;letter-spacing:.01em}
-.hero .tagline{color:var(--muted);font-size:1.02rem;margin:0 0 1.1rem}
-.hero .math{font-size:1.05rem;color:var(--accent);margin:.6rem 0 1.1rem}
-.hero .row{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:.4rem}
-
-.lead-in{max-width:44em;margin:0 auto 1.6rem;font-size:1.04rem}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:1rem;
-  max-width:1180px;margin:0 auto}
-a.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;
-  background:var(--bg);overflow:hidden;transition:border-color .15s,box-shadow .15s;
-  text-decoration:none;color:inherit}
-a.card:hover{border-color:var(--accent);box-shadow:var(--shadow)}
-.card-head{display:flex;align-items:baseline;gap:.55rem;padding:.65rem .9rem;
-  background:var(--panel);border-bottom:1px solid var(--line)}
-.card-head .n{font-family:"JetBrains Mono",Menlo,monospace;font-size:.72rem;color:var(--muted)}
-.card-head .t{font-weight:700;font-size:.98rem;font-family:"Noto Sans TC","PingFang TC",sans-serif}
-.card-body{padding:.75rem .9rem;flex:1;font-size:.88rem;
-  font-family:"Noto Sans TC","PingFang TC",sans-serif;line-height:1.7}
-.card-foot{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;
-  padding:.5rem .9rem;border-top:1px solid var(--line);background:var(--panel);
-  font-family:"Noto Sans TC","PingFang TC",sans-serif;font-size:.76rem;color:var(--muted)}
-.card-foot .go{margin-left:auto;color:var(--accent)}
-a.card:hover .card-foot .go{text-decoration:underline}
-
-.howto{max-width:52em;margin:2rem auto 0;border:1px solid var(--line);border-radius:12px;
-  background:var(--panel);padding:1.1rem 1.3rem}
-.howto h3{margin:.1rem 0 .6rem;font-size:1rem;font-family:"Noto Sans TC","PingFang TC",sans-serif}
-.howto ul{margin:.3rem 0;padding-left:1.3rem}
-.howto li{margin:.3rem 0;font-size:.93rem}
-@media(max-width:640px){.hero h2{font-size:1.35rem}}
-</style>
 <script src="../common.js" defer></script>
 </head>
 <body>
@@ -96,83 +62,83 @@ a.card:hover .card-foot .go{text-decoration:underline}
 </section>
 
 <section class="sec" id="chapters">
-  <h2>章節 <span class="tag">15 章</span></h2>
+  <h2>章節 15 章</h2>
   <div class="body">
     <p>建議從第 1 章一路讀下來；如果只想快速看過全貌，第 3 章、第 5 章、第 8 章。</p>
     <div class="cards">
   <a class="card" href="ch01.html">
     <div class="card-head"><span class="n">01</span><span class="t">向量空間與模</span></div>
-    <p>線性代數處理「可以加、可以乘倍數」的對象。</p>
+    <div class="card-body">線性代數處理「可以加、可以乘倍數」的對象。</div>
     <div class="card-foot"><span class="d">加法群 + 相容的純量作用；模是向量空間的推廣。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch02.html">
     <div class="card-head"><span class="n">02</span><span class="t">線性映射</span></div>
-    <p>線性映射是同時尊重加法與倍率的映射。</p>
+    <div class="card-body">線性映射是同時尊重加法與倍率的映射。</div>
     <div class="card-foot"><span class="d">核、像、第一同定理與秩–零度定理。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch03.html">
     <div class="card-head"><span class="n">03</span><span class="t">基與維數</span></div>
-    <p>我們要用「最少的零件」描述整個空間。</p>
+    <div class="card-body">我們要用「最少的零件」描述整個空間。</div>
     <div class="card-foot"><span class="d">交換引理：所有基等長，所以維數是不變量。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch04.html">
     <div class="card-head"><span class="n">04</span><span class="t">矩陣</span></div>
-    <p>有了基，線性映射就變成了一張數字表。</p>
+    <div class="card-body">有了基，線性映射就變成了一張數字表。</div>
     <div class="card-foot"><span class="d">線性映射的座標表；乘法即合成；改基即相似變換。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch05.html">
     <div class="card-head"><span class="n">05</span><span class="t">行列式</span></div>
-    <p>行列式是整個線性代數中最「神祕」的構造——直到你知道它其實很簡單。</p>
+    <div class="card-body">行列式是整個線性代數中最「神祕」的構造——直到你知道它其實很簡單。</div>
     <div class="card-foot"><span class="d">由兩條性質唯一決定；體積、伴隨矩陣與 Cramer 公式。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch06.html">
     <div class="card-head"><span class="n">06</span><span class="t">秩與線性方程組</span></div>
-    <p>把矩陣變成「階梯形」，一切問題都變簡單了。</p>
+    <div class="card-body">把矩陣變成「階梯形」，一切問題都變簡單了。</div>
     <div class="card-foot"><span class="d">高斯消元、行階梯形、Rouché–Capelli 定理。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch07.html">
     <div class="card-head"><span class="n">07</span><span class="t">特徵多項式與特徵值</span></div>
-    <p>特徵值是「不改變方向的線性映射」所對應的標量。</p>
+    <div class="card-body">特徵值是「不改變方向的線性映射」所對應的標量。</div>
     <div class="card-foot"><span class="d">三種等價定義、代數重數與幾何重數。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch08.html">
     <div class="card-head"><span class="n">08</span><span class="t">對角化與最小多項式</span></div>
-    <p>把矩陣變成對角形，就是把「耦合的系統」變成「獨立的系統」。</p>
+    <div class="card-body">把矩陣變成對角形，就是把「耦合的系統」變成「獨立的系統」。</div>
     <div class="card-foot"><span class="d">可對角化的充要條件、不變子空間與最小多項式。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch09.html">
     <div class="card-head"><span class="n">09</span><span class="t">內積空間</span></div>
-    <p>到目前為止，線性代數沒有「長度」的概念。現在我們加上它。</p>
+    <div class="card-body">到目前為止，線性代數沒有「長度」的概念。現在我們加上它。</div>
     <div class="card-foot"><span class="d">內積、范數、Cauchy–Schwarz、正交性與 Parseval。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch10.html">
     <div class="card-head"><span class="n">10</span><span class="t">正交化與分解</span></div>
-    <p>任何基都能變成 orthonormal 基。</p>
+    <div class="card-body">任何基都能變成 orthonormal 基。</div>
     <div class="card-foot"><span class="d">Gram–Schmidt、QR、LU 與 Cholesky 分解。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch11.html">
     <div class="card-head"><span class="n">11</span><span class="t">雙線性形式與對偶</span></div>
-    <p>每個向量空間都有「另一個空間」：線性函數的空間。</p>
+    <div class="card-body">每個向量空間都有「另一個空間」：線性函數的空間。</div>
     <div class="card-foot"><span class="d">對偶空間、轉置算子、辛形式。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch12.html">
     <div class="card-head"><span class="n">12</span><span class="t">范數與壓縮算子</span></div>
-    <p>有限維空間上，所有范數「看起來都差不多」。</p>
+    <div class="card-body">有限維空間上，所有范數「看起來都差不多」。</div>
     <div class="card-foot"><span class="d">有限維范數等價性、緊算子與 Schauder 基。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch13.html">
     <div class="card-head"><span class="n">13</span><span class="t">Jordan 與奇異值分解</span></div>
-    <p>不可對角化時，最接近對角形的標準形是 Jordan 形。</p>
+    <div class="card-body">不可對角化時，最接近對角形的標準形是 Jordan 形。</div>
     <div class="card-foot"><span class="d">Jordan 標準形、SVD、極分解與最佳逼近。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch14.html">
     <div class="card-head"><span class="n">14</span><span class="t">無限維線性代數預覽</span></div>
-    <p>把序列、極限、收斂搬到向量空間上。</p>
+    <div class="card-body">把序列、極限、收斂搬到向量空間上。</div>
     <div class="card-foot"><span class="d">收斂、算子范數與 Baire 定理的預告。</span><span class="go">開始閱讀 →</span></div>
   </a>
   <a class="card" href="ch15.html">
     <div class="card-head"><span class="n">15</span><span class="t">附錄：張量與外積</span></div>
-    <p>把兩個向量空間「相乘」的最一般方式。</p>
+    <div class="card-body">把兩個向量空間「相乘」的最一般方式。</div>
     <div class="card-foot"><span class="d">張量積、外代數、體積形式與辛形式。</span><span class="go">開始閱讀 →</span></div>
   </a>
     </div>
@@ -180,7 +146,7 @@ a.card:hover .card-foot .go{text-decoration:underline}
 </section>
 
 <section class="sec" id="stack">
-  <h2>這本書站在什麼基礎上 <span class="tag">形式化</span></h2>
+  <h2>這本書站在什麼基礎上 形式化</h2>
   <div class="body">
 <p>本書只需要第 3 冊《代數學》的第 1～3 章（模、線性映射、商）與第 4 冊之前的基本閱讀能力。</p><p>第 2 章用到的「像與核」在《代數學》第 3 章；「維數」概念在本書第 3 章建立。</p>
   </div>
@@ -190,7 +156,7 @@ a.card:hover .card-foot .go{text-decoration:underline}
 </main>
 
 <aside class="side">
-  <h3>目錄</h3>
+  <h3>本書目錄</h3>
   <nav class="toc" id="toc"></nav>
   <hr>
   <h3>全部章節</h3>

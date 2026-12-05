@@ -1,0 +1,88 @@
+<section class="sec" id="s1">
+  <h2>13.1 邏輯的譯碼 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把邏輯記號翻譯成 Lean 的型別。</p>
+
+    <div class="box note">
+      <div class="hd">對照表</div>
+      <div class="math-block">$$\begin{array}{c|c}\text{數學}&\text{Lean}\\\hline
+      P\land Q & P\land Q\\
+      P\lor Q & P\lor Q\\
+      P\Rightarrow Q & P\to Q\\
+      P\leftrightarrow Q & P\leftrightarrow Q\\
+      \neg P & P\to\bot\\
+      \forall x,\ P(x) & \forall x : \alpha,\ P(x)\\
+      \exists x,\ P(x) & \exists x : \alpha,\ P(x)\\
+      \bot & \texttt{False}
+      \end{array}$$</div>
+    </div>
+
+    {{lean:or|對照：命題的析取——兩個分支的證明}}
+
+    {{lean:iff|對照：等價——兩個方向的證明}}
+
+    {{lean:congrarg|對照：congrArg——把等式「套進去」的引理，證明中極為常用}}
+
+    {{lean:equiv|對照：Equiv——把兩種表述連起來的雙射結構}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>13.2 量詞的順序 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:classical_em|對照：經典的排中律——命題與值之間的橋}}
+
+    <div class="box warn">
+      <div class="hd">量詞順序的陷阱</div>
+      <p>$\forall x\,\exists y\,P(x,y)$ 與 $\exists y\,\forall x\,P(x,y)$
+      意義完全不同：前者說「每個 $x$ 都各有自己的 $y$」，
+      後者說「有一個共同的 $y$ 對所有 $x$ 都行」。</p>
+      <p>在 Lean 裡兩者寫法不同，型別系統會忠實反映這個差別——
+      這是形式化最實用的功能之一：讓隱含的量詞假設無所遁形。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">「存在」與「非空」</div>
+      <p>Lean 的 <code>Nonempty α</code> 與 <code>Exists</code> 不同：
+      前者是<strong>資料</strong>（含一個見證），後者是<strong>命題</strong>。</p>
+      <p>在 <code>Type</code> 中用 <code>Nonempty</code>，在 <code>Prop</code> 中用
+      <code>Exists</code>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>13.3 可判定與經典 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:of_decide_eq_true|對照：從計算結果得到命題證明——建構性的核心技巧}}
+
+    <div class="box note">
+      <div class="hd">建構性 vs 經典性</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>建構性</strong>：不許用「是或否」而不指明哪個；</li>
+        <li><strong>經典</strong>：可用 <code>Classical.em</code>。</li>
+      </ul>
+      <p>Lean 預設建構性；要用經典邏輯必須顯式
+      <code>open Classical</code> 或 <code>by_cases ... </code>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼在意</div>
+      <p>建構性證明可以抽出程式；
+      經典性證明不能。
+      對「數學家用 Lean」而言，兩者都可用；
+      對「工程師用 Lean」而言，經典性有時是必要的方便。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>13.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>邏輯記號與型別一一對應。</li>
+      <li>量詞順序必須寫清楚，Lean 會忠實保留。</li>
+      <li>建構性可抽出程式；經典性則不可。</li>
+    </ul>
+  </div>
+</section>

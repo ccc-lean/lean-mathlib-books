@@ -1,0 +1,88 @@
+<section class="sec" id="s1">
+  <h2>6.1 範疇的範疇 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「範疇」當成物件，「函子」當成箭頭。</p>
+
+    {{lean:cat|對照：Cat——把範疇打包成一個類型}}
+
+    {{lean:cat_hom|對照：Cat 中的箭頭——兩個範疇之間的函子與自然變換}}
+
+    <div class="box note">
+      <div class="hd">Cat 的箭頭為什麼比較複雜</div>
+      <p>一個從 $\mathcal C$ 到 $\mathcal D$ 的「貓裡的箭頭」
+      不只是函子 $F$，還要指定一個自然變換 $\alpha:F\Rightarrow G$。</p>
+      <p>理由：貓裡的複合必須「先後一致」——
+      貓範疇的複合 $(G,\beta)\circ(F,\alpha)$ 記作 $(G\bullet F,\beta\bullet\alpha)$。</p>
+    </div>
+
+    {{lean:functor_category|對照：函子範疇——固定兩個範疇，取其間的函子與自然變換}}
+
+    <div class="box note">
+      <div class="hd">兩個不同的「範疇的範疇」</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>Cat</strong>：物件是<em>任意</em>範疇，箭頭是函子（加自然變換）；</li>
+        <li><strong>$[C,D]$</strong>：固定 $C,D$，物件是 $C\to D$ 的函子，箭頭是自然變換。</li>
+      </ul>
+      <p>後者本身又是一個範疇，
+      而且它的極限、餘極限都有非常具體的意義。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>6.2 對偶 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:opposite|對照：對偶範疇——箭頭反向、複合反序}}
+
+    {{lean:op_id|對照：對偶下單位箭頭的行為}}
+
+    {{lean:op_comp|對照：對偶下複合的行為}}
+
+    <div class="box note">
+      <div class="hd">對偶的兩種讀法</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>字面讀法</strong>：把箭頭一支一支反過來；</li>
+        <li><strong>概念讀法</strong>：所有陳述都左右翻轉——
+        極限變餘極限、伴隨左右互換、積變餘積。</li>
+      </ul>
+      <p>第二種讀法才是威力所在：
+      任何在範疇論裡證明的定理，都自動有對偶版本。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>對偶<strong>不是</strong> involution：
+      $(C^{\mathrm{op}})^{\mathrm{op}}\cong C$，但這個同構不是「等於」。
+      寫程式時要小心兩次對偶造成的方向混亂。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>6.3 群oid 與骨架 <span class="tag">延伸</span></h2>
+  <div class="body">
+    {{lean:groupoid|對照：群oid——每個箭頭都是同構的範疇}}
+
+    {{lean:ess_image|對照：本質像——一個範疇中「真正被用到的」子範疇}}
+
+    <div class="box note">
+      <div class="hd">群oid的意義</div>
+      <p>在群oid裡，箭頭都可以自由地反向走，
+      於是「順序」不再是障礙：
+      每個物件都與其他物件同構或不互連。</p>
+      <p>topos 理論、集合論的模型論、大範疇的局部化，
+      都在群oid與其「骨架」上做文章。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>6.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>Cat 的箭頭是「函子 + 自然變換」；$[C,D]$ 的箭頭是自然變換。</li>
+      <li>對偶把極限↔餘極限、積↔餘積等概念成對翻轉。</li>
+      <li>群oid：每個箭頭皆可逆；本質像：去掉冗餘物件。</li>
+    </ul>
+  </div>
+</section>

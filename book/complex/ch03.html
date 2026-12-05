@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 3 章　輻角與複對數 — 複分析</title>
+<meta name="description" content="分支的必要性、單值對數與導數。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">複分析</a></h1>
+  <span class="sub">第 3 章　輻角與複對數</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch03.html">第 3 章</a>
+  <a class="btn" href="ch02.html">← 上章</a>
+  <a class="btn" href="ch04.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>3.1 輻角 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把一個複數寫成「大小 × 角度」。</p>
+
+    <details class="lean">
+<summary>對照：輻角函數——值域 $(-\pi,\pi]$<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/SpecialFunctions/Complex/Arg.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/SpecialFunctions/Complex/Arg.lean</a></summary>
+<pre class="lean"><code><span class="kw">noncomputable</span> <span class="kw">def</span> <span class="bi">arg</span> (x : ℂ) : ℝ :=
+  <span class="kw">if</span> <span class="num">0</span> ≤ x.re <span class="kw">then</span> <span class="bi">Real</span>.arcsin (x.im / ‖x‖)
+  <span class="kw">else</span> <span class="kw">if</span> <span class="num">0</span> ≤ x.im <span class="kw">then</span> <span class="bi">Real</span>.arcsin ((-x).im / ‖x‖) + π <span class="kw">else</span> <span class="bi">Real</span>.arcsin ((-x).im / ‖x‖) - π</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：輻角的值域確實是 $(-\pi,\pi]$<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/SpecialFunctions/Complex/Arg.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/SpecialFunctions/Complex/Arg.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">range_arg</span> : <span class="bi">Set</span>.range <span class="bi">arg</span> = <span class="bi">Set</span>.<span class="bi">Ioc</span> (-π) π :=
+  (<span class="bi">Set</span>.range_subset_iff.<span class="num">2</span> <span class="bi">arg_mem_Ioc</span>).antisymm <span class="kw">fun</span> _ hx =&gt; ⟨_, <span class="bi">arg_cos_add_sin_mul_I</span> hx⟩</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：同射線的判準——兩個複數同方向當且僅當其比值為非負實數<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Arg.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Arg.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">sameRay_iff</span> : <span class="bi">SameRay</span> ℝ x y ↔ x = <span class="num">0</span> ∨ y = <span class="num">0</span> ∨ x.arg = y.arg := <span class="kw">by</span>
+  rcases eq_or_ne x <span class="num">0</span> <span class="kw">with</span> (<span class="kw">rfl</span> | hx)
+  · <span class="kw">simp</span>
+  rcases eq_or_ne y <span class="num">0</span> <span class="kw">with</span> (<span class="kw">rfl</span> | hy)
+  · <span class="kw">simp</span>
+  <span class="kw">simp</span> only [hx, hy, sameRay_iff_norm_smul_eq, arg_eq_arg_iff hx hy]
+  <span class="kw">simp</span> [field, hx, mul_comm, eq_comm]</code></pre>
+</details>
+
+    <div class="box def">
+      <div class="hd">定義（輻角）</div>
+      <p>對 $z\ne0$，輻角 $\arg z\in(-\pi,\pi]$ 滿足
+      $$\frac{z}{|z|}=\cos(\arg z)+i\sin(\arg z).$$</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼值域是 $(-\pi,\pi]$ 而不是 $[0,2\pi)$</div>
+      <p>兩種都可行；mathlib 選 $(-\pi,\pi]$，
+      因為它讓 $\arg$ 在上半平面連續、在負實軸上方連續。</p>
+      <p>但這樣一來，$\arg$ 在負實軸上<strong>不連續</strong>——
+      這正是「切開平面」的必要性所在。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>3.2 對數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：複對數——$\log z=\ln|z|+i\arg z$<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/SpecialFunctions/Complex/Log.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/SpecialFunctions/Complex/Log.lean</a></summary>
+<pre class="lean"><code><span class="kw">noncomputable</span> <span class="kw">def</span> <span class="bi">log</span> (x : ℂ) : ℂ :=
+  <span class="bi">Real</span>.<span class="bi">log</span> ‖x‖ + arg x * <span class="bi">I</span></code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：對數的實部就是實對數<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/SpecialFunctions/Complex/Log.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/SpecialFunctions/Complex/Log.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">log_re</span> (x : ℂ) : x.<span class="bi">log</span>.re = <span class="bi">Real</span>.<span class="bi">log</span> ‖x‖ := <span class="kw">by</span> <span class="kw">simp</span> [<span class="bi">log</span>]</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：$\arg(e^{it})=t$（當 $t\in(-\pi,\pi]$）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/SpecialFunctions/Complex/Arg.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/SpecialFunctions/Complex/Arg.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">arg_exp</span> (z : ℂ) : <span class="bi">arg</span> (exp z) = toIocMod <span class="bi">Real</span>.two_pi_pos (-π) z.im := <span class="kw">by</span>
+  convert
+    <span class="bi">arg_mul_cos_add_sin_mul_I</span> (<span class="bi">Real</span>.exp_pos z.re) (θ := toIocMod <span class="bi">Real</span>.two_pi_pos (-π) z.im) _
+    using <span class="num">1</span>
+  · <span class="kw">rw</span> [← exp_mul_I, ofReal_exp, toIocMod]
+    push_cast
+    <span class="kw">rw</span> [exp_mul_I_periodic.sub_zsmul_eq, ← exp_add, re_add_im]
+  · convert toIocMod_mem_Ioc ..
+    ring</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：$e^{\log z}=z$（$z\ne0$）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/SpecialFunctions/Complex/Log.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/SpecialFunctions/Complex/Log.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">exp_log</span> {x : ℂ} (hx : x ≠ <span class="num">0</span>) : exp (<span class="bi">log</span> x) = x := <span class="kw">by</span>
+  <span class="kw">rw</span> [<span class="bi">log</span>, exp_add_mul_I, ← ofReal_sin, sin_arg, ← ofReal_cos, cos_arg hx, ← ofReal_exp,
+    <span class="bi">Real</span>.<span class="bi">exp_log</span> (norm_pos_iff.mpr hx), mul_add, ofReal_div, ofReal_div,
+    mul_div_cancel₀ _ (ofReal_ne_zero.<span class="num">2</span> &lt;| norm_ne_zero_iff.mpr hx), ← mul_assoc,
+    mul_div_cancel₀ _ (ofReal_ne_zero.<span class="num">2</span> &lt;| norm_ne_zero_iff.mpr hx), re_add_im]
+
+@[<span class="kw">simp</span>]</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：圓與區間 $(-\pi,\pi]$ 的等價——輻角是圓上的座標<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/SpecialFunctions/Complex/Circle.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/SpecialFunctions/Complex/Circle.lean</a></summary>
+<pre class="lean"><code><span class="kw">noncomputable</span> <span class="kw">def</span> <span class="bi">argEquiv</span> : <span class="bi">Circle</span> ≃ <span class="bi">Ioc</span> (-π) π <span class="kw">where</span>
+  <span class="bi">toFun</span> z := ⟨arg z, neg_pi_lt_arg _, arg_le_pi _⟩
+  <span class="bi">invFun</span> := exp ∘ (↑)
+  <span class="bi">left_inv</span> _ := <span class="bi">argPartialEquiv</span>.<span class="bi">left_inv</span> trivial
+  <span class="bi">right_inv</span> x := <span class="bi">Subtype</span>.ext &lt;| <span class="bi">argPartialEquiv</span>.<span class="bi">right_inv</span> x.property</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：指數與輻角互逆<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/SpecialFunctions/Complex/Circle.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/SpecialFunctions/Complex/Circle.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">exp_arg</span> (z : <span class="bi">Circle</span>) : exp (arg z) = z :=
+  <span class="bi">injective_arg</span> &lt;| <span class="bi">arg_exp</span> (neg_pi_lt_arg _) (arg_le_pi _)</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：$e^z=1$ 當且僅當 $z=2\pi i k$<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/SpecialFunctions/Complex/Log.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/SpecialFunctions/Complex/Log.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">exp_eq_one_iff</span> {x : ℂ} : exp x = <span class="num">1</span> ↔ ∃ n : ℤ, x = n * (<span class="num">2</span> * π * <span class="bi">I</span>) := <span class="kw">by</span>
+  <span class="kw">constructor</span>
+  · <span class="kw">intro</span> h
+    rcases existsUnique_add_zsmul_mem_Ioc <span class="bi">Real</span>.two_pi_pos x.im (-π) <span class="kw">with</span> ⟨n, hn, -⟩
+    use -n
+    <span class="kw">rw</span> [Int.cast_neg, neg_mul, eq_neg_iff_add_eq_zero]
+    <span class="kw">have</span> : (x + n * (<span class="num">2</span> * π * <span class="bi">I</span>)).im ∈ <span class="bi">Set</span>.<span class="bi">Ioc</span> (-π) π := <span class="kw">by</span> simpa [two_mul, mul_add] using hn
+    <span class="kw">rw</span> [← <span class="bi">log_exp</span> <span class="kw">this</span>.<span class="num">1</span> <span class="kw">this</span>.<span class="num">2</span>, exp_periodic.int_mul n, h, <span class="bi">log_one</span>]
+  · rintro ⟨n, <span class="kw">rfl</span>⟩
+    <span class="kw">exact</span> (exp_periodic.int_mul n).eq.trans exp_zero</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：$\log(e^w)=w$ 需要 $w$ 落在基本區域內<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/SpecialFunctions/Complex/Log.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/SpecialFunctions/Complex/Log.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">log_exp</span> {x : ℂ} (hx₁ : -π &lt; x.im) (hx₂ : x.im ≤ π) : <span class="bi">log</span> (exp x) = x := <span class="kw">by</span>
+  <span class="kw">rw</span> [<span class="bi">log</span>, norm_exp, <span class="bi">Real</span>.<span class="bi">log_exp</span>, exp_eq_exp_re_mul_sin_add_cos, ← ofReal_exp,
+    arg_mul_cos_add_sin_mul_I (<span class="bi">Real</span>.exp_pos _) ⟨hx₁, hx₂⟩, re_add_im]</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：$\log 0=0$——約定俗成的延拓<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/SpecialFunctions/Complex/Log.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/SpecialFunctions/Complex/Log.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">log_zero</span> : <span class="bi">log</span> <span class="num">0</span> = <span class="num">0</span> := <span class="kw">by</span> <span class="kw">simp</span> [<span class="bi">log</span>]
+
+@[<span class="kw">simp</span>]</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">對數的兩難</div>
+      <p>$\log$ 與 $\exp$ 是互逆的，但只在<strong>限定區域</strong>上互逆：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$e^{\log z}=z$ 對所有 $z\ne0$ 成立；</li>
+        <li>$\log(e^w)=w$ 只在 $-\pi<\mathrm{Im}\,w\le\pi$ 時成立。</li>
+      </ul>
+      <p>原因：$e^w$ 遺失了「繞了幾圈」的資訊，
+      而 $\log$ 只能選一個代表值。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>初等複分析常寫 $\log z=\ln|z|+i(\arg z+2\pi k)$（多值對數）。
+      但在 Lean 與嚴格數學裡，<code>Complex.log</code> 是<strong>單值</strong>函數，
+      值域固定在 $(-\pi,\pi]$。</p>
+      <p>多值對數需要另外用「$\log$ 加上 $2\pi i\mathbb Z$」來表達。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>3.3 指數與對數的導數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：對數的導數——$\frac{d}{dz}\log z=1/z$<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/SpecialFunctions/Complex/LogDeriv.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/SpecialFunctions/Complex/LogDeriv.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">deriv_log</span> {x : ℂ} (h : x ∈ slitPlane) : deriv log x = x⁻¹ :=
+  (hasDerivAt_log h).deriv</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：$\mathrm{clog}$ 的導數——在原點處以連續延拓<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/SpecialFunctions/Complex/LogDeriv.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/SpecialFunctions/Complex/LogDeriv.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">HasDerivAt</span>.clog {f : ℂ → ℂ} {f' x : ℂ} (h₁ : <span class="bi">HasDerivAt</span> f f' x)
+    (h₂ : f x ∈ slitPlane) : <span class="bi">HasDerivAt</span> (<span class="kw">fun</span> t =&gt; log (f t)) (f' / f x) x := <span class="kw">by</span>
+  <span class="kw">rw</span> [div_eq_inv_mul]; <span class="kw">exact</span> (<span class="bi">hasStrictDerivAt_log</span> h₂).hasDerivAt.comp x h₁</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼 $\log$ 的導數是 $1/z$</div>
+      <p>因為 $\log(e^w)=w$（在基本區域內），
+      兩邊對 $w$ 微分並代入 $z=e^w$：</p>
+      <div class="math-block">$$\frac{1}{z}\cdot e^w=1\ \Longrightarrow\ \frac{1}{z}\cdot z=1.$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">$\mathrm{clog}$：連續的分支</div>
+      <p>因為 $\log$ 在負實軸上不連續，
+      有一個修正版 $\mathrm{clog}\,z=\log z-2\pi i\,\mathbf 1_{\mathrm{Im}\,z<0}$，
+      它是全域連續的，並且滿足
+      $\frac{d}{dz}\mathrm{clog}\,z=1/z$（$z\ne0$），
+      在 $0$ 處也可微且導數為 $0$。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>3.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>$\arg$ 值域 $(-\pi,\pi]$；$\log z=\ln|z|+i\arg z$。</li>
+      <li>$e^{\log z}=z$ 恆成立；$\log(e^w)=w$ 需 $w$ 在基本區域。</li>
+      <li>$\frac{d}{dz}\log z=1/z$；$\mathrm{clog}$ 是全域連續的修正版。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch02.html"><span class="lbl">← 第 2 章</span>複指數</a>
+<a class="next" href="ch04.html"><span class="lbl">第 4 章 →</span>可微與解析</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>複數的結構</a>
+<a href="ch02.html"><span class="n">02</span>複指數</a>
+<a href="ch03.html" class="active"><span class="n">03</span>輻角與複對數</a>
+<a href="ch04.html"><span class="n">04</span>可微與解析</a>
+<a href="ch05.html"><span class="n">05</span>Cauchy 積分定理與公式</a>
+<a href="ch06.html"><span class="n">06</span>奇點與留數</a>
+<a href="ch07.html"><span class="n">07</span>最大模、Liouville 與 Schwarz</a>
+<a href="ch08.html"><span class="n">08</span>保角映射與 Möbius 變換</a>
+<a href="ch09.html"><span class="n">09</span>多項式與根</a>
+<a href="ch10.html"><span class="n">10</span>調和函數</a>
+<a href="ch11.html"><span class="n">11</span>積分形式與極限</a>
+<a href="ch12.html"><span class="n">12</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

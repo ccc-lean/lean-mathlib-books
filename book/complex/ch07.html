@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 7 章　最大模、Liouville 與 Schwarz — 複分析</title>
+<meta name="description" content="三大定理與單位圓盤的自同構。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">複分析</a></h1>
+  <span class="sub">第 7 章　最大模、Liouville 與 Schwarz</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch07.html">第 7 章</a>
+  <a class="btn" href="ch06.html">← 上章</a>
+  <a class="btn" href="ch08.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>7.1 最大模原理 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">沒有最大值，只有「模的最大值」。</p>
+
+    <details class="lean">
+<summary>對照：開映射定理——非常數的全純函數把開集映成開集<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/OpenMapping.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/OpenMapping.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">AnalyticOnNhd</span>.is_constant_or_isOpenMap (hg : <span class="bi">AnalyticOnNhd</span> ℂ g .univ) :
+    (∃ w, ∀ z, g z = w) ∨ <span class="bi">IsOpenMap</span> g :=
+  (hg.is_constant_or_isOpen <span class="bi">PreconnectedSpace</span>.isPreconnected_univ).imp
+    (<span class="kw">fun</span> ⟨w, eq⟩ ↦ ⟨w, <span class="kw">fun</span> z ↦ eq z ⟨⟩⟩) (· · &lt;| subset_univ _)</code></pre>
+</details>
+
+    <div class="box def">
+      <div class="hd">定理（最大模原理）</div>
+      <p>若 $f$ 在連通開集 $D$ 上全純，且 $|f|$ 在 $D$ 內某點達到局部最大值，
+      則 $f$ 在 $D$ 上為常數。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">複分析版極值原理</div>
+      <p>實分析：連續函數在緊集上取到最大值。</p>
+      <p>複分析：$|f|$ 也能取到最大值，但此時 $f$ 必須是<strong>常數</strong>。</p>
+      <p>所以最大值原理在複分析裡是「退化的」——
+      這正是複數世界沒有「大小」這回事的反映。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">開映射定理</div>
+      <p>若 $f$ 非常數且全純，則 $f$ 把每個開集映成開集。</p>
+      <p>這比最大模原理更有力：它說明全純映射
+      <strong>不會把區域壓扁</strong>（除非是常數）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>7.2 Liouville 定理與其應用 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：Liouville 定理——導數有界的全純函數必為常數<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Liouville.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Liouville.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">norm_deriv_le_of_forall_mem_sphere_norm_le</span> {c : ℂ} {<span class="bi">R</span> <span class="bi">C</span> : ℝ} {f : ℂ → <span class="bi">F</span>} (hR : <span class="num">0</span> &lt; <span class="bi">R</span>)
+    (hd : <span class="bi">DiffContOnCl</span> ℂ f (ball c <span class="bi">R</span>)) (hC : ∀ z ∈ sphere c <span class="bi">R</span>, ‖f z‖ ≤ <span class="bi">C</span>) :
+    ‖deriv f c‖ ≤ <span class="bi">C</span> / <span class="bi">R</span> := <span class="kw">by</span>
+  set e : <span class="bi">F</span> →<span class="bi">L</span>[ℂ] <span class="bi">F</span>̂ := <span class="bi">UniformSpace</span>.<span class="bi">Completion</span>.toComplL
+  <span class="kw">have</span> : <span class="bi">HasDerivAt</span> (e ∘ f) (e (deriv f c)) c :=
+    e.hasFDerivAt.comp_hasDerivAt c
+      (hd.differentiableAt isOpen_ball &lt;| mem_ball_self hR).hasDerivAt
+  <span class="kw">calc</span>
+    ‖deriv f c‖ = ‖deriv (e ∘ f) c‖ := <span class="kw">by</span>
+      <span class="kw">rw</span> [<span class="kw">this</span>.deriv]
+      <span class="kw">exact</span> (<span class="bi">UniformSpace</span>.<span class="bi">Completion</span>.norm_coe _).symm
+    _ ≤ <span class="bi">C</span> / <span class="bi">R</span> :=
+      <span class="bi">norm_deriv_le_aux</span> hR (e.differentiable.comp_diffContOnCl hd) <span class="kw">fun</span> z hz =&gt;
+        (<span class="bi">UniformSpace</span>.<span class="bi">Completion</span>.norm_coe _).trans_le (hC z hz)</code></pre>
+</details>
+
+    <div class="box def">
+      <div class="hd">定理（Liouville）</div>
+      <p>若 $f$ 在 $\mathbb C$ 上全純且 $f'$ 有界，則 $f$ 為常數。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">推論</div>
+      <ul style="margin:.2rem 0 0">
+        <li>整個 $\mathbb C$ 上的有界全純函數必為常數；</li>
+        <li>多項式若在 $\mathbb C$ 上有界必為常數；</li>
+        <li><strong>Liouville 數</strong>：超越數的構造——用極限點製造非週期小數。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">證明的想法</div>
+      <p>由 Cauchy 積分公式：
+      $|f'(z_0)|\le \frac{M}{r}$，其中 $M=\max_{|z-z_0|=r}|f|$。
+      令 $r\to\infty$，$f'$ 趨近 0。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>7.3 Schwarz 引理 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：Schwarz 引理——映入單位圓的全純函數的導數被 1 控制<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Schwarz.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Schwarz.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">norm_deriv_le_one_of_mapsTo_ball</span> (hd : <span class="bi">DifferentiableOn</span> ℂ f (ball c <span class="bi">R</span>))
+    (h_maps : <span class="bi">MapsTo</span> f (ball c <span class="bi">R</span>) (closedBall (f c) <span class="bi">R</span>)) (h₀ : <span class="num">0</span> &lt; <span class="bi">R</span>) : ‖deriv f c‖ ≤ <span class="num">1</span> :=
+  (<span class="bi">norm_deriv_le_div_of_mapsTo_ball</span> hd h_maps h₀).trans_eq (div_self h₀.ne')
+
+<span class="cm">/-- Two cases of the **Schwarz Lemma** (derivative and distance), merged together.</span>
+
+<span class="bi">If</span> `f : ℂ → <span class="bi">E</span>` is a complex analytic function on an <span class="kw">open</span> ball `ball c <span class="bi">R</span>₁`
+hat sends it to a closed ball `closedBall (f c) <span class="bi">R</span>₂`, <span class="kw">then</span> the norm of `dslope f c z`,
+which is defined as `(z - c)⁻¹ • (f z - f c)` for `z ≠ c` and as `deriv f c` for `z = c`,
+is not greater than the ratio `<span class="bi">R</span>₂ / <span class="bi">R</span>₁`.
+-/</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：Frechet 導數版本——同樣的界<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Complex/Schwarz.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Complex/Schwarz.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">norm_fderiv_le_one_of_mapsTo_ball</span> (hd : <span class="bi">DifferentiableOn</span> ℂ f (ball c <span class="bi">R</span>))
+    (h_maps : <span class="bi">MapsTo</span> f (ball c <span class="bi">R</span>) (closedBall (f c) <span class="bi">R</span>)) (hR : <span class="num">0</span> &lt; <span class="bi">R</span>) :
+    ‖fderiv ℂ f c‖ ≤ <span class="num">1</span> := <span class="kw">by</span>
+  simpa [hR.ne'] using <span class="bi">norm_fderiv_le_div_of_mapsTo_ball</span> hd h_maps hR</code></pre>
+</details>
+
+    <div class="box def">
+      <div class="hd">定理（Schwarz 引理）</div>
+      <p>若 $f:\mathbb D\to\mathbb D$ 全純且 $f(0)=0$，則</p>
+      <ul style="margin:.2rem 0 0">
+        <li>$|f(z)|\le|z|$；</li>
+        <li>$|f'(0)|\le1$；</li>
+        <li>若 $|f'(0)|=1$，則 $f(z)=e^{i\theta}z$。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">自映射的群論</div>
+      <p>Aut$(\mathbb D)=f$ 與 $f'(0)=e^{i\theta}$ 一一對應；
+      自同構群同構於 $\mathrm{PSL}(2,\mathbb R)$ 的某個子群。</p>
+      <p>這是「雙曲幾何」的代數版本，
+      也是上半平面到單位圓的 Möbius 變換的來源。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>Schwarz 引理要求 <strong>映入</strong>單位圓（$|f(z)|\le1$），
+      映到<strong>邊界</strong>上則只能是常數
+      （由最大模原理）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>7.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>最大模原理：模有內部極大 ⟹ 常數；開映射定理是其加強。</li>
+      <li>Liouville：有界全純函數為常數。</li>
+      <li>Schwarz 引理給出 $\mathbb D$ 自映射的導數界與自同構群。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch06.html"><span class="lbl">← 第 6 章</span>奇點與留數</a>
+<a class="next" href="ch08.html"><span class="lbl">第 8 章 →</span>保角映射與 Möbius 變換</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>複數的結構</a>
+<a href="ch02.html"><span class="n">02</span>複指數</a>
+<a href="ch03.html"><span class="n">03</span>輻角與複對數</a>
+<a href="ch04.html"><span class="n">04</span>可微與解析</a>
+<a href="ch05.html"><span class="n">05</span>Cauchy 積分定理與公式</a>
+<a href="ch06.html"><span class="n">06</span>奇點與留數</a>
+<a href="ch07.html" class="active"><span class="n">07</span>最大模、Liouville 與 Schwarz</a>
+<a href="ch08.html"><span class="n">08</span>保角映射與 Möbius 變換</a>
+<a href="ch09.html"><span class="n">09</span>多項式與根</a>
+<a href="ch10.html"><span class="n">10</span>調和函數</a>
+<a href="ch11.html"><span class="n">11</span>積分形式與極限</a>
+<a href="ch12.html"><span class="n">12</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 4 章　函式與引數 — Lean 4 詳解</title>
+<meta name="description" content="函式型別、lambda、顯式／隱式引數。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">Lean 4 詳解</a></h1>
+  <span class="sub">第 4 章　函式與引數</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch04.html">第 4 章</a>
+  <a class="btn" href="ch03.html">← 上章</a>
+  <a class="btn" href="ch05.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>4.1 函式的型別 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">函式是從型別到型別的映射。</p>
+
+    <div class="box def">
+      <div class="hd">定義（函式型別）</div>
+      <p><code>α → β</code>：接受 <code>α</code>、回傳 <code>β</code> 的項。
+      函式是<strong>值</strong>，可以存進資料結構、當參數傳遞。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：函式合成——函式也是值<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<pre class="lean"><code>@[inline, implicit_reducible] <span class="kw">def</span> <span class="bi">Function</span>.comp {α : Sort u} {β : Sort v} {δ : Sort w} (f : β → δ) (g : α → β) : α → δ :=
+  <span class="kw">fun</span> x =&gt; f (g x)
+
+<span class="cm">/--</span>
+<span class="bi">The</span> constant function that ignores its argument.
+
+<span class="bi">If</span> `a : α`, <span class="kw">then</span> `<span class="bi">Function</span>.const β a : β → α` is the “constant function <span class="kw">with</span> value `a`”. <span class="bi">For</span> all
+arguments `b : β`, `<span class="bi">Function</span>.const β a b = a`. <span class="bi">It</span> is often written directly as `<span class="kw">fun</span> _ =&gt; a`.
+
+<span class="bi">Examples</span>:
+ * `<span class="bi">Function</span>.const <span class="bi">Bool</span> <span class="num">10</span> true = <span class="num">10</span>`
+ * `<span class="bi">Function</span>.const <span class="bi">Bool</span> <span class="num">10</span> false = <span class="num">10</span>`
+ * `<span class="bi">Function</span>.const <span class="bi">String</span> <span class="num">10</span> <span class="str">"any string"</span> = <span class="num">10</span>`
+-/
+@[inline] <span class="kw">def</span> <span class="bi">Function</span>.const {α : Sort u} (β : Sort v) (a : α) : β → α :=
+  <span class="kw">fun</span> _ =&gt; a</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">Curry</div>
+      <p><code>α → β → γ</code> 等價於 <code>α → (β → γ)</code>：
+      箭號右結合，所以多參數函式其實是回傳函式的函式。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>4.2 lambda 與多參數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">寫法</div>
+      <div class="math-block">$$\texttt{fun x y => e}\qquad \texttt{fun (x : α) => e}\qquad
+      \texttt{fun x => e}\ \ \text{with 型別註記}$$</div>
+      <p>沒有參數時可寫 <code>fun _ => e</code>（忽略參數）。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">例子：平方和</div>
+      <p><code>fun x => x * x</code>；兩參數寫成 <code>fun x y => x + y</code>，
+      其型別是 <code>Nat → Nat → Nat</code>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>4.3 依賴引數 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：子型——型別本身攜帶證明<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Subtype</span> {α : Sort u} (p : α → Prop) <span class="kw">where</span>
+  <span class="cm">/--</span>
+  <span class="bi">The</span> value <span class="kw">in</span> the underlying type that satisfies the predicate.
+  -/
+  <span class="bi">val</span> : α
+  <span class="cm">/--</span>
+  <span class="bi">The</span> proof that `<span class="bi">val</span>` satisfies the predicate `p`.
+  -/
+  <span class="bi">property</span> : p <span class="bi">val</span>
+
+grind_pattern <span class="bi">Subtype</span>.<span class="bi">property</span> =&gt; self.<span class="bi">val</span></code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">三種引數</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>顯式</strong> <code>(x : α)</code>：呼叫時必須給；</li>
+        <li><strong>隱式</strong> <code>{x : α}</code>：由型別推斷；</li>
+        <li><strong>推斷隱式</strong> <code>(x : α := v)</code>：有預設值，也可推斷。</li>
+      </ul>
+      <p>隱式引數讓 API 不被實作細節污染：
+      <code>List.map</code> 的函式參數是隱式的，因為它由元素型別決定。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：乘積型——把兩份資料綁在一起<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">Prod</span> (α : Type u) (β : Type v) <span class="kw">where</span>
+  <span class="cm">/--</span>
+  <span class="bi">Constructs</span> a pair. <span class="bi">This</span> is usually written `(x, y)` instead of `<span class="bi">Prod</span>.<span class="bi">mk</span> x y`.
+  -/
+  <span class="bi">mk</span> ::
+  <span class="cm">/-- The first element of a pair. -/</span>
+  <span class="bi">fst</span> : α
+  <span class="cm">/-- The second element of a pair. -/</span>
+  <span class="bi">snd</span> : β
+
+<span class="kw">attribute</span> [unbox] <span class="bi">Prod</span>
+
+<span class="cm">/--</span>
+<span class="bi">A</span> product type <span class="kw">in</span> which the types may be propositions, usually written `α ×' β`.
+
+<span class="bi">This</span> type is primarily used internally <span class="bi">and</span> as an implementation detail of proof automation. <span class="bi">It</span> is
+rarely useful <span class="kw">in</span> hand-written code.
+-/</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">依賴函式的型別</div>
+      <p>函式的<strong>型別</strong>可以依賴引數的值：
+      <code>Fin n → Fin n</code> 的每個輸入決定輸出的上界；
+      <code>(n : Nat) → Vector α n</code> 是「給定長度就給定那麼長的向量」。</p>
+      <p>這就是「向量與列表」的區別——後者長度是資料，前者長度是型別。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>4.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>函式是值；箭號右結合。</li>
+      <li>顯式／隱式／推斷隱式三種引數。</li>
+      <li>依賴引數讓型別隨值改變——向量與子型的來源。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch03.html"><span class="lbl">← 第 3 章</span>型別、universe 與依賴型別</a>
+<a class="next" href="ch05.html"><span class="lbl">第 5 章 →</span>定義、命名空間與型別類</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>認識 Lean 4</a>
+<a href="ch02.html"><span class="n">02</span>語法與註解</a>
+<a href="ch03.html"><span class="n">03</span>型別、universe 與依賴型別</a>
+<a href="ch04.html" class="active"><span class="n">04</span>函式與引數</a>
+<a href="ch05.html"><span class="n">05</span>定義、命名空間與型別類</a>
+<a href="ch06.html"><span class="n">06</span>歸納型與模式匹配</a>
+<a href="ch07.html"><span class="n">07</span>型別類與 instance</a>
+<a href="ch08.html"><span class="n">08</span>高階函式與組合子</a>
+<a href="ch09.html"><span class="n">09</span>Option、Except 與錯誤處理</a>
+<a href="ch10.html"><span class="n">10</span>容器：List、Array、Finset</a>
+<a href="ch11.html"><span class="n">11</span>索引型別：Fin 與 Vector</a>
+<a href="ch12.html"><span class="n">12</span>Monad、IO 與狀態</a>
+<a href="ch13.html"><span class="n">13</span>命題與邏輯</a>
+<a href="ch14.html"><span class="n">14</span>互動式證明與 tactic</a>
+<a href="ch15.html"><span class="n">15</span>結構歸納與良基遞迴</a>
+<a href="ch16.html"><span class="n">16</span>自動化與反射</a>
+<a href="ch17.html"><span class="n">17</span>記號與宏</a>
+<a href="ch18.html"><span class="n">18</span>客製化 elaborator</a>
+<a href="ch19.html"><span class="n">19</span>Meta 程式設計</a>
+<a href="ch20.html"><span class="n">20</span>演算法與複雜度</a>
+<a href="ch21.html"><span class="n">21</span>專案結構與 Lake</a>
+<a href="ch22.html"><span class="n">22</span>速查表</a>
+<a href="ch23.html"><span class="n">23</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

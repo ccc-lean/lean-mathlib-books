@@ -1,0 +1,91 @@
+<section class="sec" id="s1">
+  <h2>10.1 幺半範疇的資料 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把「做某件事」也當成可以複合的東西。</p>
+
+    {{lean:monoidal_struct|對照：MonoidalCategoryStruct——張量的資料部分}}
+
+    {{lean:monoidal|對照：MonoidalCategory——加上五邊形與三角形公理}}
+
+    {{lean:pentagon|對照：五邊形公理——四個物件的兩種結合方式相等}}
+
+    <div class="box def">
+      <div class="hd">定義（幺半範疇）</div>
+      <p>一個幺半範疇有：</p>
+      <ul style="margin:.2rem 0 0">
+        <li>一個「單位」物件 $I$；</li>
+        <li>一個「張量」$X\otimes Y$（二元運算）；</li>
+        <li>自然同構 $(X\otimes Y)\otimes Z\cong X\otimes(Y\otimes Z)$（結合子）；</li>
+        <li>自然同構 $I\otimes X\cong X\cong X\otimes I$（左、右單位子）。</li>
+      </ul>
+      <p>公理：五邊形與三角形。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要有「幺半」這個詞</div>
+      <p>在代數中，幺半群是「有單位元的半群」。
+      幺半範疇就是「有單位元的范畴乘法結構」——
+      這裡的「乘法」是張量，箭頭扮演元素。</p>
+      <p>最著名的例子：向量空間的直積（monoidal category of $\mathbf{Ab}$）、
+      集合的直積、線性映射的複合。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>10.2 五邊形與三角形 <span class="tag">核心</span></h2>
+  <div class="body">
+
+    <div class="box note">
+      <div class="hd">一致性公理為什麼重要</div>
+      <p>有兩種「結合四個張量的方式」：
+      $(\!(X\otimes Y)\!\otimes Z)\!\otimes W$ 與
+      $X\otimes(Y\otimes(Z\otimes W))$。
+      五邊形公理說明它們相等。</p>
+      <p>三角形公理則說明單位元與結合子相容。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>五邊形看似「多餘」——它可以從別的定義推出來——
+      但在類別理論中，它<strong>不能</strong>從交換性推出；
+      必須單獨假設。</p>
+      <p>而「把張量順序交換」則需要額外的<strong>對稱</strong>或
+      <strong>編織</strong>結構（第 11 章）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>10.3 範例 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">三個基本例子</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>$\mathbf{Set}$</strong>：直積，單位是單元素集；</li>
+        <li><strong>$\mathbf{Vect}$</strong>：張量積，單位是 $\mathbb{R}$；</li>
+        <li><strong>$\mathbf{Ab}$</strong>：直積（因為直積與直和同構）。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">幺半範疇與「雙範疇」</div>
+      <p>幺半範疇可以看成「只有一個物件的雙範疇」的推廣：
+      雙範疇有 1-形態（橫向複合）與 0-形態（縱向複合），
+      幺半範疇把 1-形態拿掉，只留縱向的二元運算。</p>
+      <p>這也是為什麼字符串圖（string diagram）在兩種情況都好用：
+      它們都是「只有平面合成、沒有繞線」的結構。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>10.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>幺半範疇 = 帶單位的張量 + 結合子 + 單位子。</li>
+      <li>五邊形與三角形是獨立的一致性公理。</li>
+      <li>Set、Vect、Ab 是三個基本例子。</li>
+    </ul>
+  </div>
+</section>

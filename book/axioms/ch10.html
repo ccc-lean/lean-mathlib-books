@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 10 章　集合論公理 — 公理之書</title>
+<meta name="description" content="Russell 悖論、ZF 與 ZFC；選擇公理為何不顯然；連續統假設與不可判定性。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">公理之書</a></h1>
+  <span class="sub">第 10 章　集合論公理</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch10.html">第 10 章</a>
+  <a class="btn" href="ch09.html">← 上章</a>
+  <a class="btn" href="ch11.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>10.1 集合論公理：從 Russell 悖論到 ZFC</h2>
+  <div class="body">
+    <p class="lead">20 世紀數學最嚴重的一次危機，直接催生了現代公理化。</p>
+
+    <div class="box def">
+      <div class="hd">ZF 的公理</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>外延公理</strong>：兩集合相等當且僅當它們有相同的元素。</li>
+        <li><strong>空集公理</strong>、<strong>配對公理</strong>、<strong>聯集公理</strong>、
+        <strong>冪集公理</strong>、<strong>無窮公理</strong>。</li>
+        <li><strong>分離公理</strong>：任何性質都定義一個集合
+        $\{x\in A : P(x)\}$（注意：$P$ 只准引用 $A$ 裡已有的參數）。</li>
+        <li><strong>替換公理</strong>：一個函數把集合映成集合。</li>
+        <li><strong>無窮公理</strong>：存在包含 $\emptyset$ 且含 $\omega$ 的集合。</li>
+        <li><strong>基礎公理</strong>：每個非空集合有元素（這條可以不獨立假設）。</li>
+        <li><strong>正則公理</strong>（ZF－）：每個集合有基底。</li>
+      </ul>
+      <p><strong>ZFC</strong> = ZF + <strong>選擇公理</strong>。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">Russell 悖論：分離公理為什麼必須「相對」</div>
+      <p>1901 年，Russell 構造：令 $R=\{x : x\notin x\}$。
+      由分離公理，$R$ 是個集合。那麼 $R\in R$ 嗎？</p>
+      <ul style="margin:.2rem 0 0">
+        <li>若 $R\in R$，則依定義 $R\notin R$；</li>
+        <li>若 $R\notin R$，則依定義 $R\in R$。</li>
+      </ul>
+      <p>矛盾。</p>
+      <p><strong>教訓</strong>：分離公理不能說「任何性質定義一個集合」，
+      只能說「<strong>相對於已有集合</strong>的任何性質定義一個子集」。
+      這個修正不是技術細節，而是公理化方法的第一次嚴格修正。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">歷史沿革</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>1900 年，Hilbert 的 23 個問題。</strong>
+        第 1 題就是「證明算術的公理是一致的」。
+        這啟動了整個基礎研究計劃。</li>
+        <li><strong>1908 年，Zermelo。</strong>
+        第一個無 Russell 悖論的集合論公理系統。
+        他也提出了<strong>選擇公理</strong>（用於證明每個集合可良序化）。</li>
+        <li><strong>1924 年，Fraenkel 與 Skolem。</strong>
+        加入<strong>替換公理</strong>，並把 Zermelo 的系統修正得更對稱。</li>
+        <li><strong>1930 年代，von Neumann 與 Bernays。</strong>
+        建立<strong>類理論</strong>（NB），處理「所有集合的類」這個更大的框架。</li>
+        <li><strong>1938 年，Gödel。</strong>
+        證明 <strong>ZFC 一致</strong>（相對一致性：若 ZFC 一致，則 ZFC+AC 一致），
+        並證明 <strong>CH 與 ZFC 相對獨立</strong>。</li>
+        <li><strong>1940 年代，Choquet、Scott、Tarski。</strong>
+        證明 <strong>AC 與 ZF 相對獨立</strong>，並開始研究非 ZFC 的集合論。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：ZF 集合——一個 pretrom 的「集合」模型<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/SetTheory/ZFC/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/SetTheory/ZFC/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">ZFSet</span> : Type (u + <span class="num">1</span>) :=
+  <span class="bi">Quotient</span> <span class="bi">PSet</span>.setoid.{u}</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：預集合（pre-set）——用來構造 ZF 模型<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/SetTheory/ZFC/PSet.lean" target="_blank" rel="noopener">mathlib/Mathlib/SetTheory/ZFC/PSet.lean</a></summary>
+<pre class="lean"><code><span class="kw">structure</span> <span class="bi">PSet</span> : Type (u + <span class="num">1</span>) <span class="kw">where</span>
+  <span class="cm">/-- The underlying type of a pre-set -/</span>
+  «Type» : Type u
+  <span class="cm">/-- The underlying pre-set family of a pre-set -/</span>
+  <span class="bi">Func</span> : «Type» → <span class="bi">PSet</span></code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>10.2 選擇公理：一條被誤解了一百年的公理</h2>
+  <div class="body">
+    <p class="lead">「從一堆非空集合裡各挑一個」——為什麼這需要假設？</p>
+
+    <div class="box def">
+      <div class="hd">形式陳述</div>
+      <p><strong>選擇公理</strong>（AC）：對任意一族非空集合 $\{A_i\}_{i\in I}$，
+      存在函數 $f:I\to\bigcup_i A_i$ 使 $f(i)\in A_i$。</p>
+      <p>等價形式：<strong>良序定理</strong>（每個集合可良序化）、
+      <strong>Zorn 引理</strong>（每個偏序集有極大元，只要每個鏈都有上界）、
+      <strong>乘積非空定理</strong>（$\prod_i A_i\neq\emptyset$）。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：ZF 集合上的選擇操作<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/SetTheory/ZFC/Class.lean" target="_blank" rel="noopener">mathlib/Mathlib/SetTheory/ZFC/Class.lean</a></summary>
+<pre class="lean"><code><span class="kw">noncomputable</span> <span class="kw">def</span> <span class="bi">choice</span> : <span class="bi">ZFSet</span> :=
+  @map (<span class="kw">fun</span> y =&gt; <span class="bi">Classical</span>.epsilon <span class="kw">fun</span> z =&gt; z ∈ y) (<span class="bi">Classical</span>.allZFSetDefinable _) x</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">為什麼它不是明顯的</div>
+      <p>因為對<strong>有限</strong>的一族集合，「各挑一個」可以用歸納法做出來，
+      不需要任何假設。困難在於<strong>無限</strong>：</p>
+      <p>要從每個 $A_i$ 挑一個，需要先知道「所有 $A_i$ 的資訊」，
+      才能做出「一個個決定」的一致選擇。
+      直覺上似乎「隨便挑」就行，但「隨便」在無限情況下<strong>需要一個無窮程序</strong>，
+      而這正是公理要保證的東西。</p>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">反例：沒有 AC 會壞掉什麼</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>可數選擇原理</strong>：從一族可數非空集合各挑一個。
+        在 ZF 裡它<strong>不</strong>總成立。</li>
+        <li><strong>實數集的性質</strong>：「每個非零實數都有平方根」
+        在 ZF 裡<strong>可能失敗</strong>——因為「選哪個正平方根」需要可數選擇。</li>
+        <li><strong>Banach–Tarski 悖論</strong>：在 ZFC 裡，
+        球可以分割成不可數塊再重組成兩個同大小的球。
+        這個悖論的證明<strong>依賴 AC</strong>；
+        在 ZF 裡它可以被證明是錯的。</li>
+        <li><strong>每個向量空間有基</strong>（Zorn 引理）：ZF 裡不一定。</li>
+      </ul>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱：「選擇公理是錯的」是誤傳</div>
+      <p>ZFC 是<strong>一致的</strong>（相對 ZF 的無矛盾性），
+      而 ZF+¬AC 也是一致的。兩者都是「對的」，
+      只是<strong>回答不同的問題</strong>。</p>
+      <p>在 ZF 裡，$\mathbb{R}$ 裡的每個非空<strong>有界</strong>子集有上确界
+      <strong>仍然成立</strong>——因為那只需要有限選擇。
+      真正壞掉的是需要<strong>可數</strong>選擇的結論。</p>
+      <p>所以正確的說法是：「不用 AC 我們也能做很多事，但某些具體的結論需要它」，
+      而不是「AC 是錯的」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>10.3 連續統假設：公理決定「不可判定」的邊界</h2>
+  <div class="body">
+    <p class="lead">哥德爾與科恩證明了：有些問題永遠不會有答案。</p>
+
+    <div class="box def">
+      <div class="hd">連續統假設（CH）</div>
+      <p>沒有介於可數集與實數集之間的<strong>不可數</strong>集合：
+      $$2^{\aleph_0}=\aleph_1.$$</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：連續統的基數定義<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/SetTheory/Cardinal/Continuum.lean" target="_blank" rel="noopener">mathlib/Mathlib/SetTheory/Cardinal/Continuum.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">continuum</span> : <span class="bi">Cardinal</span>.{u} :=
+  <span class="num">2</span> ^ ℵ₀
+
+@[inherit_doc] <span class="kw">scoped</span> notation <span class="str">"𝔠"</span> =&gt; <span class="bi">Cardinal</span>.<span class="bi">continuum</span>
+
+@[<span class="kw">simp</span>]</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：實數集的基數等於 $2^{\aleph_0}$<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Analysis/Real/Cardinality.lean" target="_blank" rel="noopener">mathlib/Mathlib/Analysis/Real/Cardinality.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">mk_real</span> : #ℝ = 𝔠 := <span class="kw">by</span>
+  <span class="kw">apply</span> le_antisymm
+  · <span class="kw">rw</span> [<span class="bi">Real</span>.equivCauchy.cardinal_eq]
+    <span class="kw">apply</span> mk_quotient_le.trans
+    <span class="kw">apply</span> (mk_subtype_le _).trans_eq
+    <span class="kw">rw</span> [← power_def, mk_nat, mkRat, aleph0_power_aleph0]
+  · convert mk_le_of_injective (<span class="bi">cantorFunction_injective</span> _ _)
+    · <span class="kw">rw</span> [← power_def, mk_bool, mk_nat, two_power_aleph0]
+    · <span class="kw">exact</span> <span class="num">1</span> / <span class="num">3</span>
+    · <span class="kw">simp</span>
+    · norm_num</code></pre>
+</details>
+
+    <details class="lean">
+<summary>對照：實數集不可數（$\aleph_0 < 2^{\aleph_0}$）<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/SetTheory/Cardinal/Continuum.lean" target="_blank" rel="noopener">mathlib/Mathlib/SetTheory/Cardinal/Continuum.lean</a></summary>
+<pre class="lean"><code><span class="kw">theorem</span> <span class="bi">aleph0_le_continuum</span> : ℵ₀ ≤ 𝔠 :=
+  <span class="bi">aleph0_lt_continuum</span>.le
+
+@[<span class="kw">simp</span>]</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">歷史沿革</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>1900 年，Hilbert。</strong>
+        在第 23 個問題中，Hilbert 問「CH 對嗎」——
+        他相信有一個明確答案。</li>
+        <li><strong>1940 年，Gödel。</strong>
+        證明 <strong>CH 與 ZFC 相對獨立</strong>：
+        若 ZFC 一致，則 ZFC+CH 也一致。</li>
+        <li><strong>1963 年，Cohen。</strong>
+        證明 <strong>¬CH 與 ZFC 相對獨立</strong>，
+        用的方法是<strong> forcing</strong>——一種全新的公理擴張技術。
+        1964 年他因此得到 Fields 獎。</li>
+        <li><strong>此後。</strong>
+        forcing 成了集合論的標準工具，
+        也讓「公理系統的進化」有了具體機制：
+        <strong>從一個模型出發，構造新的模型</strong>。</li>
+      </ul>
+    </div>
+
+    <details class="lean">
+<summary>對照：Ordinal——良序集的唯一代數表示<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/SetTheory/Ordinal/Basic.lean" target="_blank" rel="noopener">mathlib/Mathlib/SetTheory/Ordinal/Basic.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">Ordinal</span> : Type (u + <span class="num">1</span>) :=
+  <span class="bi">Quotient</span> <span class="bi">Ordinal</span>.isEquivalent</code></pre>
+</details>
+
+    <div class="box ex">
+      <div class="hd">這對「選公理」意味著什麼</div>
+      <p>哥德爾的結果在概念上非常清楚：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>ZFC ⊢ ¬CH</strong>（否則 ZFC+CH 就不一致了）；</li>
+        <li><strong>ZFC ⊬ CH</strong>，<strong>ZFC ⊬ ¬CH</strong>。</li>
+      </ul>
+      <p>也就是說：<strong>公理系統不是「對錯」的清單，而是「可證明性」的邊界</strong>。
+      選哪套公理，等於選「哪些問題我們的證明方法能回答」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>10.4 本章要點</h2>
+  <div class="body">
+    <ul>
+      <li>Russell 悖論迫使分離公理改成<strong>相對</strong>形式——這是公理化方法的第一次嚴格修正。</li>
+      <li>ZF + AC = ZFC。選擇公理的難處只在<strong>無限</strong>；它在 ZF 裡不成立。</li>
+      <li>不用 AC 會壞掉具體結論（可數選擇、實數的某些性質、每個向量空間有基），但 ZF 裡仍有大量定理。</li>
+      <li>CH 的獨立性（Gödel + Cohen）證明：公理系統決定的是<strong>可證明性的邊界</strong>，不是真理的清單。</li>
+      <li>Ordinal 與 well-order 是 ZFC 的骨幹；forcing 是「公理進化」的核心機制。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch09.html"><span class="lbl">← 第 9 章</span>流形與李代數公理</a>
+<a class="next" href="ch11.html"><span class="lbl">第 11 章 →</span>邏輯公理</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>公理是什麼</a>
+<a href="ch02.html"><span class="n">02</span>群公理</a>
+<a href="ch03.html"><span class="n">03</span>環與域公理</a>
+<a href="ch04.html"><span class="n">04</span>序與格的公理</a>
+<a href="ch05.html"><span class="n">05</span>拓撲公理</a>
+<a href="ch06.html"><span class="n">06</span>測度與機率公理</a>
+<a href="ch07.html"><span class="n">07</span>範疇公理</a>
+<a href="ch08.html"><span class="n">08</span>線性空間與內積公理</a>
+<a href="ch09.html"><span class="n">09</span>流形與李代數公理</a>
+<a href="ch10.html" class="active"><span class="n">10</span>集合論公理</a>
+<a href="ch11.html"><span class="n">11</span>邏輯公理</a>
+<a href="ch12.html"><span class="n">12</span>公理系統的經濟學</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

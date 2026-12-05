@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 11 章　索引、形式化現況與練習 — 定理之書</title>
+<meta name="description" content="100 個定理的索引、mathlib 形式化程度一覽、閱讀方法與練習題。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">定理之書</a></h1>
+  <span class="sub">第 11 章　索引、形式化現況與練習</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch11.html">第 11 章</a>
+  <a class="btn" href="ch10.html">← 上章</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>11.1 索引：100 個定理與它們的落點 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">把這本書重新編排一次：每個定理是什麼，它靠什麼成立。</p>
+
+    <div class="box note">
+      <div class="hd">七種「定理的證明方式」</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>計數</strong>：把物件數清楚——鴿籠、Hall、Vandermonde；
+        陪集分割——拉格朗日。</li>
+        <li><strong>局部到整體</strong>：每個點的資訊加總成全域結論——
+        高斯–博內、Gauss 公式。</li>
+        <li><strong>逼近</strong>：用簡單的東西逼近複雜的東西——
+        Weierstrass、多項式逼近、Schauder。</li>
+        <li><strong>極值</strong>：找出最大最小——均值定理、極值定理、
+        緊緻性。</li>
+        <li><strong>對偶</strong>：兩個世界互相映射——零點定理、
+        伽羅瓦對應、KKT 對偶性。</li>
+        <li><strong>存在性</strong>：從極限過程構造出物件——
+        不動點、Picard 迭代、Banach 逼近。</li>
+        <li><strong>不可判定</strong>：證明某件事<strong>不能</strong>被做——
+        停機問題、哥德爾不完備。</li>
+      </ul>
+      <p>這七類幾乎涵蓋了全部數學。
+      理解一個定理的最好方式，
+      就是問：「它屬於哪一類？」</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">按分支的索引</div>
+      <p><strong>幾何</strong>（第 1 章）：
+      畢氏定理(#1)、餘弦定理(#2)、正弦定理(#3)、泰勒斯定理(#4)、
+      切瓦定理(#5)、高斯–博內(#7)、高斯絕妙(#8)、
+      希爾伯特零點(#62)、超平面分離(#83)、納什嵌入(#87)、
+      霍普夫–里諾(#88)、法爾廷斯(#96)。</p>
+
+      <p><strong>代數</strong>（第 2 章）：
+      代數基本定理(#27)、秩–零度(#28)、譜定理(#29)、SVD(#30)、
+      凱萊–哈密頓(#31)、拉格朗日(#32)、同構基本定理(#33)、
+      伽羅瓦基本定理(#34)、希爾伯特基定理(#63)、西羅定理(#64)、
+      莫德爾–韋伊(#95)。</p>
+
+      <p><strong>分析</strong>（第 3–5 章）：
+      微積分基本定理(#11)、均值定理(#12)、中間值定理(#13)、
+      極值定理(#14)、泰勒定理(#15)、隱函數定理(#16)、
+      廣義斯托克斯(#17)、柯西積分(#18)、留數定理(#19)、
+      Bolzano–Weierstrass(#20)、控制收斂(#21)、Hahn–Banach(#22)、
+      Riesz(#23)、Fourier 逆變換(#24)、Picard–Lindelöf(#25)、
+      Poincaré–Bendixson(#26)、最大模原理(#55)、
+      Cauchy–Kowalevski(#56)、諾特定理(#57)、KKT(#58)、
+      Weierstrass 逼近(#59)、Banach 不動點(#60)、閉圖像(#61)、
+      黎曼映射(#89)、Picard 大定理(#90)、貝爾綱(#91)、
+      Krein–Milman(#92)、Plancherel(#93)、Birkhoff 遍歷(#94)。</p>
+
+      <p><strong>數論</strong>（第 6 章）：
+      算術基本定理(#35)、Euclid(#36)、質數定理(#37)、
+      費馬小定理(#38)、CRT(#39)、二次互反律(#40)、
+      費馬大定理(#41)、Euler 總數定理(#65)、Wilson(#66)、
+      貝祖(#67)、Dirichlet(#68)、Roth(#69)、
+      Lindemann–Weierstrass(#97)。</p>
+
+      <p><strong>拓撲</strong>（第 7 章）：
+      歐拉多面體公式(#6)、Brouwer(#9)、龐加萊猜想(#10)、
+      Urysohn(#70)、Tietze(#71)、Tychonoff(#72)、
+      Seifert–van Kampen(#73)、毛球定理(#84)、Borsuk–Ulam(#85)、
+      Atiyah–Singer(#86)。</p>
+
+      <p><strong>邏輯</strong>（第 8 章）：
+      哥德爾不完備(#50)、哥德爾完備(#79)、康托爾(#80)、
+      策梅洛良序(#100)。</p>
+
+      <p><strong>機率與計算</strong>（第 9–10 章）：
+      鴿籠(#42)、拉姆齊(#43)、四色(#44)、最大流最小割(#45)、
+      大數法則(#46)、中央極限定理(#47)、貝氏(#48)、
+      Shannon 通道編碼(#49)、Radon–Nikodym(#51)、Cramer–Rao(#52)、
+      鞅收斂(#53)、Itô 引理(#54)、Hall(#74)、容斥(#75)、
+      Kuratowski(#76)、主定理(#77)、停機問題(#78)、
+      Cook–Levin(#81)、Nash 均衡(#82)、Dilworth(#98)、
+      Shannon 信源編碼(#99)。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>11.2 mathlib 的形式化程度 <span class="tag">現況</span></h2>
+  <div class="body">
+    <p class="lead">有些定理 mathlib 已經完整證明，有些還遙遠。</p>
+
+    <div class="box note">
+      <div class="hd">已完整形式化（部分）</div>
+      <ul style="margin:.2rem 0 0">
+        <li>畢氏定理、餘弦定理、正弦定理（<code>Geometry/Euclidean/</code>）；</li>
+        <li>代數基本定理、譜定理、SVD、凱萊–哈密頓（<code>Analysis/InnerProductSpace/</code>、<code>LinearAlgebra/</code>）；</li>
+        <li>拉格朗日定理、西羅定理、伽羅瓦對應（<code>GroupTheory/</code>、<code>FieldTheory/Galois/</code>）；</li>
+        <li>中間值定理、極值定理（<code>Topology/Order/</code>）；</li>
+        <li>均值定理、Taylor、隱函數定理、Picard–Lindelöf（<code>Analysis/Calculus/</code>、<code>Analysis/ODE/</code>）；</li>
+        <li>柯西積分定理、Liouville 定理（<code>Analysis/Complex/</code>）；</li>
+        <li>控制收斂定理、Radon–Nikodym 定理（<code>MeasureTheory/</code>）；</li>
+        <li>質數定理（弱形式）、CRT、二次互反律、Wilson、費馬–歐拉定理（<code>NumberTheory/</code>）；</li>
+        <li>Urysohn 引理、Tietze 擴張、Tychonoff 定理（<code>Topology/</code>）；</li>
+        <li>哥德爾不完備定理的技術基礎（Beta 函數）、康托爾定理、良序定理（<code>SetTheory/</code>）；</li>
+        <li>鴿籠原理、容斥原理、Hall 婚配定理（<code>Combinatorics/</code>）；</li>
+        <li>強大數定律、中央極限定理、貝氏定理、鞅收斂（<code>Probability/</code>）；</li>
+        <li>停機問題不可判定（<code>Computability/Halting.lean</code>）；</li>
+        <li>Shannon 熵、KL 散度、資料處理不等式（<code>InformationTheory/</code>）。</li>
+      </ul>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">尚未形式化</div>
+      <ul style="margin:.2rem 0 0">
+        <li>高斯–博內定理、高斯絕妙定理（微分幾何的曲率積分）；</li>
+        <li>法爾廷斯定理、莫德爾–韋伊定理（算術幾何）；</li>
+        <li>希爾伯特零點定理的一般形式（理想與代數簇的對應）；</li>
+        <li>納什嵌入定理、霍普夫–里諾定理（黎曼幾何的全局理論）；</li>
+        <li>柯西–科瓦列夫斯卡婭定理、諾特定理、KKT 的一般形式；</li>
+        <li>Picard 大定理、黎曼映射定理（mathlib 有部分複變基礎但未證這些）；</li>
+        <li>費馬大定理的一般情形、Roth 定理、Lindemann–Weierstrass 定理；</li>
+        <li>龐加萊猜想、阿蒂亞–辛格指標定理；</li>
+        <li>哥德爾完備性定理、四色定理、拉姆齊定理、最大流最小割定理；</li>
+        <li>Cramer–Rao 不等式、Shannon 通道編碼定理、Cook–Levin 定理、主定理；</li>
+        <li>納什均衡存在定理、Itô 引理（隨機微積分基礎部分已有但無此定理）。</li>
+      </ul>
+      <p>對這些定理，本書一律選用 mathlib 中<strong>最接近的已證結果</strong>
+      作為對照片段，並在正文中明確標示「尚未形式化」。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>11.3 如何自己讀 mathlib <span class="tag">方法</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">從定理回到定義</div>
+      <p>不要從定理開始讀。
+      從<strong>定義</strong>開始：
+      在 mathlib 中搜尋結構名（如 <code>IsCompact</code>、<code>IsGalois</code>），
+      看它有哪些字段與實例，然後再讀關於它的定理。</p>
+      <p>一個好用的入口是每個檔案開頭的 docstring——
+      mathlib 的文件註解通常包含「主要結果」清單，
+      那就是該檔案的索引。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">注意「型別類假設」</div>
+      <p>看到 <code>[IsGalois F E]</code>、<code>[HasRankNullity R]</code>、
+      <code>[TietzeExtension]</code> 這類假設時，
+      要立刻問：這是「定理的前提條件」還是「用來打包假設的類別基礎設施」？</p>
+      <p>兩者在閱讀時的意義不同：
+      前者要檢查假設是否滿足，後者只要找實例。
+      mathlib 的風格偏愛後者，所以遇到陌生的類別假設時，
+      先去找它的實例。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">驗證你的理解</div>
+      <p>最好的方式是<strong>寫一個小例子</strong>：
+      把定理套到具體的類型上，看結果是什麼。
+      例如把 <code>Subgroup.card_subgroup_dvd_card</code>
+      套到 <code>ZMod 6</code> 與它的 $2$ 階子群上，
+      立刻能看見 $|H|=3$ 整除 $6$。</p>
+      <p>如果 Lean 工具鏈可用（<code>lake env lean</code>），
+      直接用 <code>#check</code> 與 <code>#example</code> 試最快。
+      本書的環境沒有安裝 mathlib 工具鏈，因此所有片段只能做文字層面的驗證。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>11.4 練習題 <span class="tag">習作</span></h2>
+  <div class="body">
+    <div class="box ex">
+      <div class="hd">一、讀片段</div>
+      <ol style="margin:.2rem 0 0">
+        <li>讀 <code>Mathlib/Geometry/Euclidean/Triangle.lean</code> 中的
+        <code>dist_sq_eq_dist_sq_add_dist_sq_sub_two_mul_dist_mul_dist_mul_cos_angle</code>，
+        說明它的假設裡「三角形」與「餘弦」分別出現在哪裡。</li>
+        <li>讀 <code>Mathlib/Analysis/InnerProductSpace/Spectrum.lean</code> 中的
+        <code>LinearMap.eigenvectorBasis</code>，
+        找出「正交性」與「特徵值互異」這兩個條件在哪裡被用到。</li>
+      </ol>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">二、寫 Lean</div>
+      <ol style="margin:.2rem 0 0">
+        <li>用 <code>Subgroup.card_subgroup_dvd_card</code> 證明：
+        <code>ZMod 12</code> 的每個子群的基數整除 $12$。</li>
+        <li>用 <code>Nat.chineseRemainder_modEq_unique</code> 證明：
+        方程 $x\equiv 1\pmod 3$、$x\equiv 2\pmod 5$ 在模 $15$ 下有唯一解。</li>
+        <li>用 <code>Nat.isEquivalent_primeCounting</code> 說明
+        $\pi(x)\sim x/\log x$ 的兩邊都是 $\mathbb{R}$ 上的函數。</li>
+      </ol>
+    </div>
+
+    <div class="box ex">
+      <div class="hd">三、想清楚</div>
+      <ol style="margin:.2rem 0 0">
+        <li>為什麼「高斯–博內定理」在書中不能用一個 mathlib 片段對照？
+        給出至少兩條理由。</li>
+        <li>比較「均值定理」（連續 + 可微）與「介值定理」（連續）
+        的假設，說明哪一個條件在推導中扮演什麼角色。</li>
+        <li>「Banach 空間的對偶 $X^*$ 與 $X$ 同構」在哪些空間成立？
+        用 Riesz 表示定理說明為什麼希爾伯特空間是特別的。</li>
+        <li>說明為什麼「證明定理不存在某個演算法」與「證明定理很難」
+        是完全不同的兩件事（用停機問題與最大流最小割定理作對比）。</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s5">
+  <h2>11.5 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>100 個定理可歸為七種證明方式：計數、局部到整體、逼近、極值、對偶、存在性、不可判定。</li>
+      <li>mathlib 已完整形式化其中相當一部分；其餘定理本書明確標示「尚未形式化」。</li>
+      <li>讀 mathlib 要從定義出發，善用型別類假設，並用小例子驗證理解。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch10.html"><span class="lbl">← 第 10 章</span>組合、計算與資訊</a>
+<a class="next" href="index.html"><span class="lbl">讀完了 →</span>回到本書目錄</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>幾何</a>
+<a href="ch02.html"><span class="n">02</span>代數</a>
+<a href="ch03.html"><span class="n">03</span>分析的微積分核心</a>
+<a href="ch04.html"><span class="n">04</span>泛函分析與變分</a>
+<a href="ch05.html"><span class="n">05</span>解析性、緊緻性與遍歷</a>
+<a href="ch06.html"><span class="n">06</span>數論</a>
+<a href="ch07.html"><span class="n">07</span>拓撲</a>
+<a href="ch08.html"><span class="n">08</span>邏輯與集合論</a>
+<a href="ch09.html"><span class="n">09</span>機率論</a>
+<a href="ch10.html"><span class="n">10</span>組合、計算與資訊</a>
+<a href="ch11.html" class="active"><span class="n">11</span>索引、形式化現況與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

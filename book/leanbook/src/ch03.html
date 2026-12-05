@@ -1,0 +1,101 @@
+<section class="sec" id="s1">
+  <h2>3.1 兩種宇宙 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">資料與證明住在不同的宇宙。</p>
+
+    <div class="box def">
+      <div class="hd">定義（宇宙）</div>
+      <p><code>Type u</code>：資料的型別；<code>Prop</code>：命題的型別。
+      <code>Type 0</code> 是最小的資料宇宙，<code>Prop</code> 是最小的命題宇宙。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要分開</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>無窮型別</strong>：<code>Type</code> 中沒有無窮迴圈（ Girard 悖論被避免），
+          因為型別層級與命題層級分開；</li>
+        <li><strong>邏輯</strong>：<code>Prop</code> 中的型別可以互相證明，
+          <code>Type</code> 中的不行——這讓「型別安全」與「邏輯正確」分開控制。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">多型性</div>
+      <p><code>List</code> 對元素型別多型；<code>Type u</code> 本身也對宇宙多型，
+      所以 <code>List.{u}</code> 這種寫法會出現在型別簽章裡。</p>
+    </div>
+
+    {{lean:list|對照：List 型別——對元素型別與宇宙都多型}}
+
+    {{lean:nat|對照：Nat 型別——最小的歸納型，Lebniz 把它定義成 $\mathbb{N}=\{\dots,2,1,0\}$}}
+
+    {{lean:bool|對照：Bool 型別——兩個構造子的最小資料型別}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>3.2 依賴型別 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:sigma|對照：Sigma 型——第二個成分的型別依賴第一個成分的值}}
+
+    <div class="box note">
+      <div class="hd">依賴型別能做什麼</div>
+      <p>型別可以依賴<strong>值</strong>，不只是依賴其他型別。</p>
+      <ul style="margin:.2rem 0 0">
+        <li><code>Vector α n</code>：長度為 <code>n</code> 的向量；</li>
+        <li><code>Fin n</code>：小於 <code>n</code> 的自然數（帶證明）；</li>
+        <li><code>{ x // x < n }</code>：子型。</li>
+      </ul>
+      <p>於是「把長度弄錯」是型別錯誤，不是執行期錯誤。</p>
+    </div>
+
+    {{lean:fin|對照：Fin 型別——索引帶著「小於 n」的證明}}
+
+    <div class="box note">
+      <div class="hd"> Girard 悖論如何被避免</div>
+      <p>關鍵在於：命題的類型 <code>Prop</code> 與資料的類型 <code>Type</code>
+      是<strong>分開的兩層</strong>。若把 <code>Prop</code> 與 <code>Type</code>
+      合併，就會造出矛盾的類型。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>3.3 命題即型別 <span class="tag">延伸</span></h2>
+  <div class="body">
+    {{lean:exists|對照：存在量化——一個歸納命題}}
+
+    {{lean:and|對照：合取——兩個命題的邏輯與}}
+
+    <div class="box note">
+      <div class="hd">Curry–Howard 對照表</div>
+      <div class="math-block">$$\begin{array}{c|c}\text{邏輯}&\text{型別}\\\hline
+      \top P\ \bot Q & P\to Q\\
+      P\land Q & P\times Q\\
+      P\lor Q & P+Q\\
+      \exists x,\ P(x) & \Sigma x,\ P(x)\\
+      \forall x,\ P(x) & (x\to P(x))
+      \end{array}$$</div>
+      <p>這張表是本書第 15 章到第 19 章的骨架：
+      「證明」不過是造出對應型別的值。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">注意</div>
+      <p>邏輯上的「或」<code>P ∨ Q</code> 是消去型（<code>Sum</code>），
+      但命題裡的 <code>∨</code> 屬於 <code>Prop</code>，兩者不共用同一個定義。
+      這是初學者最常混淆處之一。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>3.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>兩層宇宙：<code>Type</code>（資料）與 <code>Prop</code>（命題）。</li>
+      <li>依賴型別讓型別可以依賴值，長度等資訊被靜態記錄。</li>
+      <li>Curry–Howard：蘊含、與、或、存在、對應到箭頭、乘積、和、Sigma、函式。</li>
+    </ul>
+  </div>
+</section>

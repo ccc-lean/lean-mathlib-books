@@ -1,0 +1,87 @@
+<section class="sec" id="s1">
+  <h2>3.1 函子的定義 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">範疇之間的「映射」，要同時作用在物件與箭頭上。</p>
+
+    {{lean:functor|對照：函子——作用在物件上、作用在箭頭上，並保持單位與複合}}
+
+    <div class="box def">
+      <div class="hd">定義（函子）</div>
+      <p>函子 $F:\mathcal C\to\mathcal D$ 由兩個映射組成：
+      物件的映射 $F:\mathrm{Ob}(\mathcal C)\to\mathrm{Ob}(\mathcal D)$，
+      箭頭的映射 $F:\mathcal C(X,Y)\to\mathcal D(FX,FY)$，
+      並滿足</p>
+      <div class="math-block">$$F(\mathrm{id}_X)=\mathrm{id}_{FX},\qquad
+        F(g\circ f)=F(g)\circ F(f).$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼要有「保持單位」</div>
+      <p>因為若不要求，<code>map</code> 可以把恆等箭頭送到任意箭頭，
+      那麼「結構被保留」這個想法就破滅了。</p>
+      <p>這兩條公理正是範疇論版的「同態」定義：
+      函子就是保持複合的映射。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>3.2 恆等函子與複合 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:functor_id|對照：恆等函子——把每個箭頭送給自己}}
+
+    {{lean:functor_comp|對照：函子的複合——先 $F$ 再 $G$}}
+
+    {{lean:comp_map|對照：複合函子作用在箭頭上的行為}}
+
+    {{lean:id_map|對照：恆等函子作用在箭頭上的行為}}
+
+    <div class="box note">
+      <div class="hd">函子範疇</div>
+      <p>有了恆等與複合，<strong>範疇自己</strong>也成為一個範疇：
+      物件是範疇，箭頭是函子，複合是函子的複合。</p>
+      <p>這是「範疇論可以自我套用」的第一個例子，
+      也是第 6 章的主題。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>3.3 常見的函子 <span class="tag">延伸</span></h2>
+  <div class="body">
+    {{lean:const|對照：常值函子——把所有物件送到同一個，所有箭頭送到恆等箭頭}}
+
+    {{lean:ulift_functor|對照：宇宙提升函子——把物件搬到高一階的宇宙裡}}
+
+    <div class="box note">
+      <div class="hd">「遺忘」與「自由」</div>
+      <p>範疇論中最有用的函子往往是這兩種：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>遺忘函子</strong>：忘掉結構（例如從群範疇忘到集合範疇）；</li>
+        <li><strong>自由函子</strong>：自由地構造結構（例如自由群、Yoneda 函子）。</li>
+      </ul>
+      <p>兩者互為伴隨（第 12 章），這是範疇論最深刻的對稱之一。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p>「遺忘函子」通常<strong>不是</strong>函子！
+      例如從「群」到「集合」，把群忘成底層集合再取恆等箭頭，
+      就無法保持複合（乘法變成集合的恆等映射）。</p>
+      <p>正確的做法是把它拆成
+      <em>遺忘函子</em>（到 <code>Type</code>）與
+      <em>群結構的函子</em>（群同態）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>3.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>函子 = 物件映射 + 箭頭映射，並保持單位與複合。</li>
+      <li>恆等函子與複合讓「範疇的範疇」成立。</li>
+      <li>遺忘函子常常需要拆成兩步才真的是函子。</li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,77 @@
+<section class="sec" id="s1">
+  <h2>22.1 語言速查 <span class="tag">導論</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">關鍵字</div>
+      <div class="math-block">$$\texttt{def}\ \texttt{theorem}\ \texttt{abbrev}\ \texttt{opaque}\ \texttt{structure}\ \texttt{inductive}\ \texttt{class}\ \texttt{instance}\ \texttt{namespace}\ \texttt{section}\ \texttt{variable}\ \texttt{open}\ \texttt{local}\ \texttt{scoped}\ \texttt{deriving}\ \texttt{import}\ \texttt{export}$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">常用 tactic</div>
+      <div class="math-block">$$\texttt{intro}\ \texttt{apply}\ \texttt{exact}\ \texttt{constructor}\ \texttt{cases}\ \texttt{induction}\ \texttt{rw}\ \texttt{simp}\ \texttt{simpa}\ \texttt{omega}\ \texttt{ring}\ \texttt{field\_simp}\ \texttt{linarith}\ \texttt{norm\_num}\ \texttt{decide}\ \texttt{rfl}\ \texttt{rcases}\ \texttt{obtain}\ \texttt{have}\ \texttt{show}\ \texttt{use}\ \texttt{refine}\ \texttt{simp\_all}\ \texttt{linarith\_at}$$</div>
+    </div>
+
+    <div class="box note">
+      <div class="hd">常用符號</div>
+      <div class="math-block">$$\to\ \mapsto\ \forall\ \exists\ \land\ \lor\ \neg\ \leftrightarrow\ \times\ \Sigma\ \subset\ \subseteq\ \in\ \notin\ \le\ \ge\ <\ >\ =\ \equiv\ \cong$$</div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>22.2 演算法與資料結構速查 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:list_count|對照：列表的計數——最常用的統計操作之一}}
+
+    {{lean:list_filtermap|對照：filterMap——過濾並同時轉換}}
+
+    {{lean:list_getI|對照：以 Inhabited 假設保證有結果的存取}}
+
+    {{lean:nat_pow|對照：自然數的冪——常見的算術基礎運算}}
+
+    <div class="box note">
+      <div class="hd">選擇資料結構的判準</div>
+      <ul style="margin:.2rem 0 0">
+        <li>要隨機存取 → <code>Array</code>；</li>
+        <li>要頭尾都在前面 → <code>List</code>；</li>
+        <li>要元素不重複且可折疊 → <code>Finset</code>；</li>
+        <li>要允許重複 → <code>Multiset</code>；</li>
+        <li>要固定長度 → <code>Vector</code> 或 <code>Fin n → α</code>。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>22.3 常見錯誤與解法 <span class="tag">延伸</span></h2>
+  <div class="body">
+    {{lean:function_injective|對照：單射——處理「代入函式」時常用的性質}}
+
+    {{lean:function_surjective|對照：滿射——處理「覆蓋所有情況」時常用}}
+
+    <div class="box note">
+      <div class="hd">常見錯誤速查</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>型別不匹配</strong>：多半是宇宙（<code>Type</code> vs <code>Prop</code>）
+          或 <code>Subtype</code> vs 集合；</li>
+        <li><strong>無法推斷</strong>：用 <code>(x : T)</code> 標註，或用
+          <code>@</code> 顯式指定所有隱式參數；</li>
+        <li><strong>instance 找不到</strong>：手動 <code>letI</code> 提供 instance；
+          或檢查是否缺少 <code>DecidableEq</code> 等假設；</li>
+        <li><strong><code>simp</code> 改變太多</strong>：改用 <code>simp only [...]</code>；</li>
+        <li><strong>歸納假設不對</strong>：先 <code>generalize</code> 再 <code>induction</code>。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>22.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>關鍵字與 tactic 清單是最高頻的參考資料。</li>
+      <li>資料結構的選擇決定複雜度。</li>
+      <li>遇到問題先看型別錯誤訊息：它通常指出真正的原因。</li>
+    </ul>
+  </div>
+</section>

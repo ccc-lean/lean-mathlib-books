@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 5 章　定義、命名空間與型別類 — Lean 4 詳解</title>
+<meta name="description" content="四種定義、模式綁定、結構體與點記號。">
+<link rel="stylesheet" href="../common.css">
+<script src="../common.js" defer></script>
+</head>
+<body>
+
+<header>
+  <h1><a href="index.html" style="color:inherit;text-decoration:none">Lean 4 詳解</a></h1>
+  <span class="sub">第 5 章　定義、命名空間與型別類</span>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">全部書籍</a>
+  <a class="btn" href="index.html">目錄</a>
+  <a class="btn current" href="ch05.html">第 5 章</a>
+  <a class="btn" href="ch04.html">← 上章</a>
+  <a class="btn" href="ch06.html">下章 →</a>
+  <button class="btn" id="leanToggle">展開本章 Lean 程式碼</button>
+  <button class="btn" id="themeBtn">切換深色</button>
+</header>
+
+<div class="layout">
+<main id="main">
+<div class="prose">
+
+<section class="sec" id="s1">
+  <h2>5.1 定義與定理 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">四種定義方式，差別在於能不能用來計算。</p>
+
+    <div class="box note">
+      <div class="hd">四個關鍵字</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>def</code>：可執行的定義；</li>
+        <li><code>theorem</code>：命題的證明（記錄在環境中）；</li>
+        <li><code>example</code>：匿名的命題（適合 <code>#check</code>）；</li>
+        <li><code>abbrev</code>：可展開的定義（像是記號）。</li>
+      </ul>
+      <p>另外 <code>opaque</code> 定義不可被化簡器展開（常用於證明，避免編譯過慢）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">模式綁定</div>
+      <p><code>def f : T → U</code>
+      <code>| pat1 => e1</code>
+      <code>| pat2 => e2</code>。
+      模式可以解構乘積、匹配 <code>Option</code>、綁定同一個名稱兩次等。</p>
+    </div>
+
+    <details class="lean">
+<summary>對照：以模式定義的函式——列表的預設取值<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Data/List/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Data/List/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">def</span> <span class="bi">getI</span> [<span class="bi">Inhabited</span> α] (<span class="bi">l</span> : List α) (n : Nat) : α :=
+  getD <span class="bi">l</span> n default</code></pre>
+</details>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>5.2 命名空間與可見性 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：命名空間——型別與其運算住在同一個命名空間下<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
+<pre class="lean"><code>inductive <span class="bi">Sum</span> (α : Type u) (β : Type v) <span class="kw">where</span>
+  <span class="cm">/-- Left injection into the sum type `α ⊕ β`. -/</span>
+  | inl (val : α) : <span class="bi">Sum</span> α β
+  <span class="cm">/-- Right injection into the sum type `α ⊕ β`. -/</span>
+  | inr (val : β) : <span class="bi">Sum</span> α β
+
+@[inherit_doc] infixr:<span class="num">30</span> <span class="str">" ⊕ "</span> =&gt; <span class="bi">Sum</span>
+
+<span class="cm">/--</span>
+<span class="bi">The</span> disjoint <span class="bi">union</span> of arbitrary sorts `α` `β`, or `α ⊕' β`.
+
+<span class="bi">It</span> differs <span class="kw">from</span> `α ⊕ β` <span class="kw">in</span> that it allows `α` and `β` to <span class="kw">have</span> arbitrary sorts `Sort u` and `Sort v`,
+instead of restricting them to `Type u` and `Type v`. <span class="bi">This</span> means that it can be used <span class="kw">in</span> situations
+<span class="kw">where</span> one side is a proposition, like `True ⊕' <span class="bi">Nat</span>`. <span class="bi">However</span>, the resulting <span class="kw">universe</span> level
+constraints are often more difficult to solve than those that result <span class="kw">from</span> `<span class="bi">Sum</span>`.
+-/
+inductive <span class="bi">PSum</span> (α : Sort u) (β : Sort v) <span class="kw">where</span>
+  <span class="cm">/-- Left injection into the sum type `α ⊕' β`.-/</span>
+  | inl (val : α) : <span class="bi">PSum</span> α β
+  <span class="cm">/-- Right injection into the sum type `α ⊕' β`. -/</span>
+  | inr (val : β) : <span class="bi">PSum</span> α β
+
+@[inherit_doc] infixr:<span class="num">30</span> <span class="str">" ⊕' "</span> =&gt; <span class="bi">PSum</span>
+
+<span class="cm">/--</span>
+<span class="bi">If</span> the left type <span class="kw">in</span> a sum is inhabited <span class="kw">then</span> the sum is inhabited.
+
+<span class="bi">This</span> is not an <span class="kw">instance</span> to avoid non-canonical instances when both the left and right types are
+inhabited.
+-/
+@[reducible] <span class="kw">def</span> <span class="bi">PSum</span>.inhabitedLeft {α β} [<span class="bi">Inhabited</span> α] : <span class="bi">Inhabited</span> (<span class="bi">PSum</span> α β) := ⟨<span class="bi">PSum</span>.inl <span class="bi">default</span>⟩
+
+<span class="cm">/--</span>
+<span class="bi">If</span> the right type <span class="kw">in</span> a sum is inhabited <span class="kw">then</span> the sum is inhabited.
+
+<span class="bi">This</span> is not an <span class="kw">instance</span> to avoid non-canonical instances when both the left and right types are
+inhabited.
+-/
+@[reducible] <span class="kw">def</span> <span class="bi">PSum</span>.inhabitedRight {α β} [<span class="bi">Inhabited</span> β] : <span class="bi">Inhabited</span> (<span class="bi">PSum</span> α β) := ⟨<span class="bi">PSum</span>.inr <span class="bi">default</span>⟩</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">三種組織工具</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>namespace Foo</code> ... <code>end Foo</code>：把名字加上前綴；</li>
+        <li><code>section</code> ... <code>end</code>：設定「共用假設」；</li>
+        <li><code>variable (x : α)</code>：在區段內宣告隱藏參數。</li>
+      </ul>
+      <p>數學家的習慣是：把運算寫成 <code>Foo.add</code>，
+      讓 <code>add</code> 這個短名字在各個領域裡自由重用。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p><code>section</code> 裡的變數不會自動出現在最終型別裡，
+      只有「被實際用到且無法推斷」的變數才會被加入。這常常造成困惑：
+      <code>#check</code> 看到的型別可能不是你寫的樣子。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>5.3 結構體與點記號 <span class="tag">核心</span></h2>
+  <div class="body">
+    <details class="lean">
+<summary>對照：結構體——欄位與公理打包成一個型別<a class="src" href="https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/Algebra/Group/Defs.lean" target="_blank" rel="noopener">mathlib/Mathlib/Algebra/Group/Defs.lean</a></summary>
+<pre class="lean"><code><span class="kw">class</span> <span class="bi">Group</span> (<span class="bi">G</span> : Type*) extends <span class="bi">DivInvMonoid</span> <span class="bi">G</span> <span class="kw">where</span>
+  <span class="kw">protected</span> <span class="bi">inv_mul_cancel</span> : ∀ a : <span class="bi">G</span>, a⁻¹ * a = <span class="num">1</span>
+
+<span class="cm">/-- An `AddGroup` is an `AddMonoid` with a unary `-` satisfying `-a + a = 0`.</span>
+
+<span class="bi">There</span> is also a binary operation `-` such that `a - b = a + -b`,
+<span class="kw">with</span> a default so that `a - b = a + -b` holds <span class="kw">by</span> definition.
+
+<span class="bi">Use</span> `<span class="bi">AddGroup</span>.ofLeftAxioms` or `<span class="bi">AddGroup</span>.ofRightAxioms` to define an
+additive group <span class="kw">structure</span> on a type <span class="kw">with</span> the minimum proof obligations.
+-/</code></pre>
+</details>
+
+    <div class="box note">
+      <div class="hd">結構體是「帶公理的資料」</div>
+      <p>型別類不只描述運算，也描述它們遵守的定律。
+      這使得定理可以只對「公理滿足」的結構成立。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">點記號</div>
+      <p><code>x.add y</code> 是 <code>add x y</code> 的語法糖，
+      但只有在第一個參數的型別「明顯」時才會被解析。
+      這讓 <code>a + b</code> 這種中置寫法背後仍然是普通的函式呼叫。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>5.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li><code>def</code> 可算、<code>theorem</code> 是證明、<code>abbrev</code> 可展開。</li>
+      <li>模式綁定是定義與證明的共同寫法。</li>
+      <li>命名空間／區段／變數三件套管理複雜的 API。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<div class="chapnav">
+<a href="ch04.html"><span class="lbl">← 第 4 章</span>函式與引數</a>
+<a class="next" href="ch06.html"><span class="lbl">第 6 章 →</span>歸納型與模式匹配</a>
+</div>
+</main>
+
+<aside class="side">
+  <h3>本章目錄</h3>
+  <nav class="toc" id="toc"></nav>
+  <hr>
+  <h3>怎麼讀這一章</h3>
+  <div class="box">
+    <p style="margin:0 0 .4rem">正文是<strong>數學</strong>：定義、定理、證明的想法。</p>
+    <p style="margin:0 0 .4rem">每個「▸ 對照 Lean 原始碼」是<strong>同一件事的機器檢查版本</strong>——
+       點開才出現，可以完全跳過。</p>
+    <p style="margin:0" class="empty">程式碼逐字取自 <code>mathlib</code>，
+       與 <code>mathlib4/Mathlib/**/*.lean</code> 完全一致。</p>
+  </div>
+  <h3>全部章節</h3>
+  <nav class="toc" id="chaplist"><a href="ch01.html"><span class="n">01</span>認識 Lean 4</a>
+<a href="ch02.html"><span class="n">02</span>語法與註解</a>
+<a href="ch03.html"><span class="n">03</span>型別、universe 與依賴型別</a>
+<a href="ch04.html"><span class="n">04</span>函式與引數</a>
+<a href="ch05.html" class="active"><span class="n">05</span>定義、命名空間與型別類</a>
+<a href="ch06.html"><span class="n">06</span>歸納型與模式匹配</a>
+<a href="ch07.html"><span class="n">07</span>型別類與 instance</a>
+<a href="ch08.html"><span class="n">08</span>高階函式與組合子</a>
+<a href="ch09.html"><span class="n">09</span>Option、Except 與錯誤處理</a>
+<a href="ch10.html"><span class="n">10</span>容器：List、Array、Finset</a>
+<a href="ch11.html"><span class="n">11</span>索引型別：Fin 與 Vector</a>
+<a href="ch12.html"><span class="n">12</span>Monad、IO 與狀態</a>
+<a href="ch13.html"><span class="n">13</span>命題與邏輯</a>
+<a href="ch14.html"><span class="n">14</span>互動式證明與 tactic</a>
+<a href="ch15.html"><span class="n">15</span>結構歸納與良基遞迴</a>
+<a href="ch16.html"><span class="n">16</span>自動化與反射</a>
+<a href="ch17.html"><span class="n">17</span>記號與宏</a>
+<a href="ch18.html"><span class="n">18</span>客製化 elaborator</a>
+<a href="ch19.html"><span class="n">19</span>Meta 程式設計</a>
+<a href="ch20.html"><span class="n">20</span>演算法與複雜度</a>
+<a href="ch21.html"><span class="n">21</span>專案結構與 Lake</a>
+<a href="ch22.html"><span class="n">22</span>速查表</a>
+<a href="ch23.html"><span class="n">23</span>附錄：學習路線與練習</a></nav>
+  <hr>
+  <p class="small" style="margin:.2rem 0 0"><a href="../index.html">← 回到全部書籍總目錄</a></p>
+</aside>
+</div>
+
+</body>
+</html>

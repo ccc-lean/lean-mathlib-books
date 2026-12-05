@@ -1,0 +1,196 @@
+<section class="sec" id="s1">
+  <h2>2.1 群公理：把「可以做的事」列成清單</h2>
+  <div class="body">
+    <p class="lead">群公理是數學史上第一個被完整抽象化的結構，出現得很晚。</p>
+
+    <div class="box def">
+      <div class="hd">群的公理</div>
+      <p>一個集合 $G$ 加上一個二元運算 $\cdot:G\times G\to G$，滿足：</p>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>封閉性</strong>：$a\cdot b\in G$（這在型別系統裡是自動的，
+        在集合論裡要另外寫）。</li>
+        <li><strong>結合律</strong>：$(a\cdot b)\cdot c = a\cdot(b\cdot c)$。</li>
+        <li><strong>單位元</strong>：存在 $e\in G$ 使 $e\cdot a = a\cdot e = a$。</li>
+        <li><strong>逆元</strong>：每個 $a\in G$ 有 $b\in G$ 使 $a\cdot b = b\cdot a = e$。</li>
+      </ol>
+      <p>只要求結合律時叫<strong>半群</strong>；
+      有單位元叫<strong>幺半群</strong>；
+      兩者都有且有逆元，才叫<strong>群</strong>。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">歷史沿革</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>1771–1790 年代，Euler 與 Lagrange。</strong>
+        Lagrange 研究方程式的根的置換時，
+        發現「重新排列」這件事的結構跟數字的算術無關。
+        他算出五階以上的一般方程不可用根式解，
+        靠的就是計算置換群的階。</li>
+        <li><strong>1801–1813 年，Gauss 與 Abel。</strong>
+        Abel 證明五階不可解；Gauss 證明二次互反律時用的也是群論語言。</li>
+        <li><strong>1830 年代，Galois。</strong>
+        Galois 證明：五次方程不可解，當且僅當它的置換群不可解。
+        這是史上第一次把<strong>「一個方程能不能解」</strong>化約成
+        <strong>「一個群有什麼性質」</strong>——群論正式成為研究對象。</li>
+        <li><strong>1870 年代 onwards，Cayley、Young、Jordan。</strong>
+        Cayley 證明<strong>每個有限群都同構於某個置換群</strong>。
+        從此「群」這個抽象結構被證明<strong>完全由它的運算表決定</strong>——
+        這是抽象代數的第一個重大成果。</li>
+        <li><strong>1920 年代，Emil Artin。</strong>
+        Artin 證明<strong>「有逆元的有幺半群是群」</strong>這件事本身
+        不需要公理選擇。這是「公理選擇可以避免」的經典例子。</li>
+      </ul>
+    </div>
+
+    <div class="box note">
+      <div class="hd">為什麼公理是這樣設計的</div>
+      <p>四條公理每一條都精確地對應一個「我們真的用得到的操作」：</p>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>結合律</strong>是<strong>括號可以省略</strong>的前提。
+        如果沒有它，$(a\cdot b)\cdot c$ 與 $a\cdot(b\cdot c)$ 是不同的東西，
+        三元乘積就沒法定義，整個代數都要重寫。</li>
+        <li><strong>單位元</strong>是<strong>「不做事」的元素</strong>。
+        有了它，才可以說「$a$ 的階」是滿足 $a^n=e$ 的最小正整數 $n$——
+        而「$a$ 的階」是群理論裡最基本的概念。</li>
+        <li><strong>逆元</strong>是<strong>「取消」的前提</strong>。
+        有了它才能做消去律、才能說 $a^n$ 有週期性、
+        才能建立同態的概念。</li>
+      </ul>
+      <p>注意<strong>交換律不在公理裡</strong>。
+      這不是遺漏，而是<strong>刻意的</strong>：
+      交換群（$ab=ba$）的理論更漂亮但適用範圍較窄，
+      而非交換群理論才涵蓋置換群、矩陣群、 symplectic 群——
+      數學中最重要的群大多是非交換的。</p>
+    </div>
+
+    {{lean:ax02_semigroup|對照：半群——只有結合律}}
+
+    {{lean:ax02_monoid|對照：幺半群——加上單位元}}
+
+    {{lean:ax02_group|對照：群——再加上逆元}}
+
+    {{lean:ax02_commgroup|對照：交換群——把交換律加回來}}
+
+    <div class="box ex">
+      <div class="hd">例子：$S_3$ 與幾何</div>
+      <p>三角形的六個對稱（$3!=6$ 個元素）構成 $S_3$。
+      它<strong>不</strong>是交換群：先旋轉再反射，與先反射再旋轉，
+      是不同的操作。這就是為什麼正三角形的三條中線<strong>不</strong>同時是中垂線，
+      也是為什麼「三次方程不可解」跟「$S_3$ 裡有 3-循環」有關。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱：不要把「非交換」當成缺陷</div>
+      <p>初學者常以為交換律「更自然」。但數學上最自然的運算——<strong>矩陣乘法</strong>、
+      <strong>函數合成</strong>、<strong>置換的合成</strong>——都不交換。
+      群公理把「可交換」與「不可交換」放在同一個框架裡比較，
+      這正是抽象的威力：一旦看出它們是同一類東西，
+      「哪些定理對所有群成立、哪些需要交換」就變成一個清楚的問題。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>2.2 反例：每抽掉一條公理會怎樣</h2>
+  <div class="body">
+    <p class="lead">公理系統的最好辩护，是「如果不這樣，會有反例」。</p>
+
+    <div class="box def">
+      <div class="hd">四個反例</div>
+      <ul style="margin:.2rem 0 0">
+        <li><strong>沒有結合律</strong>：$(a*b)*c\neq a*(b*c)$。
+        例如 $a*b = a+b+1$ 定義在 $\mathbb{N}$ 上——
+        可以驗證它不結合（代數上它是 $a*b+2$ 的形式）。
+        沒有結合律，三元乘積就無法定義，整套指數運算崩潰。</li>
+        <li><strong>沒有單位元</strong>：正整數 $(1,2,3,\dots)$ 對加法是半群但沒有零。
+        於是「$2$ 的幾次方等於 $8$」這種話失去意義——
+        因為沒有「$2^0$」這個基準。</li>
+        <li><strong>沒有逆元</strong>：$(\mathbb{N},+)$ 有單位元 0，但 1 沒有逆元。
+        於是「$2x=1$」無解，「同除方程」這種操作不合法。</li>
+        <li><strong>不要求可交換</strong>：$S_3$ 與 $GL_n(\mathbb{R})$。
+        若強迫所有群都交換，
+        那麼「$AB=BA$ 蘊含 $A,B$ 同時對角化」這類定理會被誤以為普遍成立——
+        而它對非交換群是錯的。</li>
+      </ul>
+    </div>
+
+    {{lean:ax13_dihedral|對照：正三角形的對稱群不是交換群——一個具體的反例}}
+
+    <div class="box warn">
+      <div class="hd">陷阱：反例有時要小心「退化」</div>
+      <p>要證明某條公理「不可省略」，你得給一個滿足其餘所有公理、
+      但違反這一條的<strong>非退化</strong>例子。</p>
+      <p>反例的常見毛病：所有元素都等於單位元（這樣任何結論都成立，沒區別）、
+      或集合只有一個元素（公理太弱時常常需要<strong>至少兩個元素</strong>才有反例）。
+      這就是為什麼群公理裡有時會額外要求 <code>Nontrivial</code>——
+      不是多餘，是<strong>為了讓反例有意義</strong>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>2.3 公理的進化：從半群到幺半群的雙向道路</h2>
+  <div class="body">
+    <p class="lead">公理不是一次定下來的。它們在「加法」與「乘法」之間對稱地演化。</p>
+
+    <div class="box note">
+      <div class="hd">兩套平行命名</div>
+      <p>每個乘法結構都有對應的加法版本，名字不同但角色完全一樣：</p>
+      <div class="math-block">$$
+      \begin{array}{c|c|c}
+      \text{乘法} & \text{加法} & \text{公理層級}\\
+      \hline
+      \texttt{Semigroup} & \texttt{AddSemigroup} & \text{只有結合律}\\
+      \texttt{Monoid} & \texttt{AddMonoid} & \text{有單位元}\\
+      \texttt{Group} & \texttt{AddGroup} & \text{有逆元}\\
+      \texttt{CommMonoid} & \texttt{AddCommMonoid} & \text{加上交換律}
+      \end{array}$$</p>
+      <p>數學家用「幺半群」（monoid，中文源自希臘文 mono-「單一」+ -oid）
+      來對抗「半群」的歧義：<strong>semigroup 不一定有單位元</strong>，
+      所以不能叫「群」也不能叫「半群加單位」——
+      乾脆給個新名字。</p>
+    </div>
+
+    {{lean:ax12_semigroup|對照：加法版的半群}}
+
+    {{lean:ax12_addsemigroup|對照：加法半群的公理}}
+
+    {{lean:ax12_addzero|對照：加法幺半群的「零元」}}
+
+    {{lean:ax12_mulone|對照：乘法幺半群的「一」}}
+
+    {{lean:ax12_commsemigroup|對照：交換幺半群}}
+
+    {{lean:ax02_addmonoid|對照：加法幺半群}}
+
+    {{lean:ax02_divinvmonoid|對照：可除幺半群——每個元素都有右逆}}
+
+    <div class="box ex">
+      <div class="hd">Artin 的定理：公理選擇可以省下來</div>
+      <p>一個<strong>有右逆元的幺半群</strong>，它的每個元素其實都有左逆元，
+      而且左右逆元相等——所以它其實是<strong>群</strong>。</p>
+      <p>有趣的是，這個命題<strong>不需要選擇公理</strong>。
+      Artin 在 1920 年代證明它，後來被稱為「Artin 的引理」。
+      它的直覺是：既然 $a$ 有右逆 $b$（$ab=e$），
+      那麼 $b$ 也有右逆 $c$（$bc=e$），
+      然後 $b = b(ab) = (ba)b$……
+      這個「追趕」的技巧能把所有逆元唯一化。</p>
+      <p>這說明：<strong>公理選擇不是唯一出路</strong>。
+      很多看起來需要選擇的地方，其實可以靠仔細設計公理避開。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>2.4 本章要點</h2>
+  <div class="body">
+    <ul>
+      <li>群公理是抽象代數的第一個成果，源於 Galois 把方程可解性化約成群的性質。</li>
+      <li>四條公理分別支撐：括號可省、單位元提供基準、逆元提供取消。
+      <strong>交換律刻意不在其中</strong>。</li>
+      <li>每條公理都有反例支撐；但反例必須<strong>非退化</strong>，否則說明不了問題。</li>
+      <li>加法與乘法有平行的公理層級；mathlib 把它們做成對稱的類別階層。</li>
+      <li>Artin 引理說明：公理選擇常常可以被更好的公理設計取代。</li>
+    </ul>
+  </div>
+</section>

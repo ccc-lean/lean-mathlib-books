@@ -98,7 +98,7 @@ p \vee q & P + Q \\
     <h3>最基本的函數</h3>
 
     <details class="lean">
-<summary>對照：恆等函數 id<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<summary>對照：恆等函數 id<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
 <pre class="lean"><code>@[inline, implicit_reducible] <span class="kw">def</span> <span class="bi">id</span> {α : Sort u} (a : α) : α := a
 
 <span class="cm">/--</span>
@@ -248,7 +248,7 @@ arguments `b : β`, `<span class="bi">Function</span>.const β a b = a`. <span c
     <p class="lead">Lean 相信：同一個命題的兩個證明，是<strong>同一個東西</strong>。</p>
 
     <details class="lean">
-<summary>對照：證明無關性<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
+<summary>對照：證明無關性<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
 <pre class="lean"><code><span class="kw">theorem</span> <span class="bi">proof_irrel</span> {a : Prop} (h₁ h₂ : a) : h₁ = h₂ := <span class="kw">rfl</span>
 
 <span class="cm">/--</span>
@@ -284,7 +284,7 @@ arguments `b : β`, `<span class="bi">Function</span>.const β a b = a`. <span c
     </div>
 
     <details class="lean">
-<summary>對照：子單例類別<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
+<summary>對照：子單例類別<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
 <pre class="lean"><code><span class="kw">class</span> <span class="bi">Subsingleton</span> (α : Sort u) : Prop <span class="kw">where</span>
   <span class="cm">/-- Prove that `α` is a subsingleton by showing that any two elements are equal. -/</span>
   <span class="kw">intro</span> ::

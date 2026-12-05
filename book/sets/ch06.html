@@ -61,7 +61,7 @@
     </div>
 
     <details class="lean">
-<summary>對照：Lean 核心裡的選擇公理<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
+<summary>對照：Lean 核心裡的選擇公理<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Classical.lean" target="_blank" rel="noopener">lean/Init/Classical.lean</a></summary>
 <pre class="lean"><code><span class="kw">theorem</span> <span class="bi">axiomOfChoice</span> {α : Sort u} {β : α → Sort v} {r : ∀ x, β x → Prop} (h : ∀ x, ∃ y, r x y) : ∃ (f : ∀ x, β x), ∀ x, r x (f x) :=
   ⟨_, <span class="kw">fun</span> x =&gt; <span class="bi">choose_spec</span> (h x)⟩</code></pre>
 </details>

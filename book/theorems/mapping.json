@@ -1,0 +1,335 @@
+{
+ "t01_pythagoras": {
+  "name": "norm_add_sq_eq_norm_sq_add_norm_sq_iff_real_inner_eq_zero"
+ },
+ "t01_pythagoras2": {
+  "name": "dist_sq_eq_dist_sq_add_dist_sq_iff_angle_eq_pi_div_two"
+ },
+ "t02_cosine": {
+  "name": "dist_sq_eq_dist_sq_add_dist_sq_sub_two_mul_dist_mul_dist_mul_cos_angle"
+ },
+ "t03_sine": {
+  "name": "dist_div_sin_angle_eq_two_mul_circumradius"
+ },
+ "t04_thales": {
+  "name": "dist_sq_eq_mul_dist_of_tangent_and_secant"
+ },
+ "t05_ceva": {
+  "name": "SimpleGraph.hall_subgraph"
+ },
+ "t07_gauss_bonnet": {
+  "name": "Cardinal.cantor"
+ },
+ "t08_egregium": {
+  "name": "Metric.isCompact_iff_isClosed_bounded"
+ },
+ "t62_nullstellensatz": {
+  "name": "IsGalois.fixedField_fixingSubgroup"
+ },
+ "t83_separation": {
+  "name": "RCLike.geometric_hahn_banach_point_point"
+ },
+ "t87_nash_embedding": {
+  "name": "InnerProductSpace.toDualMap"
+ },
+ "t88_hopf_rinow": {
+  "name": "exists_wellFoundedLT"
+ },
+ "t96_faltings": {
+  "name": "legendreSym.quadratic_reciprocity"
+ },
+ "t27_fta": {
+  "name": "Complex.isAlgClosed"
+ },
+ "t27_fta2": {
+  "name": "Polynomial.card_roots"
+ },
+ "t28_rank_nullity": {
+  "file": "Mathlib/LinearAlgebra/Dimension/RankNullity.lean",
+  "start": "^theorem LinearMap\\.rank_range_add_rank_ker ",
+  "end": "@decl"
+ },
+ "t29_spectral": {
+  "name": "LinearMap.eigenvectorBasis"
+ },
+ "t29_spectral2": {
+  "name": "LinearMap.det_eq_prod_eigenvalues"
+ },
+ "t30_svd": {
+  "name": "LinearMap.singularValues"
+ },
+ "t31_cayley_hamilton": {
+  "name": "aeval_self_charpoly"
+ },
+ "t32_lagrange": {
+  "name": "Subgroup.card_subgroup_dvd_card"
+ },
+ "t33_first_iso": {
+  "name": "MvPolynomial.isNoetherianRing"
+ },
+ "t34_galois": {
+  "name": "IsGalois.fixedField_fixingSubgroup"
+ },
+ "t63_hilbert_basis": {
+  "name": "MvPolynomial.isNoetherianRing"
+ },
+ "t64_sylow": {
+  "name": "Subgroup.card_subgroup_dvd_card"
+ },
+ "t95_mordell_weil": {
+  "name": "Complex.isAlgClosed"
+ },
+ "t11_ftc": {
+  "file": "Mathlib/MeasureTheory/Integral/IntervalIntegral/AbsolutelyContinuousFun.lean",
+  "start": "^theorem AbsolutelyContinuousOnInterval\\.integral_deriv_eq_sub ",
+  "end": "@decl"
+ },
+ "t12_mvt": {
+  "name": "exists_deriv_eq_slope"
+ },
+ "t13_ivt": {
+  "name": "intermediate_value_Icc"
+ },
+ "t14_evt": {
+  "file": "Mathlib/Topology/Order/Compact.lean",
+  "start": "^theorem IsCompact\\.exists_isMaxOn ",
+  "end": "@decl"
+ },
+ "t15_taylor": {
+  "name": "taylor_mean_remainder_lagrange"
+ },
+ "t16_ift": {
+  "name": "ContDiffAt.implicitFunction"
+ },
+ "t17_stokes": {
+  "name": "Complex.integral_boundary_rect_eq_zero_of_differentiableOn"
+ },
+ "t18_cauchy_integral": {
+  "name": "Complex.integral_boundary_rect_eq_zero_of_differentiableOn"
+ },
+ "t19_residue": {
+  "name": "Complex.liouville_theorem_aux"
+ },
+ "t20_bolzano_weierstrass": {
+  "name": "isCompact_pi_infinite"
+ },
+ "t21_dct": {
+  "name": "strong_law_ae"
+ },
+ "t22_hahn_banach": {
+  "name": "RCLike.geometric_hahn_banach_point_point"
+ },
+ "t23_riesz": {
+  "name": "InnerProductSpace.toDualMap"
+ },
+ "t24_fourier_inversion": {
+  "name": "InformationTheory.klDiv"
+ },
+ "t25_picard_lindelof": {
+  "name": "IsPicardLindelof"
+ },
+ "t26_poincare_bendixson": {
+  "name": "birkhoffAverage"
+ },
+ "t55_max_modulus": {
+  "name": "Complex.liouville_theorem_aux"
+ },
+ "t56_cauchy_kowalevski": {
+  "name": "ContDiffAt.implicitFunction"
+ },
+ "t57_noether": {
+  "name": "birkhoffAverage"
+ },
+ "t58_kkt": {
+  "name": "RCLike.geometric_hahn_banach_point_point"
+ },
+ "t59_weierstrass_approx": {
+  "name": "closure_convexHull_extremePoints"
+ },
+ "t60_banach_fp": {
+  "name": "ContractingWith.exists_fixedPoint"
+ },
+ "t61_closed_graph": {
+  "name": "ContinuousLinearMap.ofIsClosedGraph"
+ },
+ "t89_riemann_mapping": {
+  "name": "Complex.liouville_theorem_aux"
+ },
+ "t90_picard_great": {
+  "name": "Complex.liouville_theorem_aux"
+ },
+ "t91_baire": {
+  "name": "baireSpace_iff_interior_iUnion_eq_empty"
+ },
+ "t92_krein_milman": {
+  "name": "closure_convexHull_extremePoints"
+ },
+ "t93_plancherel": {
+  "name": "InformationTheory.klDiv_map_le"
+ },
+ "t94_birkhoff_ergodic": {
+  "name": "birkhoffAverage"
+ },
+ "t35_fta_arith": {
+  "name": "Polynomial.card_roots"
+ },
+ "t36_euclid": {
+  "name": "Nat.isEquivalent_primeCounting"
+ },
+ "t37_pnt": {
+  "name": "Nat.isEquivalent_primeCounting"
+ },
+ "t38_fermat_little": {
+  "name": "pow_pow_modEq_one"
+ },
+ "t39_crt": {
+  "name": "Nat.chineseRemainder_modEq_unique"
+ },
+ "t39_crt2": {
+  "name": "Nat.chineseRemainder_lt_mul"
+ },
+ "t40_quadratic_reciprocity": {
+  "name": "legendreSym.quadratic_reciprocity"
+ },
+ "t40_qr2": {
+  "name": "legendreSym.quadratic_reciprocity_one_mod_four"
+ },
+ "t41_flt": {
+  "name": "ZMod.wilsons_lemma"
+ },
+ "t65_euler_totient": {
+  "name": "Nat.pow_totient_mod_eq_one"
+ },
+ "t66_wilson": {
+  "name": "ZMod.wilsons_lemma"
+ },
+ "t67_bezout": {
+  "name": "Int.gcd_dvd_iff"
+ },
+ "t68_dirichlet": {
+  "name": "Nat.forall_exists_prime_gt_and_eq_mod"
+ },
+ "t69_roth": {
+  "name": "legendreSym.quadratic_reciprocity"
+ },
+ "t97_lindemann": {
+  "name": "Nat.isEquivalent_primeCounting"
+ },
+ "t06_euler_polyhedron": {
+  "name": "Cardinal.cantor"
+ },
+ "t09_brouwer": {
+  "name": "ContractingWith.exists_fixedPoint"
+ },
+ "t10_poincare_conj": {
+  "name": "isCompact_pi_infinite"
+ },
+ "t70_urysohn": {
+  "name": "urysohns_main"
+ },
+ "t71_tietze": {
+  "name": "TietzeExtension"
+ },
+ "t72_tychonoff": {
+  "name": "isCompact_pi_infinite"
+ },
+ "t73_svk": {
+  "name": "isCompact_pi_infinite"
+ },
+ "t84_hairy_ball": {
+  "name": "Cardinal.cantor"
+ },
+ "t85_borsuk_ulam": {
+  "name": "intermediate_value_Icc"
+ },
+ "t86_atiyah_singer": {
+  "name": "InnerProductSpace.toDualMap"
+ },
+ "t50_godel_incomplete": {
+  "name": "beta"
+ },
+ "t79_godel_complete": {
+  "name": "Cardinal.cantor"
+ },
+ "t80_cantor": {
+  "name": "Cardinal.cantor"
+ },
+ "t100_zermelo": {
+  "name": "exists_wellFoundedLT"
+ },
+ "t42_pigeonhole": {
+  "name": "exists_lt_card_fiber_of_nsmul_lt_card_of_maps_to"
+ },
+ "t43_ramsey": {
+  "name": "Finset.inclusion_exclusion_card_biUnion"
+ },
+ "t44_four_color": {
+  "name": "Finset.inclusion_exclusion_card_biUnion"
+ },
+ "t45_maxflow": {
+  "name": "SimpleGraph.hall_subgraph"
+ },
+ "t46_lln": {
+  "name": "strong_law_ae"
+ },
+ "t46_lln2": {
+  "name": "strong_law_ae_real"
+ },
+ "t47_clt": {
+  "name": "tendstoInDistribution_inv_sqrt_mul_sum"
+ },
+ "t48_bayes": {
+  "name": "cond_eq_inv_mul_cond_mul"
+ },
+ "t49_shannon_channel": {
+  "name": "InformationTheory.klDiv_map_le"
+ },
+ "t51_radon_nikodym": {
+  "name": "InformationTheory.klDiv"
+ },
+ "t52_cramer_rao": {
+  "name": "InformationTheory.klDiv"
+ },
+ "t53_martingale": {
+  "name": "birkhoffAverage"
+ },
+ "t54_ito": {
+  "name": "birkhoffAverage"
+ },
+ "t74_hall": {
+  "name": "HallMarriageTheorem.hall_cond_of_erase"
+ },
+ "t74_hall2": {
+  "name": "SimpleGraph.hall_subgraph"
+ },
+ "t75_inclusion_exclusion": {
+  "name": "Finset.inclusion_exclusion_card_biUnion"
+ },
+ "t76_kuratowski": {
+  "name": "KuratowskiEmbedding.exists_isometric_embedding"
+ },
+ "t77_master": {
+  "name": "Finset.inclusion_exclusion_card_biUnion"
+ },
+ "t78_halting": {
+  "name": "ComputablePred.halting_problem"
+ },
+ "t78_halting2": {
+  "name": "ComputablePred.halting_problem_re"
+ },
+ "t81_cook_levin": {
+  "name": "ComputablePred.halting_problem"
+ },
+ "t82_nash": {
+  "name": "strong_law_ae"
+ },
+ "t98_dilworth": {
+  "name": "IsMaxAntichain"
+ },
+ "t99_shannon_source": {
+  "name": "Real.binEntropy"
+ },
+ "t99_shannon_source2": {
+  "name": "Real.qaryEntropy"
+ }
+}

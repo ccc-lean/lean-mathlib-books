@@ -39,7 +39,7 @@
     </div>
 
     <details class="lean">
-<summary>對照：Option 型——兩個構造子 none 與 some<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<summary>對照：Option 型——兩個構造子 none 與 some<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
 <pre class="lean"><code><span class="bi">inductive</span> <span class="bi">Option</span> (α : Type u) <span class="kw">where</span>
   <span class="cm">/-- No value. -/</span>
   | none : <span class="bi">Option</span> α
@@ -52,7 +52,7 @@ export <span class="bi">Option</span> (none some)</code></pre>
 </details>
 
     <details class="lean">
-<summary>對照：List 型——nil 與 cons<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<summary>對照：List 型——nil 與 cons<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
 <pre class="lean"><code><span class="bi">inductive</span> <span class="bi">List</span> (α : Type u) <span class="kw">where</span>
   <span class="cm">/-- The empty list, usually written `[]`. -/</span>
   | nil : <span class="bi">List</span> α
@@ -64,7 +64,7 @@ export <span class="bi">Option</span> (none some)</code></pre>
 </details>
 
     <details class="lean">
-<summary>對照：Sum 型——左右兩個分支<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
+<summary>對照：Sum 型——左右兩個分支<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
 <pre class="lean"><code>inductive <span class="bi">Sum</span> (α : Type u) (β : Type v) <span class="kw">where</span>
   <span class="cm">/-- Left injection into the sum type `α ⊕ β`. -/</span>
   | inl (val : α) : <span class="bi">Sum</span> α β
@@ -152,7 +152,7 @@ inhabited.
   <h2>2.3 索引型別 <span class="tag">核心</span></h2>
   <div class="body">
     <details class="lean">
-<summary>對照：Fin 型——「小於 n 的自然數」，帶有索引<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<summary>對照：Fin 型——「小於 n 的自然數」，帶有索引<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
 <pre class="lean"><code><span class="kw">structure</span> <span class="bi">Fin</span> (n : <span class="bi">Nat</span>) <span class="kw">where</span>
   <span class="cm">/-- Creates a `Fin n` from `i : Nat` and a proof that `i &lt; n`. -/</span>
   <span class="bi">mk</span> ::

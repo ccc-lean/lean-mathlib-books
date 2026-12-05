@@ -132,7 +132,7 @@ F & F & T & F & F
     </div>
 
     <details class="lean">
-<summary>對照：合取的定義<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<summary>對照：合取的定義<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
 <pre class="lean"><code><span class="kw">structure</span> <span class="bi">And</span> (a b : Prop) : Prop <span class="kw">where</span>
   <span class="cm">/-- `And.intro : a → b → a ∧ b` is the constructor for the And operation. -/</span>
   <span class="kw">intro</span> ::
@@ -161,7 +161,7 @@ two <span class="kw">cases</span>.
     要證明 $p \vee q$，你要嘛證明 $p$，要嘛證明 $q$——沒有第三種可能。</p>
 
     <details class="lean">
-<summary>對照：析取的定義<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
+<summary>對照：析取的定義<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Prelude.lean" target="_blank" rel="noopener">lean/Init/Prelude.lean</a></summary>
 <pre class="lean"><code><span class="bi">inductive</span> <span class="bi">Or</span> (a b : Prop) : Prop <span class="kw">where</span>
   <span class="cm">/-- `Or.inl` is "left injection" into an `Or`. If `h : a` then `Or.inl h : a ∨ b`. -/</span>
   | inl (h : a) : <span class="bi">Or</span> a b
@@ -182,7 +182,7 @@ two <span class="kw">cases</span>.
     命題本身是<strong>資料</strong>，可以拿來比較。</p>
 
     <details class="lean">
-<summary>對照：真與命題的等價<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/SimpLemmas.lean" target="_blank" rel="noopener">lean/Init/SimpLemmas.lean</a></summary>
+<summary>對照：真與命題的等價<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/SimpLemmas.lean" target="_blank" rel="noopener">lean/Init/SimpLemmas.lean</a></summary>
 <pre class="lean"><code>@[<span class="kw">simp</span>] <span class="kw">theorem</span> <span class="bi">true_iff</span> (p : Prop) : (True ↔ p) = p := propext ⟨(·.<span class="num">1</span> trivial), <span class="kw">fun</span> h =&gt; ⟨<span class="kw">fun</span> _ =&gt; h, <span class="kw">fun</span> _ =&gt; trivial⟩⟩
 @[<span class="kw">simp</span>] <span class="kw">theorem</span> <span class="bi">iff_false</span> (p : Prop) : (p ↔ False) = ¬p := propext ⟨(·.<span class="num">1</span>), (⟨·, False.elim⟩)⟩
 @[<span class="kw">simp</span>] <span class="kw">theorem</span> <span class="bi">false_iff</span> (p : Prop) : (False ↔ p) = ¬p := propext ⟨(·.<span class="num">2</span>), (⟨False.elim, ·⟩)⟩
@@ -199,7 +199,7 @@ two <span class="kw">cases</span>.
 </details>
 
     <details class="lean">
-<summary>對照：假與命題的等價<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/SimpLemmas.lean" target="_blank" rel="noopener">lean/Init/SimpLemmas.lean</a></summary>
+<summary>對照：假與命題的等價<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/SimpLemmas.lean" target="_blank" rel="noopener">lean/Init/SimpLemmas.lean</a></summary>
 <pre class="lean"><code>@[<span class="kw">simp</span>] <span class="kw">theorem</span> <span class="bi">false_iff</span> (p : Prop) : (False ↔ p) = ¬p := propext ⟨(·.<span class="num">2</span>), (⟨False.elim, ·⟩)⟩
 @[<span class="kw">simp</span>] <span class="kw">theorem</span> <span class="bi">false_implies</span> (p : Prop) : (False → p) = True := <span class="bi">eq_true</span> False.elim
 @[<span class="kw">simp</span>] <span class="kw">theorem</span> <span class="bi">forall_false</span> (p : False → Prop) : (∀ h : False, p h) = True := <span class="bi">eq_true</span> (False.elim ·)
@@ -274,7 +274,7 @@ F & F & T
     而且它還有更漂亮的性質：等價的命題<strong>彼此相等</strong>。</p>
 
     <details class="lean">
-<summary>對照：等價的定義<a class="src" href="https://github.com/leanprover/lean4/blob/master/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
+<summary>對照：等價的定義<a class="src" href="https://github.com/leanprover/lean4/blob/master/src/Init/Core.lean" target="_blank" rel="noopener">lean/Init/Core.lean</a></summary>
 <pre class="lean"><code><span class="kw">theorem</span> <span class="bi">iff_def</span>  : (a ↔ b) ↔ (a → b) ∧ (b → a) := <span class="bi">iff_iff_implies_and_implies</span></code></pre>
 </details>
   </div>

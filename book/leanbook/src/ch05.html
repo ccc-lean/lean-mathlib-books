@@ -1,0 +1,83 @@
+<section class="sec" id="s1">
+  <h2>5.1 定義與定理 <span class="tag">導論</span></h2>
+  <div class="body">
+    <p class="lead">四種定義方式，差別在於能不能用來計算。</p>
+
+    <div class="box note">
+      <div class="hd">四個關鍵字</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>def</code>：可執行的定義；</li>
+        <li><code>theorem</code>：命題的證明（記錄在環境中）；</li>
+        <li><code>example</code>：匿名的命題（適合 <code>#check</code>）；</li>
+        <li><code>abbrev</code>：可展開的定義（像是記號）。</li>
+      </ul>
+      <p>另外 <code>opaque</code> 定義不可被化簡器展開（常用於證明，避免編譯過慢）。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">模式綁定</div>
+      <p><code>def f : T → U</code>
+      <code>| pat1 => e1</code>
+      <code>| pat2 => e2</code>。
+      模式可以解構乘積、匹配 <code>Option</code>、綁定同一個名稱兩次等。</p>
+    </div>
+
+    {{lean:list_getI|對照：以模式定義的函式——列表的預設取值}}
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>5.2 命名空間與可見性 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:sum|對照：命名空間——型別與其運算住在同一個命名空間下}}
+
+    <div class="box note">
+      <div class="hd">三種組織工具</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>namespace Foo</code> ... <code>end Foo</code>：把名字加上前綴；</li>
+        <li><code>section</code> ... <code>end</code>：設定「共用假設」；</li>
+        <li><code>variable (x : α)</code>：在區段內宣告隱藏參數。</li>
+      </ul>
+      <p>數學家的習慣是：把運算寫成 <code>Foo.add</code>，
+      讓 <code>add</code> 這個短名字在各個領域裡自由重用。</p>
+    </div>
+
+    <div class="box warn">
+      <div class="hd">陷阱</div>
+      <p><code>section</code> 裡的變數不會自動出現在最終型別裡，
+      只有「被實際用到且無法推斷」的變數才會被加入。這常常造成困惑：
+      <code>#check</code> 看到的型別可能不是你寫的樣子。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>5.3 結構體與點記號 <span class="tag">核心</span></h2>
+  <div class="body">
+    {{lean:group_class|對照：結構體——欄位與公理打包成一個型別}}
+
+    <div class="box note">
+      <div class="hd">結構體是「帶公理的資料」</div>
+      <p>型別類不只描述運算，也描述它們遵守的定律。
+      這使得定理可以只對「公理滿足」的結構成立。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">點記號</div>
+      <p><code>x.add y</code> 是 <code>add x y</code> 的語法糖，
+      但只有在第一個參數的型別「明顯」時才會被解析。
+      這讓 <code>a + b</code> 這種中置寫法背後仍然是普通的函式呼叫。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>5.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li><code>def</code> 可算、<code>theorem</code> 是證明、<code>abbrev</code> 可展開。</li>
+      <li>模式綁定是定義與證明的共同寫法。</li>
+      <li>命名空間／區段／變數三件套管理複雜的 API。</li>
+    </ul>
+  </div>
+</section>

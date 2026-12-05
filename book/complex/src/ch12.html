@@ -1,0 +1,88 @@
+<section class="sec" id="s1">
+  <h2>12.1 學習路線 <span class="tag">導論</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">四個階段</div>
+      <ol style="margin:.2rem 0 0">
+        <li><strong>對象與函數</strong>（第 1–4 章）：複數、指數、對數、可微與解析；</li>
+        <li><strong>核心定理</strong>（第 5–7 章）：Cauchy 積分定理與公式、留數、最大模與 Liouville、Schwarz；</li>
+        <li><strong>幾何</strong>（第 8 章）：保角映射與 Möbius 變換；</li>
+        <li><strong>應用</strong>（第 9–11 章）：多項式根、調和函數、極限與值分布。</li>
+      </ol>
+      <p>每階段配一個小目標：例如第 5 章證明
+      「$\int_0^{2\pi}e^{z\cos\theta}\cos(z\sin\theta)d\theta=2\pi$」。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">數學背景需求</div>
+      <p>本書需要第 7 冊《分析學》的極限與連續性、
+      第 8 冊《微積分》的微分與積分、
+      第 9 冊《向量微積分》的格林公式（用於理解 Cauchy 積分定理與 Green 公式的關係）、
+      第 10 冊《測度論》的 Lebesgue 積分（用於 Poisson 與 Jensen 公式）。</p>
+      <p>第 4 冊《線性代數》的行列式在多項式根的計數中會用到。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s2">
+  <h2>12.2 讀 mathlib 的方式 <span class="tag">核心</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">目錄就是地圖</div>
+      <ul style="margin:.2rem 0 0">
+        <li><code>Analysis/Complex/Basic.lean</code>：複數的拓撲與結構；</li>
+        <li><code>Exponential.lean</code>、<code>SpecialFunctions/Complex/Log.lean</code>：指數與對數；</li>
+        <li><code>CauchyIntegral.lean</code>：Cauchy 積分定理與公式的核心；</li>
+        <li><code>Schwarz.lean</code>、<code>Liouville.lean</code>、<code>OpenMapping.lean</code>：三大定理；</li>
+        <li><code>Harmonic/</code>、<code>Poisson.lean</code>、<code>JensenFormula.lean</code>：調和分析。</li>
+      </ul>
+      <p>每個檔案開頭都有模組說明，說明它在整體架構中的角色。</p>
+    </div>
+
+    <div class="box note">
+      <div class="hd">命名的兩個世界</div>
+      <p>mathlib 的複分析大量使用「實分析的名稱 + 複的限定」：
+      <code>DiffContOnCl.circleAverage_smul_div</code>、
+      <code>AnalyticOnNhd.circleAverage_log_norm</code>。</p>
+      <p>看到 <code>circleAverage</code> 就知道是圓周平均；
+      看到 <code>off_countable</code> 就知道定理用到
+      「例外點可數」這個技術假設（用來處理奇點）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s3">
+  <h2>12.3 練習題 <span class="tag">延伸</span></h2>
+  <div class="body">
+    <div class="box note">
+      <div class="hd">由易到難</div>
+      <ol style="margin:.2rem 0 0">
+        <li>證明：$e^{z+w}=e^ze^w$ 蕴含 $|e^z|=e^{\mathrm{Re}z}$；</li>
+        <li>計算 $\oint_{|z|=1}\frac{dz}{z}$ 與 $\oint_{|z|=1}\frac{dz}{z-a}$（$|a|\ne1$）；</li>
+        <li>用留數定理計算 $\int_{-\infty}^{\infty}\frac{dx}{x^2+1}$；</li>
+        <li>證明：若 $f$ 全純且 $|f|$ 有界，則 $f$ 為常數（Liouville）；</li>
+        <li>證明 Schwarz 引理，並用它刻畫 $\mathbb D$ 的自同構；</li>
+        <li>用代數基本定理證明「多項式的根在凸包內」（Gauss–Lucas）；</li>
+        <li>證明 Poisson 公式，並用它導出上半平面有界調和函數為常數。</li>
+      </ol>
+    </div>
+
+    <div class="box note">
+      <div class="hd">一句話</div>
+      <p>複分析的核心技術只有一個：
+      <strong>把區域內的訊息搬到邊界上，再用邊界上的代數或估計解決問題</strong>。
+      幾乎所有定理都是這句話的不同版本。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s4">
+  <h2>12.4 本章要點 <span class="tag">複習</span></h2>
+  <div class="body">
+    <ul>
+      <li>四階段路線，每階段配一個小目標。</li>
+      <li>mathlib 的複分析檔名即地圖。</li>
+      <li>核心技術：把內部訊息搬到邊界。</li>
+    </ul>
+  </div>
+</section>
